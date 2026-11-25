@@ -1,6 +1,12 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-25 - ações e menu visíveis (`EVD-068`)
+
+- A tabela de evidências usa linha de 64 pontos para comportar duas linhas de botões sem cortar `Destruir` no tema real e sem reduzir os alvos. O rail expandido mostra `Recolher menu` ao lado do ícone; o compacto mantém ícone/tooltip/nome acessível.
+- Before reproduziu `Destruir` max.y=219 fora da linha=205 e a ausência do rótulo em `FullOutput.shapes`. A primeira PASS sem o tema foi descartada como cobertura insuficiente. After: ações 2/2, evidências 30/30, navegação 9/9 e clean verify 759 passed/1 skipped com doctests/Clippy verdes.
+- O primeiro After com resize falhou porque o harness clicou x=80 fora do rail de 64 px; os cliques compactos foram corrigidos para x=32. A repetição passou 960/1024/1280, 12→0→12, captura e cleanup sem erros X11. A captura confirmou as duas correções; aceite estético/produção e demais limites não mudam.
+
 ## Unreleased - 2026-11-25 - automação X11 semântica (`EVD-067`)
 
 - `DFIR_UI_AUTOMATION=1` habilita somente em debug IDs e retângulos físicos sanitizados para a seção/filtro da Timeline; release contém no-op. O smoke opt-in exige controle visível/estável, rola o contêiner externo e captura somente a janela com `scrot --window`, sem MCP/ACP ou dependência nova.

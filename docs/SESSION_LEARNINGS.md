@@ -313,9 +313,16 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 ### 38. Retângulo publicado não basta para clicar em controle de UI
 
 - **Classe:** falha de calibração em automação gráfica, reproduzida e corrigida no harness.
-- **Fato:** a primeira automação por IDs leu o último retângulo físico, mas a varredura legada abriu uma timeline de candidato e os controles ficaram em `y>1600`, fora da janela de 820 px. O clique não produziu a página zero. Mesmo com ID estático e coordenada física correta, o controle precisa estar visível e sua geometria precisa estar estável.
-- **Prevenção:** `scripts/native_x11_smoke.py --ui-automation` abre `timeline_section` semanticamente, exige o retângulo inteiro dentro da área do cliente e estável por 0,6 s, rola o contêiner externo e revalida cada controle antes do clique. `scripts/ui_automation.py` e seus testes rejeitam retângulos parciais/fora da janela; o After real exige 12→0→12, captura e cleanup.
-- **Confirmação:** confirmada em 2026-11-25 por `EVD-067`: o Before coordenado não obteve zero após 15 tentativas; a primeira automação falhou com controle fora da janela; o After corrigido passou 12→0→12, PNG 1280×820 e revisão da mensagem, sem cliques em candidatos.
+- **Fato:** a primeira automação por IDs leu o último retângulo físico, mas a varredura legada abriu uma timeline de candidato e os controles ficaram em `y>1600`, fora da janela de 820 px. O clique não produziu a página zero. Mesmo com ID estático e coordenada física correta, o controle precisa estar visível e sua geometria precisa estar estável. Em outra execução, o smoke com resize clicou `x=80` fora do rail compacto de 64 px e não mudou de tela.
+- **Prevenção:** `scripts/native_x11_smoke.py --ui-automation` abre `timeline_section` semanticamente, exige o retângulo inteiro dentro da área do cliente e estável por 0,6 s, rola o contêiner externo e revalida cada controle antes do clique. `scripts/ui_automation.py` e seus testes rejeitam retângulos parciais/fora da janela; o After real exige 12→0→12, captura e cleanup. Os cliques compactos usam `x=32`, o centro do rail de 64 px, com comentário explícito no harness.
+- **Confirmação:** confirmada em 2026-11-25 por `EVD-067` e `EVD-068`: o Before coordenado não obteve zero após 15 tentativas; a primeira automação falhou com controle fora da janela; o After corrigido passou 12→0→12, PNG 1280×820 e revisão da mensagem, sem cliques em candidatos. O resize compacto também passou após a correção de `x=80` para `x=32`.
+
+### 39. Harness de geometria precisa aplicar o tema real
+
+- **Classe:** cobertura insuficiente de teste visual, detectada por divergência entre captura e harness.
+- **Fato:** a regressão inicial das ações passou sem `ThemeTokens`, enquanto a captura real mostrava `Destruir` cortado. O tema aplica `button_padding=(12,6)` e espaçamento que mudam a quebra das ações; aplicar `GoldenWind` fez o teste falhar com `max.y=219` contra fundo da linha=205. A ausência de texto visível do menu também não era detectável pelo nome acessível.
+- **Prevenção:** testes de reflow/geometria devem aplicar os tokens efetivos do app e registrar tema, viewport e rail usados. Para texto visível, inspecionar `FullOutput.shapes`; nome acessível/tooltip não prova fallback pintado. A linha compartilha `EVIDENCE_ROW_HEIGHT` entre produção e assertivas.
+- **Confirmação:** confirmada em 2026-11-25 por `EVD-068`: a variante sem tema passou e foi preservada; a variante com tema falhou Before e passou After com 64 pontos. A regressão de texto pintado falhou Before e passou After, e a captura real confirmou as duas correções.
 
 ## Próxima revisão
 

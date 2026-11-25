@@ -1,0 +1,111 @@
+EVD-068 - acoes de evidencia e rotulo do menu visiveis
+========================================================
+
+Status: PASS somente no escopo local executado e descrito abaixo.
+Aceite estetico/producao: PENDING-HUMAN.
+Periodo UTC dos gates desta evidencia: 2026-11-25T10:22Z..11:32Z.
+Codigo/testes: 1d3a5a2a392893f4502a44cb89a30743f8665246,
+tree c813853aa06026368708524e5d29355b8a908834.
+O clean verify usou a arvore equivalente HEAD 8999dda + diff delimitado,
+antes do commit de codigo. Documentacao desta evidencia: commit seguinte.
+Ambiente: Linux x86_64, Debian 13, rustc/cargo 1.100.0, nextest 0.9.151,
+CPython 3.13.5, eframe/egui 0.37.0, X11 DISPLAY=:0, scrot 1.12.1,
+Zenity 4.1.90. Somente fixture sintetica versionada e raizes novas em scratch.
+Run: session_raccoon_1795483904683_2cc05bd8e291981c. Sem push.
+
+Defeitos reproduzidos
+---------------------
+A captura real de EVD-067 mostrava Destruir parcialmente cortado na segunda
+linha de acoes e o controle de recolher o menu somente como icone mesmo com
+rail expandido. Nenhum redesign foi feito por preferencia visual.
+
+A primeira regressao de tabela sem o tema do app passou e foi preservada em
+task-003-actions-before.log: nao reproduzia o padding real, portanto nao era
+controle suficiente. Uma falha diagnostica mediu filename/Destruir na mesma
+linha. Aplicar ThemeTokens::new(GoldenWind) tornou o teste representativo.
+Em task-003-actions-themed-before.log, exit 100, Destruir ocupava
+[[894,192]-[965.1,219]], enquanto a linha terminava em y=205 em janela 1280
+com rail 188. O corte ficou assim reproduzido geometricamente.
+
+Em task-003-menu-before.log, exit 100, a nova assertiva sobre
+FullOutput.shapes falhou porque Recolher menu existia como nome acessivel,
+mas nao como texto pintado. Nome acessivel/tooltip nao foram confundidos com
+fallback textual visivel.
+
+Correcao delimitada
+-------------------
+EVIDENCE_ROW_HEIGHT=64.0 pontos substitui 48 na tabela e no calculo de altura.
+Duas linhas de botoes de 27 px com espacamento do tema cabem sem reduzir os
+alvos e sem criar scroll horizontal novo. O teste 1280/188 aplica o tema real;
+o teste de largura minima usa a mesma constante e continua verificando scroll
+horizontal e clique em Destruir.
+
+nav_menu_toggle pinta Recolher menu no modo expandido, alinhado aos demais
+itens. No compacto, mantem somente o icone vetorial com nome acessivel e
+tooltip. Nenhum pacote de icones ou fonte foi adicionado nesta tarefa.
+
+Focados After:
+- evidence_actions_fit_the_row: 2/2;
+- gui::evidence: 30/30;
+- navigation_can_be_collapsed_and_expanded_explicitly: 1/1;
+- gui::navigation_tests: 9/9;
+- cargo build --workspace --locked: PASS antes do After real.
+
+After real e calibracao do harness
+----------------------------------
+A primeira execucao com --exercise-resize parou antes da importacao: o harness
+clicou x=80 fora do rail compacto de 64 px e nao obteve nova tela Incidents em
+8 s. task-003-after.json ficou FAIL/exit 1 e o cleanup foi confirmado. Isso e
+falha do harness, nao defeito atribuido ao app. Os dois cliques compactos foram
+corrigidos para x=32, com comentario do invariante.
+
+A repeticao task-003-fixed.json/log passou exit 0 em 45,1 s:
+- geometrias exatas 960x600, 1024x640 e 1280x820;
+- navegacao compacta nova Evidence/Incidents;
+- importacao manual FORENSIC, EVTX_TIMELINE 12 e DETECTION 5;
+- timeline 12, filtro event:9999 com event_count=0, PNG 1280x820 e
+  restauracao event_count=12;
+- abrir/cancelar Zenity sem alterar evidence_count=1;
+- zero erros X11, sem BadMatch/panic, processo vivo ate o cleanup.
+
+A leitura visual isolada da captura confirmou Destruir inteiro na segunda
+linha e Recolher menu legivel ao lado do icone. O estado de filtro vazio
+permaneceu correto. Isso nao declara aceite estetico global.
+
+SQLite: PRAGMA integrity_check=ok, evidence_count=1, timeline_index=12 e
+timeline_events=12. Nem o log do app nem o do harness contem nome da fixture
+ou event:9999. App/dialogo proprios foram limpos.
+SHA-256: app 5660d58343baf297437a1a4805a15348c73ad4925eef62c02788e600be536e19;
+harness 6589d88b7cbbcafa4320974df9d21509854c29bad56cda57951e7cc0f1d0803b;
+captura 2138ea056df16f7bcd746114d15118f4bc631a804e688f2ce96ec74060c9967c.
+
+Arvore limpa e gate integrado
+-----------------------------
+task-003-clean-20261125T1129Z veio de git archive HEAD em 8999dda mais patch
+somente com scripts/native_x11_smoke.py, src/gui/evidence.rs e src/gui/mod.rs.
+sha256sum/cmp confirmou os tres arquivos; os cinco artefatos untracked
+preservados estavam ausentes. O archive nao tem .git e git status nao foi
+usado como pos-condicao. CARGO_TARGET_DIR em scratch reutilizou cache de
+EVD-067, sem Cargo pesado concorrente.
+
+just verify exit 0 em 3m11s: Fase 0 0 erros/0 avisos, fmt/check verdes,
+nextest 759 passed/1 skipped, doc-tests 0 e Clippy --workspace --all-targets
+--all-features -D warnings verde.
+Log SHA-256: a55238996a4b3c8a50728df1d97d1bb38afd0e2e853e97eab955a1c01147bc7a.
+
+A documentacao foi verificada depois, na arvore limpa
+task-003-doc-20261125T1211Z: archive de 1d3a5a2 mais somente os cinco
+documentos alterados e este arquivo novo; cmp confirmou cada arquivo e os
+artefatos preservados/fonte candidata estavam ausentes. just doc-gate exit 0:
+Fase 0 0 erros/0 avisos, documentation gate PASS, coordination gates PASS e
+73/73 testes. Nenhum arquivo tipografico integrou essa arvore ou este PASS.
+
+Limites
+-------
+Este PASS cobre os dois defeitos, os testes e o fluxo X11 Linux sintetico
+descritos. Nao declara AT-SPI, latencia/repaint, todos os backends de dialogo,
+aceite estetico/producao, Windows 11/Job Object, Linux aarch64, incidente real
+ou CI deste HEAD. E2E/supply-chain nao foram repetidos porque
+engine/protocolo/dependencias nao mudaram; permanecem nas evidencias
+anteriores e nao sao promovidos como novos. A comparacao tipografica ficou
+para tarefa separada, sem alterar este commit. Nao houve push.
