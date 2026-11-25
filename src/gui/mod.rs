@@ -584,6 +584,15 @@ impl DfirApp {
             egui::vec2(18.0, 18.0),
         );
         icons::paint_icon(ui.painter(), icon_rect, icon, visuals.fg_stroke.color);
+        if !compact {
+            ui.painter().text(
+                egui::pos2(rect.left() + 42.0, rect.center().y),
+                egui::Align2::LEFT_CENTER,
+                icon.label(),
+                egui::FontId::proportional(14.0),
+                visuals.fg_stroke.color,
+            );
+        }
         if response.clicked() {
             self.nav_compact = Some(!compact);
         }
@@ -1324,6 +1333,16 @@ mod navigation_tests {
             .with_size(egui::vec2(1280.0, 900.0))
             .build_ui_state(|ui, app: &mut DfirApp| app.main_panels(ui), app);
         harness.step();
+        let collapse_label_is_painted = harness.output().shapes.iter().any(|clipped| {
+            matches!(
+                &clipped.shape,
+                egui::Shape::Text(text) if text.galley.text() == "Recolher menu"
+            )
+        });
+        assert!(
+            collapse_label_is_painted,
+            "o rail expandido deve mostrar o rótulo Recolher menu, não apenas o ícone/nome acessível"
+        );
         let expanded_width = harness.get_by_label("Incidentes").rect().width();
         harness.get_by_label("Recolher menu").click();
         harness.run_steps(2);

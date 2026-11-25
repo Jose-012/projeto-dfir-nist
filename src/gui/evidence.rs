@@ -21,6 +21,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
 const TIMELINE_HEADING: &str = "Timeline (EVTX)";
+const EVIDENCE_ROW_HEIGHT: f32 = 64.0;
 
 /// Proveniência que o operador declara **antes** de escolher o arquivo
 /// (F1-31). O que fica em branco vai como não informado.
@@ -670,10 +671,10 @@ impl EvidenceState {
     }
 
     fn evidence_table(&mut self, ui: &mut egui::Ui, items: &[EvidenceResponse], backend: &Backend) {
-        // Uma linha de 26 px não comportava timestamp quebrado nem quatro
-        // ações. A altura acompanha o conteúdo, com teto e scroll próprios;
-        // o eixo horizontal preserva o acesso às ações em janelas estreitas.
-        let table_height = (22.0 + items.len() as f32 * 48.0 + 16.0).min(360.0);
+        // Quatro ações com o padding do tema podem ocupar duas linhas de 27 px.
+        // 64 px evita cortar a segunda linha; o eixo horizontal preserva o
+        // acesso às ações em janelas estreitas, sem reduzir os alvos.
+        let table_height = (22.0 + items.len() as f32 * EVIDENCE_ROW_HEIGHT + 16.0).min(360.0);
         let scroll_visibility = if ui.available_width() < 1000.0 {
             egui::scroll_area::ScrollBarVisibility::AlwaysVisible
         } else {
@@ -723,7 +724,7 @@ impl EvidenceState {
             .body(|mut body| {
                 for item in items {
                     let selected = self.selected.as_deref() == Some(item.id.as_str());
-                    body.row(48.0, |mut row| {
+                    body.row(EVIDENCE_ROW_HEIGHT, |mut row| {
                         row.set_selected(selected);
                         row.col(|ui| {
                                     if ui
@@ -1981,6 +1982,44 @@ mod provenance_ui_tests {
     }
 
     #[test]
+    fn evidence_actions_fit_the_row_at_default_window_width() {
+        let (backend, _commands) = Backend::for_test();
+        let filename = "Security.evtx";
+        let state = EvidenceState {
+            list: Loadable::Ready(vec![evidence("ev-1", filename, "evtx")]),
+            ..EvidenceState::default()
+        };
+        let mut harness = crate::gui::test_harness::builder()
+            .with_size(egui::vec2(1280.0, 820.0))
+            .build_ui_state(
+                |ui, (state, backend): &mut State| {
+                    crate::gui::theme::ThemeTokens::new(
+                        crate::gui::theme::ThemePreset::GoldenWind,
+                        crate::gui::theme::CustomAccent::default(),
+                        false,
+                    )
+                    .apply(ui.ctx());
+                    egui::Panel::left("test_navigation_rail")
+                        .exact_size(188.0)
+                        .show(ui, |_| {});
+                    state.ui(ui, backend, &[]);
+                },
+                (state, backend),
+            );
+        harness.run();
+
+        let row_top = harness.get_by_label(filename).rect().min.y;
+        let row_bottom = row_top + EVIDENCE_ROW_HEIGHT;
+        for label in ["Analisar EVTX", "Detectar", "Analisar YARA", "Destruir"] {
+            let rect = harness.get_by_label(label).rect();
+            assert!(
+                rect.min.y >= row_top && rect.max.y <= row_bottom,
+                "ação {label:?} cortada na largura real 1280/188: ação={rect:?}, topo={row_top}, fundo={row_bottom}"
+            );
+        }
+    }
+
+    #[test]
     fn evidence_actions_fit_the_row_and_remain_reachable_at_minimum_width() {
         let (backend, _commands) = Backend::for_test();
         let filename = "Security-with-a-much-longer-name-that-cannot-fit.evtx";
@@ -1999,13 +2038,13 @@ mod provenance_ui_tests {
 
         let filename_rect = harness.get_by_label(filename).rect();
         let row_top = filename_rect.min.y;
-        let row_bottom = row_top + 48.0;
+        let row_bottom = row_top + EVIDENCE_ROW_HEIGHT;
         let mut action_rects = Vec::new();
         for label in ["Analisar EVTX", "Detectar", "Analisar YARA", "Destruir"] {
             let rect = harness.get_by_label(label).rect();
             assert!(
                 rect.min.y >= row_top && rect.max.y <= row_bottom,
-                "ação {label:?} fora da faixa vertical de 48 px: ação={rect:?}, topo={row_top}, fundo={row_bottom}"
+                "ação {label:?} fora da faixa vertical da linha: ação={rect:?}, topo={row_top}, fundo={row_bottom}"
             );
             for (other_label, other_rect) in &action_rects {
                 assert!(
