@@ -1,6 +1,13 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-25 - rail e revisão profunda da UI (`EVD-066`)
+
+- O rail recolhível usa `exact_size` e alterna efetivamente entre 188/64 pontos; o controle textual virou ícone vetorial com tooltip e nome acessível. O Before manteve 183→183 px, e a gravação After de 9 s/135 quadros não mostrou corte na captura analisada.
+- A revisão com lanes de serviço, operação, núcleo, UI e X11 não confirmou P0/P1 material. Dos 15 candidatos estáticos, somente UIC-15 foi reproduzido: filtro válido sem resultados agora mostra mensagem específica, sem tabela vazia nem prompt de seleção impossível.
+- Regressão Before exit 100 e After verde; timeline 21/21. Clean verify 754 passed/1 skipped, doc-tests/Clippy verdes, E2E 123/123, doc-gate 73/73 e supply-chain 621/1567 com um warning permitido. As amostras públicas repetiram 25/25 checks cada.
+- O fluxo visual Before não gerou finding novo e rejeitou a suspeita de truncamento. A captura After dirigida com `event:9999` não foi obtida após tentativas de workers e permanece `PENDING-HUMAN`; aceite estético/produção e demais limites externos não mudam.
+
 ## Unreleased - 2026-11-24 - leitura EVTX, inspeção e lifecycle (`EVD-065`)
 
 - Detecção apresenta agregação, plural e instantes legíveis sem mudar dados. Timeline tem cabeçalho humano e eventos selecionáveis com detalhes normalizados, painel responsivo com scroll e limpeza de seleção ao filtrar ou despejar a página.

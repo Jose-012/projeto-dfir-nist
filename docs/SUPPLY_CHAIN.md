@@ -1,9 +1,11 @@
 <!-- doc-type: reference | status: current -->
 # Supply-chain gates
 
-## Estado vigente (2026-11-22)
+## Estado vigente (2026-11-25)
 
 > Resumo do estado atual; o histórico cronológico segue abaixo, sem alteração.
+
+- A revisão de 2026-11-25 repetiu `just supply-chain` em Linux x86_64 (`EVD-066`): 1567 advisories carregados, 621 dependências varridas, somente o aviso permitido `RUSTSEC-2025-0141` (`bincode`) e `advisories/bans/licenses/sources ok`. Não houve mudança de dependências ou exceções; as duplicidades de versão relatadas pelo deny permanecem visíveis.
 
 - A revisão de 2026-11-22 reproduziu `RUSTSEC-2026-0592` em `url 2.5.8`; a atualização mínima para `url 2.5.9`, acompanhada por `form_urlencoded 1.2.3`, removeu a vulnerabilidade. `just supply-chain` passou em Linux x86_64 (`EVD-058`): 1560 advisories carregados, 621 dependências varridas, um aviso permitido de bincode e `advisories/bans/licenses/sources ok`. Nenhuma exceção nova foi necessária.
 

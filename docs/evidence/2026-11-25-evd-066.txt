@@ -1,0 +1,121 @@
+EVD-066 - rail nativo, revisao profunda e filtro sem resultados
+==============================================================
+
+Status: PASS somente no escopo local executado e descrito abaixo.
+Aceite estetico, revisao visual After e aceite de producao: PENDING-HUMAN.
+Periodo UTC dos gates desta evidencia: 2026-11-25T01:33Z..03:26Z.
+Codigo/testes: 505b78e3734811be953145b48b86e1398dd7a547,
+tree 4845c8220fe527ce8e98c8bd7484430cdac26d33.
+O clean verify usou a arvore equivalente HEAD 88328ad + diff delimitado,
+antes do commit de codigo. Documentacao desta evidencia: commit seguinte.
+Ambiente: Linux x86_64, Debian 13, rustc/cargo 1.100.0, nextest 0.9.151,
+CPython 3.13.5, eframe/egui 0.37.0, X11 DISPLAY=:0, Zenity 4.1.90.
+Sandbox required nos fluxos E2E/publicos. Nenhum dado de caso real foi usado.
+Run: session_raccoon_1795483904683_2cc05bd8e291981c. Logs, capturas e
+raizes sinteticas estao fora do Git em deep-review-20261125 no scratch.
+
+Mudancas validadas
+------------------
+O commit 88328ad, incluido na arvore final, corrige o rail recolhivel com
+exact_size (188/64 pontos) e substitui o controle textual por icones vetoriais
+com tooltip/nome acessivel. O Before real manteve 183 -> 183 px apesar da
+mudanca de estado. A gravacao X11 After de 9 s/135 quadros e os testes foram
+revistos sem corte observado na captura analisada; isso nao e aceite estetico.
+
+A revisao profunda usou lanes de servico, operacao, nucleo, UI e uso visual,
+com workers como usuarios/testadores e dados sinteticos/publicos isolados.
+Os relatorios estaticos eram candidatos, nao bugs confirmados. Nenhum P0/P1
+material foi reproduzido. OPS-01 foi rejeitado porque metadados de evidencia
+sustentam rastreabilidade e o contrato de redacao e limitado/documentado;
+OPS-02 era limitacao do teste, pois o manifesto de backup e criado antes de
+migrations. CORE manteve o TOCTOU residual aceito por ADR-0007 e uma watch
+sobre a heuristica de sandbox, sem falha demonstrada.
+
+Dos 15 candidatos UIC, somente UIC-15 foi reproduzido e corrigido. Um filtro
+valido com zero correspondencias apresentava o prompt generico de selecao.
+Agora, somente apos resposta, com filtro nao vazio e total zero, a UI mostra
+"Nenhum evento corresponde ao filtro aplicado." e nao desenha a tabela vazia
+nem o prompt antigo. Sem analise, carregamento e filtro invalido mantem seus
+estados proprios. Nao houve mudanca de protocolo, servico, persistencia ou
+dependencias.
+
+Revisao e testes de uso real
+----------------------------
+Servico: E2E 123/123, duas amostras publicas ja verificadas com 25/25 checks
+cada, erros com exit 1/diagnostico especifico e logs/diagnostics sanitizados.
+Operacao: demo, deteccao/confirmacao, entregaveis, assinatura, custodia,
+auditoria, diagnostics e copia manual de banco passaram em raizes isoladas.
+Nucleo: 12 OK, 2 WATCH, 1 INFO, sem novo defeito material reproduzido.
+
+Visual Before: uma execucao confirmou resize/navegacao inicial e depois teve
+timeout isolado; a segunda completou Zenity/importacao, EVTX 12 eventos,
+deteccao 5, timeline e cancelamento. O timeout nao se reproduziu e nao foi
+classificado como bug. O worker Mistral leu um frame e rejeitou a suspeita de
+truncamento de "Nenhum incidente ainda."; nenhum finding visual novo.
+
+Visual After dirigido com event:9999 permanece PENDING-HUMAN. Tres lanes nao
+entregaram revisao concluida dentro dos limites; a ultima criou run_uic15.py
+e abriu a timeline com 12 eventos, mas nao obteve event_count=0, captura ou
+relatorio. Os processos proprios restantes foram encerrados por PID. Nao se
+declara revisao visual After. O comportamento foi verificado por kittest e
+pelos gates abaixo, sem converter falha/timeout de worker em defeito do app.
+
+Before/After e arvore limpa
+---------------------------
+A regressao a_valid_filter_with_no_matches_explains_the_empty_result falhou
+Before com exit 100 e a assercao esperada. After: 1/1 PASS; toda gui::timeline
+passou 21/21. Logs: timeline-empty-before.log, timeline-empty-after.log e
+timeline-suite-after.log.
+
+A arvore tree-deep veio de `git archive HEAD` em 88328ad, mais deep-fix.diff
+somente com src/gui/timeline.rs, NATIVE_UI_ARCHITECTURE.md e OPERATION.md.
+`git apply --check` e `cmp` confirmaram os tres arquivos; os cinco artefatos
+untracked preservados do checkout ficaram ausentes. Nao houve Cargo pesado
+concorrente. CARGO_TARGET_DIR externo serviu somente para cache/saida.
+Depois do commit 505b78e, `git archive HEAD` foi comparado com a arvore dos
+gates: somente dois __pycache__ gerados pelos testes diferiam; a comparacao
+de fontes/artefatos rastreados, excluindo esses caches, foi identica.
+
+Gates na arvore limpa, todos com pos-condicao lida:
+- just doc-gate: Fase 0 0 erros/0 avisos; 73/73 testes; exit 0;
+- just verify: fmt/check verdes; nextest 754 passed/1 skipped; doc-tests 0;
+  Clippy --workspace --all-targets --all-features -D warnings verde; exit 0;
+- build real de dfir-app e dfir-engine a partir da arvore limpa: exit 0;
+- E2E com tests/fixtures/senai-demo.evtx: 123/123; engine real, sandbox,
+  deteccao, entregaveis, assinatura, mascara, custodia e descarte.
+
+A primeira chamada E2E usou fixtures/senai-demo.evtx, caminho inexistente, e
+foi invalidada; nao conta como PASS. A repeticao com tests/fixtures e python
+-u produziu o resumo 123/123 em deep-clean-e2e-rerun.log.
+
+Supply chain desta revisao: just supply-chain exit 0; 621 dependencias e 1567
+advisories; cargo audit com somente o warning permitido RUSTSEC-2025-0141
+(bincode); cargo deny advisories/bans/licenses/sources ok. Duplicidades de
+versao avisadas pelo deny permanecem conhecidas e nao foram ocultadas.
+
+Hashes e artefatos
+------------------
+gate-sha256.txt contem os SHA-256 dos sete logs de Before/After, doc-gate,
+verify, E2E e supply-chain. binary-sha256.txt identifica dfir-app/engine.
+report-sha256-v2.txt contem seis relatorios/triagem. O primeiro inventario
+falhou por caminho incorreto e foi invalidado em inventory-status.txt.
+
+Relatorios principais:
+- ui-code/ui-code-report.md;
+- core-code/core-code-report.md;
+- service/service-report.md;
+- operations/operations-report.md;
+- visual/mistral/visual-report.md;
+- coordinator/triage.md.
+
+Documentacao e limites
+----------------------
+NATIVE_UI_ARCHITECTURE e OPERATION descrevem a mensagem de filtro vazio.
+RELEASE_GATE, EVIDENCE_REGISTER, SUPPLY_CHAIN e CHANGELOG apontam para esta
+evidencia. Nenhuma licao nova de repositorio foi promovida; as recorrencias
+encontradas ja estavam cobertas por pos-condicao, autoridade e parada.
+
+Este PASS nao declara suporte EVTX universal, aceite estetico/producao,
+AT-SPI, latencia/repaint, outros backends de dialogo, Windows 11/Job Object,
+Linux aarch64, incidente real ou CI deste HEAD. Datasets publicos nao sao
+incidente real. Nao houve push nem outra escrita externa.
