@@ -13,6 +13,7 @@ pub mod evidence;
 pub mod export;
 pub mod file_dialog;
 pub mod findings;
+mod fonts;
 pub mod gaps;
 mod guidance;
 mod icons;
@@ -105,6 +106,7 @@ pub fn launch(config: AppConfig, paths: StoragePaths) -> Result<(), AppError> {
         options,
         Box::new(move |cc| {
             log_renderer(cc);
+            fonts::apply(&cc.egui_ctx);
             backend.set_context(cc.egui_ctx.clone());
             Ok(Box::new(DfirApp::with_preferences(
                 backend,
@@ -1331,6 +1333,7 @@ mod navigation_tests {
         let app = DfirApp::new(backend);
         let mut harness = crate::gui::test_harness::builder()
             .with_size(egui::vec2(1280.0, 900.0))
+            .with_context_setup(crate::gui::fonts::apply)
             .build_ui_state(|ui, app: &mut DfirApp| app.main_panels(ui), app);
         harness.step();
         let collapse_label_is_painted = harness.output().shapes.iter().any(|clipped| {

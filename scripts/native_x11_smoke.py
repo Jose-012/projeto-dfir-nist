@@ -508,7 +508,9 @@ def main() -> int:
     parser.add_argument("--evidence-y", type=int, default=80)
     parser.add_argument("--incidents-y", type=int, default=120)
     parser.add_argument("--import-x", type=int, default=443)
-    parser.add_argument("--import-y", type=int, default=77)
+    # Com Plex Regular, o botão superior ocupa aproximadamente y=84..112
+    # na janela 1280x820; y=92 fica dentro do alvo, não no título acima.
+    parser.add_argument("--import-y", type=int, default=92)
     parser.add_argument("--path-x", type=int, default=550)
     parser.add_argument("--path-y", type=int, default=120)
     parser.add_argument("--row-x", type=int, default=258)

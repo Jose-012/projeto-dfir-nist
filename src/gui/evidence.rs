@@ -762,6 +762,9 @@ impl EvidenceState {
                         row.col(|ui| {
                             let analyzing = self.analyzing.contains(&item.id);
                             let destroying = self.destroying.contains(&item.id);
+                            // Dois botões de 29 px com Plex cabem na linha de 64 px
+                            // com 4 px entre linhas, sem reduzir os alvos de clique.
+                            ui.spacing_mut().item_spacing.y = 4.0;
                             ui.horizontal_wrapped(|ui| {
                                 if item.format == "evtx"
                                     && ui
@@ -1991,14 +1994,17 @@ mod provenance_ui_tests {
         };
         let mut harness = crate::gui::test_harness::builder()
             .with_size(egui::vec2(1280.0, 820.0))
+            .with_context_setup(|ctx| {
+                crate::gui::fonts::apply(ctx);
+                crate::gui::theme::ThemeTokens::new(
+                    crate::gui::theme::ThemePreset::GoldenWind,
+                    crate::gui::theme::CustomAccent::default(),
+                    false,
+                )
+                .apply(ctx);
+            })
             .build_ui_state(
                 |ui, (state, backend): &mut State| {
-                    crate::gui::theme::ThemeTokens::new(
-                        crate::gui::theme::ThemePreset::GoldenWind,
-                        crate::gui::theme::CustomAccent::default(),
-                        false,
-                    )
-                    .apply(ui.ctx());
                     egui::Panel::left("test_navigation_rail")
                         .exact_size(188.0)
                         .show(ui, |_| {});
@@ -2030,6 +2036,7 @@ mod provenance_ui_tests {
         let width = 780.0;
         let mut harness = crate::gui::test_harness::builder()
             .with_size(egui::vec2(width, 700.0))
+            .with_context_setup(crate::gui::fonts::apply)
             .build_ui_state(
                 |ui, (state, backend): &mut State| state.ui(ui, backend, &[]),
                 (state, backend),
