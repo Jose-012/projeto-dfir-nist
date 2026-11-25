@@ -1,0 +1,143 @@
+EVD-069 - tipografia IBM Plex Sans offline e fluxo real
+======================================================
+
+Status: PASS somente no escopo local executado e descrito abaixo.
+Aceite estetico/producao: PENDING-HUMAN.
+Periodo UTC dos gates desta evidencia: 2026-11-25T11:44Z..15:02Z.
+Codigo/assets: b49e299beb3896eb89accefe421f957d0d42e3fc,
+tree 64fcdef0a3c41c288b086255006c8de4220c7097.
+O gate limpo usou archive de dfbeda4 mais diffs e novos arquivos nomeados.
+Depois do gate, cmp confirmou que todos os codigos/assets sao identicos aos do
+commit b49e299. O Cargo.toml com o perfil dev do operador ficou fora da
+arvore limpa e do commit. Documentacao desta evidencia: commit seguinte.
+Ambiente: Linux x86_64, Debian 13, rustc/cargo 1.100.0, nextest 0.9.151,
+CPython 3.13.5, eframe/egui 0.37.0, X11 DISPLAY=:0, scrot 1.12.1,
+Zenity 4.1.90. Somente fixture sintetica versionada e raizes novas isoladas.
+Run preservado: overnight_1795579064528_14828258489157431579. Sem push.
+
+Criterio objetivo e licenca
+---------------------------
+Baseline: Ubuntu Light 300, x-height 517/1000. Candidata: IBM Plex Sans
+Regular 400, x-height 516/1000. A troca nao foi justificada por gosto: peso
+maior com x-height equivalente pode melhorar tracos pequenos sem redesenhar
+cores ou metricas gerais. A/B real e reflow eram obrigatorios para manter.
+
+Asset IBM Plex Sans Regular 3.006, original e nao modificado, de IBM/plex
+commit ba3013d72a8419a22c758cc51c44e04ac7ea565b, caminho
+packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf.
+SHA-256 TTF b47ebd72b5ce53b60f909033ff84d6fc12358cc147e2981f8c321ad3f36246b6.
+SHA-256 OFL 7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da.
+SIL OFL 1.1/copyright 2017 IBM Corp. acompanha o pacote. Reserved Font Name
+Plex nao foi alterado. cmp com a copia upstream pinada passou exit 0 em
+2026-11-25T14:23Z; o resultado fica em task-004-upstream-comparison.txt.
+Nao houve instalacao no host, subset, rede em runtime ou mudanca de lock.
+Ubuntu, emoji e fallbacks permanecem; monospace nao muda. Cargo deny/audit
+nao cobrem esse asset, cuja revisao manual fica separada e documentada.
+
+Falhas preservadas e correcoes
+------------------------------
+1. Primeira compilacao focada: E0599 por ausencia da trait Queryable. O
+   import foi adicionado, sem teste executado nessa tentativa.
+2. Segunda tentativa: o teste estrito falhou porque a fonte foi aplicada apos
+   o primeiro layout do kittest; o erro listava apenas Ubuntu/egui-icons.
+   ThemeTokens e fontes foram movidos para with_context_setup, antes do
+   primeiro layout. O teste nao usa allow_missing_glyphs. Resultado: 2/2,
+   incluindo pt-BR, Il1|0O5S8B, reticencias, multiplicacao, >= e a seta real
+   usada em lineage.rs. Fallbacks e monospace passaram na outra assertiva.
+3. Com Plex e tema real, Destroy terminou em y=229 contra fundo da linha=227
+   em 1280/188. Os botoes passaram a 29 px e duas linhas com gap 8 exigiam 66.
+   A correcao manteve linha 64 e alvos 29, usando gap vertical 4 somente na
+   coluna de acoes. Geometria default/minima passou 2/2, incluindo scroll
+   horizontal e clique em Destroy. Navegacao passou 1/1; build debug PASS.
+4. Primeiro After real, task-004-font-after.json: resize e 12->0->12 passaram,
+   captura foi obtida, mas abrir Zenity expirou e o fluxo ficou FAIL/exit 1.
+   O app nao registrou abertura; y=77 estava fora do botao superior com Plex.
+   O default do harness foi corrigido para y=92, dentro do retangulo visivel
+   aproximado y=84..112, e py_compile passou. Cleanup foi confirmado.
+5. Primeiro clean verify: 761 passed/1 skipped e doctests verdes, depois exit
+   101 no Clippy por duas redundant closures. As function pointers foram
+   usadas nos dois harnesses. O rerun completo, nao uma repeticao parcial,
+   esta registrado abaixo. O warning documental inicial de fonts.rs tambem
+   foi corrigido antes do rerun.
+
+After real completo
+-------------------
+task-004-font-fixed.json/log: exit 0 em 45,1 s:
+- geometrias exatas 960x600, 1024x640 e 1280x820;
+- navegacao compacta nova Evidence/Incidents;
+- importacao manual FORENSIC, EVTX_TIMELINE 12 e DETECTION 5;
+- timeline 12, filtro sintetico incompativel com event_count=0, PNG 1280x820
+  e restauracao event_count=12;
+- abrir/cancelar Zenity sem alterar evidence_count=1;
+- zero erros X11, sem BadMatch/panic, processo vivo ate o cleanup.
+
+A leitura visual isolada da captura final confirmou mensagem de zero
+resultados, Destroy inteiro e Recolher menu visivel. Comparada a baseline, a
+fonte 400 tem tracos mais fortes e nao apresentou corte, sobreposicao ou perda
+de conteudo. Isso sustenta a escolha local, nao aceite estetico universal.
+Capturas copiadas para o run antes da limpeza autorizada de scratch:
+- baseline task-003-baseline-capture.png, SHA-256
+  2138ea056df16f7bcd746114d15118f4bc631a804e688f2ce96ec74060c9967c;
+- Plex task-004-font-capture.png, SHA-256
+  54e39a5ac95824b2d1fb8fd331b44341df88d1d0d70c1b1c673188a9dce2091c.
+Nenhuma imagem contem dados de caso; ambas sao da janela sintetica do app.
+
+SQLite: PRAGMA integrity_check=ok, evidence_count=1, uma linha de metadados
+em timeline_index com SUM(event_count)=12 e timeline_events=12. Jobs
+COMPLETED: EVTX_TIMELINE=12 e EVTX_DETECTION=5. Uma primeira assertiva de QA
+usou COUNT(*) em timeline_index e falhou corretamente com 1; PRAGMA table_info
+mostrou event_count e a consulta foi corrigida, sem editar dados. Nem o log do
+app nem o do harness contem nome da fixture ou input do filtro. App/dialogo
+proprios ficaram com contagem zero apos o fluxo.
+SHA-256 app debug 5ddd180a72899c7edcd1286683523bbdf6ad0a2590d81b5554a35b5ab78e2abf;
+harness 6a10fd9878b8eb77433022a4369da1bef757f13bc4df6c2c40a352acd8dc7841;
+relatorio final 683dd0ecc95619c81996991627098cc8f34746973603154c5eeab85e15197c4f;
+postconditions a4c18d28cee1edc305459be2a8da2a1484c735a90c7baaa1cb558b2b1e9b6d98.
+
+Custo de binario
+----------------
+Debug antes: 464096928 bytes, SHA-256
+5660d58343baf297437a1a4805a15348c73ad4925eef62c02788e600be536e19.
+Debug com Plex: 464258336 bytes, SHA-256
+5ddd180a72899c7edcd1286683523bbdf6ad0a2590d81b5554a35b5ab78e2abf.
+Delta medido: +161408 bytes, aproximadamente +0,035%. O TTF tem 207768 bytes.
+Release com Plex: 38557680 bytes, SHA-256
+4d39f396e1eb7380609966049afe7fb5bfecbadc7dc9f9e1d483468439c2458c.
+Nao houve baseline release equivalente; nao se declara delta de release.
+
+Arvore limpa, Rust, release e supply-chain
+------------------------------------------
+A arvore task-004-clean-20261125T1239Z foi construida por git archive dfbeda4,
+diff delimitado e cada novo arquivo nomeado. cmp confirmou codigo, harness,
+assets e documentos; os cinco artefatos untracked preservados estavam ausentes.
+O archive nao tem .git e git status nao foi usado como pos-condicao. O perfil
+dev posterior do operador nao entrou nessa arvore nem no commit b49e299.
+CARGO_TARGET_DIR ficou em scratch e Cargo pesado foi sequencial.
+
+just verify final exit 0 em 17m22s: Fase 0 0 erros/0 avisos, fmt/check verdes,
+nextest 761 passed/1 skipped, doc-tests 0 e Clippy --workspace --all-targets
+--all-features -D warnings verde. Log SHA-256:
+718cd073ade3a13921808d28b8a628440d31ae689266c0bf3772b851c4c332d4.
+cargo build --release --workspace --locked exit 0 em 19m10s. Log SHA-256:
+aca46ba62f6d55b1a372a446c66ddf849fcf5507db8394f0ac4a684ff708b893.
+just supply-chain exit 0: cargo audit --no-yanked carregou 1568 advisories e
+varreu 621 dependencias; somente o aviso permitido RUSTSEC-2025-0141/bincode.
+cargo deny --workspace check: advisories/bans/licenses/sources ok; duplicidades
+permanecem visiveis. Log SHA-256:
+b29c0deba315042a5682d87a766983c540eb9d49dbb2027dd2a6d981819baf74.
+Nao houve crate novo, excecao nova ou alteracao do Cargo.lock.
+
+A documentacao foi verificada na mesma arvore apos copiar e comparar cada
+arquivo alterado: just doc-gate exit 0, Fase 0 0 erros/0 avisos,
+documentation/coordination gates PASS e 73/73 testes. Nenhum artefacto
+untracked preservado ou perfil dev do operador integrou essa arvore.
+
+Limites
+-------
+Este PASS cobre legibilidade/reflow locais, glyphs/fallbacks, o fluxo X11 Linux
+sintetico, os gates e o custo medidos. Nao declara preferencia estetica humana,
+AT-SPI, latencia/repaint, todos os backends de dialogo, Windows 11/Job Object,
+Linux aarch64, incidente real ou CI deste HEAD. E2E completo de engine nao foi
+repetido; o cenario real executou timeline/deteccao sinteticas e nao promove
+outros limites. Nao houve push. O Overnight foi cancelado pelo operador e o
+fechamento continuou como trabalho local explicitamente autorizado.

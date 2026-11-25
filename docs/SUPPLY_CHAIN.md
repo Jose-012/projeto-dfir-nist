@@ -5,6 +5,8 @@
 
 > Resumo do estado atual; o histórico cronológico segue abaixo, sem alteração.
 
+- A revisão tipográfica de 2026-11-25 (`EVD-069`, commit `b49e299`) repetiu `just supply-chain` na árvore limpa: 1568 advisories carregados, 621 dependências varridas, somente o aviso permitido `RUSTSEC-2025-0141` (`bincode`) e `advisories/bans/licenses/sources ok`. Não houve crate novo, exceção ou mudança de lock. O TTF/OFL foi revisto manualmente por commit pinado, hashes e `cmp`, pois está fora da cobertura Cargo; ver a seção específica abaixo.
+
 - A revisão de 2026-11-25 repetiu `just supply-chain` em Linux x86_64 (`EVD-066`): 1567 advisories carregados, 621 dependências varridas, somente o aviso permitido `RUSTSEC-2025-0141` (`bincode`) e `advisories/bans/licenses/sources ok`. Não houve mudança de dependências ou exceções; as duplicidades de versão relatadas pelo deny permanecem visíveis.
 
 - A revisão de 2026-11-22 reproduziu `RUSTSEC-2026-0592` em `url 2.5.8`; a atualização mínima para `url 2.5.9`, acompanhada por `form_urlencoded 1.2.3`, removeu a vulnerabilidade. `just supply-chain` passou em Linux x86_64 (`EVD-058`): 1560 advisories carregados, 621 dependências varridas, um aviso permitido de bincode e `advisories/bans/licenses/sources ok`. Nenhuma exceção nova foi necessária.
@@ -52,6 +54,13 @@ O projeto trata mudanças de dependências e de toolchain como mudanças que afe
 - ~~cargo-vet: versão efetiva deve ser registrada no ambiente/release após `cargo vet init` e revisão dos audits importados.~~ Sem efeito: `cargo vet` está dispensado no MVP (ADR-0018 D-2; Gap origem: INC-04).
 
 `cargo-nextest` não possui retries no perfil padrão do repositório; flakiness deve ser investigada, não mascarada.
+
+## Asset tipográfico IBM Plex Sans (2026-11-25)
+
+- `assets/fonts/IBMPlexSans-Regular.ttf` é o arquivo original IBM Plex Sans Regular 3.006 do commit `ba3013d72a8419a22c758cc51c44e04ac7ea565b` de `IBM/plex`, sem subset, recompressão ou instalação no host. SHA-256: `b47ebd72b5ce53b60f909033ff84d6fc12358cc147e2981f8c321ad3f36246b6`.
+- A licença SIL OFL 1.1 e o copyright 2017 IBM Corp. ficam no pacote em `assets/fonts/OFL-IBM-Plex.txt`, SHA-256 `7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da`; o Reserved Font Name `Plex` não foi alterado porque o arquivo não foi modificado.
+- `include_bytes!` incorpora o TTF em `src/gui/fonts.rs`; não há download nem consulta a fontes do host em runtime. O `Cargo.lock` não muda. Ubuntu, emoji e fallbacks padrão permanecem no binário.
+- **Limite do gate:** `cargo deny`/`cargo audit` cobrem o grafo Cargo, não esse asset. A revisão manual compara os bytes com o upstream pinado, confere os dois hashes e mantém a OFL; os comandos e resultados do gate RustSec ficam separados na evidência da rodada.
 
 ## RNG e compatibilidade do grafo
 

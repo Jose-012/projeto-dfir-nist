@@ -1,6 +1,12 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-25 - tipografia offline IBM Plex (`EVD-069`)
+
+- IBM Plex Sans Regular 3.006, original e com OFL, passa a ser a primeira família proporcional; Ubuntu/emoji permanecem como fallback e monospace não muda. Origem pinada, hashes e comparação byte a byte estão documentados; não há instalação no host, rede em runtime, crate novo ou alteração de lock.
+- O A/B objetivo compara peso 400 com Ubuntu Light 300 e x-height equivalente. A captura final mostra traços mais fortes sem corte/sobreposição. O reflow inicial 229>227 foi corrigido com gap 4 entre ações de 29 px na linha 64, sem reduzir alvos. Debug cresceu 161.408 bytes (~0,035%); release passou com 38.557.680 bytes, sem baseline release equivalente.
+- Focados: fontes 2/2, ações 2/2 e navegação 1/1. O primeiro After real falhou somente ao abrir Zenity por clique y=77; o default y=92 passou resize, 12→0→12, captura, cancelamento, zero erros X11 e cleanup. Clean verify final 761 passed/1 skipped, doctests/Clippy verdes; supply-chain 1568 advisories/621 dependências com um warning permitido. Falhas de Queryable, context_setup e Clippy permanecem registradas. Aceite estético/produção e demais limites não mudam.
+
 ## Unreleased - 2026-11-25 - ações e menu visíveis (`EVD-068`)
 
 - A tabela de evidências usa linha de 64 pontos para comportar duas linhas de botões sem cortar `Destruir` no tema real e sem reduzir os alvos. O rail expandido mostra `Recolher menu` ao lado do ícone; o compacto mantém ícone/tooltip/nome acessível.

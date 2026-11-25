@@ -13,6 +13,12 @@ As dependências devem ser inventariadas a partir do `Cargo.lock` e do inventár
 
 > **Atualização 2026-11-22 (RUSTSEC-2026-0592):** `cargo metadata --locked --format-version 1` com cargo/rustc 1.100.0 confirma 621 pacotes, 3 do workspace e 618 de terceiros; SHA-256 do `Cargo.lock` `a17158bcaa3eb0cadc17e80098c206a91b0515e213829542b336dfedbc11b0cc`. A correção de `url 2.5.8` para `2.5.9` atualizou também `form_urlencoded 1.2.2` para `1.2.3`; ambos permanecem `MIT OR Apache-2.0`. Nenhum pacote ou expressão SPDX foi adicionado ou removido. SBOM permanece fora do escopo (ADR-0028).
 
+## Assets tipográficos fora do `Cargo.lock`
+
+- **IBM Plex Sans Regular 3.006**, copyright 2017 IBM Corp., **SIL Open Font License 1.1**, Reserved Font Name `Plex`. O TTF original não modificado está em `assets/fonts/IBMPlexSans-Regular.ttf`; a licença integral está em `assets/fonts/OFL-IBM-Plex.txt`.
+- Origem pinada: `IBM/plex`, commit `ba3013d72a8419a22c758cc51c44e04ac7ea565b`, caminho `packages/plex-sans/fonts/complete/ttf/IBMPlexSans-Regular.ttf`. SHA-256 do TTF: `b47ebd72b5ce53b60f909033ff84d6fc12358cc147e2981f8c321ad3f36246b6`; SHA-256 da OFL: `7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da`.
+- Esse asset não é um crate e **não é examinado por `cargo deny`/`cargo audit`**. Sua origem, bytes e licença exigem a verificação manual registrada em `assets/fonts/README.md` e em `docs/SUPPLY_CHAIN.md`. Ubuntu e demais fontes de `epaint_default_fonts` continuam inventariados pela licença do crate e pelos avisos de atribuição já existentes.
+
 ## Ferramentas explicitamente rejeitadas como componentes do produto
 
 **Hayabusa** e **Chainsaw** não fazem parte do produto e não devem ser adicionados a `Cargo.toml`, inventário de componentes, fixtures ou pacotes distribuídos sem uma nova decisão arquitetural e revisão jurídica aplicável ao modelo efetivo de distribuição.
