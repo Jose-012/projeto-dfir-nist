@@ -270,6 +270,10 @@ impl TimelineView {
         if let Some(message) = &self.filter_error {
             super::error_banner(ui, message);
         }
+        if self.total == 0 && !self.filtering && !self.applied_filter.trim().is_empty() {
+            ui.weak("Nenhum evento corresponde ao filtro aplicado.");
+            return;
+        }
 
         let selected = self
             .selected_event
@@ -588,6 +592,39 @@ mod ui_tests {
         assert!(
             harness.query_by_label_contains(full_job_id).is_none(),
             "o UUID completo fica apenas no tooltip sob demanda"
+        );
+    }
+
+    #[test]
+    fn a_valid_filter_with_no_matches_explains_the_empty_result() {
+        let (backend, _commands) = Backend::for_test();
+        let filter = "event:9999";
+        let mut view = TimelineView::for_filter(filter);
+        view.on_page(
+            filter,
+            0,
+            Ok(Some(TimelinePage::for_test(
+                "job-1",
+                Some(0),
+                0,
+                vec![],
+                vec![],
+            ))),
+        );
+        let mut harness = harness(view, backend);
+        harness.run();
+
+        assert!(
+            harness
+                .query_by_label("Nenhum evento corresponde ao filtro aplicado.")
+                .is_some(),
+            "o resultado vazio deve explicar o filtro, não pedir uma seleção impossível"
+        );
+        assert!(
+            harness
+                .query_by_label("Selecione um evento para ver seus campos normalizados.")
+                .is_none(),
+            "o prompt de seleção não faz sentido quando o filtro não retorna eventos"
         );
     }
 
