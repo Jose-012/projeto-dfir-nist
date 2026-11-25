@@ -557,13 +557,44 @@ impl DfirApp {
         }
     }
 
+    fn nav_menu_toggle(&mut self, ui: &mut egui::Ui, compact: bool) {
+        let icon = if compact {
+            AppIcon::MenuExpand
+        } else {
+            AppIcon::MenuCollapse
+        };
+        let (rect, response) =
+            ui.allocate_exact_size(egui::vec2(ui.available_width(), 34.0), egui::Sense::click());
+        response.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::Role::Button, response.enabled(), icon.label())
+        });
+        let response = response.on_hover_text(icon.label());
+        let tokens = self.active_tokens;
+        let visuals = *ui.style().interact(&response);
+        ui.painter().rect(
+            rect,
+            tokens.radius.control,
+            visuals.bg_fill,
+            visuals.bg_stroke,
+            egui::StrokeKind::Inside,
+        );
+        let icon_rect = egui::Rect::from_center_size(
+            egui::pos2(rect.left() + 20.0, rect.center().y),
+            egui::vec2(18.0, 18.0),
+        );
+        icons::paint_icon(ui.painter(), icon_rect, icon, visuals.fg_stroke.color);
+        if response.clicked() {
+            self.nav_compact = Some(!compact);
+        }
+    }
+
     fn navigation(&mut self, ui: &mut egui::Ui) {
         // A decisão usa a janela, não a largura do próprio rail (que faria o
         // modo expandido nunca ser escolhido automaticamente).
         let compact = navigation_compact(ui.ctx().content_rect().width(), self.nav_compact);
         egui::Panel::left("dfir_nav")
             .resizable(false)
-            .min_size(if compact { 64.0 } else { 188.0 })
+            .exact_size(if compact { 64.0 } else { 188.0 })
             .show(ui, |ui| {
                 ui.add_space(8.0);
                 if compact {
@@ -583,20 +614,7 @@ impl DfirApp {
                     self.preference_draft = Some(self.preferences.clone());
                 }
                 ui.separator();
-                let toggle_label = if compact {
-                    "Expandir menu"
-                } else {
-                    "Recolher menu"
-                };
-                let toggle = ui
-                    .button(if compact { ">" } else { "<  Recolher menu" })
-                    .on_hover_text(toggle_label);
-                toggle.widget_info(|| {
-                    egui::WidgetInfo::labeled(egui::Role::Button, toggle.enabled(), toggle_label)
-                });
-                if toggle.clicked() {
-                    self.nav_compact = Some(!compact);
-                }
+                self.nav_menu_toggle(ui, compact);
                 let rect = ui.max_rect();
                 ui.painter().add(effects::masked_edge(
                     rect,
@@ -1305,12 +1323,23 @@ mod navigation_tests {
             .with_size(egui::vec2(1280.0, 900.0))
             .build_ui_state(|ui, app: &mut DfirApp| app.main_panels(ui), app);
         harness.step();
+        let expanded_width = harness.get_by_label("Incidentes").rect().width();
         harness.get_by_label("Recolher menu").click();
         harness.run_steps(2);
         assert_eq!(harness.state().nav_compact, Some(true));
+        let collapsed_width = harness.get_by_label("Incidentes").rect().width();
+        assert!(
+            collapsed_width < expanded_width * 0.6,
+            "o rail deve encolher de verdade: expandido={expanded_width}, recolhido={collapsed_width}"
+        );
         harness.get_by_label("Expandir menu").click();
         harness.run_steps(2);
         assert_eq!(harness.state().nav_compact, Some(false));
+        let reexpanded_width = harness.get_by_label("Incidentes").rect().width();
+        assert!(
+            reexpanded_width > collapsed_width * 2.0,
+            "o rail deve voltar à largura expandida: recolhido={collapsed_width}, reexpandido={reexpanded_width}"
+        );
     }
 
     #[test]

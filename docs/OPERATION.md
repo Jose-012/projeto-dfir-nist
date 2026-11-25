@@ -109,7 +109,7 @@ Em um candidato de detecção com referências preservadas, **Ver eventos na tim
 
 A trilha textual no topo do painel central mostra `Evidências > <nome lógico>` ou `Incidentes > <incidente> > <aba>`. Ela deriva da seleção que já controla a tela e converge no quadro seguinte às ações, sem criar uma segunda navegação nem depender de imagens. Esse comportamento foi testado sem janela; não é uma declaração de suporte AT-SPI nem de fluxo X11 verificado.
 
-O menu lateral acompanha a largura da janela e também tem **Recolher menu**/**Expandir menu** para override manual. A troca entre Evidências e Incidentes faz uma revelação curta de 140 ms, sem animação ambiente; **Reduzir movimento** resolve a mudança imediatamente.
+O menu lateral acompanha a largura da janela e também tem um **ícone de recolher/expandir**, com tooltip e nome acessível, para override manual. A largura muda efetivamente entre 188 e 64 pontos. A troca entre Evidências e Incidentes faz uma revelação curta de 140 ms, sem animação ambiente; **Reduzir movimento** resolve a mudança imediatamente.
 
 ## 3C. Detecção por regras e revisão de candidatos
 

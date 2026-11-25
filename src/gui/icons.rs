@@ -54,11 +54,15 @@ pub(crate) enum AppIcon {
     Findings,
     /// Plano de trabalho.
     Plan,
+    /// Recolher a navegação lateral.
+    MenuCollapse,
+    /// Expandir a navegação lateral.
+    MenuExpand,
 }
 
 impl AppIcon {
     /// Todos os ícones do catálogo, em ordem estável.
-    pub(crate) const ALL: [Self; 14] = [
+    pub(crate) const ALL: [Self; 16] = [
         Self::Evidence,
         Self::Timeline,
         Self::Detections,
@@ -73,6 +77,8 @@ impl AppIcon {
         Self::Import,
         Self::Findings,
         Self::Plan,
+        Self::MenuCollapse,
+        Self::MenuExpand,
     ];
 
     /// Nome textual canônico, também usado como fallback acessível.
@@ -92,6 +98,8 @@ impl AppIcon {
             Self::Import => "Importar",
             Self::Findings => "Achados",
             Self::Plan => "Plano",
+            Self::MenuCollapse => "Recolher menu",
+            Self::MenuExpand => "Expandir menu",
         }
     }
 
@@ -114,6 +122,8 @@ impl AppIcon {
             Self::Import => "Importar",
             Self::Findings => "Achados",
             Self::Plan => "Plano",
+            Self::MenuCollapse => "Recolher menu",
+            Self::MenuExpand => "Expandir menu",
         }
     }
 }
@@ -168,6 +178,8 @@ fn build_shapes(icon: AppIcon, rect: Rect, stroke: Stroke) -> Vec<Shape> {
         AppIcon::Import => import(&mut shapes, rect, stroke),
         AppIcon::Findings => findings(&mut shapes, rect, stroke),
         AppIcon::Plan => plan(&mut shapes, rect, stroke),
+        AppIcon::MenuCollapse => menu_toggle(&mut shapes, rect, stroke, true),
+        AppIcon::MenuExpand => menu_toggle(&mut shapes, rect, stroke, false),
     }
 
     shapes.truncate(MAX_SHAPES_PER_ICON);
@@ -598,6 +610,40 @@ fn plan(shapes: &mut Vec<Shape>, rect: Rect, stroke: Stroke) {
             stroke,
         ));
     }
+}
+
+fn menu_toggle(shapes: &mut Vec<Shape>, rect: Rect, stroke: Stroke, collapse: bool) {
+    let side = rect.width().min(rect.height());
+    let left = rect.left() + side * 0.14;
+    let right = rect.left() + side * 0.48;
+    let divider = rect.left() + side * 0.30;
+    let top = rect.top() + side * 0.18;
+    let bottom = rect.bottom() - side * 0.18;
+    let center_y = rect.center().y;
+    let arrow_base = rect.left() + side * if collapse { 0.78 } else { 0.60 };
+    let arrow_tip = rect.left() + side * if collapse { 0.60 } else { 0.78 };
+
+    shapes.push(Shape::closed_line(
+        vec![
+            pos2(left, top),
+            pos2(right, top),
+            pos2(right, bottom),
+            pos2(left, bottom),
+        ],
+        stroke,
+    ));
+    shapes.push(Shape::line_segment(
+        [pos2(divider, top), pos2(divider, bottom)],
+        stroke,
+    ));
+    shapes.push(Shape::line(
+        vec![
+            pos2(arrow_base, center_y - side * 0.16),
+            pos2(arrow_tip, center_y),
+            pos2(arrow_base, center_y + side * 0.16),
+        ],
+        stroke,
+    ));
 }
 
 fn arc_points(
