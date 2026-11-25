@@ -99,6 +99,9 @@ def main() -> int:
         ("just", ["just", "--version"]),
         ("git", ["git", "--version"]),
         ("delta", ["delta", "--version"]),
+        ("bacon", ["bacon", "--version"]),
+        ("mold", ["mold", "--version"]),
+        ("sccache", ["sccache", "--version"]),
     ):
         actual = command_version(command)
         if actual is None:

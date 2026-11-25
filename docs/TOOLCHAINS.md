@@ -53,6 +53,25 @@ Nenhum hook global é instalado ou exigido por essa QA.
 
 Decisão do operador (2026-11): o projeto usa a versão **stable mais recente** do Rust, não a 1.97.1. Hoje é a **1.100.0** (anunciada em 2026-11-12), fixada em `rust-toolchain.toml` e `toolchains.toml`; `scripts/doc_gate.py` e `scripts/validate_fase0.py` exigem que as duas fixações sejam a mesma versão exata (`X.Y.Z`). `rust-version = "1.100"` nos três `Cargo.toml` (raiz, engine e protocol) é o piso de compatibilidade, igual ao pin. Para trocar de versão, atualize os dois arquivos e os três manifests juntos.
 
+## Feedback contínuo opcional com Bacon
+
+`just watch` abre o Bacon no job `check`: `cargo check --workspace --locked`, executado ao salvar arquivos Rust ou manifests. Ele é deliberadamente mais curto que `just check`, que também cobre `--all-targets`. O watcher não inclui `target/`.
+
+| Tecla no Bacon | Comando equivalente | Job |
+|---|---|---|
+| inicial | `cargo check --workspace --locked` | `check` |
+| `a` | `just check` | `check-all` |
+| `c` | `just clippy` | `clippy` |
+| `t` | `just nextest` (mesma seleção de testes) | `nextest` |
+| `d` | `just doctest` | `doctest` |
+| `f` | `just fmt` | `fmt` |
+| `v` | `just verify` | `verify` |
+| `g` | `just doc-gate` | `doc-gate` |
+
+Também é possível iniciar um job diretamente, por exemplo `bacon clippy`, `bacon nextest` ou `bacon verify`. Para filtrar testes: `bacon nextest -- gui::fonts`. `bacon supply-chain` observa apenas manifests e configuração de supply chain. Jobs pesados são escolhidos explicitamente e, se houver nova mudança durante uma execução, o Bacon espera o processo atual terminar antes de reiniciar; não aumenta o paralelismo do Cargo.
+
+Os built-ins adicionais exibidos por `bacon --list-jobs` não são gates do projeto. `just verify` continua autoritativo e deve rodar em uma árvore limpa conforme o fluxo de release. O modo headless do Bacon também permanece observando após o job; para uma execução única, use diretamente o comando `just` correspondente.
+
 ## Obter o Rust sem `rustup` (registro de 2026-10-27; repetido com `rust=1.99.1` em 2026-11-09 e 2026-11-14; `rust=1.100.0` em 2026-11-18)
 
 > Histórico: o texto abaixo registra a 1.97.1, o pin de 2026-10-27. O procedimento é o mesmo trocando a versão por `1.100.0`; a rodada de 2026-11-18 usou `rustc 1.100.0` diretamente.
@@ -68,7 +87,7 @@ Isto **não** substitui o `rustup` do operador; é só o caminho que funcionou o
 
 ## Evidência
 
-A versão efetiva de Rust/Cargo/Python usada em um gate deve ser registrada. Manifests pinam a referência; eles não provam que uma ferramenta foi executada. `just doctor` consulta as versões sem instalar ou alterar ferramentas; divergência de Python/nextest é aviso, ausência de Rust/Cargo/nextest ou Rust fora do pin é erro.
+A versão efetiva de Rust/Cargo/Python usada em um gate deve ser registrada. Manifests pinam a referência; eles não provam que uma ferramenta foi executada. `just doctor` consulta as versões sem instalar ou alterar ferramentas; divergência de Python/nextest é aviso, ausência de Rust/Cargo/nextest ou Rust fora do pin é erro. Ferramentas locais opcionais (`just`, Git, `delta`, Bacon, mold e sccache) produzem `INFO` quando ausentes, não erro.
 
 ### Ambiente observado em 2026-11-18
 

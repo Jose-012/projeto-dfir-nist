@@ -14,6 +14,11 @@ default:
 doctor:
     {{python}} scripts/doctor.py
 
+# Bacon runs the fast workspace check on save. Heavy jobs are selected explicitly
+# with `bacon nextest`, `bacon clippy`, `bacon verify`, or their documented keys.
+watch:
+    bacon
+
 validate-fase0:
     {{python}} scripts/validate_fase0.py
 

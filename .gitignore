@@ -1,4 +1,6 @@
 /target
+/.bacon-locations
+/.bacon.socket
 
 # Dados operacionais e de casos nunca entram no versionamento.
 /storage/db/*

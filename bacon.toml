@@ -1,0 +1,69 @@
+#:schema https://dystroy.org/bacon/.bacon.schema.json
+
+# Fast feedback on save; heavy jobs run only when explicitly selected.
+default_job = "check"
+default_watch = false
+watch = ["src", "engine", "protocol", "Cargo.toml", "Cargo.lock", "justfile", "bacon.toml"]
+grace_period = "100ms"
+on_change_strategy = "wait_then_restart"
+env.CARGO_TERM_COLOR = "always"
+
+[jobs.check]
+command = ["cargo", "check", "--workspace", "--locked"]
+need_stdout = false
+
+[jobs.check-all]
+command = ["just", "check"]
+need_stdout = false
+
+[jobs.clippy]
+command = ["just", "clippy"]
+need_stdout = false
+
+[jobs.nextest]
+# Additional test filters can be appended, for example:
+# bacon nextest -- gui::fonts
+command = [
+    "cargo", "nextest", "run", "--workspace", "--locked",
+    "--hide-progress-bar", "--failure-output", "final",
+]
+need_stdout = true
+analyzer = "nextest"
+
+[jobs.doctest]
+command = ["just", "doctest"]
+need_stdout = true
+
+[jobs.fmt]
+command = ["just", "fmt"]
+need_stdout = false
+
+[jobs.verify]
+command = ["just", "verify"]
+need_stdout = true
+
+[jobs.doc-gate]
+command = ["just", "doc-gate"]
+need_stdout = true
+default_watch = false
+watch = [
+    "docs", "scripts", "tests", "justfile", "bacon.toml",
+    "Cargo.toml", "Cargo.lock", "toolchains.toml", "rust-toolchain.toml",
+    "AGENTS.md", "CLAUDE.md", "CONVENTIONS.md", "CONTRIBUTING.md",
+    "CHANGELOG.md", "README.md", "LICENSES_THIRD_PARTY.md",
+]
+
+[jobs.supply-chain]
+command = ["just", "supply-chain"]
+need_stdout = true
+default_watch = false
+watch = ["Cargo.toml", "Cargo.lock", "deny.toml", ".cargo/audit.toml", "justfile"]
+
+[keybindings]
+a = "job:check-all"
+c = "job:clippy"
+t = "job:nextest"
+d = "job:doctest"
+f = "job:fmt"
+v = "job:verify"
+g = "job:doc-gate"

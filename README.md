@@ -125,13 +125,14 @@ Valores, padrões e fallback de instalação: `docs/OPERATION.md` e `src/config.
 
 ```bash
 just doctor
+just watch       # opcional: Bacon; cargo check rápido ao salvar Rust
 just doc-gate
 just verify
 just supply-chain
 just e2e tests/fixtures/senai-demo.evtx
 ```
 
-`just verify` executa nextest e doc-tests, sem rodar unitários/integração duas vezes. `just test` permanece disponível para o runner padrão completo.
+`just verify` executa nextest e doc-tests, sem rodar unitários/integração duas vezes. `just test` permanece disponível para o runner padrão completo. O loop opcional do Bacon e seus jobs estão descritos em `docs/TOOLCHAINS.md`; ele não substitui os gates abaixo.
 
 O workflow `.github/workflows/ci.yml` executa esses gates no GitHub Actions, em `ubuntu-24.04`, com Rust 1.100.0 e CPython 3.14.6. A execução [44582760249](https://github.com/Jose-012/projeto-dfir-nist/actions/runs/44582760249) terminou com nextest 536 passed/1 skipped, supply chain e doc-gate verdes e E2E 110/110 (`EVD-054`/`EVD-055`). Esse resultado cobre Linux x86_64 e não substitui as verificações externas ou nativas pendentes.
 
