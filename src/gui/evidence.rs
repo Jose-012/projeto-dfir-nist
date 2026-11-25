@@ -915,7 +915,7 @@ impl EvidenceState {
         if expand_timeline {
             self.timeline_expand = None;
         }
-        egui::CollapsingHeader::new(TIMELINE_HEADING)
+        let timeline_section = egui::CollapsingHeader::new(TIMELINE_HEADING)
             .open(expand_timeline.then_some(true))
             .show(ui, |ui| {
                 // Ao abrir, carrega o último job EVTX concluído da evidência (a
@@ -936,6 +936,7 @@ impl EvidenceState {
                     });
                 view.show(ui, evidence_id, backend);
             });
+        super::automation::trace_control(ui, "timeline_section", &timeline_section.header_response);
     }
 
     /// Painel de vínculo evidência↔incidente (F1-19) e cadeia de custódia

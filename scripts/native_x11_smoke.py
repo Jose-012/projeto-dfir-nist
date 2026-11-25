@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Smoke X11 do fluxo nativo, sem screenshots nem AT-SPI.
+"""Smoke X11 do fluxo nativo, com captura opcional e sem AT-SPI.
 
 As ações são injetadas por XTEST, mas o aceite usa pós-condições independentes:
 mudança real de tela no log sanitizado, janela Zenity por título/PID, evidência e
 jobs no SQLite isolado, página de timeline carregada pelo backend da UI e, quando
 solicitado, geometria exata e ausência de erros X11 após resize.
+
+Com `--ui-automation`, o binário debug recebe `DFIR_UI_AUTOMATION=1` e os
+controles instrumentados são localizados pelo identificador estático e pelo
+retângulo físico que emitem no log sanitizado. `--capture-dir` guarda somente
+a área da janela do app no estado de filtro vazio, nunca o desktop inteiro.
 
 O data-root precisa estar vazio. Nenhum arquivo, evento ou nome de evidência é
 impresso. Somente IDs, contagens, status e o hash da fixture entram no relatório.
@@ -17,6 +22,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import struct
 import subprocess
 import sys
 import time
@@ -25,6 +31,7 @@ from typing import NamedTuple
 
 from Xlib import X, XK, display, protocol
 from Xlib.ext import xtest
+from ui_automation import control_rect_from_line, rect_is_visible
 
 D = display.Display(os.environ.get("DISPLAY", ":0"))
 ROOT = D.screen().root
@@ -230,6 +237,98 @@ def read_log(path: Path, offset: int = 0) -> tuple[str, int]:
         return "", offset
 
 
+def latest_control_rect(
+    log_path: Path, control: str
+) -> tuple[float, float, float, float] | None:
+    text, _ = read_log(log_path)
+    rects = [
+        rect
+        for line in text.splitlines()
+        if (rect := control_rect_from_line(line, control)) is not None
+    ]
+    return rects[-1] if rects else None
+
+
+def wait_visible_control_center(
+    app_window: WindowInfo, log_path: Path, control: str, timeout: float
+) -> tuple[int, int]:
+    """Rola o contêiner externo e exige geometria visível e estável antes do clique."""
+    deadline = time.monotonic() + timeout
+    stable_rect = None
+    stable_since = time.monotonic()
+    focused = False
+    scrolls = 0
+    while time.monotonic() < deadline:
+        rect = latest_control_rect(log_path, control)
+        geometry = app_window.window.get_geometry()
+        client_size = (geometry.width, geometry.height)
+        now = time.monotonic()
+        if rect is not None and rect_is_visible(rect, client_size):
+            if rect != stable_rect:
+                stable_rect = rect
+                stable_since = now
+            elif now - stable_since >= 0.6:
+                center = (round(rect[0] + rect[2] / 2), round(rect[1] + rect[3] / 2))
+                log(
+                    f"controle {control} visível centro={center} "
+                    f"scrolls={scrolls}"
+                )
+                return center
+        elif rect is not None:
+            stable_rect = None
+            if not focused:
+                focus(app_window.window)
+                focused = True
+            origin_x, origin_y = absolute_origin(app_window.window)
+            pointer_x = origin_x + geometry.width - 16
+            pointer_y = origin_y + geometry.height // 2
+            center_y = rect[1] + rect[3] / 2
+            button = 5 if center_y > geometry.height / 2 else 4
+            xtest.fake_input(D, X.MotionNotify, x=pointer_x, y=pointer_y)
+            xtest.fake_input(D, X.ButtonPress, button)
+            D.sync()
+            xtest.fake_input(D, X.ButtonRelease, button)
+            D.sync()
+            scrolls += 1
+        time.sleep(0.2)
+    raise RuntimeError(f"timeout em controle visível/estável {control}")
+
+
+def capture_app_window(app_window: WindowInfo, output: Path) -> tuple[int, int]:
+    """Captura apenas a área do cliente do app, sem imagem intermediária do desktop."""
+    if output.exists():
+        raise RuntimeError("a captura já existe; nenhum arquivo será sobrescrito")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    focus(app_window.window)
+    geometry = app_window.window.get_geometry()
+    result = subprocess.run(
+        [
+            "scrot",
+            "--overwrite",
+            "--window",
+            str(app_window.window_id),
+            str(output),
+        ],
+        env={**os.environ, "DISPLAY": D.get_display_name()},
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    if result.returncode != 0 or not output.is_file():
+        raise RuntimeError(f"scrot da janela falhou com exit {result.returncode}")
+    with output.open("rb") as handle:
+        header = handle.read(24)
+    if len(header) != 24 or header[:8] != b"\x89PNG\r\n\x1a\n":
+        raise RuntimeError("captura da janela não é PNG válido")
+    dimensions = struct.unpack(">II", header[16:24])
+    if dimensions != (geometry.width, geometry.height):
+        raise RuntimeError(
+            f"captura {dimensions} diverge da janela {(geometry.width, geometry.height)}"
+        )
+    return dimensions
+
+
 def wait_log(
     path: Path,
     needle: str,
@@ -368,12 +467,20 @@ def close_owned_dialogs(owner_pid: int) -> None:
             log(f"aviso de cleanup: {type(error).__name__} pid={item.pid}")
 
 
-def launch(app: Path, data_root: Path, output_path: Path) -> subprocess.Popen:
+def launch(
+    app: Path,
+    data_root: Path,
+    output_path: Path,
+    ui_automation: bool = False,
+) -> subprocess.Popen:
     env = os.environ.copy()
     env["DISPLAY"] = D.get_display_name()
     env["DFIR_DATA_ROOT"] = str(data_root)
     env["DFIR_FILE_DIALOG_BACKEND"] = "zenity"
     env["RUST_LOG"] = "info"
+    env.pop("DFIR_UI_AUTOMATION", None)
+    if ui_automation:
+        env["DFIR_UI_AUTOMATION"] = "1"
     output = output_path.open("w", encoding="utf-8")
     process = subprocess.Popen(
         [str(app)],
@@ -396,6 +503,8 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=45.0)
     parser.add_argument("--import-method", choices=["manual", "zenity"], default="manual")
     parser.add_argument("--exercise-resize", action="store_true")
+    parser.add_argument("--ui-automation", action="store_true")
+    parser.add_argument("--capture-dir")
     parser.add_argument("--evidence-y", type=int, default=80)
     parser.add_argument("--incidents-y", type=int, default=120)
     parser.add_argument("--import-x", type=int, default=443)
@@ -416,6 +525,7 @@ def main() -> int:
     fixture = Path(args.fixture).resolve()
     data_root = Path(args.data_root).resolve()
     results_path = Path(args.results).resolve()
+    capture_dir = Path(args.capture_dir).resolve() if args.capture_dir else None
     results_path.parent.mkdir(parents=True, exist_ok=True)
     results: dict[str, dict] = {}
     proc = None
@@ -450,13 +560,22 @@ def main() -> int:
             raise RuntimeError("já existe seletor de evidência; o smoke não interage com outra sessão")
         if data_root.exists() and any(data_root.iterdir()):
             raise RuntimeError("data-root precisa estar vazio; nenhum dado será removido")
+        if capture_dir is not None and not args.ui_automation:
+            raise RuntimeError("--capture-dir exige --ui-automation")
+        if capture_dir is not None and capture_dir.exists() and any(capture_dir.iterdir()):
+            raise RuntimeError("capture-dir precisa estar vazio; nenhum arquivo será sobrescrito")
         data_root.mkdir(parents=True, exist_ok=True)
         db_path = data_root / "db" / "dfir.sqlite"
         log_path = data_root / "logs" / "dfir.log"
         fixture_hash = hashlib.sha256(fixture.read_bytes()).hexdigest()
         record("fixture", "PASS", sha256=fixture_hash, size_bytes=fixture.stat().st_size)
 
-        proc = launch(app, data_root, results_path.with_suffix(".app-output.log"))
+        proc = launch(
+            app,
+            data_root,
+            results_path.with_suffix(".app-output.log"),
+            ui_automation=args.ui_automation,
+        )
         app_window = wait_for(find_dfir, min(args.timeout, 20.0), "janela DFIR")
         wait_for(
             lambda: app_window.window.get_attributes().map_state == X.IsViewable,
@@ -589,12 +708,22 @@ def main() -> int:
 
         click(app_window.window, args.row_x, args.row_y)
         time.sleep(1.0)
-        timeline_y, timeline_page_events = open_timeline(
-            app_window,
-            log_path,
-            args.timeline_x,
-            args.timeline_y,
-        )
+        if args.ui_automation:
+            _, timeline_y = wait_visible_control_center(
+                app_window, log_path, "timeline_section", args.timeout
+            )
+            click(app_window.window, args.timeline_x, timeline_y)
+            input_x, input_y = wait_visible_control_center(
+                app_window, log_path, "timeline_filter_input", args.timeout
+            )
+            timeline_page_events = timeline_count
+        else:
+            timeline_y, timeline_page_events = open_timeline(
+                app_window,
+                log_path,
+                args.timeline_x,
+                args.timeline_y,
+            )
         record(
             "timeline_view",
             "PASS",
@@ -603,6 +732,57 @@ def main() -> int:
             timeline_page_events=timeline_page_events,
             timeline_y=timeline_y,
         )
+
+        if args.ui_automation:
+            input_x, input_y = wait_visible_control_center(
+                app_window, log_path, "timeline_filter_input", args.timeout
+            )
+            click(app_window.window, input_x, input_y)
+            ctrl_key("a")
+            paste_text("event:9999")
+            _, filter_offset = read_log(log_path)
+            apply_x, apply_y = wait_visible_control_center(
+                app_window, log_path, "timeline_filter_apply", args.timeout
+            )
+            click(app_window.window, apply_x, apply_y)
+            wait_log(
+                log_path,
+                "native UI timeline page loaded",
+                args.timeout,
+                offset=filter_offset,
+                detail='"event_count":0',
+            )
+            record(
+                "empty_filter",
+                "PASS",
+                control="timeline_filter_apply",
+                event_count=0,
+            )
+            if capture_dir is not None:
+                time.sleep(0.8)
+                capture = capture_dir / "timeline-empty-filter.png"
+                width, height = capture_app_window(app_window, capture)
+                record("empty_filter_capture", "PASS", width=width, height=height)
+
+            input_x, input_y = wait_visible_control_center(
+                app_window, log_path, "timeline_filter_input", args.timeout
+            )
+            click(app_window.window, input_x, input_y)
+            ctrl_key("a")
+            key("Delete")
+            _, restore_offset = read_log(log_path)
+            apply_x, apply_y = wait_visible_control_center(
+                app_window, log_path, "timeline_filter_apply", args.timeout
+            )
+            click(app_window.window, apply_x, apply_y)
+            wait_log(
+                log_path,
+                "native UI timeline page loaded",
+                args.timeout,
+                offset=restore_offset,
+                detail=f'"event_count":{timeline_page_events}',
+            )
+            record("empty_filter_restored", "PASS", event_count=timeline_page_events)
 
         scroll_to_top(app_window)
         dialog = open_evidence_dialog(app_window, args)

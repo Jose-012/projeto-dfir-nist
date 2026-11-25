@@ -245,9 +245,12 @@ impl TimelineView {
             let edit = ui
                 .text_edit_singleline(&mut self.filter_input)
                 .on_hover_text(FILTER_HELP);
+            super::automation::trace_control(ui, "timeline_filter_input", &edit);
             let submitted =
                 edit.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
-            if ui.button("Filtrar").clicked() || submitted {
+            let filter_button = ui.button("Filtrar");
+            super::automation::trace_control(ui, "timeline_filter_apply", &filter_button);
+            if filter_button.clicked() || submitted {
                 let wanted = self.filter_input.trim().to_string();
                 // A sintaxe é conferida aqui, antes de enviar: um filtro
                 // inválido não pode derrubar a timeline já carregada.

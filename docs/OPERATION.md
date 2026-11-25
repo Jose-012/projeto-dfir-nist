@@ -223,7 +223,7 @@ Todo item novo do plano exige pré-condição, pós-condição e verificação m
 
 ## 3J. Smoke do fluxo nativo X11
 
-`scripts/native_x11_smoke.py` é ferramenta de Engineering/QA para uma sessão X11 disponível. Ele exige Python com `Xlib`, `xclip`, `zenity`, o binário debug e a fixture sanitizada já presentes; não instala dependências, não usa screenshots nem AT-SPI. Use uma raiz de dados nova e um caminho de resultado fora do repositório:
+`scripts/native_x11_smoke.py` é ferramenta de Engineering/QA para uma sessão X11 disponível. Ele exige Python com `Xlib`, `xclip`, `zenity`, o binário debug e a fixture sanitizada já presentes; não instala dependências e não usa AT-SPI. `scrot` é necessário somente quando se pede captura. Use uma raiz de dados nova e caminhos de resultado/captura fora do repositório:
 
 ```bash
 cargo build --locked --bin dfir-app
@@ -237,6 +237,10 @@ O script recusa uma raiz não vazia, a janela cujo título completo é `DFIR —
 O fluxo padrão importa `tests/fixtures/senai-demo.evtx` pelo **campo manual**. Com `--import-method zenity`, a importação usa o **seletor real**: Ctrl+L no Zenity, caminho colado, Enter, outcome `path` e diálogo fechado antes da leitura do SQLite. Nos dois modos, o smoke executa EVTX e detecção, exige eventos e candidatos não vazios, abre uma página de timeline não vazia e depois abre/cancela outro seletor, conferindo que o catálogo permanece com uma evidência. Coordenadas podem ser ajustadas pelas opções `--help`; qualquer timeout, candidato vazio ou pós-condição ausente produz `flow: FAIL`. IDs, contagens e hash da fixture entram no relatório, não nomes/caminhos de evidências ou conteúdo de eventos. `EVD-060` registra os dois modos neste host, sem promover outros backends, AT-SPI ou meta de latência.
 
 Com `--exercise-resize`, o harness exige geometria exata 960×600, 1024×640 e 1280×820, captura erros do protocolo X11 e confirma navegação nova no modo compacto por offsets de log. Ao final, exige processo vivo e ausência de `BadMatch`/panic. `EVD-061` registra esse fluxo com seleção Zenity, a regressão manual sem a flag e um controle negativo em cópia descartável que rejeitou divergência de 1 px. Isso não substitui inspeção estética nem mede desempenho de repaint.
+
+Com `--ui-automation`, o smoke exporta `DFIR_UI_AUTOMATION=1` somente para o processo debug filho. Os controles instrumentados emitem um ID estático e retângulo físico quando mudam; o harness abre `timeline_section`, exige o retângulo inteiro visível e estável por 0,6 s, rola o contêiner externo se necessário e revalida `timeline_filter_input`/`timeline_filter_apply` antes de cada clique. Aplica `event:9999`, exige `event_count=0` e restaura a contagem inicial sem varrer coordenadas nem clicar em candidatos. O parser estrito, a visibilidade e seus controles negativos rodam com `python3 -m unittest discover -s scripts -p test_ui_automation.py -v`. Release não lê a flag nem emite o trace.
+
+`--capture-dir <DIRETORIO_VAZIO_EM_SCRATCH>` exige `--ui-automation` e grava `timeline-empty-filter.png` com `scrot --window <ID>`, diretamente da área do cliente da janela, sem imagem intermediária do desktop e sem sobrescrever captura existente. A dimensão do PNG precisa ser exatamente a da janela. A captura é evidência visual local para revisão isolada, não prova AT-SPI, aceite estético nem substitui logs/SQLite.
 
 ## 4. O que este documento não cobre
 

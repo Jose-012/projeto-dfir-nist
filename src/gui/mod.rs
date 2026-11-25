@@ -3,6 +3,7 @@
 //! `main.rs` quando nenhum subcomando de CLI é passado.
 
 pub mod attack;
+mod automation;
 pub mod backend;
 pub mod critical_path;
 pub mod deliverables;
