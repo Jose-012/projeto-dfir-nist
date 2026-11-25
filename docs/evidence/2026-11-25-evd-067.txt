@@ -1,0 +1,118 @@
+EVD-067 - automacao X11 semantica, filtro vazio e captura real
+================================================================
+
+Status: PASS somente no escopo local executado e descrito abaixo.
+Aceite estetico/producao: PENDING-HUMAN.
+Periodo UTC dos gates desta evidencia: 2026-11-25T08:35Z..10:16Z.
+Codigo/testes: 981b825af742a25e477a10b43adf13cfd7f8a453,
+tree 413174fd87b2868345b5d1989a1265ccc4916a8f.
+O clean verify usou a arvore equivalente HEAD 1d4715f + diff delimitado,
+antes do commit de codigo. Documentacao desta evidencia: commit seguinte;
+nenhum push.
+Ambiente: Linux x86_64, Debian 13, rustc/cargo 1.100.0, nextest 0.9.151,
+CPython 3.13.5, eframe/egui 0.37.0, X11 DISPLAY=:0, scrot 1.12.1,
+Zenity 4.1.90. Somente fixture sintetica versionada e raizes novas em scratch.
+Run: session_raccoon_1795483904683_2cc05bd8e291981c. Logs, capturas e
+raizes sinteticas estao fora do Git no run overnight e em scratch.
+
+Mudanca validada
+----------------
+DFIR_UI_AUTOMATION=1 habilita somente em build debug um contrato estrito de
+QA: timeline_section, timeline_filter_input e timeline_filter_apply emitem
+ID estatico, retangulo fisico, escala e unidade quando a geometria muda.
+Nao emitem input, nomes de evidencias, eventos ou paths. Release tem no-op
+compilado e nao le a variavel. Nenhum servidor MCP/ACP, socket ou dependencia
+nova foi introduzido.
+
+O smoke opt-in abre a secao Timeline pelo ID, exige retangulo inteiro visivel
+e estavel por 0,6 s, rola o conteiner externo se necessario e revalida cada
+controle antes do clique. O caminho legado permanece separado. A captura usa
+scrot --window <ID>, sem imagem intermediaria do desktop, e exige PNG com as
+dimensoes exatas da janela. O parser Python rejeita JSON/tipos/dimensoes
+invalidos e o teste de visibilidade rejeita retangulos parciais/fora da tela.
+
+Before e calibracoes preservadas
+--------------------------------
+O driver Before coordenado abriu uma timeline com 12 eventos, tentou 15 pontos
+por 59,2 s e nao obteve event_count=0 (exit 23). Logs: task-002-before.log e
+task-002-before-calibrated.log.
+
+A primeira tentativa Rust focada falhou por API de teste/Id deprecado; a
+segunda teve 3/4 porque um Context nao tinha fontes. O teste foi movido para
+egui_kittest::Harness::new_ui e a terceira passou 4/4. Essas tentativas nao
+contam como PASS independente.
+
+O primeiro After, task-002-after.json, fez FAIL/exit 1: a varredura legada
+abriu timeline de candidato com pagina 1 e o parser devolveu controles fora
+da janela (y>1600), sem resposta zero em 60 s. O segundo After,
+task-002-visible.json, abriu a timeline nao filtrada e obteve zero, mas a
+captura falhou porque scrot 1.12.1 nao aceita --area (exit 1). Nenhum desses
+resultados foi reescrito como sucesso. A correcao seguinte instrumentou o
+cabecalho, exigiu visibilidade/estabilidade e usou --window.
+
+After real e pos-condicoes
+--------------------------
+Comando: python3 scripts/native_x11_smoke.py --app target/debug/dfir-app
+--fixture tests/fixtures/senai-demo.evtx --data-root <raiz-vazia-em-scratch>
+--results <json-em-scratch> --ui-automation --capture-dir <dir-vazio> --timeout 60.
+
+task-002-capture.json e task-002-capture.log: exit 0 e flow PASS em 42,5 s.
+Navegacao Evidence/Incidents, importacao manual FORENSIC, EVTX_TIMELINE 12,
+EVTX_DETECTION 5 e timeline nao filtrada 12 passaram. O cabecalho e os dois
+controles foram encontrados sem scroll nem cliques em candidatos. event:9999
+produziu native UI timeline page loaded com event_count=0. A captura
+1280x820 passou; a restauracao produziu event_count=12. Abrir/cancelar Zenity
+encerrou sem alterar evidence_count=1. App e dialogo proprios foram limpos.
+
+A leitura visual isolada da captura confirmou o texto
+"Nenhum evento corresponde ao filtro aplicado." Isso fecha a apresentacao
+deste estado, nao o aceite estetico global. A mesma captura originou novos
+candidatos separados para task-003 (corte de Destroy e rotulo do menu), que
+nao sao ocultados nem convertidos em regressao deste fluxo.
+
+task-002-postconditions.json: PRAGMA integrity_check=ok, evidence_count=1,
+timeline_index=12, timeline_events=12 e jobs COMPLETED 12/5. Nem o log do app
+nem o do harness contem o nome da fixture ou event:9999.
+SHA-256: app b51c06c9ee3570cdd4830cb1bbc15895887bb34d00091b632a0e69f0c89f1057;
+harness no After b535b7e96d09e362ce50359b655d1204573e8072d67667c90d5fb3f6d015d6c9;
+captura 1f3a3ce4730aff0080722c9ddb57f03f168ed7c2cc7419ad07c5917b5e619986.
+
+Gates focados e arvore limpa
+----------------------------
+- python3 -m unittest discover -s scripts -p test_ui_automation.py -v: 15/15;
+- cargo nextest ... gui::timeline: 21/21;
+- cargo nextest ... gui::evidence: 29/29 antes da nova regressao de task-003;
+- cargo nextest ... gui::automation: 4/4;
+- cargo check --workspace --locked --all-targets --release: PASS em 5m40s;
+- cargo build --workspace --locked: PASS antes do After real;
+- just doc-gate inicial na clean tree documental: Fase 0 0 erros/0 avisos,
+  documentation gate PASS e 73/73 testes.
+
+O just verify no checkout parou antes do Rust porque o artefato preexistente
+analysis_adrs.md e proibido pelo validador fora dos documentos permitidos.
+Nenhum artefato preservado foi editado/movido/apagado e o validador nao foi
+relaxado. Esse resultado permanece em task-002-verify.log e nao conta como PASS.
+
+A arvore task-002-clean-20261125T0955Z veio de git archive HEAD em 1d4715f,
+mais patch somente com seis arquivos rastreados de task-002 e copia nomeada de
+src/gui/automation.rs, scripts/ui_automation.py e scripts/test_ui_automation.py.
+sha256sum/cmp confirmou os nove arquivos entre worktree e clean tree; os cinco
+artefatos untracked preservados estavam ausentes. O archive nao tem .git e git
+status nao foi usado como pos-condicao. CARGO_TARGET_DIR ficou em scratch e
+nenhum Cargo pesado concorrente foi executado.
+
+Nessa arvore identificada, just verify exit 0: Fase 0 0 erros/0 avisos,
+fmt/check verdes, nextest 758 passed/1 skipped, doc-tests 0 e Clippy
+--workspace --all-targets --all-features -D warnings verde. Duracao 19m18s.
+Log SHA-256: 645e7aadd3ccc9aac2473b0dcb519f167afdff71e39634f792090a25c9918055.
+Patch SHA-256: ca3a22f06356899467d5e4ac47d55e9bf07d950659be3128819c8e3cc4c38e52.
+
+Limites
+-------
+Este PASS cobre o fluxo X11 Linux sintetico, os testes e a apresentacao do
+estado vazio descritos. Nao declara AT-SPI, latencia/repaint, todos os
+backends de dialogo, suporte EVTX universal, aceite estetico/producao,
+Windows 11/Job Object, Linux aarch64, incidente real ou CI deste HEAD.
+E2E/supply-chain nao foram repetidos porque engine/protocolo/dependencias nao
+mudaram; permanecem nas evidencias anteriores e nao sao promovidos como novos.
+Nao houve push nem outra escrita externa.

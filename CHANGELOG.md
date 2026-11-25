@@ -1,6 +1,12 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-25 - automação X11 semântica (`EVD-067`)
+
+- `DFIR_UI_AUTOMATION=1` habilita somente em debug IDs e retângulos físicos sanitizados para a seção/filtro da Timeline; release contém no-op. O smoke opt-in exige controle visível/estável, rola o contêiner externo e captura somente a janela com `scrot --window`, sem MCP/ACP ou dependência nova.
+- O Before coordenado tentou 15 pontos por 59,2 s sem aplicar o filtro. O After real executou 12→0→12 com `event:9999`, capturou 1280×820, confirmou visualmente a mensagem de zero resultados, preservou SQLite íntegro e limpou app/diálogo. Falhas de calibração, controles fora da janela e a opção inválida do scrot foram preservadas e corrigidas.
+- Testes: 15 Python, 21 timeline, 29 evidence e 4 automation; release check verde. Clean HEAD+diff com os cinco artefatos preservados ausentes passou `just verify`: 758 passed/1 skipped, doctests e Clippy limpos. E2E/supply-chain não foram repetidos; aceite estético/produção e demais limites externos não mudam.
+
 ## Unreleased - 2026-11-25 - rail e revisão profunda da UI (`EVD-066`)
 
 - O rail recolhível usa `exact_size` e alterna efetivamente entre 188/64 pontos; o controle textual virou ícone vetorial com tooltip e nome acessível. O Before manteve 183→183 px, e a gravação After de 9 s/135 quadros não mostrou corte na captura analisada.

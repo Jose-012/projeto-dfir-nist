@@ -300,7 +300,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Fato:** análises não rastreadas preservadas acionam corretamente a regra ADR-0027 para documentos vivos, impedindo usar o checkout inteiro como sinal limpo. As verificações desta rodada usaram `git archive HEAD` mais diff delimitado e arquivos novos explícitos. Em uma dessas árvores, `git status` emitiu `fatal: not a git repository`, embora patch, comparações e gates tenham continuado válidos.
 - **Risco:** editar ou apagar relatórios do operador, afrouxar o validador para obter verde, atribuir o PASS a uma árvore diferente da executada ou esconder uma falha de setup atrás de um exit 0 posterior.
 - **Prevenção:** `AGENTS.md` §16, `docs/SESSION_IMPROVEMENT.md` e `dfir-verify` exigem `git archive HEAD`, diff explicitamente delimitado, arquivos novos nomeados, identidade por `cmp`, ausência dos artefatos e diagnóstico de archive sem `.git`; setup falho é `BLOCKED`. `scripts/doc_gate.py` exige esses marcadores nos três pontos de entrada.
-- **Confirmação:** pendente para a próxima sessão que encontrar artefatos preservados. Nesta rodada, as árvores P2/P3 foram comparadas por `cmp`; o controle positivo P6 passou com 73 testes, e cada uma das três cópias sem `git archive HEAD` falhou com exit 1 e diagnóstico específico, sem `documentation gate: PASS` (`validation/task-009-controls.txt`).
+- **Confirmação:** confirmada novamente em 2026-11-25 por `EVD-067`: `analysis_adrs.md` bloqueou `validate_fase0` no checkout e não foi alterado. A clean tree usou `git archive HEAD`, patch com seis arquivos rastreados, três novos nomeados, `sha256sum`/`cmp` e ausência dos cinco artefatos; `just verify` passou 758/758 com 1 skipped. Na rodada original, as árvores P2/P3 foram comparadas por `cmp`; o controle positivo P6 passou com 73 testes, e cada uma das três cópias sem `git archive HEAD` falhou com exit 1 e diagnóstico específico (`validation/task-009-controls.txt`).
 
 ### 37. Smoke X11 confundiu outra janela com o aplicativo
 
@@ -309,6 +309,13 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Risco:** interagir com uma sessão alheia, contornar a guarda para obter execução ou atribuir a falha ao produto sem usar o mesmo predicado do harness no diagnóstico.
 - **Prevenção:** `scripts/native_x11_smoke.py` compara o título completo `DFIR — Análise Forense Local`, o mesmo de `src/gui/mod.rs`; `docs/OPERATION.md` explicita que outras janelas contendo `DFIR` não são o app. O cleanup continua restrito aos processos iniciados pelo smoke.
 - **Confirmação:** confirmada nesta sessão com o coordenador ainda aberto: uma janela continha `DFIR`, o predicado exato retornou `None`, e o fluxo Zenity/resize completo passou sem erros X11 (`validation/task-010-x11-zenity-resize.txt`).
+
+### 38. Retângulo publicado não basta para clicar em controle de UI
+
+- **Classe:** falha de calibração em automação gráfica, reproduzida e corrigida no harness.
+- **Fato:** a primeira automação por IDs leu o último retângulo físico, mas a varredura legada abriu uma timeline de candidato e os controles ficaram em `y>1600`, fora da janela de 820 px. O clique não produziu a página zero. Mesmo com ID estático e coordenada física correta, o controle precisa estar visível e sua geometria precisa estar estável.
+- **Prevenção:** `scripts/native_x11_smoke.py --ui-automation` abre `timeline_section` semanticamente, exige o retângulo inteiro dentro da área do cliente e estável por 0,6 s, rola o contêiner externo e revalida cada controle antes do clique. `scripts/ui_automation.py` e seus testes rejeitam retângulos parciais/fora da janela; o After real exige 12→0→12, captura e cleanup.
+- **Confirmação:** confirmada em 2026-11-25 por `EVD-067`: o Before coordenado não obteve zero após 15 tentativas; a primeira automação falhou com controle fora da janela; o After corrigido passou 12→0→12, PNG 1280×820 e revisão da mensagem, sem cliques em candidatos.
 
 ## Próxima revisão
 
