@@ -55,12 +55,14 @@ Decisão do operador (2026-11): o projeto usa a versão **stable mais recente** 
 
 ## Feedback contínuo opcional com Bacon
 
-`just watch` abre o Bacon no job `check`: `cargo check --workspace --locked`, executado ao salvar arquivos Rust ou manifests. Ele é deliberadamente mais curto que `just check`, que também cobre `--all-targets`. O watcher não inclui `target/`.
+`just watch` abre o Bacon no job `check`: `just check` (`cargo check --workspace --locked --all-targets`), executado ao salvar arquivos Rust, manifests ou o toolchain pinado. O watcher não inclui `target/`.
+
+`bacon check-fast` usa apenas `cargo check --workspace --locked`: economiza cerca de 1 s por iteração quente no host medido, mas não verifica os targets de teste. Ele é uma alternativa explícita de menor cobertura, não o default.
 
 | Tecla no Bacon | Comando equivalente | Job |
 |---|---|---|
-| inicial | `cargo check --workspace --locked` | `check` |
-| `a` | `just check` | `check-all` |
+| inicial | `just check` | `check` |
+| `a` | `cargo check --workspace --locked` | `check-fast` |
 | `c` | `just clippy` | `clippy` |
 | `t` | `just nextest` (mesma seleção de testes) | `nextest` |
 | `d` | `just doctest` | `doctest` |

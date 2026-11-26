@@ -14,8 +14,9 @@ default:
 doctor:
     {{python}} scripts/doctor.py
 
-# Bacon runs the fast workspace check on save. Heavy jobs are selected explicitly
-# with `bacon nextest`, `bacon clippy`, `bacon verify`, or their documented keys.
+# Bacon runs the workspace/all-targets check on save. Heavy jobs are selected
+# explicitly with `bacon nextest`, `bacon clippy`, `bacon verify`, or documented keys.
+# `bacon check-fast` is the explicit lower-coverage alternative.
 watch:
     bacon
 

@@ -3,17 +3,17 @@
 # Fast feedback on save; heavy jobs run only when explicitly selected.
 default_job = "check"
 default_watch = false
-watch = ["src", "engine", "protocol", "Cargo.toml", "Cargo.lock", "justfile", "bacon.toml"]
+watch = ["src", "engine", "protocol", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "justfile", "bacon.toml"]
 grace_period = "100ms"
 on_change_strategy = "wait_then_restart"
 env.CARGO_TERM_COLOR = "always"
 
 [jobs.check]
-command = ["cargo", "check", "--workspace", "--locked"]
+command = ["just", "check"]
 need_stdout = false
 
-[jobs.check-all]
-command = ["just", "check"]
+[jobs.check-fast]
+command = ["cargo", "check", "--workspace", "--locked"]
 need_stdout = false
 
 [jobs.clippy]
@@ -60,7 +60,7 @@ default_watch = false
 watch = ["Cargo.toml", "Cargo.lock", "deny.toml", ".cargo/audit.toml", "justfile"]
 
 [keybindings]
-a = "job:check-all"
+a = "job:check-fast"
 c = "job:clippy"
 t = "job:nextest"
 d = "job:doctest"

@@ -125,7 +125,7 @@ Valores, padrões e fallback de instalação: `docs/OPERATION.md` e `src/config.
 
 ```bash
 just doctor
-just watch       # opcional: Bacon; cargo check rápido ao salvar Rust
+just watch       # opcional: Bacon; check --all-targets ao salvar Rust
 just doc-gate
 just verify
 just supply-chain
