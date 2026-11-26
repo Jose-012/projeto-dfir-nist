@@ -1,6 +1,14 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-26 - Lume e timeline JSONL delimitada (ADR-0032/0033)
+
+- A identidade Lume substitui o MVP como teto, com navegação/preferências mais estáveis e verificação de custódia sob demanda. Tokens por pedido descartam respostas duplicadas ou atrasadas; a interface distingue cadeia íntegra, divergência e erro de infraestrutura.
+- RF-049 ganha somente a fatia JSONL de ADR-0033: envelope `{timestamp,data}` e evento Windows JSON, protocolo 5, engine streaming limitado, migration 0016, timeline/filtros e diagnósticos sanitizados. CSV, PCAP, parsers específicos, rede e detecção automática sobre JSONL continuam fora.
+- A campanha de mutantes chegou a 238 capturados/12 inviáveis/1 equivalente antes de `jsonl.rs`; `jsonl_import` executou 1.110.515 entradas sem crash. O primeiro E2E 139/141 revelou perda de diagnóstico fatal, corrigida antes do 141/141. O Before/After da ação JSONL e da rejeição CLI foi executado em árvores distintas.
+- Fechamento: 806 passed/1 skipped, doctests, fmt, Clippy, audit/deny nos dois lockfiles e smoke X11 com Zenity/resize/filtro verdes. `validate_fase0` inicialmente encontrou quatro referências desatualizadas, corrigidas e repetidas em archive limpo; os artefatos preservados ficaram fora da integração. RF-049 permanece `IMPLEMENTED / PENDING-HUMAN`; aceite estético, release, Windows e incidente real não são promovidos.
+- Commits locais: `6f5ad05`, `20d8a42`, `f97912b`, `c3d59ce`, `9644fec`. Nenhum push, dado de caso ou arquivo preservado entrou na integração.
+
 ## Unreleased - 2026-11-25 - tipografia offline IBM Plex (`EVD-069`)
 
 - IBM Plex Sans Regular 3.006, original e com OFL, passa a ser a primeira família proporcional; Ubuntu/emoji permanecem como fallback e monospace não muda. Origem pinada, hashes e comparação byte a byte estão documentados; não há instalação no host, rede em runtime, crate novo ou alteração de lock.
