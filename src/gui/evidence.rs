@@ -1678,6 +1678,33 @@ mod provenance_ui_tests {
     }
 
     #[test]
+    fn jsonl_timeline_action_is_visible_and_dispatches_jsonl_before_after() {
+        let (backend, mut commands) = Backend::for_test();
+        let state = EvidenceState {
+            list: Loadable::Ready(vec![evidence("ev-jsonl", "synthetic.jsonl", "jsonl")]),
+            ..EvidenceState::default()
+        };
+        let mut harness = crate::gui::test_harness::builder()
+            .with_size(egui::vec2(1400.0, 900.0))
+            .build_ui_state(
+                |ui, (state, backend): &mut State| state.ui(ui, backend, &[]),
+                (state, backend),
+            );
+        harness.run();
+        harness.get_by_label("Analisar JSONL").click();
+        harness.step();
+        let sent = drain(&mut commands);
+        assert!(
+            sent.iter().any(|command| matches!(
+                command,
+                Command::Analyze { evidence_id, kind }
+                    if evidence_id == "ev-jsonl" && kind == "JSONL_TIMELINE"
+            )),
+            "a ação visível deve iniciar a timeline JSONL: {sent:?}"
+        );
+    }
+
+    #[test]
     fn importing_sends_the_declared_provenance_and_success_clears_the_form() {
         let (backend, mut commands) = Backend::for_test();
         let mut state = EvidenceState::default();
