@@ -324,6 +324,13 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** testes de reflow/geometria devem aplicar os tokens efetivos do app e registrar tema, viewport e rail usados. Tema e fontes devem ser instalados por `with_context_setup`, antes do primeiro passe; auto-sized tables podem preservar o layout inicial. Para texto visível, inspecionar `FullOutput.shapes`; nome acessível/tooltip não prova fallback pintado. A linha compartilha `EVIDENCE_ROW_HEIGHT` entre produção e assertivas.
 - **Confirmação:** confirmada em 2026-11-25 por `EVD-068` e `EVD-069`: a variante sem tema passou e foi preservada; a variante com tema falhou Before e passou After com 64 pontos. A regressão de texto pintado falhou Before e passou After, e a captura real confirmou as duas correções. O teste tipográfico estrito falhou com fonte instalada tarde, passou 2/2 com `with_context_setup`, e a geometria default/mínima passou 2/2 após ajustar apenas o espaço entre linhas.
 
+### 40. `SCCACHE_BASEDIRS` precisa representar cada raiz de checkout
+
+- **Classe:** configuração de cache validada por presença, sem pós-condição de hits entre árvores.
+- **Fato:** usar o diretório-pai do scratch e targets externos distintos deixou prefixos diferentes e produziu 332 misses/0 hits Rust antes de o probe ser interrompido. Com a raiz de cada árvore como `basedirs` e targets internos separados, o segundo probe de `dfir-protocol` obteve 9 hits/3 misses e caiu de 23,131 s para 12,500 s.
+- **Prevenção:** `.cargo/config.toml` define `SCCACHE_BASEDIRS = { value = ".", relative = true, force = false }`, portanto cada checkout normaliza sua própria raiz e uma variável explícita tem precedência. Não compartilhar `target/`; validar mudança de cache com duas árvores/targets independentes e comparar hits/misses, não apenas aceitar a configuração. `docs/TOOLCHAINS.md` registra o escopo local do cache.
+- **Confirmação:** em 2026-11-26, a configuração automática, sem variável manual, apontou para a terceira raiz e repetiu 9 hits/3 misses em 9,797 s. O `just check --all-targets` da árvore limpa seguinte terminou em 4m53s, contra o baseline frio de 636,160 s; as condições de cache iniciais diferem e essa comparação não isola `basedirs` como única causa.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
