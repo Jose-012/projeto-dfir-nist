@@ -13,10 +13,10 @@ ignore = [
   { id = "RUSTSEC-2025-0141", reason = "bincode 2.0.1 is a mandatory (non-optional) dependency of yara-x 1.22.1. The advisory is informational ('unmaintained': the maintainers ceased development), not a vulnerability. yara-x uses bincode for Rules::serialize/deserialize, which this project never calls, and to decode its own in-memory compiled-rules data; the ruleset is embedded in the binary and compiled at runtime, so no serialized rules from outside are ever loaded. Re-evaluate on every yara-x upgrade." },
   # 2026-11-18: RUSTSEC-2026-0543 (chrono 0.4.45 'unmaintained', informational, sem CVE)
   # apareceu no deny após o pin subir para 1.100.0. Uso no projeto: só timestamps
-  # locais (Utc::now) e parsing RFC 3339 de dados internos (timeline do próprio
-  # banco); sem parsing de entrada não confiável de fora. Migração para jiff fica
-  # como backlog; rever a cada upgrade do chrono.
-  { id = "RUSTSEC-2026-0543", reason = "chrono 0.4.45 marked 'unmaintained' (informational advisory, no CVE, no known vulnerability). The project uses chrono only for local timestamps (Utc::now) and RFC 3339 parsing of its own database rows (timeline sort, audit, backups); it never parses untrusted external input with chrono. No fix release exists; evaluate migrating to jiff (already in the graph via egui) in a future round. Review by 2026-12-31." },
+  # locais e parsing RFC 3339 de linhas do banco e de evidência JSONL limitada a
+  # 8 MiB/256 níveis antes do parse. Migração para jiff fica como backlog; rever
+  # a cada upgrade do chrono.
+  { id = "RUSTSEC-2026-0543", reason = "chrono 0.4.45 marked 'unmaintained' (informational advisory, no CVE, no known vulnerability). The project uses chrono for local timestamps and RFC 3339 parsing of database rows and JSONL evidence. Evidence lines are bounded to 8 MiB and depth-checked before timestamp parsing; diagnostics never echo event contents. No fix release exists; evaluate migrating to jiff in a future round. Review by 2026-12-31." },
 ]
 
 [bans]
@@ -49,6 +49,9 @@ allow = [
 # permitidas somente para esta crate, não para o resto da árvore.
 exceptions = [
   { allow = ["OFL-1.1", "Ubuntu-font-1.0"], crate = "epaint_default_fonts" },
+  # Somente QA: o runtime libFuzzer exige NCSA em conjunto com MIT/Apache-2.0.
+  # NCSA é OSI-approved e permissiva; não liberada para outras crates.
+  { allow = ["NCSA"], crate = "libfuzzer-sys" },
 ]
 
 [sources]

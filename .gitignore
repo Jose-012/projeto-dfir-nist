@@ -1,4 +1,16 @@
 /target
+/mutants.out/
+/fuzz/artifacts/
+/fuzz/target/
+/fuzz/corpus/protocol_jsonl/*
+!/fuzz/corpus/protocol_jsonl/valid_request
+/fuzz/corpus/protocol_items/*
+!/fuzz/corpus/protocol_items/normalized_event
+!/fuzz/corpus/protocol_items/detection_candidate
+/fuzz/corpus/normalize_event/*
+!/fuzz/corpus/normalize_event/windows_event
+/fuzz/corpus/jsonl_import/*
+!/fuzz/corpus/jsonl_import/valid_envelope
 /.bacon-locations
 /.bacon.socket
 

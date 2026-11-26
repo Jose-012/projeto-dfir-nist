@@ -10,18 +10,20 @@ use crate::{
     detect,
     error::EngineFailure,
     evtx_timeline, input,
+    jsonl_timeline::{self, JsonlRecord},
     limits::{MAX_RECORD_ERRORS, RESULT_BATCH_SIZE},
     output::{emit_protocol_line, emit_result_batch, result_line_size},
     yara_scan,
 };
 use dfir_protocol::{
-    ANALYSIS_KIND_EVTX_DETECTION, ANALYSIS_KIND_EVTX_TIMELINE, ANALYSIS_KIND_YARA_SCAN,
-    ErrorMessage, MAX_LINE_BYTES, NormalizedEvent, Request, normalize,
+    ANALYSIS_KIND_EVTX_DETECTION, ANALYSIS_KIND_EVTX_TIMELINE, ANALYSIS_KIND_JSONL_TIMELINE,
+    ANALYSIS_KIND_YARA_SCAN, ErrorMessage, MAX_LINE_BYTES, NormalizedEvent, Request, normalize,
 };
 use evtx::EvtxParser;
 use serde_json::Value;
 use std::{
-    io::Write,
+    fs::File,
+    io::{BufReader, Write},
     path::{Path, PathBuf},
 };
 
@@ -69,6 +71,7 @@ impl EngineRunner {
         match request.analysis_kind.as_str() {
             ANALYSIS_KIND_EVTX_TIMELINE => process_evtx_request(request, &path, stdout, false),
             ANALYSIS_KIND_EVTX_DETECTION => process_evtx_request(request, &path, stdout, true),
+            ANALYSIS_KIND_JSONL_TIMELINE => process_jsonl_request(request, &path, stdout),
             ANALYSIS_KIND_YARA_SCAN => process_yara_request(request, &path, stdout),
             other => Err((
                 "UNSUPPORTED_ANALYSIS_KIND",
@@ -293,6 +296,113 @@ fn process_evtx_request(
     // Always send a terminating RESULT message, even when no records were parsed.
     let _ = emit_result_batch(request, stdout, batch, true, result_bytes)?;
 
+    Ok(())
+}
+
+fn process_jsonl_request(
+    request: &Request,
+    path: &Path,
+    stdout: &mut impl Write,
+) -> Result<(), EngineFailure> {
+    if !jsonl_timeline::has_jsonl_extension(path) {
+        return Err((
+            "UNSUPPORTED_FORMAT",
+            "JSONL_TIMELINE requires a .jsonl evidence file".into(),
+        ));
+    }
+    let file = File::open(path).map_err(|error| {
+        (
+            "INPUT_OPEN_FAILED",
+            format!("failed to open JSONL input: {error}"),
+        )
+    })?;
+    let mut stream =
+        jsonl_timeline::JsonlStream::new(BufReader::new(file), request.input_reference.as_str());
+    let mut batch = Vec::with_capacity(RESULT_BATCH_SIZE);
+    let mut item_count = 0_u64;
+    let mut result_bytes = 0_u64;
+    let mut record_error_count = 0_usize;
+
+    loop {
+        let record = stream.next_record().map_err(|error| {
+            (
+                "JSONL_READ_ERROR",
+                format!("failed while reading JSONL input: {error}"),
+            )
+        })?;
+        let Some(record) = record else { break };
+        if item_count >= request.max_items {
+            return Err((
+                "ITEM_LIMIT",
+                "engine result item limit reached before the evidence stream ended".into(),
+            ));
+        }
+        match record {
+            JsonlRecord::Event(event) => {
+                let item = (*event).into_item().map_err(|error| {
+                    (
+                        "SERIALIZATION_ERROR",
+                        format!("failed to encode normalized JSONL event: {error}"),
+                    )
+                })?;
+                item_count += 1;
+                push_batched(request, stdout, &mut batch, item, &mut result_bytes)?;
+            }
+            JsonlRecord::Invalid { line_number, error } => {
+                if record_error_count >= MAX_RECORD_ERRORS {
+                    emit_protocol_line(
+                        stdout,
+                        &ErrorMessage::new(
+                            &request.request_id,
+                            &request.job_id,
+                            "JSONL_RECORD_ERROR_LIMIT",
+                            "maximum JSONL record error count exceeded",
+                        ),
+                    )
+                    .map_err(|io_error| ("OUTPUT_ERROR", io_error.to_string()))?;
+                    return Err((
+                        "JSONL_RECORD_ERROR_LIMIT",
+                        "maximum JSONL record error count exceeded".into(),
+                    ));
+                }
+                let diagnostic = format!("line {line_number}: {}: {error}", error.category());
+                emit_protocol_line(
+                    stdout,
+                    &ErrorMessage::new(
+                        &request.request_id,
+                        &request.job_id,
+                        "JSONL_RECORD_INVALID",
+                        &diagnostic,
+                    ),
+                )
+                .map_err(|io_error| ("OUTPUT_ERROR", io_error.to_string()))?;
+                record_error_count += 1;
+            }
+        }
+    }
+
+    if item_count == 0 {
+        if record_error_count > 0 {
+            return Err((
+                "JSONL_NO_VALID_RECORDS",
+                format!(
+                    "JSONL input has {record_error_count} invalid record(s) and no valid records"
+                ),
+            ));
+        }
+        emit_protocol_line(
+            stdout,
+            &ErrorMessage::new(
+                &request.request_id,
+                &request.job_id,
+                "JSONL_EMPTY_INPUT",
+                "JSONL input contains no records",
+            ),
+        )
+        .map_err(|io_error| ("OUTPUT_ERROR", io_error.to_string()))?;
+    }
+
+    let _ = emit_result_batch(request, stdout, batch, true, result_bytes)?;
     Ok(())
 }
 

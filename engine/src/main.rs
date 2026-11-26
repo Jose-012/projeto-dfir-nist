@@ -24,6 +24,7 @@ mod detect;
 mod error;
 mod evtx_timeline;
 mod input;
+mod jsonl_timeline;
 mod limits;
 mod output;
 mod runner;

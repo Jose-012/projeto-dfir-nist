@@ -61,6 +61,13 @@ mod tests {
         include_str!("../../migrations/0010_result_types_finding_plan_item.sql");
     const MIGRATION_0011: &str =
         include_str!("../../migrations/0011_provenance_and_source_gaps.sql");
+    const BEFORE_0016_ADDITIONAL: [&str; 4] = [
+        include_str!("../../migrations/0012_structured_events_and_detection_candidates.sql"),
+        include_str!("../../migrations/0013_custody_anchor.sql"),
+        include_str!("../../migrations/0014_job_cancellation.sql"),
+        include_str!("../../migrations/0015_incident_logical_delete.sql"),
+    ];
+    const MIGRATION_0016: &str = include_str!("../../migrations/0016_jsonl_timeline_kind.sql");
 
     /// Aplica um arquivo de migration numa transação, como o sqlx faz.
     async fn apply(pool: &SqlitePool, sql: &'static str) {
@@ -406,6 +413,64 @@ mod tests {
                 .execute(&pool)
                 .await;
         assert!(bad_flag.is_err(), "o flag só aceita 0 ou 1");
+    }
+
+    #[tokio::test]
+    async fn migration_0016_preserves_every_job_field_and_only_adds_jsonl_kind() {
+        let temp = tempfile::tempdir().expect("temporary directory");
+        let url = format!("sqlite://{}", temp.path().join("before16.sqlite").display());
+        let pool = connect(&url).await.expect("database connection");
+        for sql in BEFORE_0010 {
+            apply(&pool, sql).await;
+        }
+        apply(&pool, MIGRATION_0010).await;
+        apply(&pool, MIGRATION_0011).await;
+        for sql in BEFORE_0016_ADDITIONAL {
+            apply(&pool, sql).await;
+        }
+        seed_rows(&pool).await;
+        sqlx::query(
+            "INSERT INTO analysis_jobs(id,request_id,evidence_id,status,max_output_bytes,max_items,message_count,item_count,output_reference,error_code,error_message,created_at,started_at,finished_at,kind,warning_count,warnings,cancellation_requested_at) VALUES
+             ('job-cancel','req-cancel','ev-1','CANCELLED',64,10,2,1,'staging/cancel.jsonl',NULL,NULL,'t0','t1','t2','EVTX_TIMELINE',1,'[{\"code\":\"X\"}]','t3'),
+             ('job-done','req-done','ev-1','COMPLETED',128,20,3,2,'staging/done.jsonl',NULL,NULL,'u0','u1','u2','YARA_SCAN',0,'[]',NULL)",
+        )
+        .execute(&pool)
+        .await
+        .expect("seed analysis jobs");
+        const JOB_ROWS: &str = "SELECT id || '|' || request_id || '|' || evidence_id || '|' || status || '|' || max_output_bytes || '|' || max_items || '|' || message_count || '|' || item_count || '|' || ifnull(output_reference,'-') || '|' || ifnull(error_code,'-') || '|' || ifnull(error_message,'-') || '|' || created_at || '|' || ifnull(started_at,'-') || '|' || ifnull(finished_at,'-') || '|' || kind || '|' || warning_count || '|' || ifnull(warnings,'-') || '|' || ifnull(cancellation_requested_at,'-') FROM analysis_jobs ORDER BY id";
+        let before: Vec<String> = sqlx::query_scalar(JOB_ROWS)
+            .fetch_all(&pool)
+            .await
+            .expect("jobs before 0016");
+
+        apply(&pool, MIGRATION_0016).await;
+
+        let after: Vec<String> = sqlx::query_scalar(JOB_ROWS)
+            .fetch_all(&pool)
+            .await
+            .expect("jobs after 0016");
+        assert_eq!(after, before);
+        sqlx::query(
+            "INSERT INTO analysis_jobs(id,request_id,evidence_id,status,max_output_bytes,max_items,kind,created_at) VALUES('job-jsonl','req-jsonl','ev-1','PROCESSING',1,1,'JSONL_TIMELINE','v0')",
+        )
+        .execute(&pool)
+        .await
+        .expect("JSONL_TIMELINE is accepted");
+        let csv = sqlx::query(
+            "INSERT INTO analysis_jobs(id,request_id,evidence_id,status,max_output_bytes,max_items,kind,created_at) VALUES('job-csv','req-csv','ev-1','PROCESSING',1,1,'CSV_TIMELINE','v0')",
+        )
+        .execute(&pool)
+        .await;
+        assert!(csv.is_err(), "CSV remains outside the schema");
+        let cancelled_without_timestamp = sqlx::query(
+            "INSERT INTO analysis_jobs(id,request_id,evidence_id,status,max_output_bytes,max_items,kind,created_at) VALUES('job-bad-cancel','req-bad-cancel','ev-1','CANCELLED',1,1,'JSONL_TIMELINE','v0')",
+        )
+        .execute(&pool)
+        .await;
+        assert!(
+            cancelled_without_timestamp.is_err(),
+            "cancellation invariant must survive 0016"
+        );
     }
 
     #[tokio::test]

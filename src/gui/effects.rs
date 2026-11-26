@@ -443,7 +443,12 @@ mod tests_crossfade {
         let ctx = Context::default();
         let mut crossfade = Crossfade::new();
         let id = Id::unique("selecao_reduced_motion");
-        let out = crossfade.update(&ctx, id, Duration::from_millis(150), true);
+        let out = crossfade.update(
+            &ctx,
+            id,
+            Duration::from_millis(u64::from(ACTION_TRANSITION_MS)),
+            true,
+        );
         assert_eq!(out.progress, 1.0);
         assert!(!out.active);
         assert_eq!(crossfade.progress_of(id), 1.0);
@@ -469,7 +474,8 @@ mod tests_crossfade {
         let ctx = harness.ctx.clone();
         let mut crossfade = Crossfade::new();
         let id = Id::unique("selecao_bounded");
-        let duration = Duration::from_millis(100);
+        // Duração normativa de ação, não um literal abaixo da faixa recomendada.
+        let duration = Duration::from_millis(u64::from(ACTION_TRANSITION_MS));
 
         // Primeiro quadro: animação iniciada, progresso ainda pode não ser 1.0.
         let out = crossfade.update(&ctx, id, duration, false);
@@ -500,7 +506,7 @@ mod tests_crossfade {
         let ctx = harness.ctx.clone();
         let mut crossfade = Crossfade::new();
         let id = Id::unique("selecao_exceeds");
-        let duration = Duration::from_millis(100);
+        let duration = Duration::from_millis(u64::from(ACTION_TRANSITION_MS));
 
         for _ in 0..10 {
             let out = crossfade.update(&ctx, id, duration, false);
@@ -523,7 +529,12 @@ mod tests_crossfade {
         let ctx = harness.ctx.clone();
         let mut crossfade = Crossfade::new();
         let id = Id::unique("selecao_finish_clear");
-        crossfade.update(&ctx, id, Duration::from_millis(150), false);
+        crossfade.update(
+            &ctx,
+            id,
+            Duration::from_millis(u64::from(ACTION_TRANSITION_MS)),
+            false,
+        );
         crossfade.finish(&ctx, id);
         assert_eq!(crossfade.progress_of(id), 1.0);
         crossfade.clear(&ctx, id);
@@ -593,7 +604,7 @@ mod tests_crossfade {
         let ctx = harness.ctx.clone();
         let mut crossfade = Crossfade::new();
         let id = Id::unique("reused_id_after_clear");
-        let duration = Duration::from_millis(100);
+        let duration = Duration::from_millis(u64::from(ACTION_TRANSITION_MS));
 
         let initial = crossfade.update(&ctx, id, duration, false);
         assert!(initial.active && initial.progress < 1.0);
@@ -608,5 +619,42 @@ mod tests_crossfade {
         let advanced = crossfade.update(&ctx, id, duration, false);
         assert!((0.0..=1.0).contains(&advanced.progress));
         assert!(advanced.progress >= restarted.progress);
+    }
+
+    #[test]
+    fn crossfade_does_not_request_ambient_repaint_after_completion() {
+        // Regressão: um crossfade concluído não pode deixar repaint pendente.
+        // Sem `active`, a UI não chama `request_repaint`, então o harness
+        // estabiliza sem passos extras de animação ambiente.
+        let mut harness = egui_kittest::HarnessBuilder::default()
+            .with_step_dt(1.0 / 60.0)
+            .with_max_steps(64)
+            .build_ui(|_ui| {});
+        harness.step();
+        let ctx = harness.ctx.clone();
+        let mut crossfade = Crossfade::new();
+        let id = Id::unique("selecao_sem_repaint_ambiente");
+        let duration = Duration::from_millis(u64::from(ACTION_TRANSITION_MS));
+
+        // Avança até a conclusão dentro do orçamento de quadros.
+        let mut out = crossfade.update(&ctx, id, duration, false);
+        let mut steps = 0;
+        while out.active {
+            harness.step();
+            out = crossfade.update(&ctx, id, duration, false);
+            steps += 1;
+            assert!(steps <= 32, "crossfade não concluiu na duração esperada");
+        }
+        assert_eq!(out.progress, 1.0);
+
+        // Depois de concluído, o progresso fica estável: chamadas repetidas
+        // sem novos quadros não regredem nem reativam a transição.
+        let settled = crossfade.update(&ctx, id, duration, false);
+        assert_eq!(settled.progress, 1.0);
+        assert!(!settled.active, "crossfade concluído não pode reativar");
+
+        // Limpar desmonta o estado e evita retomada ao reselecionar.
+        crossfade.clear(&ctx, id);
+        assert_eq!(crossfade.progress_of(id), 0.0);
     }
 }

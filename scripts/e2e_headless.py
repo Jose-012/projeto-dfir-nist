@@ -492,6 +492,79 @@ def structured_checks(runner: "Runner", job_id: str, events: list, total: int) -
     record("filtro com data inválida é erro, não texto livre", bad.returncode != 0 and "invalid date" in (bad.stderr + bad.stdout))
 
 
+def jsonl_checks(runner: "Runner", data_root: Path) -> None:
+    """RF-049/ADR-0033: mapeamento, erros e timeline com o engine real."""
+    sample = data_root / "synthetic-timeline.jsonl"
+    records = [
+        {
+            "timestamp": "2026-01-02T03:00:00-03:00",
+            "data": {
+                "System": {
+                    "EventID": 4624,
+                    "Provider": {"#attributes": {"Name": "Microsoft-Windows-Security-Auditing"}},
+                    "Computer": "WS-SYNTHETIC",
+                },
+                "EventData": {"TargetUserName": "alice-synthetic", "IpAddress": "192.0.2.10"},
+            },
+        },
+        None,
+        "{\"secret\":\"DO-NOT-LOG\"",
+        {
+            "Event": {
+                "System": {
+                    "EventID": 4688,
+                    "TimeCreated": {"#attributes": {"SystemTime": "2026-01-01T00:00:00Z"}},
+                },
+                "EventData": {"SubjectUserName": "bob-synthetic", "CommandLine": "whoami"},
+            }
+        },
+        {"timestamp": "2026-01-03T00:00:00Z", "data": {"message": "synthetic-generic"}},
+    ]
+    sample.write_text(
+        "\n".join("" if item is None else item if isinstance(item, str) else json.dumps(item) for item in records) + "\n",
+        encoding="utf-8",
+    )
+    ok, imported, detail = runner.json("import", str(sample))
+    if not record("JSONL: importação preserva formato", ok and imported["format"] == "jsonl", detail):
+        return
+    evidence_id = imported["id"]
+    ok, analysis, detail = runner.json("analyze", evidence_id, "--kind", "JSONL_TIMELINE")
+    if not record("JSONL: análise conclui com engine real", ok and analysis["status"] == "COMPLETED", detail):
+        return
+    record("JSONL: três eventos válidos e uma linha inválida", analysis["item_count"] == 3, str(analysis["item_count"]))
+    invalid = [warning for warning in analysis["warnings"] if warning["code"] == "JSONL_RECORD_INVALID"]
+    record("JSONL: linha inválida contada e categorizada", len(invalid) == 1 and invalid[0]["count"] == 1, json.dumps(invalid))
+    record("JSONL: diagnóstico não ecoa conteúdo do evento", "DO-NOT-LOG" not in json.dumps(analysis))
+    events, total, first, detail = fetch_all_events(runner, analysis["job_id"])
+    if record("JSONL: timeline lida integralmente", first is not None and total == 3 and len(events) == 3, detail):
+        record("JSONL: identidade é a linha física", [event["record_id"] for event in events] == ["4", "1", "5"], str([event["record_id"] for event in events]))
+        record("JSONL: ordem cronológica e fonte preservadas", all(event["source_type"] == "JSONL" for event in events) and [event["timestamp"] for event in events] == sorted(event["timestamp"] for event in events))
+        record("JSONL: registro genérico não é rotulado EVTX", events[-1]["title"] == "JSONL record 5" and events[-1]["category"] == "JSONL")
+        record("JSONL: job persiste o aviso da linha inválida", first["job"]["warning_count"] >= 1)
+    ok, filtered, _ = runner.json("results", analysis["job_id"], "--filter", "event:4624 user:alice-synthetic", "--limit", "5")
+    record("JSONL: filtros estruturados funcionam", ok and filtered["total"] == 1 and filtered["events"][0]["record_id"] == "1")
+
+    limited = runner.run("analyze", evidence_id, "--kind", "JSONL_TIMELINE", "--max-items", "2")
+    record("JSONL: max_items falha fechado antes do fim", limited.returncode != 0 and "ITEM_LIMIT" in (limited.stderr + limited.stdout))
+
+    invalid_only = data_root / "invalid-only.jsonl"
+    invalid_only.write_text("not-json\n", encoding="utf-8")
+    ok, bad_import, detail = runner.json("import", str(invalid_only))
+    if record("JSONL: arquivo inválido pode ser preservado", ok, detail):
+        rejected = runner.run("analyze", bad_import["id"], "--kind", "JSONL_TIMELINE")
+        record("JSONL: nenhum registro válido falha fechado", rejected.returncode != 0 and "JSONL_NO_VALID_RECORDS" in (rejected.stderr + rejected.stdout))
+
+    empty = data_root / "empty.jsonl"
+    empty.write_bytes(b"")
+    ok, empty_import, detail = runner.json("import", str(empty))
+    if record("JSONL: arquivo vazio pode ser preservado", ok, detail):
+        ok, empty_analysis, detail = runner.json("analyze", empty_import["id"], "--kind", "JSONL_TIMELINE")
+        if record("JSONL: arquivo vazio conclui com zero eventos", ok and empty_analysis["item_count"] == 0, detail):
+            record("JSONL: arquivo vazio tem aviso explícito", any(warning["code"] == "JSONL_EMPTY_INPUT" for warning in empty_analysis["warnings"]))
+            ok, page, _ = runner.json("results", empty_analysis["job_id"], "--limit", "1")
+            record("JSONL: timeline vazia é legível", ok and page["total"] == 0 and page["events"] == [])
+
+
 def sandbox_checks(engine: Path, evtx: Path, data_root: Path, evidence: dict) -> None:
     """F1-22: o engine real, contido de verdade, sobre o arquivo real."""
     if sys.platform != "linux":
@@ -593,6 +666,9 @@ def main() -> int:
             record("analyze EVTX: detalhe da falha", False, detail or json.dumps(analysis)[:300])
 
         sandbox_checks(engine, evtx, data_root, evidence)
+
+        # 2b. JSONL delimitado com o mesmo engine e a mesma timeline (RF-049).
+        jsonl_checks(runner, data_root)
 
         # 3. varredura YARA
         ok, scan, detail = runner.json("analyze", evidence_id, "--kind", "YARA_SCAN")

@@ -56,6 +56,36 @@ impl ProvenanceForm {
     }
 }
 
+/// Resultado da verificação sob demanda da cadeia de custódia, por evidência.
+/// Separa, de propósito, os três desfechos que a tela precisa distinguir: cadeia
+/// íntegra, cadeia divergente e impossibilidade de verificar (falha de infra) —
+/// `false` nunca é apresentado como erro de consulta.
+#[derive(Debug, Clone, Default)]
+enum CustodyVerification {
+    /// Nenhum pedido nesta sessão.
+    #[default]
+    Idle,
+    /// Pedido em andamento: a resposta só é aceita neste estado, o que descarta
+    /// duplicatas e respostas atrasadas de outro pedido.
+    Loading { token: u64 },
+    /// Hashes, sequência e âncora conferem.
+    Verified { at: String, entries: Option<usize> },
+    /// A cadeia não confere (hash, sequência ou âncora divergentes).
+    Divergent { at: String, entries: Option<usize> },
+    /// Não foi possível concluir a verificação (falha de infraestrutura).
+    Failed { message: String },
+}
+
+impl CustodyVerification {
+    fn is_pending(&self) -> bool {
+        matches!(self, Self::Loading { .. })
+    }
+}
+
+/// Aviso curto e fixo sobre o alcance da verificação: detecta alteração
+/// posterior ao registro; não comprova a origem nem substitui a revisão humana.
+const CUSTODY_CAVEAT: &str = "Detecta alteração após o registro; não comprova a origem da evidência e não substitui a revisão humana.";
+
 #[derive(Default)]
 pub struct EvidenceState {
     list: Loadable<Vec<EvidenceResponse>>,
@@ -85,6 +115,12 @@ pub struct EvidenceState {
     pub detection: DetectionState,
     /// Cadeia de custódia por evidência (F1-24), carregada sob demanda.
     custody: HashMap<String, Loadable<Vec<CustodyEntry>>>,
+    /// Última verificação de integridade da cadeia, por evidência. O pedido em
+    /// andamento é identificado por um token próprio, para que uma resposta
+    /// repetida ou atrasada não sobrescreva o que está na tela.
+    custody_verification: HashMap<String, CustodyVerification>,
+    /// Contador dos tokens de verificação: ids internos, nunca reutilizados.
+    next_custody_verification: u64,
     /// Vínculo pendente de confirmação: (evidence_id, incident_id) (F1-19).
     pending_link: Option<(String, String)>,
     /// Mensagem curta do último vínculo (sucesso ou erro).
@@ -293,9 +329,8 @@ impl EvidenceState {
             Ok(response) => {
                 self.last_analysis_error.remove(evidence_id);
                 self.analysis_notice.remove(evidence_id);
-                // AUD-32: só a análise EVTX produz eventos de timeline. Um
-                // scan YARA não pode sobrescrever o painel de timeline da
-                // evidência com um resultado sem eventos.
+                // AUD-32: só análises de timeline produzem eventos. Um scan
+                // YARA não pode sobrescrever o painel com resultado sem eventos.
                 if should_reload_timeline(&response.analysis_kind) {
                     self.timeline.insert(
                         evidence_id.to_string(),
@@ -442,6 +477,41 @@ impl EvidenceState {
                 Err(message) => Loadable::Failed(message),
             },
         );
+    }
+
+    /// Resultado da verificação. Só é aceito enquanto houver pedido em
+    /// andamento: uma resposta duplicada ou atrasada de outro pedido não
+    /// sobrescreve o que está na tela. `Ok(false)` é divergência de fato —
+    /// nunca uma falha de consulta — e `entries` conta as entradas conferidas
+    /// na cadeia já carregada, quando ela estiver disponível.
+    pub fn on_custody_verified(
+        &mut self,
+        evidence_id: &str,
+        token: u64,
+        result: Result<bool, String>,
+    ) {
+        let Some(state) = self.custody_verification.get_mut(evidence_id) else {
+            return;
+        };
+        if !matches!(state, CustodyVerification::Loading { token: current } if *current == token) {
+            return;
+        }
+        let entries = self
+            .custody
+            .get(evidence_id)
+            .and_then(Loadable::ready)
+            .map(Vec::len);
+        *state = match result {
+            Ok(true) => CustodyVerification::Verified {
+                at: chrono::Utc::now().to_rfc3339(),
+                entries,
+            },
+            Ok(false) => CustodyVerification::Divergent {
+                at: chrono::Utc::now().to_rfc3339(),
+                entries,
+            },
+            Err(message) => CustodyVerification::Failed { message },
+        };
     }
 
     /// Envia a importação com a proveniência declarada no formulário.
@@ -766,19 +836,16 @@ impl EvidenceState {
                             // com 4 px entre linhas, sem reduzir os alvos de clique.
                             ui.spacing_mut().item_spacing.y = 4.0;
                             ui.horizontal_wrapped(|ui| {
-                                if item.format == "evtx"
+                                if let Some((label, kind, tooltip)) = timeline_action(&item.format)
                                     && ui
-                                        .add_enabled(!analyzing, egui::Button::new("Analisar EVTX"))
-                                        .on_hover_text(
-                                            "Inicia a análise de timeline de eventos EVTX desta evidência",
-                                        )
+                                        .add_enabled(!analyzing, egui::Button::new(label))
+                                        .on_hover_text(tooltip)
                                         .clicked()
                                 {
                                     self.analyzing.insert(item.id.clone());
                                     backend.send(Command::Analyze {
                                         evidence_id: item.id.clone(),
-                                        kind: dfir_protocol::ANALYSIS_KIND_EVTX_TIMELINE
-                                            .to_string(),
+                                        kind: kind.to_string(),
                                     });
                                 }
                                 if item.format == "evtx" {
@@ -1014,76 +1081,136 @@ impl EvidenceState {
             }
 
             ui.separator();
-            ui.collapsing("Cadeia de custódia (somente leitura)", |ui| {
-                let loadable = self
-                    .custody
-                    .entry(evidence_id.to_string())
-                    .or_insert_with(|| {
-                        backend.send(Command::LoadCustody(evidence_id.to_string()));
-                        Loadable::Loading
-                    });
-                loadable.show(ui, |ui, entries| {
-                    if entries.is_empty() {
-                        ui.label("Nenhuma entrada de custódia registrada.");
-                        return;
-                    }
-                    egui_extras::TableBuilder::new(ui)
-                        .striped(true)
-                        .column(Column::auto().at_least(50.0))
-                        .column(Column::auto().at_least(110.0))
-                        .column(Column::auto().at_least(110.0))
-                        .column(Column::auto().at_least(90.0))
-                        .column(Column::remainder().at_least(200.0))
-                        .header(20.0, |mut header| {
-                            header.col(|ui| {
-                                ui.strong("Seq");
-                            });
-                            header.col(|ui| {
-                                ui.strong("Ação");
-                            });
-                            header.col(|ui| {
-                                ui.strong("Ator");
-                            });
-                            header.col(|ui| {
-                                ui.strong("Quando");
-                            });
-                            header.col(|ui| {
-                                ui.strong("Motivo");
-                            });
-                        })
-                        .body(|mut body| {
-                            for entry in entries {
-                                body.row(18.0, |mut row| {
-                                    row.col(|ui| {
-                                        ui.label(entry.sequence.to_string());
-                                    });
-                                    row.col(|ui| {
-                                        ui.label(&entry.action);
-                                    });
-                                    row.col(|ui| {
-                                        ui.label(&entry.actor);
-                                    });
-                                    row.col(|ui| {
-                                        let quando = format_timestamp(&entry.timestamp);
-                                        ui.label(quando);
-                                    });
-                                    row.col(|ui| {
-                                        ui.label(&entry.reason);
-                                    });
-                                });
-                            }
-                        });
-                    ui.small(format!(
-                        "{} entrada(s); hash da última: {}…",
-                        entries.len(),
-                        entries
-                            .last()
-                            .map(|entry| &entry.entry_hash)
-                            .map_or("-", |hash| &hash[..12])
-                    ));
+            let verification = self
+                .custody_verification
+                .entry(evidence_id.to_string())
+                .or_insert(CustodyVerification::Idle);
+            if ui
+                .add_enabled(
+                    !verification.is_pending(),
+                    egui::Button::new("Verificar integridade da custódia"),
+                )
+                .on_hover_text("Valida hashes, sequência e âncora sem alterar a evidência")
+                .clicked()
+            {
+                self.next_custody_verification += 1;
+                let token = self.next_custody_verification;
+                *verification = CustodyVerification::Loading { token };
+                backend.send(Command::VerifyCustody {
+                    evidence_id: evidence_id.to_string(),
+                    token,
                 });
-            });
+            }
+            match verification {
+                CustodyVerification::Idle => {
+                    ui.weak("A integridade ainda não foi verificada nesta sessão.");
+                }
+                CustodyVerification::Loading { .. } => {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label("Verificando cadeia de custódia…");
+                    });
+                }
+                CustodyVerification::Verified { at, entries } => {
+                    ui.colored_label(
+                        egui::Color32::from_rgb(60, 150, 60),
+                        "Cadeia de custódia íntegra: hashes e âncora conferem.",
+                    );
+                    ui.small(verification_summary(at, *entries));
+                }
+                CustodyVerification::Divergent { at, entries } => {
+                    super::error_banner(
+                        ui,
+                        "Falha de integridade: a cadeia de custódia não confere.",
+                    );
+                    ui.small(verification_summary(at, *entries));
+                }
+                CustodyVerification::Failed { message } => {
+                    super::error_banner(
+                        ui,
+                        &format!("Não foi possível verificar a custódia: {message}"),
+                    );
+                }
+            }
+            if !matches!(verification, CustodyVerification::Idle) {
+                ui.small(CUSTODY_CAVEAT);
+            }
+            ui.collapsing(
+                "Histórico e integridade da custódia (somente leitura)",
+                |ui| {
+                    let loadable =
+                        self.custody
+                            .entry(evidence_id.to_string())
+                            .or_insert_with(|| {
+                                backend.send(Command::LoadCustody(evidence_id.to_string()));
+                                Loadable::Loading
+                            });
+                    loadable.show(ui, |ui, entries| {
+                        if entries.is_empty() {
+                            ui.label("Nenhuma entrada de custódia registrada.");
+                            return;
+                        }
+                        egui_extras::TableBuilder::new(ui)
+                            .striped(true)
+                            .column(Column::auto().at_least(50.0))
+                            .column(Column::auto().at_least(110.0))
+                            .column(Column::auto().at_least(110.0))
+                            .column(Column::remainder().at_least(200.0))
+                            .header(20.0, |mut header| {
+                                header.col(|ui| {
+                                    ui.strong("Seq");
+                                });
+                                header.col(|ui| {
+                                    ui.strong("Ação");
+                                });
+                                header.col(|ui| {
+                                    ui.strong("Quando");
+                                });
+                                header.col(|ui| {
+                                    ui.strong("Motivo");
+                                });
+                            })
+                            .body(|mut body| {
+                                for entry in entries {
+                                    body.row(18.0, |mut row| {
+                                        row.col(|ui| {
+                                            ui.label(entry.sequence.to_string());
+                                        });
+                                        row.col(|ui| {
+                                            ui.label(&entry.action);
+                                        });
+                                        row.col(|ui| {
+                                            let quando = format_timestamp(&entry.timestamp);
+                                            ui.label(quando);
+                                        });
+                                        row.col(|ui| {
+                                            ui.label(&entry.reason);
+                                        });
+                                    });
+                                }
+                            });
+                        ui.small(format!(
+                            "{} entrada(s); hash da última: {}…",
+                            entries.len(),
+                            entries
+                                .last()
+                                .map(|entry| &entry.entry_hash)
+                                .map_or("-", |hash| hash.get(..12).unwrap_or(hash))
+                        ));
+                    });
+                },
+            );
         });
+    }
+}
+
+/// Linha de rodapé do resultado da verificação: quando foi feita e quantas
+/// entradas foram conferidas. Sem contagem conhecida, não inventa número.
+fn verification_summary(at: &str, entries: Option<usize>) -> String {
+    let when = format_timestamp(at);
+    match entries {
+        Some(count) => format!("Verificada em {when} · {count} entrada(s) conferida(s)"),
+        None => format!("Verificada em {when} · entradas conferem conforme a cadeia carregada"),
     }
 }
 
@@ -1102,12 +1229,31 @@ fn format_bytes(size: u64) -> String {
     }
 }
 
-/// Somente jobs `EVTX_TIMELINE` alimentam o painel de timeline (AUD-32).
-fn should_reload_timeline(analysis_kind: &str) -> bool {
-    analysis_kind == dfir_protocol::ANALYSIS_KIND_EVTX_TIMELINE
+/// Rótulo, tipo e descrição da ação de timeline oferecida por formato.
+fn timeline_action(format: &str) -> Option<(&'static str, &'static str, &'static str)> {
+    match format {
+        "evtx" => Some((
+            "Analisar EVTX",
+            dfir_protocol::ANALYSIS_KIND_EVTX_TIMELINE,
+            "Inicia a análise de timeline de eventos EVTX desta evidência",
+        )),
+        "jsonl" => Some((
+            "Analisar JSONL",
+            dfir_protocol::ANALYSIS_KIND_JSONL_TIMELINE,
+            "Inicia a análise de timeline de eventos JSONL desta evidência",
+        )),
+        _ => None,
+    }
 }
 
-/// O que o aplicativo faz com a evidência: só EVTX é interpretado.
+fn should_reload_timeline(analysis_kind: &str) -> bool {
+    matches!(
+        analysis_kind,
+        dfir_protocol::ANALYSIS_KIND_EVTX_TIMELINE | dfir_protocol::ANALYSIS_KIND_JSONL_TIMELINE
+    )
+}
+
+/// O que o aplicativo faz com a evidência: EVTX e JSONL são interpretados.
 fn treatment_label(item: &EvidenceResponse) -> &'static str {
     if item.is_analyzed_automatically() {
         "analisada automaticamente"
@@ -1188,21 +1334,45 @@ fn provenance_summary(ui: &mut egui::Ui, item: &EvidenceResponse) {
 
 #[cfg(test)]
 mod timeline_reload_tests {
-    use super::{EvidenceState, TIMELINE_HEADING, should_reload_timeline};
+    use super::{EvidenceState, TIMELINE_HEADING, should_reload_timeline, timeline_action};
     use crate::gui::backend::{Backend, Command};
     use crate::gui::test_harness::drain;
     use crate::service::{AnalyzeResponse, TimelinePage};
     use egui_kittest::kittest::Queryable;
 
     #[test]
-    fn only_evtx_jobs_reload_the_timeline() {
+    fn only_timeline_jobs_reload_the_timeline() {
         assert!(should_reload_timeline(
             dfir_protocol::ANALYSIS_KIND_EVTX_TIMELINE
+        ));
+        assert!(should_reload_timeline(
+            dfir_protocol::ANALYSIS_KIND_JSONL_TIMELINE
         ));
         assert!(!should_reload_timeline(
             dfir_protocol::ANALYSIS_KIND_YARA_SCAN
         ));
         assert!(!should_reload_timeline(""));
+    }
+
+    #[test]
+    fn timeline_action_is_offered_only_to_supported_formats() {
+        assert_eq!(
+            timeline_action("jsonl"),
+            Some((
+                "Analisar JSONL",
+                dfir_protocol::ANALYSIS_KIND_JSONL_TIMELINE,
+                "Inicia a análise de timeline de eventos JSONL desta evidência"
+            ))
+        );
+        assert_eq!(
+            timeline_action("evtx"),
+            Some((
+                "Analisar EVTX",
+                dfir_protocol::ANALYSIS_KIND_EVTX_TIMELINE,
+                "Inicia a análise de timeline de eventos EVTX desta evidência"
+            ))
+        );
+        assert_eq!(timeline_action("csv"), None);
     }
 
     fn analysis(job_id: &str, kind: &str) -> AnalyzeResponse {
@@ -1909,7 +2079,7 @@ mod provenance_ui_tests {
             .click();
         harness.run();
         harness
-            .get_by_label("Cadeia de custódia (somente leitura)")
+            .get_by_label("Histórico e integridade da custódia (somente leitura)")
             .click();
         harness.run();
         harness.get_by_label("2026-11-15 00:00:00 UTC");
@@ -2310,7 +2480,7 @@ mod provenance_ui_tests {
                 .click();
             harness.run();
             harness
-                .get_by_label("Cadeia de custódia (somente leitura)")
+                .get_by_label("Histórico e integridade da custódia (somente leitura)")
                 .click();
             // O painel fica em Loading (spinner) até o evento chegar: usa
             // step em vez de run para não estourar o limite de passos.
@@ -2352,10 +2522,230 @@ mod provenance_ui_tests {
             .click();
         harness.run();
         harness
-            .get_by_label("Cadeia de custódia (somente leitura)")
+            .get_by_label("Histórico e integridade da custódia (somente leitura)")
             .click();
         harness.run();
         harness.get_by_label("IMPORTED");
         harness.get_by_label("1 entrada(s); hash da última: abababababab…");
+        assert!(harness.query_by_label("Ator").is_none());
+        assert!(harness.query_by_label("operador").is_none());
+    }
+
+    #[test]
+    fn custody_verification_action_is_available_before_after() {
+        let (backend, _commands) = Backend::for_test();
+        let state = EvidenceState {
+            list: Loadable::Ready(vec![evidence("ev-1", "Security.evtx", "evtx")]),
+            selected: Some("ev-1".into()),
+            ..EvidenceState::default()
+        };
+        let mut harness = crate::gui::test_harness::builder()
+            .with_size(egui::vec2(1400.0, 900.0))
+            .build_ui_state(
+                |ui, (state, backend): &mut State| state.ui(ui, backend, &[]),
+                (state, backend),
+            );
+        harness.run();
+        harness
+            .get_by_label("Vínculo com incidente e custódia (F1-19/F1-24)")
+            .click();
+        harness.run();
+        harness.get_by_label("Verificar integridade da custódia");
+    }
+
+    #[test]
+    fn custody_verification_is_requested_and_distinguishes_all_outcomes() {
+        let (backend, mut commands) = Backend::for_test();
+        let mut state = EvidenceState {
+            list: Loadable::Ready(vec![evidence("ev-1", "Security.evtx", "evtx")]),
+            selected: Some("ev-1".into()),
+            ..EvidenceState::default()
+        };
+        {
+            let mut harness = crate::gui::test_harness::builder()
+                .with_size(egui::vec2(1400.0, 900.0))
+                .build_ui_state(
+                    |ui, state: &mut (&mut EvidenceState, &Backend)| state.0.ui(ui, state.1, &[]),
+                    (&mut state, &backend),
+                );
+            harness.run();
+            harness
+                .get_by_label("Vínculo com incidente e custódia (F1-19/F1-24)")
+                .click();
+            harness.run();
+            harness
+                .get_by_label("Verificar integridade da custódia")
+                .click();
+            harness.step();
+        }
+        let sent = drain(&mut commands);
+        assert_eq!(
+            sent.iter()
+                .filter(|command| matches!(command, Command::VerifyCustody { evidence_id, .. } if evidence_id == "ev-1"))
+                .count(),
+            1,
+            "verificação deve ser enviada uma vez: {sent:?}"
+        );
+        assert!(matches!(
+            state.custody_verification.get("ev-1"),
+            Some(CustodyVerification::Loading { .. })
+        ));
+
+        // Resposta para outra evidência não entra no mapa deste painel.
+        state.on_custody_verified("ev-outra", 0, Ok(true));
+        assert!(!state.custody_verification.contains_key("ev-outra"));
+
+        state.on_custody_loaded(
+            "ev-1",
+            Ok(vec![crate::persistence::audit::CustodyEntry {
+                sequence: 1,
+                entry_id: "ce-1".into(),
+                evidence_id: "ev-1".into(),
+                action: "IMPORTED".into(),
+                actor: "operador".into(),
+                timestamp: "2026-11-15T00:00:00Z".into(),
+                reason: "importação inicial".into(),
+                metadata: serde_json::json!({}),
+                previous_entry_hash: None,
+                entry_hash: "curto".into(),
+            }]),
+        );
+        state.on_custody_verified("ev-1", 1, Ok(true));
+        match state.custody_verification.get("ev-1") {
+            Some(CustodyVerification::Verified {
+                entries: Some(1), ..
+            }) => {}
+            other => {
+                panic!("O resultado íntegro guarda a contagem das entradas conferidas: {other:?}")
+            }
+        }
+        let mut harness = crate::gui::test_harness::builder()
+            .with_size(egui::vec2(1400.0, 900.0))
+            .build_ui_state(
+                |ui, (state, backend): &mut State| state.ui(ui, backend, &[]),
+                (state, Backend::for_test().0),
+            );
+        harness.run();
+        harness
+            .get_by_label("Vínculo com incidente e custódia (F1-19/F1-24)")
+            .click();
+        harness.run();
+        harness.get_by_label("Cadeia de custódia íntegra: hashes e âncora conferem.");
+        harness.get_by_label(CUSTODY_CAVEAT);
+
+        // Resposta atrasada ou repetida de um pedido já encerrado não desfaz
+        // o resultado que está na tela.
+        harness
+            .state_mut()
+            .0
+            .on_custody_verified("ev-1", 1, Ok(false));
+        harness.step();
+        harness.get_by_label("Cadeia de custódia íntegra: hashes e âncora conferem.");
+
+        harness
+            .get_by_label("Verificar integridade da custódia")
+            .click();
+        harness.step();
+        harness.get_by_label("Verificando cadeia de custódia…");
+        assert!(matches!(
+            harness.state().0.custody_verification.get("ev-1"),
+            Some(CustodyVerification::Loading { .. })
+        ));
+        harness
+            .state_mut()
+            .0
+            .on_custody_verified("ev-1", 2, Err("banco indisponível".into()));
+        harness.step();
+        harness.get_by_label("Erro: Não foi possível verificar a custódia: banco indisponível");
+
+        // `false` é divergência de fato, não falha de consulta: as duas
+        // mensagens são distintas e a contagem continua disponível.
+        harness
+            .get_by_label("Verificar integridade da custódia")
+            .click();
+        harness.step();
+        harness
+            .state_mut()
+            .0
+            .on_custody_verified("ev-1", 3, Ok(false));
+        harness.step();
+        harness.get_by_label("Erro: Falha de integridade: a cadeia de custódia não confere.");
+        match harness.state().0.custody_verification.get("ev-1") {
+            Some(CustodyVerification::Divergent {
+                entries: Some(1), ..
+            }) => {}
+            other => {
+                panic!("A divergência continua sendo distinta da falha de verificação: {other:?}")
+            }
+        }
+
+        harness
+            .get_by_label("Histórico e integridade da custódia (somente leitura)")
+            .click();
+        harness.run();
+        harness.get_by_label("1 entrada(s); hash da última: curto…");
+    }
+
+    #[test]
+    fn the_verification_summary_reports_the_moment_and_the_entry_count() {
+        assert_eq!(
+            verification_summary("2026-11-26T12:34:56Z", Some(1)),
+            "Verificada em 2026-11-26 12:34:56 UTC · 1 entrada(s) conferida(s)"
+        );
+        assert_eq!(
+            verification_summary("2026-11-26T12:34:56Z", Some(7)),
+            "Verificada em 2026-11-26 12:34:56 UTC · 7 entrada(s) conferida(s)"
+        );
+        // Sem contagem conhecida, o resumo não inventa número.
+        assert_eq!(
+            verification_summary("2026-11-26T12:34:56Z", None),
+            "Verificada em 2026-11-26 12:34:56 UTC · entradas conferem conforme a cadeia carregada"
+        );
+        // Data fora de formato é preservada, como no resto da interface.
+        assert_eq!(
+            verification_summary("sem data", Some(3)),
+            "Verificada em sem data · 3 entrada(s) conferida(s)"
+        );
+    }
+
+    #[test]
+    fn a_late_response_for_an_already_settled_evidence_is_discarded() {
+        let mut state = EvidenceState::default();
+        state
+            .custody_verification
+            .insert("ev-1".into(), CustodyVerification::Loading { token: 7 });
+        state.on_custody_verified("ev-1", 7, Err("falha do banco".into()));
+        assert!(matches!(
+            state.custody_verification.get("ev-1"),
+            Some(CustodyVerification::Failed { message }) if message == "falha do banco"
+        ));
+
+        // Resposta duplicada ou atrasada depois que o pedido encerrou não
+        // substitui o que já foi apresentado.
+        state.on_custody_verified("ev-1", 7, Ok(true));
+        assert!(matches!(
+            state.custody_verification.get("ev-1"),
+            Some(CustodyVerification::Failed { .. })
+        ));
+
+        // Uma resposta do pedido 7 também não pode encerrar o novo pedido 8.
+        state
+            .custody_verification
+            .insert("ev-1".into(), CustodyVerification::Loading { token: 8 });
+        state.on_custody_verified("ev-1", 7, Ok(true));
+        assert!(matches!(
+            state.custody_verification.get("ev-1"),
+            Some(CustodyVerification::Loading { token: 8 })
+        ));
+        state.on_custody_verified("ev-1", 8, Ok(false));
+        assert!(matches!(
+            state.custody_verification.get("ev-1"),
+            Some(CustodyVerification::Divergent { .. })
+        ));
+
+        // Sem pedido nenhum, a resposta é ignorada em silêncio.
+        let mut empty = EvidenceState::default();
+        empty.on_custody_verified("ev-9", 9, Ok(false));
+        assert!(empty.custody_verification.is_empty());
     }
 }

@@ -613,6 +613,9 @@ fn is_fatal_engine_error(code: &str) -> bool {
             | "UNSUPPORTED_FORMAT"
             | "UNSUPPORTED_ANALYSIS_KIND"
             | "PARSER_ERROR"
+            | "PARSER_RECORD_ERROR_LIMIT"
+            | "INPUT_OPEN_FAILED"
+            | "ITEM_LIMIT"
             | "YARA_RULESET_ERROR"
             | "YARA_SCAN_ERROR"
             | "RESULT_LINE_TOO_LARGE"
@@ -620,6 +623,9 @@ fn is_fatal_engine_error(code: &str) -> bool {
             | "OUTPUT_ERROR"
             | "SERIALIZATION_ERROR"
             | "SANDBOX_UNAVAILABLE"
+            | "JSONL_READ_ERROR"
+            | "JSONL_RECORD_ERROR_LIMIT"
+            | "JSONL_NO_VALID_RECORDS"
     )
 }
 
@@ -790,6 +796,31 @@ mod tests {
         ));
     }
 
+    #[test]
+    fn terminal_analysis_errors_are_not_reduced_to_a_missing_completed_result() {
+        for code in [
+            "ITEM_LIMIT",
+            "PARSER_RECORD_ERROR_LIMIT",
+            "INPUT_OPEN_FAILED",
+            "JSONL_READ_ERROR",
+            "JSONL_RECORD_ERROR_LIMIT",
+            "JSONL_NO_VALID_RECORDS",
+        ] {
+            assert!(super::is_fatal_engine_error(code), "{code} must be fatal");
+        }
+        for warning in [
+            "PARSER_RECORD_ERROR",
+            "JSONL_RECORD_INVALID",
+            "JSONL_EMPTY_INPUT",
+            "EVTX_TRUNCATED",
+        ] {
+            assert!(
+                !super::is_fatal_engine_error(warning),
+                "{warning} is diagnostic"
+            );
+        }
+    }
+
     #[tokio::test]
     async fn cancellation_wakes_a_job_waiting_for_the_semaphore() {
         let root = tempfile::tempdir().expect("root");
@@ -861,9 +892,11 @@ mod tests {
         std::fs::write(&input, b"synthetic input").expect("input");
         let script = root_path.join("cancellable-engine.sh");
         let output_result = if close_stdout {
-            "printf '%s\\n' '{\"protocol_version\":\"1\",\"schema_version\":\"4\",\"request_id\":\"req-wait\",\"job_id\":\"job-wait\",\"message_type\":\"RESULT\",\"status\":\"COMPLETED\",\"items\":[]}'\nexec 1>&-"
+            format!(
+                "printf '%s\\n' '{{\"protocol_version\":\"1\",\"schema_version\":\"{SCHEMA_VERSION}\",\"request_id\":\"req-wait\",\"job_id\":\"job-wait\",\"message_type\":\"RESULT\",\"status\":\"COMPLETED\",\"items\":[]}}'\nexec 1>&-"
+            )
         } else {
-            ""
+            String::new()
         };
         write_script(
             &script,

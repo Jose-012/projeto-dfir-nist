@@ -1142,6 +1142,7 @@ dependencies = [
 name = "dfir-protocol"
 version = "0.1.0"
 dependencies = [
+ "chrono",
  "proptest",
  "serde",
  "serde_json",

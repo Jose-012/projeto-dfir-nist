@@ -45,6 +45,17 @@ doctest:
 nextest:
     cargo nextest run --workspace --locked
 
+coverage-protocol:
+    {{python}} -c "from pathlib import Path; Path('target/llvm-cov').mkdir(parents=True, exist_ok=True)"
+    cargo llvm-cov nextest --locked -p dfir-protocol --json --output-path target/llvm-cov/protocol.json
+
+# Engineering/QA only. The fuzz workspace and nightly toolchain are not part of production.
+fuzz-protocol target="protocol_items" seconds="60":
+    cargo +nightly fuzz run {{target}} --target x86_64-unknown-linux-gnu -- -max_total_time={{seconds}} -max_len=65536
+
+fuzz-jsonl seconds="60":
+    cargo +nightly fuzz run jsonl_import --target x86_64-unknown-linux-gnu -- -max_total_time={{seconds}} -max_len=65536
+
 clippy:
     cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 

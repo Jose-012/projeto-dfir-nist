@@ -117,10 +117,10 @@ impl EvidenceProvenance {
 }
 
 impl EvidenceResponse {
-    /// Só EVTX é analisado automaticamente; o resto é preservado (hash,
-    /// custódia, descarte), mas nenhum conteúdo é interpretado.
+    /// EVTX e JSONL são analisados automaticamente; o resto é preservado (hash,
+    /// custódia, descarte e YARA sob demanda), sem ganhar timeline.
     pub fn is_analyzed_automatically(&self) -> bool {
-        self.format.eq_ignore_ascii_case("evtx")
+        self.format.eq_ignore_ascii_case("evtx") || self.format.eq_ignore_ascii_case("jsonl")
     }
 
     /// Origem declarada, ou `None` quando não foi informada (inclusive as
@@ -385,5 +385,11 @@ mod tests {
             ..legacy
         };
         assert!(!preserved_only.is_analyzed_automatically());
+
+        let jsonl = EvidenceResponse {
+            format: "JSONL".into(),
+            ..preserved_only
+        };
+        assert!(jsonl.is_analyzed_automatically());
     }
 }

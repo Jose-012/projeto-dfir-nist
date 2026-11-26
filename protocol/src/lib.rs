@@ -1,3 +1,4 @@
+pub mod jsonl;
 pub mod normalize;
 
 use serde::{Deserialize, Serialize};
@@ -5,11 +6,9 @@ use serde_json::Value;
 use std::path::Path;
 
 pub const PROTOCOL_VERSION: &str = "1";
-/// Versão 4 (F1-26/F1-28/F1-22): o evento normalizado ganha campos estruturais
-/// opcionais, surge a análise `EVTX_DETECTION` com o item `DETECTION_CANDIDATE`
-/// e o engine passa a informar o estado do sandbox em um `PROGRESS`. Itens
-/// persistidos na versão 3 continuam legíveis (campos novos são opcionais).
-pub const SCHEMA_VERSION: &str = "4";
+/// Versão 5 (RF-049/ADR-0033): acrescenta `JSONL_TIMELINE`. O transporte e os
+/// itens persistidos anteriores permanecem compatíveis.
+pub const SCHEMA_VERSION: &str = "5";
 pub const REQUEST_MESSAGE: &str = "REQUEST";
 pub const PROGRESS_MESSAGE: &str = "PROGRESS";
 pub const RESULT_MESSAGE: &str = "RESULT";
@@ -37,13 +36,16 @@ pub const MAX_JSON_DEPTH: usize = 256;
 pub const ANALYSIS_KIND_EVTX_TIMELINE: &str = "EVTX_TIMELINE";
 /// YARA-X scan against the curated ruleset (F1-02), format-agnostic.
 pub const ANALYSIS_KIND_YARA_SCAN: &str = "YARA_SCAN";
+/// Importação delimitada de JSONL para a timeline (RF-049/ADR-0033).
+pub const ANALYSIS_KIND_JSONL_TIMELINE: &str = "JSONL_TIMELINE";
 /// Regras internas de detecção sobre os eventos do EVTX (F1-28). Só produz
 /// **candidatos**: nada vira achado sem confirmação do analista.
 pub const ANALYSIS_KIND_EVTX_DETECTION: &str = "EVTX_DETECTION";
-const KNOWN_ANALYSIS_KINDS: [&str; 3] = [
+const KNOWN_ANALYSIS_KINDS: [&str; 4] = [
     ANALYSIS_KIND_EVTX_TIMELINE,
     ANALYSIS_KIND_YARA_SCAN,
     ANALYSIS_KIND_EVTX_DETECTION,
+    ANALYSIS_KIND_JSONL_TIMELINE,
 ];
 /// Prefixo da fase de um `PROGRESS` que carrega o estado do sandbox do engine.
 pub const SANDBOX_PHASE_PREFIX: &str = "sandbox:";
@@ -510,10 +512,10 @@ fn validate_logical_reference(value: &str, field: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::{
-        ANALYSIS_KIND_EVTX_TIMELINE, ANALYSIS_KIND_YARA_SCAN, ErrorMessage, MAX_ITEMS,
-        MAX_JSON_DEPTH, MAX_LINE_BYTES, MAX_OUTPUT_BYTES, NORMALIZATION_STATUS_NORMALIZED,
-        NormalizedEvent, PROTOCOL_VERSION, Progress, ResultMessage, SCHEMA_VERSION,
-        json_depth_exceeds_limit, validate,
+        ANALYSIS_KIND_EVTX_DETECTION, ANALYSIS_KIND_EVTX_TIMELINE, ANALYSIS_KIND_YARA_SCAN,
+        ErrorMessage, MAX_ITEMS, MAX_JSON_DEPTH, MAX_LINE_BYTES, MAX_OUTPUT_BYTES,
+        NORMALIZATION_STATUS_NORMALIZED, NormalizedEvent, PROGRESS_MESSAGE, PROTOCOL_VERSION,
+        Progress, ResultMessage, SCHEMA_VERSION, json_depth_exceeds_limit, validate,
     };
     use serde_json::json;
 
@@ -530,6 +532,12 @@ mod tests {
             "max_items": 10,
             "analysis_kind": ANALYSIS_KIND_EVTX_TIMELINE
         })
+    }
+
+    fn serialized_request_len(reference: &str) -> usize {
+        serde_json::to_vec(&request_json(reference))
+            .expect("request serializes")
+            .len()
     }
 
     #[test]
@@ -802,5 +810,272 @@ mod tests {
         assert_eq!(NormalizedEvent::from_item(&yara_match), None);
         let missing_timestamp = json!({"event_record_id": 1, "evidence_id": "e", "raw_reference": "record:1", "data": {}});
         assert_eq!(NormalizedEvent::from_item(&missing_timestamp), None);
+    }
+
+    // --- Regressão de mutantes missed em `lib.rs` ------------------------------
+    // Cada bloqueio abaixo existe porque um mutante sobreviveu à suíte anterior.
+    // O comentário nomeia o mutante para que a relação continue óbvia quando a
+    // linha mudar.
+
+    /// Mutante `21:37` / `21:44` (`8 * 1024 -> 8 + ...`, `8 * 1024 + ...`):
+    /// `MAX_LINE_BYTES` é o teto de UMA linha JSONL e precisa ser exatamente 8 MiB
+    /// (ADR-0020). Mutantes que só alteram o valor da constante só morrem se o
+    /// teste fixar o número — e então precisa *usar* o teto de verdade, não
+    /// apenas reafirmar a constante.
+    #[test]
+    fn max_line_bytes_is_exactly_8_mebibytes() {
+        assert_eq!(MAX_LINE_BYTES, 8 * 1024 * 1024);
+
+        // Uso real: a maior linha que um pedido bem formado pode produzir
+        // (identificadores ≤128 B, referências ≤1024 B cada) fica ordens de
+        // magnitude abaixo do teto — a moldura nunca rejeita um pedido válido,
+        // só um hostil ou quebrado.
+        let mut largest = request_json(&"a".repeat(1024));
+        largest["output_reference"] = json!("a".repeat(1024));
+        largest["request_id"] = json!("a".repeat(128));
+        largest["job_id"] = json!("a".repeat(128));
+        largest["max_output_bytes"] = json!(MAX_OUTPUT_BYTES);
+        largest["max_items"] = json!(MAX_ITEMS);
+        let line = serde_json::to_vec(&largest).expect("serializes").len();
+        assert!(
+            line <= 4 * 1024,
+            "a well-formed request stays far below 8 MiB"
+        );
+        assert!(validate(&largest, MAX_LINE_BYTES).is_ok());
+    }
+
+    /// Mutantes `455:18` (`>` -> `==`, `<`, `>=`): a fronteira do tamanho da
+    /// linha é estritamente maior que o limite. Uma linha de tamanho exato
+    /// passa; uma acima falha. O limite é o da chamada porque o teto de 8 MiB é
+    /// inalcançável por um pedido válido (referências ≤1024 B).
+    #[test]
+    fn validate_accepts_a_line_of_exactly_the_limit_and_rejects_one_above_it() {
+        let reference = "a".repeat(700);
+        let exact = serialized_request_len(&reference);
+        assert!(exact > 700, "the helper measures the serialized line");
+        assert!(validate(&request_json(&reference), exact).is_ok());
+        assert!(validate(&request_json(&reference), exact - 1).is_err());
+    }
+
+    /// Mutante `367:13` (deleção do braço `YARA_SCAN`): cada `analysis_kind`
+    /// conhecida precisa cair na própria fase, e uma desconhecida (ou vazia) no
+    /// fallback `parsing_evtx`. Sem o braço, o YARA viraria `parsing_evtx`.
+    /// O `Request` é montado por `from_value` para que a desconhecida também
+    /// chegue ao `Progress::parsing` — `validate` a rejeitaria antes.
+    #[test]
+    fn progress_parsing_maps_each_analysis_kind_to_its_own_phase() {
+        for (kind, expected) in [
+            (ANALYSIS_KIND_EVTX_TIMELINE, "parsing_evtx"),
+            (ANALYSIS_KIND_YARA_SCAN, "scanning_yara"),
+            (ANALYSIS_KIND_EVTX_DETECTION, "detecting_evtx"),
+            ("", "parsing_evtx"),
+            ("NOT_A_REAL_KIND", "parsing_evtx"),
+        ] {
+            let mut request = request_json("evidence/sample.evtx");
+            request["analysis_kind"] = json!(kind);
+            let parsed: super::Request =
+                serde_json::from_value(request).expect("well-formed request payload");
+            let progress = Progress::parsing(&parsed);
+            assert_eq!(
+                progress.phase, expected,
+                "kind {kind:?} must map to {expected:?}"
+            );
+            assert_eq!(progress.message_type, PROGRESS_MESSAGE);
+            assert_eq!(progress.percent, 10);
+        }
+    }
+
+    /// Mutantes `446:5` (`sanitize_message` -> `String::new()` / `"xyzzy".into()`)
+    /// e `448:37` (`||` -> `&&`): a sanitização preserva `\n` e `\t`, descarta os
+    /// outros caracteres de controle e devolve o conteúdo original quando ele
+    /// já é limpo — não uma string vazia nem uma constante.
+    #[test]
+    fn sanitize_message_keeps_newlines_and_tabs_but_drops_other_controls() {
+        let cases: [(&str, &str); 5] = [
+            ("control\u{0}inside", "controlinside"),
+            ("keep\nnewline", "keep\nnewline"),
+            ("keep\ttab", "keep\ttab"),
+            ("carriage\rreturn\u{7}", "carriagereturn"),
+            ("already clean", "already clean"),
+        ];
+        for (input, expected) in cases {
+            let error = ErrorMessage::new("req", "job", "ERR", input);
+            assert_eq!(error.message, expected, "input {input:?} was mis-sanitized");
+        }
+    }
+
+    /// O limite de 1024 caracteres de `sanitize_message` é inclusive e conta
+    /// depois da filtragem, não antes. Trava o teto contra retirada total e
+    /// contra off-by-one em qualquer direção.
+    #[test]
+    fn sanitize_message_truncates_at_exactly_1024_kept_characters() {
+        let exact = "x".repeat(1024);
+        assert_eq!(
+            ErrorMessage::new("req", "job", "ERR", &exact).message.len(),
+            1024
+        );
+
+        // 1024 úteis + 2 descartados: o corte conta os caracteres mantidos,
+        // e os removidos não consomem orçamento.
+        let padded = format!("{}\u{0}\u{1}", "y".repeat(1024));
+        let error = ErrorMessage::new("req", "job", "ERR", &padded);
+        assert_eq!(error.message.len(), 1024);
+        assert_eq!(error.message, "y".repeat(1024));
+
+        let over = "z".repeat(1025);
+        assert_eq!(
+            ErrorMessage::new("req", "job", "ERR", &over).message.len(),
+            1024
+        );
+    }
+
+    /// Mutante `455:18` (`>` -> `==`): a checagem compara o total
+    /// serializado com o limite **da chamada**, não com a constante. Um pedido
+    /// grande mas válido tem que passar dentro de um teto folgado (o default de
+    /// 8 MiB) e falhar dentro de um teto curto — é exatamente o que torna o
+    /// operador `>` observável.
+    #[test]
+    fn validate_honours_a_caller_supplied_line_limit() {
+        let wide = request_json(&"a".repeat(1024));
+        assert!(validate(&wide, MAX_LINE_BYTES).is_ok());
+
+        let len = serde_json::to_vec(&wide).expect("serializes").len();
+        let tight = len - 1;
+        assert!(validate(&wide, tight).is_err());
+    }
+
+    /// Mutantes `491:23`, `491:45`, `491:5` (`bounded_identifier` -> `true`, e as
+    /// duas inversões de `&&`/`||`): o identificador só passa nas três condições
+    /// juntas — não vazio, até 128 bytes, sem caractere de controle. Cada
+    /// violação isolada precisa bastar, inclusive quando as outras condições
+    /// são satisfeitas (é o que mata as inversões de operador).
+    #[test]
+    fn bounded_identifier_accepts_plain_names_and_rejects_each_violation() {
+        let too_long = "a".repeat(129);
+        let at_cap = "a".repeat(128);
+        let accepted = ["req", "job-1_2.3", at_cap.as_str()];
+        for value in accepted {
+            let mut request = request_json("evidence/sample.evtx");
+            request["request_id"] = json!(value);
+            request["job_id"] = json!(value);
+            assert!(
+                validate(&request, MAX_LINE_BYTES).is_ok(),
+                "{value:?} should be a valid identifier"
+            );
+        }
+
+        let rejected: [(&str, &str); 3] = [
+            ("request_id", ""),
+            ("request_id", too_long.as_str()),
+            ("job_id", "bad\u{0}id"),
+        ];
+        for (field, value) in rejected {
+            let mut request = request_json("evidence/sample.evtx");
+            request[field] = json!(value);
+            assert!(
+                validate(&request, MAX_LINE_BYTES).is_err(),
+                "{field}={value:?} must be rejected"
+            );
+        }
+    }
+
+    /// Mutante `469:49` (`||` -> `&&`): com `&&`, um pedido com `request_id`
+    /// inválido e `job_id` válido passaria. A rejeição precisa acontecer para
+    /// cada campo isolado, nos dois lados.
+    #[test]
+    fn validation_rejects_a_bad_request_id_even_when_the_job_id_is_valid() {
+        let mut request = request_json("evidence/sample.evtx");
+        request["request_id"] = json!("");
+        request["job_id"] = json!("job");
+        assert!(validate(&request, MAX_LINE_BYTES).is_err());
+
+        request["request_id"] = json!("req");
+        request["job_id"] = json!("job\u{7}");
+        assert!(validate(&request, MAX_LINE_BYTES).is_err());
+    }
+
+    /// Mutantes `478:38` e a guarda equivalente de `max_items`: `== 0` e
+    /// `> MAX` precisam ser disjuntos. Um valor acima do teto nunca é zero, então
+    /// a disjunção sobrevive ao mutante `&&` só se um caso acionar o segundo
+    /// operando.
+    #[test]
+    fn validate_rejects_zero_and_above_ceiling_for_both_caps() {
+        for (field, ceiling, over) in [
+            ("max_output_bytes", MAX_OUTPUT_BYTES, MAX_OUTPUT_BYTES + 1),
+            ("max_items", MAX_ITEMS, MAX_ITEMS + 1),
+        ] {
+            let baseline = request_json("evidence/sample.evtx");
+            let mut at_ceiling = baseline.clone();
+            at_ceiling[field] = json!(ceiling);
+            assert!(
+                validate(&at_ceiling, MAX_LINE_BYTES).is_ok(),
+                "{field} at the ceiling must be accepted"
+            );
+            let mut above = baseline;
+            above[field] = json!(over);
+            assert!(
+                validate(&above, MAX_LINE_BYTES).is_err(),
+                "{field} above the ceiling must be rejected"
+            );
+            let mut zero = request_json("evidence/sample.evtx");
+            zero[field] = json!(0);
+            assert!(
+                validate(&zero, MAX_LINE_BYTES).is_err(),
+                "{field}=0 must be rejected"
+            );
+        }
+    }
+
+    /// Mutantes `496:9` e `496:24` (`> 1024` -> `&&`, `==`, `<`, `>=`): o teto
+    /// da referência é 1024 bytes, inclusive no limite, e a rejeição precisa
+    /// acontecer para cada violação isolada — inclusive quando as demais
+    /// condições são falsas.
+    #[test]
+    fn logical_reference_has_a_1024_byte_inclusive_ceiling() {
+        let at_limit = "a".repeat(1024);
+        assert!(validate(&request_json(&at_limit), MAX_LINE_BYTES).is_ok());
+
+        let too_long = "a".repeat(1025);
+        assert!(validate(&request_json(&too_long), MAX_LINE_BYTES).is_err());
+    }
+
+    /// Mutante `496:9` (`||` -> `&&` na primeira condição do conjunto): com
+    /// `&&`, só a violação simultânea de todas as regras seria rejeitada. Cada
+    /// violação isolada precisa falhar, e a referência vazia em particular.
+    #[test]
+    fn logical_reference_rejects_each_violation_on_its_own() {
+        for bad in [
+            "",
+            "evidence/",
+            "evidence//child",
+            "/evidence/child",
+            "evidence:child",
+            "evidence\\child",
+            "evidence/../child",
+            "../secret",
+            "evidence\u{0}child",
+        ] {
+            assert!(
+                validate(&request_json(bad), MAX_LINE_BYTES).is_err(),
+                "{bad:?} must be rejected"
+            );
+        }
+    }
+
+    /// Mutante `496:9`/`496:24` pelo lado do `output_reference`: a validação da
+    /// saída é independente e usa o mesmo conjunto de regras.
+    #[test]
+    fn output_reference_is_validated_with_the_same_rules() {
+        for bad in ["", "/abs/path", "out:stream", "out\\win"] {
+            let mut request = request_json("evidence/sample.evtx");
+            request["output_reference"] = json!(bad);
+            assert!(
+                validate(&request, MAX_LINE_BYTES).is_err(),
+                "output_reference {bad:?} must be rejected"
+            );
+        }
+        let mut request = request_json("evidence/sample.evtx");
+        request["output_reference"] = json!("evidence/out.jsonl");
+        assert!(validate(&request, MAX_LINE_BYTES).is_ok());
     }
 }

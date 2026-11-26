@@ -651,7 +651,7 @@ pub struct AnalyzeResponse {
     pub job_id: String,
     pub evidence_id: String,
     pub status: String,
-    /// `EVTX_TIMELINE` ou `YARA_SCAN`; a GUI usa para só recarregar a timeline
+    /// `EVTX_TIMELINE`, `JSONL_TIMELINE` ou `YARA_SCAN`; a GUI usa para só recarregar a timeline
     /// quando o job realmente produziu eventos (AUD-32).
     pub analysis_kind: String,
     pub output_reference: Option<String>,
@@ -979,6 +979,13 @@ async fn analyze_inner(
             }
         }
         dfir_protocol::ANALYSIS_KIND_YARA_SCAN => {}
+        dfir_protocol::ANALYSIS_KIND_JSONL_TIMELINE => {
+            if evidence.format != "jsonl" {
+                return Err(AppError::Config(
+                    "only JSONL evidence is analyzable with analysis_kind=JSONL_TIMELINE".into(),
+                ));
+            }
+        }
         other => {
             return Err(AppError::Config(format!(
                 "unsupported analysis_kind: {other}"
@@ -1074,6 +1081,7 @@ async fn analyze_inner(
     let action_label = match kind {
         dfir_protocol::ANALYSIS_KIND_YARA_SCAN => "YARA scan",
         dfir_protocol::ANALYSIS_KIND_EVTX_DETECTION => "EVTX detection",
+        dfir_protocol::ANALYSIS_KIND_JSONL_TIMELINE => "JSONL analysis",
         _ => "EVTX analysis",
     };
     let transaction_result = async {
@@ -1252,7 +1260,9 @@ async fn analyze_inner(
                 }
             };
             let transaction_result: AppResult<bool> = async {
-                if kind == dfir_protocol::ANALYSIS_KIND_EVTX_TIMELINE {
+                if kind == dfir_protocol::ANALYSIS_KIND_EVTX_TIMELINE
+                    || kind == dfir_protocol::ANALYSIS_KIND_JSONL_TIMELINE
+                {
                     let (_, skipped) = index_timeline_on_connection(
                         &mut connection,
                         &job_id,
@@ -2126,14 +2136,14 @@ fn like_pattern(text: &str) -> String {
     pattern
 }
 
-/// O job EVTX concluído mais recente da evidência, se houver (a GUI o usa para
+/// O job de timeline concluído mais recente da evidência, se houver (a GUI o usa para
 /// mostrar a timeline ao selecionar a evidência, sem reanalisar).
 pub async fn latest_timeline_job(
     services: &AppServices,
     evidence_id: &str,
 ) -> AppResult<Option<String>> {
     Ok(sqlx::query_scalar(
-        "SELECT id FROM analysis_jobs WHERE evidence_id=? AND kind='EVTX_TIMELINE' AND status='COMPLETED' ORDER BY created_at DESC LIMIT 1",
+        "SELECT id FROM analysis_jobs WHERE evidence_id=? AND kind IN ('EVTX_TIMELINE','JSONL_TIMELINE') AND status='COMPLETED' ORDER BY created_at DESC LIMIT 1",
     )
     .bind(evidence_id)
     .fetch_optional(&services.db)
@@ -2186,8 +2196,10 @@ async fn timeline_page_core(
     want_total: bool,
 ) -> AppResult<TimelinePage> {
     let job = job_status(db, job_id).await?;
-    let produces_timeline =
-        job.kind == dfir_protocol::ANALYSIS_KIND_EVTX_TIMELINE && job.status == "COMPLETED";
+    let produces_timeline = matches!(
+        job.kind.as_str(),
+        dfir_protocol::ANALYSIS_KIND_EVTX_TIMELINE | dfir_protocol::ANALYSIS_KIND_JSONL_TIMELINE
+    ) && job.status == "COMPLETED";
     let Some(reference) = job.output_reference.clone().filter(|_| produces_timeline) else {
         return Ok(TimelinePage {
             job,
@@ -2382,6 +2394,9 @@ fn timeline_event_from_item(item: &serde_json::Value) -> Option<TimelineEvent> {
     let title = match (&event_id, &provider) {
         (Some(id), Some(provider)) => format!("Event ID {id} · {provider}"),
         (Some(id), None) => format!("Event ID {id}"),
+        (None, _) if structured.source_type.as_deref() == Some("JSONL") => {
+            format!("JSONL record {record_id}")
+        }
         (None, _) => format!("EVTX record {record_id}"),
     };
     let computer = data.pointer("/Event/System/Computer").map(value_to_string);
@@ -2400,7 +2415,11 @@ fn timeline_event_from_item(item: &serde_json::Value) -> Option<TimelineEvent> {
         timestamp: normalized.timestamp,
         title,
         description,
-        category: "EVTX".into(),
+        category: if structured.source_type.as_deref() == Some("JSONL") {
+            "JSONL".into()
+        } else {
+            "EVTX".into()
+        },
         severity,
         event_id,
         provider,
@@ -3114,6 +3133,23 @@ mod tests {
         let event = timeline_event_from_item(&item).expect("timeline event");
         assert_eq!(event.provider, None);
         assert_eq!(event.channel, None);
+    }
+
+    #[test]
+    fn jsonl_record_keeps_its_source_in_timeline_presentation() {
+        let normalized = dfir_protocol::jsonl::parse_record(
+            br#"{"timestamp":"2026-01-01T00:00:00Z","data":{"message":"synthetic"}}"#,
+            9,
+            "ev_t",
+        )
+        .expect("valid JSONL record")
+        .into_item()
+        .expect("serializable event");
+        let event = timeline_event_from_item(&normalized).expect("timeline event");
+        assert_eq!(event.title, "JSONL record 9");
+        assert_eq!(event.category, "JSONL");
+        assert_eq!(event.source_type.as_deref(), Some("JSONL"));
+        assert_eq!(event.raw_reference.as_deref(), Some("record:9"));
     }
 
     fn result_jsonl_with_length(length: usize) -> String {

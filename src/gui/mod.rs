@@ -31,6 +31,8 @@ mod timeline;
 
 #[cfg(test)]
 mod id_regression_tests;
+#[cfg(test)]
+mod lume_regression_tests;
 
 use crate::{config::AppConfig, error::AppError, infrastructure::storage::StoragePaths};
 use backend::{Backend, Command, Event};
@@ -85,24 +87,21 @@ pub fn launch(config: AppConfig, paths: StoragePaths) -> Result<(), AppError> {
         Ok(preferences) => (preferences, None),
         Err(error) => (
             UiPreferences::default(),
-            Some(PreferenceNotice {
-                error: true,
-                text: format!(
-                    "Não foi possível carregar as preferências; usando padrões nesta sessão: {error}"
-                ),
-            }),
+            Some(PreferenceNotice::error(format!(
+                "Não foi possível carregar as preferências; usando padrões nesta sessão: {error}"
+            ))),
         ),
     };
     let backend = backend::spawn(config, paths)?;
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("DFIR — Análise Forense Local")
+            .with_title("Lume — Análise Forense Local")
             .with_inner_size([1280.0, 820.0])
             .with_min_inner_size([960.0, 600.0]),
         ..Default::default()
     };
     eframe::run_native(
-        "DFIR — Análise Forense Local",
+        "Lume — Análise Forense Local",
         options,
         Box::new(move |cc| {
             log_renderer(cc);
@@ -397,11 +396,14 @@ fn navigation_compact(window_width: f32, manual_override: Option<bool>) -> bool 
     manual_override.unwrap_or(window_width < 1040.0)
 }
 
+fn navigation_width(expanded: f32) -> f32 {
+    64.0 + (188.0 - 64.0) * expanded.clamp(0.0, 1.0)
+}
+
 pub struct DfirApp {
     backend: Backend,
     screen: Screen,
     rendered_screen: Screen,
-    screen_started: bool,
     screen_reveal: effects::Crossfade,
     /// `None` segue a largura da janela; `Some` é a escolha manual do operador.
     nav_compact: Option<bool>,
@@ -420,6 +422,37 @@ pub struct DfirApp {
 struct PreferenceNotice {
     error: bool,
     text: String,
+    expires_at_seconds: Option<f64>,
+}
+
+impl PreferenceNotice {
+    const SUCCESS_TTL_SECONDS: f64 = 6.0;
+
+    fn success(text: String, now_seconds: f64) -> Self {
+        Self {
+            error: false,
+            text,
+            expires_at_seconds: Some(now_seconds + Self::SUCCESS_TTL_SECONDS),
+        }
+    }
+
+    fn error(text: String) -> Self {
+        Self {
+            error: true,
+            text,
+            expires_at_seconds: None,
+        }
+    }
+
+    fn is_expired(&self, now_seconds: f64) -> bool {
+        self.expires_at_seconds
+            .is_some_and(|expires| now_seconds >= expires)
+    }
+
+    fn remaining(&self, now_seconds: f64) -> Option<std::time::Duration> {
+        self.expires_at_seconds
+            .map(|expires| std::time::Duration::from_secs_f64((expires - now_seconds).max(0.0)))
+    }
 }
 
 impl DfirApp {
@@ -441,7 +474,6 @@ impl DfirApp {
             backend,
             screen: Screen::Evidence,
             rendered_screen: Screen::Evidence,
-            screen_started: false,
             screen_reveal: effects::Crossfade::new(),
             nav_compact: None,
             evidence: evidence::EvidenceState::default(),
@@ -600,33 +632,76 @@ impl DfirApp {
         }
     }
 
+    fn nav_preferences(&mut self, ui: &mut egui::Ui, compact: bool) {
+        let (rect, response) =
+            ui.allocate_exact_size(egui::vec2(ui.available_width(), 34.0), egui::Sense::click());
+        response.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::Role::Button, response.enabled(), "Preferências")
+        });
+        let response = response.on_hover_text("Preferências da interface");
+        let tokens = self.active_tokens;
+        let visuals = *ui.style().interact(&response);
+        ui.painter().rect(
+            rect,
+            tokens.radius.control,
+            visuals.bg_fill,
+            visuals.bg_stroke,
+            egui::StrokeKind::Inside,
+        );
+        let icon_rect = egui::Rect::from_center_size(
+            egui::pos2(rect.left() + 20.0, rect.center().y),
+            egui::vec2(18.0, 18.0),
+        );
+        icons::paint_icon(
+            ui.painter(),
+            icon_rect,
+            AppIcon::Preferences,
+            visuals.fg_stroke.color,
+        );
+        if !compact {
+            ui.painter().text(
+                egui::pos2(rect.left() + 42.0, rect.center().y),
+                egui::Align2::LEFT_CENTER,
+                "Preferências",
+                egui::FontId::proportional(14.0),
+                visuals.fg_stroke.color,
+            );
+        }
+        if response.clicked() {
+            self.preference_draft = Some(self.preferences.clone());
+        }
+    }
+
     fn navigation(&mut self, ui: &mut egui::Ui) {
         // A decisão usa a janela, não a largura do próprio rail (que faria o
         // modo expandido nunca ser escolhido automaticamente).
         let compact = navigation_compact(ui.ctx().content_rect().width(), self.nav_compact);
+        let id = egui::Id::unique("native-navigation-expanded");
+        let expanded = if self.preferences.reduced_motion {
+            ui.ctx().animate_bool_with_time(id, !compact, 0.0);
+            if compact { 0.0 } else { 1.0 }
+        } else {
+            ui.ctx()
+                .animate_bool_with_time(id, !compact, self.active_tokens.motion.as_secs_f32())
+        };
+        let visual_compact = expanded < 0.75;
         egui::Panel::left("dfir_nav")
             .resizable(false)
-            .exact_size(if compact { 64.0 } else { 188.0 })
+            .exact_size(navigation_width(expanded))
             .show(ui, |ui| {
                 ui.add_space(8.0);
-                if compact {
-                    ui.label(egui::RichText::new("DFIR").strong());
+                if visual_compact {
+                    ui.label(egui::RichText::new("Lume").strong());
                 } else {
-                    ui.heading("DFIR");
+                    ui.heading("Lume");
                 }
                 ui.separator();
-                self.nav_item(ui, Screen::Evidence, AppIcon::Evidence, compact);
-                self.nav_item(ui, Screen::Incidents, AppIcon::Incidents, compact);
+                self.nav_item(ui, Screen::Evidence, AppIcon::Evidence, visual_compact);
+                self.nav_item(ui, Screen::Incidents, AppIcon::Incidents, visual_compact);
                 ui.add_space(8.0);
-                if ui
-                    .button(if compact { "Prefs" } else { "Preferências" })
-                    .on_hover_text("Preferências da interface")
-                    .clicked()
-                {
-                    self.preference_draft = Some(self.preferences.clone());
-                }
+                self.nav_preferences(ui, visual_compact);
                 ui.separator();
-                self.nav_menu_toggle(ui, compact);
+                self.nav_menu_toggle(ui, visual_compact);
                 let rect = ui.max_rect();
                 ui.painter().add(effects::masked_edge(
                     rect,
@@ -708,21 +783,20 @@ impl DfirApp {
                     self.preferences = draft;
                     self.preference_draft = None;
                     self.theme_dirty = false;
-                    self.preference_notice = Some(PreferenceNotice {
-                        error: false,
-                        text: if self.preference_store.is_some() {
+                    self.preference_notice = Some(PreferenceNotice::success(
+                        if self.preference_store.is_some() {
                             "Preferências salvas.".into()
                         } else {
                             "Preferências aplicadas nesta sessão.".into()
                         },
-                    });
+                        context.input(|input| input.time),
+                    ));
                 }
                 Err(error) => {
                     self.preference_draft = Some(draft.clone());
-                    self.preference_notice = Some(PreferenceNotice {
-                        error: true,
-                        text: format!("Não foi possível salvar as preferências: {error}"),
-                    });
+                    self.preference_notice = Some(PreferenceNotice::error(format!(
+                        "Não foi possível salvar as preferências: {error}"
+                    )));
                 }
             }
         } else if cancel || !open {
@@ -768,11 +842,22 @@ impl DfirApp {
             ui.set_opacity(reveal.progress);
             ui.label(self.breadcrumb_text());
             ui.separator();
+            let now_seconds = ui.ctx().input(|input| input.time);
+            if self
+                .preference_notice
+                .as_ref()
+                .is_some_and(|notice| notice.is_expired(now_seconds))
+            {
+                self.preference_notice = None;
+            }
             if let Some(notice) = &self.preference_notice {
                 if notice.error {
                     error_banner(ui, &notice.text);
                 } else {
                     hint_banner(ui, &notice.text);
+                }
+                if let Some(remaining) = notice.remaining(now_seconds) {
+                    ui.ctx().request_repaint_after(remaining);
                 }
                 ui.separator();
             }
@@ -786,22 +871,17 @@ impl DfirApp {
     fn update_screen_reveal(&mut self, context: &egui::Context) -> effects::CrossfadeOut {
         if self.rendered_screen != self.screen {
             self.screen_reveal
-                .clear(context, screen_reveal_id(self.screen));
+                .clear(context, screen_reveal_id(self.rendered_screen));
             self.rendered_screen = self.screen;
         }
-        if !self.screen_started {
-            self.screen_started = true;
-            return effects::CrossfadeOut {
-                progress: 1.0,
-                active: false,
-            };
+        // Conteúdo principal nunca começa transparente. Somente controles
+        // acionados pelo operador podem animar; trocar de tela é imediato.
+        self.screen_reveal
+            .clear(context, screen_reveal_id(self.screen));
+        effects::CrossfadeOut {
+            progress: 1.0,
+            active: false,
         }
-        self.screen_reveal.update(
-            context,
-            screen_reveal_id(self.screen),
-            std::time::Duration::from_millis(140),
-            self.preferences.reduced_motion,
-        )
     }
 
     fn apply_event(&mut self, event: Event) {
@@ -866,6 +946,14 @@ impl DfirApp {
                 result,
             } => {
                 self.evidence.on_custody_loaded(&evidence_id, result);
+            }
+            Event::CustodyVerified {
+                evidence_id,
+                token,
+                result,
+            } => {
+                self.evidence
+                    .on_custody_verified(&evidence_id, token, result);
             }
             Event::AuditLoaded {
                 incident_id,
@@ -1262,7 +1350,8 @@ mod presentation_tests {
 #[cfg(test)]
 mod navigation_tests {
     use super::{
-        Backend, DfirApp, Screen, ThemePreset, navigation_compact, test_harness::incident,
+        Backend, DfirApp, PreferenceNotice, Screen, ThemePreset, navigation_compact,
+        navigation_width, test_harness::incident,
     };
     use crate::gui::preferences::UiPreferences;
     use crate::service::EvidenceResponse;
@@ -1328,11 +1417,15 @@ mod navigation_tests {
         assert!(navigation_compact(960.0, None));
         assert!(!navigation_compact(960.0, Some(false)));
         assert!(navigation_compact(1280.0, Some(true)));
+        assert_eq!(navigation_width(-1.0), 64.0);
+        assert_eq!(navigation_width(0.5), 126.0);
+        assert_eq!(navigation_width(2.0), 188.0);
 
         let (backend, _commands) = Backend::for_test();
         let app = DfirApp::new(backend);
         let mut harness = crate::gui::test_harness::builder()
             .with_size(egui::vec2(1280.0, 900.0))
+            .with_step_dt(1.0 / 60.0)
             .with_context_setup(crate::gui::fonts::apply)
             .build_ui_state(|ui, app: &mut DfirApp| app.main_panels(ui), app);
         harness.step();
@@ -1348,21 +1441,63 @@ mod navigation_tests {
         );
         let expanded_width = harness.get_by_label("Incidentes").rect().width();
         harness.get_by_label("Recolher menu").click();
-        harness.run_steps(2);
+        let mut saw_intermediate = false;
+        for _ in 0..20 {
+            harness.step();
+            let width = harness.get_by_label("Incidentes").rect().width();
+            saw_intermediate |= width < expanded_width - 1.0 && width > 65.0;
+        }
         assert_eq!(harness.state().nav_compact, Some(true));
+        assert!(saw_intermediate, "o rail deve animar a mudança de largura");
         let collapsed_width = harness.get_by_label("Incidentes").rect().width();
         assert!(
             collapsed_width < expanded_width * 0.6,
             "o rail deve encolher de verdade: expandido={expanded_width}, recolhido={collapsed_width}"
         );
         harness.get_by_label("Expandir menu").click();
-        harness.run_steps(2);
+        harness.run_steps(20);
         assert_eq!(harness.state().nav_compact, Some(false));
         let reexpanded_width = harness.get_by_label("Incidentes").rect().width();
         assert!(
             reexpanded_width > collapsed_width * 2.0,
             "o rail deve voltar à largura expandida: recolhido={collapsed_width}, reexpandido={reexpanded_width}"
         );
+    }
+
+    #[test]
+    fn reduced_motion_collapses_the_rail_without_an_intermediate_frame() {
+        let (backend, _commands) = Backend::for_test();
+        let mut app = DfirApp::new(backend);
+        app.preferences.reduced_motion = true;
+        let mut harness = crate::gui::test_harness::builder()
+            .with_size(egui::vec2(1280.0, 900.0))
+            .with_step_dt(1.0 / 60.0)
+            .build_ui_state(|ui, app: &mut DfirApp| app.main_panels(ui), app);
+        harness.step();
+        harness.get_by_label("Recolher menu").click();
+        harness.run_steps(2);
+        let expanded_width = harness.get_by_label("Incidentes").rect().width();
+        assert!(expanded_width <= 64.0);
+
+        harness.get_by_label("Expandir menu").click();
+        harness.run_steps(2);
+        assert!(harness.get_by_label("Incidentes").rect().width() > expanded_width * 2.0);
+    }
+
+    #[test]
+    fn compact_preferences_keeps_a_stable_accessible_name_and_no_clipped_prefs_label() {
+        let (backend, _commands) = Backend::for_test();
+        let app = DfirApp::new(backend);
+        let mut harness = crate::gui::test_harness::builder()
+            .with_size(egui::vec2(960.0, 600.0))
+            .build_ui_state(|ui, app: &mut DfirApp| app.navigation(ui), app);
+        harness.step();
+        let preferences = harness.get_by_label("Preferências");
+        assert!(preferences.rect().width() <= 64.0);
+        assert!(harness.query_by_label("Prefs").is_none());
+        assert!(!harness.output().shapes.iter().any(|clipped| {
+            matches!(&clipped.shape, egui::Shape::Text(text) if text.galley.text() == "Prefs")
+        }));
     }
 
     #[test]
@@ -1402,30 +1537,67 @@ mod navigation_tests {
     }
 
     #[test]
-    fn screen_reveal_is_bounded_and_reduced_motion_is_immediate() {
+    fn screen_changes_never_start_with_transparent_content() {
         let (backend, _commands) = Backend::for_test();
         let mut app = DfirApp::new(backend);
         let context = egui::Context::default();
 
-        let initial = app.update_screen_reveal(&context);
-        assert_eq!(initial.progress, 1.0, "a primeira tela não começa vazia");
-        assert!(!initial.active);
-
-        app.screen = Screen::Incidents;
-        let reveal = app.update_screen_reveal(&context);
-        assert!(reveal.active);
-        assert!(reveal.progress < 1.0);
+        for screen in [Screen::Evidence, Screen::Incidents, Screen::Evidence] {
+            app.screen = screen;
+            let reveal = app.update_screen_reveal(&context);
+            assert_eq!(reveal.progress, 1.0, "nenhuma troca começa vazia");
+            assert!(!reveal.active, "troca de tela não agenda fade");
+        }
 
         app.preferences.reduced_motion = true;
+        app.screen = Screen::Incidents;
         let reduced = app.update_screen_reveal(&context);
         assert_eq!(reduced.progress, 1.0);
         assert!(!reduced.active);
+    }
 
-        app.preferences.reduced_motion = false;
-        app.screen = Screen::Evidence;
-        let back = app.update_screen_reveal(&context);
-        assert!(back.active, "voltar à aba reinicia a transição");
-        assert!(back.progress < 1.0);
+    #[test]
+    fn successful_preference_notice_expires_on_the_egui_clock() {
+        let (backend, _commands) = Backend::for_test();
+        let mut app = DfirApp::new(backend);
+        app.preference_draft = Some(app.preferences.clone());
+        let mut harness = crate::gui::test_harness::builder()
+            .with_step_dt(1.0 / 60.0)
+            .with_size(egui::vec2(1280.0, 900.0))
+            .build_ui_state(
+                |ui, app: &mut DfirApp| {
+                    app.main_panels(ui);
+                    app.preferences_window(ui.ctx());
+                },
+                app,
+            );
+        harness.step();
+        harness.get_by_label("Salvar preferências").click();
+        harness.run_steps(2);
+        harness.get_by_label("Preferências aplicadas nesta sessão.");
+        harness.run_steps(6 * 60);
+        assert!(
+            harness
+                .query_by_label("Preferências aplicadas nesta sessão.")
+                .is_none(),
+            "o aviso deve desaparecer ao atingir 6 s"
+        );
+        assert!(harness.state().preference_notice.is_none());
+    }
+
+    #[test]
+    fn preference_errors_remain_visible_until_explicitly_replaced() {
+        let notice = PreferenceNotice::error("Não foi possível salvar".into());
+        assert!(!notice.is_expired(f64::MAX));
+        assert!(notice.remaining(100.0).is_none());
+
+        let success = PreferenceNotice::success("salvo".into(), 10.0);
+        assert!(!success.is_expired(15.999));
+        assert!(success.is_expired(16.0));
+        assert_eq!(
+            success.remaining(12.0),
+            Some(std::time::Duration::from_secs(4))
+        );
     }
 
     #[test]

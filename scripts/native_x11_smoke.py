@@ -36,7 +36,7 @@ from ui_automation import control_rect_from_line, rect_is_visible
 D = display.Display(os.environ.get("DISPLAY", ":0"))
 ROOT = D.screen().root
 DIALOG_TITLE = "Selecionar arquivo de evidência"
-APP_TITLE = "DFIR — Análise Forense Local"
+APP_TITLE = "Lume — Análise Forense Local"
 
 
 class WindowInfo(NamedTuple):

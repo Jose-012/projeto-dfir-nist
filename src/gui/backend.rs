@@ -42,7 +42,7 @@ pub enum Command {
         kind: String,
     },
     CancelAnalysis(String),
-    /// Uma página da timeline. `job_id = None` pede o último job EVTX
+    /// Uma página da timeline. `job_id = None` pede o último job EVTX ou JSONL
     /// concluído da evidência.
     TimelinePage {
         evidence_id: String,
@@ -65,6 +65,11 @@ pub enum Command {
     },
     /// Cadeia de custódia da evidência (F1-24).
     LoadCustody(String),
+    /// Verifica hashes e âncora da cadeia, sem modificar a evidência.
+    VerifyCustody {
+        evidence_id: String,
+        token: u64,
+    },
     /// Eventos de auditoria do incidente (F1-24).
     LoadAudit {
         incident_id: String,
@@ -263,6 +268,11 @@ impl Command {
                 evidence_id: evidence_id.clone(),
                 result: Err(message()),
             },
+            Self::VerifyCustody { evidence_id, token } => Event::CustodyVerified {
+                evidence_id: evidence_id.clone(),
+                token: *token,
+                result: Err(message()),
+            },
             Self::LoadAudit { incident_id, .. } => Event::AuditLoaded {
                 incident_id: incident_id.clone(),
                 result: Err(message()),
@@ -436,6 +446,11 @@ pub enum Event {
     CustodyLoaded {
         evidence_id: String,
         result: Result<Vec<crate::persistence::audit::CustodyEntry>, String>,
+    },
+    CustodyVerified {
+        evidence_id: String,
+        token: u64,
+        result: Result<bool, String>,
     },
     AuditLoaded {
         incident_id: String,
@@ -920,6 +935,16 @@ async fn handle_command(services: &AppServices, command: Command) -> Event {
                 .map_err(|error| format!("custódia indisponível: {error}"));
             Event::CustodyLoaded {
                 evidence_id,
+                result,
+            }
+        }
+        Command::VerifyCustody { evidence_id, token } => {
+            let result = crate::persistence::audit::verify_custody(&services.db, &evidence_id)
+                .await
+                .map_err(|error| format!("verificação de custódia indisponível: {error}"));
+            Event::CustodyVerified {
+                evidence_id,
+                token,
                 result,
             }
         }

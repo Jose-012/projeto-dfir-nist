@@ -8,8 +8,9 @@
 //! (`MAX_LINE_BYTES`, `MAX_JSON_DEPTH`) porque app e engine precisam aplicar
 //! exatamente os mesmos valores. Aqui ficam só os limites internos do engine.
 
-/// Quantos erros de registro individuais (`PARSER_RECORD_ERROR`) o parser EVTX
-/// tolera antes de abortar o job com `PARSER_RECORD_ERROR_LIMIT`.
+/// Quantos erros de registro individual (`PARSER_RECORD_ERROR` ou
+/// `JSONL_RECORD_INVALID`) cada parser tolera antes de abortar o job com seu
+/// código de limite correspondente.
 pub const MAX_RECORD_ERRORS: usize = 64;
 
 /// Itens por mensagem `RESULT` parcial. O batch também é fechado antes se a

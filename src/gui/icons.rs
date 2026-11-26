@@ -54,6 +54,8 @@ pub(crate) enum AppIcon {
     Findings,
     /// Plano de trabalho.
     Plan,
+    /// Preferências da interface.
+    Preferences,
     /// Recolher a navegação lateral.
     MenuCollapse,
     /// Expandir a navegação lateral.
@@ -62,7 +64,7 @@ pub(crate) enum AppIcon {
 
 impl AppIcon {
     /// Todos os ícones do catálogo, em ordem estável.
-    pub(crate) const ALL: [Self; 16] = [
+    pub(crate) const ALL: [Self; 17] = [
         Self::Evidence,
         Self::Timeline,
         Self::Detections,
@@ -77,6 +79,7 @@ impl AppIcon {
         Self::Import,
         Self::Findings,
         Self::Plan,
+        Self::Preferences,
         Self::MenuCollapse,
         Self::MenuExpand,
     ];
@@ -98,6 +101,7 @@ impl AppIcon {
             Self::Import => "Importar",
             Self::Findings => "Achados",
             Self::Plan => "Plano",
+            Self::Preferences => "Preferências",
             Self::MenuCollapse => "Recolher menu",
             Self::MenuExpand => "Expandir menu",
         }
@@ -122,6 +126,7 @@ impl AppIcon {
             Self::Import => "Importar",
             Self::Findings => "Achados",
             Self::Plan => "Plano",
+            Self::Preferences => "Preferências",
             Self::MenuCollapse => "Recolher menu",
             Self::MenuExpand => "Expandir menu",
         }
@@ -178,6 +183,7 @@ fn build_shapes(icon: AppIcon, rect: Rect, stroke: Stroke) -> Vec<Shape> {
         AppIcon::Import => import(&mut shapes, rect, stroke),
         AppIcon::Findings => findings(&mut shapes, rect, stroke),
         AppIcon::Plan => plan(&mut shapes, rect, stroke),
+        AppIcon::Preferences => preferences(&mut shapes, rect, stroke),
         AppIcon::MenuCollapse => menu_toggle(&mut shapes, rect, stroke, true),
         AppIcon::MenuExpand => menu_toggle(&mut shapes, rect, stroke, false),
     }
@@ -208,6 +214,24 @@ pub(crate) fn icon_label(ui: &mut Ui, icon: AppIcon) -> Response {
         response.labelled_by(label.id)
     })
     .inner
+}
+
+fn preferences(shapes: &mut Vec<Shape>, rect: Rect, stroke: Stroke) {
+    let side = rect.width().min(rect.height());
+    let left = rect.left() + side * 0.16;
+    let right = rect.left() + side * 0.84;
+    for (row, knob) in [(0.28, 0.64), (0.50, 0.36), (0.72, 0.58)] {
+        let y = rect.top() + side * row;
+        shapes.push(Shape::line_segment(
+            [egui::pos2(left, y), egui::pos2(right, y)],
+            stroke,
+        ));
+        shapes.push(Shape::circle_stroke(
+            egui::pos2(rect.left() + side * knob, y),
+            side * 0.075,
+            stroke,
+        ));
+    }
 }
 
 fn evidence(shapes: &mut Vec<Shape>, rect: Rect, stroke: Stroke) {

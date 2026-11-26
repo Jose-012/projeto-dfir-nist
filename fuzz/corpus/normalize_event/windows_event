@@ -1,0 +1,1 @@
+{"Event":{"System":{"EventID":4624,"Provider":{"Name":"Microsoft-Windows-Security-Auditing"},"Channel":"Security","Computer":"host","TimeCreated":{"SystemTime":"2026-01-02T03:04:05.123456Z"}},"EventData":{"Data":[{"Name":"SubjectUserName","value":"user"},{"Name":"CommandLine","value":"cmd.exe /c whoami"}]}}}
