@@ -1,0 +1,5 @@
+# Optional sccache support: each checkout maps its own root to the same logical
+# paths, allowing clean trees to share cache entries without sharing target/.
+# An explicit SCCACHE_BASEDIRS environment variable takes precedence.
+[env]
+SCCACHE_BASEDIRS = { value = ".", relative = true, force = false }

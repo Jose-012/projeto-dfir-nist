@@ -74,6 +74,10 @@ Também é possível iniciar um job diretamente, por exemplo `bacon clippy`, `ba
 
 Os built-ins adicionais exibidos por `bacon --list-jobs` não são gates do projeto. `just verify` continua autoritativo e deve rodar em uma árvore limpa conforme o fluxo de release. O modo headless do Bacon também permanece observando após o job; para uma execução única, use diretamente o comando `just` correspondente.
 
+### sccache entre árvores limpas
+
+`.cargo/config.toml` define `SCCACHE_BASEDIRS` como a raiz do próprio checkout, sem `force`: uma variável de ambiente explícita tem precedência. Com o wrapper sccache configurado pelo usuário, árvores limpas podem reutilizar entradas sem compartilhar `target/`. A configuração não instala sccache, não escolhe linker/jobs e não define backend remoto. Diretório e limite do cache permanecem na configuração local do usuário; neste host, `/mnt/hd/.cache/sccache` tem 32 GiB.
+
 ## Obter o Rust sem `rustup` (registro de 2026-10-27; repetido com `rust=1.99.1` em 2026-11-09 e 2026-11-14; `rust=1.100.0` em 2026-11-18)
 
 > Histórico: o texto abaixo registra a 1.97.1, o pin de 2026-10-27. O procedimento é o mesmo trocando a versão por `1.100.0`; a rodada de 2026-11-18 usou `rustc 1.100.0` diretamente.
