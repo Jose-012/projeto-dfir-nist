@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 # EVI-04 (2026-11-04): pareamento da especificação por versão, para qualquer versão
-# (`v6_5_0`, `v6_5_1`, ...): docs/PROJECT_SPEC_v<V>.md + nist-senai-proj_integrador_v<V>.md.
+# (`v6_5_0`, `v6_5_1`, ...): docs/PROJECT_SPEC_v<V>.md + lume-project-spec_v<V>.md.
 specs = sorted((ROOT / "docs").glob("PROJECT_SPEC_v*.md"))
 if len(specs) != 1:
     print(f"expected exactly one active project spec, found {len(specs)}", file=sys.stderr)
@@ -18,11 +18,11 @@ version = spec.stem.removeprefix("PROJECT_SPEC_v")
 if not re.fullmatch(r"\d+(?:_\d+)+", version):
     print(f"unexpected specification version token: {version!r} (expected e.g. 6_5_1)", file=sys.stderr)
     raise SystemExit(1)
-root_spec = ROOT / f"nist-senai-proj_integrador_v{version}.md"
+root_spec = ROOT / f"lume-project-spec_v{version}.md"
 if not root_spec.is_file():
     print(f"root specification copy missing: {root_spec.name}", file=sys.stderr)
     raise SystemExit(1)
-orphans = [path.name for path in sorted(ROOT.glob("nist-senai-proj_integrador_v*.md")) if path != root_spec]
+orphans = [path.name for path in sorted(ROOT.glob("lume-project-spec_v*.md")) if path != root_spec]
 if orphans:
     print(f"root specification copy for another version: {', '.join(orphans)}", file=sys.stderr)
     raise SystemExit(1)

@@ -1,7 +1,7 @@
 <!-- doc-type: backlog | status: current -->
 # Backlog da Fase 1
 
-Este arquivo lista somente trabalho remanescente. Estado de requisitos/tickets: `docs/rtm.md`. Execuções e waivers: `docs/EVIDENCE_REGISTER.md`. O plano histórico completo está em `docs/archive/FASE1_BACKLOG_plano_2026-10_2026-11.md`.
+Este arquivo lista trabalho remanescente da fase histórica de MVP. Sob ADR-0032, ele não limita o escopo atual de Lume nem representa afiliação escolar; prioridades vigentes estão em `docs/LUME_ROADMAP.md`. Estado de requisitos/tickets: `docs/rtm.md`. Execuções e waivers: `docs/EVIDENCE_REGISTER.md`. O plano histórico completo está em `docs/archive/FASE1_BACKLOG_plano_2026-10_2026-11.md`.
 
 ## Pendências
 

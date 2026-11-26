@@ -3,13 +3,13 @@
 
 ## 1. Autoridade
 
-A especificação canônica é `docs/PROJECT_SPEC_v6_5_1.md`. A cópia da raiz `nist-senai-proj_integrador_v6_5_1.md` deve permanecer byte-a-byte equivalente.
+A especificação canônica é `docs/PROJECT_SPEC_v6_5_1.md`. A cópia da raiz `lume-project-spec_v6_5_1.md` deve permanecer byte-a-byte equivalente.
 
 A autoridade por domínio está em `docs/DOCUMENT_AUTHORITY.md`.
 
 Ordem de precedência:
 
-1. requisitos explícitos da demanda (`docs/source/DEMANDA_ORIGINAL_SENAI_12412.md`; rastreabilidade em `docs/DEMAND_TRACE.md`);
+1. requisitos explícitos vigentes do operador para **Lume** (formalizados por ADR-0032 e pela especificação; origem histórica em `docs/source/DEMANDA_ORIGINAL_SENAI_12412.md` e rastreabilidade em `docs/DEMAND_TRACE.md`);
 2. corpo normativo da especificação;
 3. decisões/ADRs/RTM/status e contratos;
 4. índices/XML/prompt derivados;
@@ -17,7 +17,7 @@ Ordem de precedência:
 
 Não transforme hipótese, exemplo, inferência ou sugestão em requisito.
 
-Pedidos do operador do projeto que mudam tecnologia ou escopo (ex.: ADR-0017, interface nativa; ADR-0018, poda de escopo; ADR-0019 a ADR-0022, CLI headless, sem limite de saída, timeline no banco/guarda de disco e observabilidade; ADR-0023, tipos analíticos novos e plano de conclusão do protótipo; ADR-0024, contenção do engine e terminologia de sandbox; ADR-0025, evento normalizado, detecção por regras com confirmação e escopo EVTX; ADR-0026, cópia verificada do banco antes de migration; ADR-0027, harness de agente de desenvolvimento; ADR-0028, SBOM fora do escopo; ADR-0029, reavaliação e manutenção de eframe/egui; ADR-0030, reintrodução delimitada de melhorias de inspeção, integridade e operação; ADR-0031, propriedade de jobs por lock exclusivo e recuperação multiinstância) são **decisões de arquitetura/escopo** (nível 3), registradas por ADR com atualização da especificação. Não são "requisitos explícitos da demanda" e não invocam a precedência nº 1. Só o texto da demanda original ocupa o nível 1.
+Pedidos do operador do projeto que mudam tecnologia ou escopo (ex.: ADR-0017, interface nativa; ADR-0018, poda de escopo; ADR-0019 a ADR-0022, CLI headless, sem limite de saída, timeline no banco/guarda de disco e observabilidade; ADR-0023, tipos analíticos novos e plano de conclusão do protótipo; ADR-0024, contenção do engine e terminologia de sandbox; ADR-0025, evento normalizado, detecção por regras com confirmação e escopo EVTX; ADR-0026, cópia verificada do banco antes de migration; ADR-0027, harness de agente de desenvolvimento; ADR-0028, SBOM fora do escopo; ADR-0029, reavaliação e manutenção de eframe/egui; ADR-0030, reintrodução delimitada de melhorias de inspeção, integridade e operação; ADR-0031, propriedade de jobs por lock exclusivo e recuperação multiinstância; ADR-0032, identidade Lume, projeto pessoal e fim do MVP como teto) são **decisões de arquitetura/escopo** (nível 3), registradas por ADR com atualização da especificação. Não são "requisitos explícitos da demanda histórica". **Exceção delimitada:** ADR-0032 transfere a autoridade de negócio vigente aos requisitos explícitos do operador para Lume; a demanda escolar original permanece histórica e rastreável.
 
 ## 2. Classes de runtime
 

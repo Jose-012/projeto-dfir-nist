@@ -1,6 +1,6 @@
 # DOCUMENTO DE ARQUITETURA, ESPECIFICAÇÃO TÉCNICA E DIRETRIZES DE IMPLEMENTAÇÃO
 
-## Versão 6.5.1 — SBOM fora do escopo e revisão de integridade da especificação (sobre a 6.5.0, realinhada à demanda original)
+## Versão 6.5.1 — Lume como projeto pessoal e produto real, com o MVP tratado como fase histórica
 
 > **Nota de implementação superseded — 2026-08-21:** A fonte primária de negócio fornecida para esta conversa não exige AppContainer, bubblewrap ou sandbox de processo. As referências arquiteturais anteriores a esses mecanismos são decisões de engenharia substituídas por execução do `dfir-engine` em subprocesso separado, com validação/canonicalização de caminhos, escopo confiável de evidências, limites de linha/itens/saída/timeout/concorrrência e contenção de execução por processo. `verify-runtime` valida o subprocesso e seus limites, não uma tecnologia específica de isolamento de SO.
 
@@ -27,20 +27,20 @@
 
 > **Nota de implementação — 2026-11-24 (12):** **ADR-0031** supersede ADR-0020 item 6 e ADR-0030 D-4 somente quanto à recuperação multiinstância. Cada job novo mantém um lock exclusivo do sistema operacional durante toda a análise; uma segunda instância preserva o job quando esse lock está ocupado. Órfãos e jobs legados sem lock são convertidos por transição condicional e auditoria na mesma transação imediata. Não há limite de saída, lease temporal ou mudança de escopo/RF.
 
+> **Nota de identidade e escopo vigente — 2026-11-26 (13):** **ADR-0032** estabelece **Lume** como projeto pessoal e produto real. Não há afiliação escolar vigente. A demanda original, SENAI/SESI, MVP, Fase 0 e Fase 1 mencionados neste documento descrevem origem e rastreabilidade históricas, não um teto de escopo atual. Requisitos explícitos vigentes do operador para Lume ocupam a precedência de negócio; a demanda histórica permanece versionada sem reescrita. Identificadores `dfir-*`, variáveis `DFIR_*` e caminhos de dados existentes são compatibilidade técnica. O roadmap vigente é `docs/LUME_ROADMAP.md`; nenhuma função nova herda estado de verificação desta nota.
+
 ```xml
 <documento-projeto>
   <identificacao>
     <versao>6.5.1</versao>
-    <status>ESPECIFICAÇÃO REALINHADA À DEMANDA ORIGINAL — ARQUITETURA FECHADA E BASE CONTROLADA DE IMPLEMENTAÇÃO</status>
-    <data>2026-11-24</data>
-    <programa>SAGA SENAI de Inovação 2026/01 — Projeto Integrador</programa>
-    <escola>(SP) 1.32 Escola SENAI de Informática</escola>
-    <empresa-parceira>Avivatec Soluções em Tecnologia da Informação Ltda.</empresa-parceira>
-    <codigo-demanda>12412</codigo-demanda>
-    <titulo>Avaliação Forense de Incidente Cibernético e Fortalecimento da Resiliência com Base no NIST CSF 2.0</titulo>
+    <status>PROJETO PESSOAL LUME — EVOLUÇÃO REAL APÓS A FASE HISTÓRICA DE MVP</status>
+    <data>2026-11-26</data>
+    <programa>Lume — projeto pessoal de análise forense local</programa>
+    <origem>Projeto pessoal; origem escolar preservada somente como histórico</origem>
+    <titulo>Lume — Preservação, análise e resposta a incidentes com rastreabilidade NIST CSF 2.0</titulo>
     <publico-alvo>
-      Desenvolvedores, Engenheiros de Segurança, Modelos de Linguagem (LLMs),
-      Avaliadores da Banca SENAI e Equipe de Qualidade
+      Analistas forenses, mantenedores, Engenheiros de Segurança,
+      Modelos de Linguagem (LLMs) e Equipe de Qualidade
     </publico-alvo>
   </identificacao>
 
@@ -52,11 +52,11 @@
     rastreável de entregáveis técnicos.
   </escopo>
 
-  <fonte-da-demanda status="versionada-no-repositorio">
-    A fonte primária dos requisitos de negócio é a demanda SAGA SENAI 12412, transcrita em
+  <fonte-da-demanda status="historica-rastreavel">
+    A fonte histórica dos requisitos originalmente incorporados é a demanda transcrita em
     `docs/source/DEMANDA_ORIGINAL_SENAI_12412.md` e rastreada item a item em
-    `docs/DEMAND_TRACE.md`. Decisões arquiteturais desta especificação não devem ser
-    confundidas com exigências originais do SENAI/Avivatec.
+    `docs/DEMAND_TRACE.md`. Desde ADR-0032, os requisitos vigentes vêm do operador para Lume;
+    decisões arquiteturais desta especificação não devem ser confundidas com exigências históricas.
   </fonte-da-demanda>
 
   <ajuste-de-escopo status="ATIVO" data="2026-08-20">
@@ -107,29 +107,29 @@
 
 Em caso de conflito:
 
-1. requisitos explícitos da demanda SAGA SENAI 12412;
+1. requisitos explícitos vigentes do operador para Lume, formalizados por ADR-0032;
 2. requisitos consolidados nesta especificação;
 3. decisões arquiteturais desta versão;
 4. hipóteses, exemplos e sugestões.
 
-Uma decisão arquitetural nunca pode apagar um requisito explícito da demanda.
+A demanda escolar original é fonte histórica e rastreável, não autoridade vigente. Uma decisão arquitetural nunca pode apagar um requisito vigente sem decisão explícita e atualização da especificação.
 
 ### 1.2. Camadas de representação e autoridade
 
 O documento utiliza Markdown como formato canônico para leitura humana e preservação integral do conteúdo normativo. Blocos XML presentes no documento são representações estruturadas derivadas para indexação, consumo por LLMs, rastreabilidade e automação; **não são uma segunda fonte de verdade**.
 
-A autoridade segue esta ordem: (1) requisitos explícitos da demanda; (2) corpo normativo desta especificação; (3) decisões e critérios identificados por IDs estáveis; (4) índices/XML derivados; (5) exemplos, hipóteses e texto auxiliar. Se uma representação estruturada divergir do corpo normativo, o corpo prevalece e a representação deve ser corrigida/regenerada.
+A autoridade segue esta ordem: (1) requisitos explícitos vigentes do operador para Lume; (2) corpo normativo desta especificação; (3) decisões e critérios identificados por IDs estáveis; (4) índices/XML derivados; (5) exemplos, hipóteses e texto auxiliar. Se uma representação estruturada divergir do corpo normativo, o corpo prevalece e a representação deve ser corrigida/regenerada.
 
 A LLM deve distinguir pelo menos `requirement`, `decision`, `constraint`, `acceptance-criterion`, `procedure`, `llm-rule`, `gate`, `hypothesis`, `pending` e `rejected`. Esses rótulos descrevem a natureza da informação; não elevam automaticamente um texto a requisito de negócio.
 
 ---
 
-# 2. Demanda original consolidada
+# 2. Origem histórica: demanda original consolidada
 <!-- @section id="2" slug="demanda-original-consolidada" -->
 
 ## 2.1. Requisitos confirmados
 
-A demanda original solicita uma avaliação técnica e forense de um incidente cibernético seguida de um plano estruturado de melhoria da segurança da informação.
+A demanda histórica solicitou uma avaliação técnica e forense de um incidente cibernético seguida de um plano estruturado de melhoria da segurança da informação. Desde ADR-0032, este catálogo preserva origem e rastreabilidade; requisitos novos de Lume seguem a autoridade vigente.
 
 O escopo confirmado inclui:
 

@@ -223,13 +223,13 @@ else:
             warnings.append(f"Cargo.lock has not yet been regenerated for direct dependency {name}")
 
 spec_candidates = sorted((ROOT / "docs").glob("PROJECT_SPEC_v*.md"))  # EVI-04: glob unificado com o doc_gate (v*, não v6_*)
-root_spec_candidates = sorted(ROOT.glob("nist-senai-proj_integrador_v*.md"))
+root_spec_candidates = sorted(ROOT.glob("lume-project-spec_v*.md"))
 if not spec_candidates or not root_spec_candidates:
     errors.append("canonical PROJECT_SPEC_v* specification copies are missing")
 else:
     docs_spec = spec_candidates[-1]
     root_spec = root_spec_candidates[-1]
-    if docs_spec.stem.removeprefix("PROJECT_SPEC_v") != root_spec.stem.removeprefix("nist-senai-proj_integrador_v"):
+    if docs_spec.stem.removeprefix("PROJECT_SPEC_v") != root_spec.stem.removeprefix("lume-project-spec_v"):
         errors.append(f"specification copies are for different versions: {docs_spec.name} vs {root_spec.name}")
     if docs_spec.read_bytes() != root_spec.read_bytes():
         errors.append(f"canonical specification copies differ: {docs_spec.name} vs {root_spec.name}")

@@ -1,9 +1,9 @@
 <!-- doc-type: reference | status: current -->
 # Índice de ADRs (Architecture Decision Records)
 
-Este índice lista os 31 ADRs do projeto DFIR/NIST, seus status, relações de supersessão e links relativos.
+Este índice lista os 32 ADRs do projeto Lume, seus status, relações de supersessão e links relativos.
 
-> **Autoridade:** `docs/DOCUMENT_AUTHORITY.md` §2. As ADRs são decisões de arquitetura/escopo (nível 3). Não são "requisitos explícitos da demanda" (nível 1). Mudanças usam `supersedes`/`superseded-by`; IDs nunca são reutilizados.
+> **Autoridade:** `docs/DOCUMENT_AUTHORITY.md`. ADR-0032 formaliza os requisitos vigentes do operador para Lume e a origem escolar como histórica. As demais ADRs são decisões de arquitetura/escopo (nível 3), salvo a autoridade de negócio expressamente transferida por ADR-0032. Mudanças usam `supersedes`/`superseded-by`; IDs nunca são reutilizados.
 
 ---
 
@@ -28,7 +28,7 @@ Este índice lista os 31 ADRs do projeto DFIR/NIST, seus status, relações de s
 | **ADR-0015** | `engine_path` resolvido a partir do executável do `dfir-app` | ACEITA — 2026-09-21 | — | — | [ADR-0015-engine-path-relativo-ao-executavel.md](ADR-0015-engine-path-relativo-ao-executavel.md) |
 | **ADR-0016** | Engine em módulos e `NormalizedEvent` tipado no `dfir-protocol` | ACEITA — 2026-09-21 | — | — | [ADR-0016-engine-em-modulos-e-normalized-event.md](ADR-0016-engine-em-modulos-e-normalized-event.md) |
 | **ADR-0017** | Interface nativa (eframe/egui/egui_extras) substitui o par Axum + `frontend/` TypeScript | ACEITA — 2026-09-22 | ADR-0005 (parcial), ADR-0009 (toolchain) | — | [ADR-0017-interface-nativa-eframe-egui.md](ADR-0017-interface-nativa-eframe-egui.md) |
-| **ADR-0018** | Realinhamento à demanda original (SENAI 12412): poda de escopo e adições necessárias | ACEITA — 2026-10-02 | ADR-0017 (classificação), RF-012/025/026/032/041/045/046 (parcial) | ADR-0030 (parcial) | [ADR-0018-realinhamento-demanda-original.md](ADR-0018-realinhamento-demanda-original.md) |
+| **ADR-0018** | Realinhamento à demanda original (SENAI 12412): poda de escopo e adições necessárias | ACEITA — 2026-10-02 | ADR-0017 (classificação), RF-012/025/026/032/041/045/046 (parcial) | ADR-0030 (parcial); ADR-0032 (vigência escolar/MVP) | [ADR-0018-realinhamento-demanda-original.md](ADR-0018-realinhamento-demanda-original.md) |
 | **ADR-0019** | CLI headless fino sobre a camada de serviço (sem TUI) | ACEITA — 2026-10-03 | — | — | [ADR-0019-cli-headless-fino.md](ADR-0019-cli-headless-fino.md) |
 | **ADR-0020** | Sem limite de saída e sem truncamento silencioso | ACEITA — 2026-10-04 | — | — | [ADR-0020-sem-limite-de-saida-e-truncamento.md](ADR-0020-sem-limite-de-saida-e-truncamento.md) |
 | **ADR-0021** | Timeline no banco, guarda de espaço em disco e avisos do parser | ACEITA — 2026-10-11 | — | — | [ADR-0021-timeline-no-banco-guarda-de-disco-e-avisos.md](ADR-0021-timeline-no-banco-guarda-de-disco-e-avisos.md) |
@@ -42,6 +42,7 @@ Este índice lista os 31 ADRs do projeto DFIR/NIST, seus status, relações de s
 | **ADR-0029** | Reavaliação da interface e manutenção de eframe/egui | ACEITA — 2026-11-18 | — | — | [ADR-0029-manter-eframe-egui.md](ADR-0029-manter-eframe-egui.md) |
 | **ADR-0030** | Reintrodução delimitada de melhorias de inspeção, integridade e operação | ACEITA — 2026-11-20 | ADR-0018 D-2 (parcial: assinatura, âncora, SVG, breadcrumbs, cancelamento) | ADR-0031 (somente recovery) | [ADR-0030-melhorias-inspecao-integridade-e-operacao.md](ADR-0030-melhorias-inspecao-integridade-e-operacao.md) |
 | **ADR-0031** | Propriedade de jobs por lock exclusivo e recuperação multiinstância | ACEITA — 2026-11-24 | ADR-0020 item 6; ADR-0030 D-4 (somente recovery) | — | [ADR-0031-ownership-de-jobs-por-lock.md](ADR-0031-ownership-de-jobs-por-lock.md) |
+| **ADR-0032** | Lume como projeto pessoal e produto real, com o MVP tratado como fase histórica | ACEITA — 2026-11-26 | autoridade escolar/MVP vigente (ADR-0018, parcial) | — | [ADR-0032-lume-projeto-pessoal-pos-mvp.md](ADR-0032-lume-projeto-pessoal-pos-mvp.md) |
 
 ---
 
@@ -56,12 +57,13 @@ Este índice lista os 31 ADRs do projeto DFIR/NIST, seus status, relações de s
 - **ADR-0028** → supersedes parcialmente RF-024, RF-031, seção 41.1, F.12 item 2 da spec 6.4.1
 - **ADR-0030** → supersedes parcialmente **ADR-0018** D-2 (apenas 5 itens listados)
 - **ADR-0031** → supersedes **ADR-0020** item 6 e **ADR-0030** D-4 somente quanto à recuperação multiinstância
+- **ADR-0032** → supersedes a autoridade escolar/MVP vigente, preservando rastreabilidade e decisões técnicas
 
 ### Superseded-by (substituído por)
 
 - **ADR-0005** → superseded-by **ADR-0017** (parcial)
 - **ADR-0009** → superseded-by **ADR-0017**
-- **ADR-0018** → superseded-by **ADR-0030** (parcial)
+- **ADR-0018** → superseded-by **ADR-0030** (parcial) e **ADR-0032** (vigência escolar/MVP)
 - **ADR-0020** → superseded-by **ADR-0031** (somente item 6)
 - **ADR-0030** → superseded-by **ADR-0031** (somente recovery)
 
@@ -79,11 +81,11 @@ Este índice lista os 31 ADRs do projeto DFIR/NIST, seus status, relações de s
 
 ## Contagem
 
-- **Total:** 31 ADRs (ADR-0001 a ADR-0031)
+- **Total:** 32 ADRs (ADR-0001 a ADR-0032)
 - **Sem metadata de supersessão:** 29
 - **Partially Superseded:** 1 (ADR-0005)
 - **Superseded:** 1 (ADR-0009)
 
 ---
 
-*Gerado em 2026-11-24 como parte da Prioridade 4 do `docs/FINAL_ANALYSIS_CHECKLIST.md`.*
+*Atualizado em 2026-11-26 pela ADR-0032; índice anterior gerado em 2026-11-24.*

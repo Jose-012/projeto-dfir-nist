@@ -1,9 +1,9 @@
 <!-- doc-type: overview | status: current -->
-# DFIR/NIST - ferramenta forense local
+# Lume — ferramenta forense local
 
-Aplicação local/offline para preservar e analisar evidências, reconstruir timelines e produzir entregáveis alinhados ao NIST CSF 2.0.
+Aplicação pessoal, local e offline para preservar e analisar evidências, reconstruir timelines e produzir entregáveis alinhados ao NIST CSF 2.0. O MVP e a origem escolar são fases históricas; a evolução vigente segue a ADR-0032 e `docs/LUME_ROADMAP.md`.
 
-Repositório remoto privado: [Jose-012/projeto-dfir-nist](https://github.com/Jose-012/projeto-dfir-nist).
+Repositório remoto privado, com nome técnico legado preservado: [Jose-012/projeto-dfir-nist](https://github.com/Jose-012/projeto-dfir-nist). Os identificadores `dfir-app`, `dfir-engine`, `dfir-protocol` e os caminhos de dados existentes são compatibilidade técnica, não marca vigente (ADR-0032).
 
 ## Arquitetura
 

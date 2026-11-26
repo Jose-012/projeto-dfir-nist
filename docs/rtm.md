@@ -1,7 +1,9 @@
 <!-- doc-type: status | status: current -->
-# RTM - ferramenta forense local
+# RTM - Lume, ferramenta forense local
 
 > **Autoridade única de estado de ticket: este documento.** `docs/FASE1_STATUS.md` guarda somente o resumo cronológico por rodada e não deve duplicar a matriz. (Decisão original de 2026-11-04; simplificação de 2026-11-18, Gap origem: INC-03/INC-13.)
+>
+> **ADR-0032:** Lume é o produto vigente. MVP, Fase 0 e Fase 1 abaixo são fases históricas de rastreabilidade, não afiliação escolar nem limite de escopo atual. IDs e estados são preservados; novas entregas recebem validação própria.
 
 ## Baseline Fase 0 — capacidades já aceitas
 

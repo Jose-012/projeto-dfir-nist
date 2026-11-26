@@ -1,13 +1,13 @@
 <!-- doc-type: reference | status: current -->
-# Manifesto de autoridade documental — DFIR/NIST / v6.5.1
+# Manifesto de autoridade documental — Lume / v6.5.1
 
 Este arquivo define a autoridade por domínio e as fronteiras entre documentação normativa, estado e evidência.
 
 | Domínio | Autoridade | Derivados/auxiliares |
 |---|---|---|
-| Demanda original | `docs/source/DEMANDA_ORIGINAL_SENAI_12412.md` (transcrição da demanda SAGA SENAI 12412; PDF original: PENDING-HUMAN) | `docs/DEMAND_TRACE.md` |
-| Requisitos de negócio | demanda original + corpo normativo da especificação | `docs/DEMAND_TRACE.md`, RTM, índice, prompt |
-| Escopo e poda | ADR-0018 + seção 39 da especificação | `docs/FASE1_BACKLOG.md` |
+| Requisitos vigentes | requisitos explícitos do operador para Lume + ADR-0032 + corpo normativo da especificação | `docs/LUME_ROADMAP.md`, RTM, índice, prompt |
+| Origem histórica | `docs/source/DEMANDA_ORIGINAL_SENAI_12412.md` (transcrição histórica; PDF original: PENDING-HUMAN) | `docs/DEMAND_TRACE.md` |
+| Escopo e poda | ADR-0032 + ADR-0018 + seção 39 da especificação | `docs/FASE1_BACKLOG.md`, `docs/LUME_ROADMAP.md` |
 | Arquitetura | `docs/PROJECT_SPEC_v6_5_1.md` | ADRs, índice XML |
 | UI nativa | `Cargo.toml` (`eframe`/`egui`/`egui_extras`/`rfd`) + evidência de toolchain efetiva | `src/gui`, `docs/NATIVE_UI_ARCHITECTURE.md` |
 | Python tooling | documentação do ambiente + evidência de `python3 --version` | scripts/tests |
@@ -27,7 +27,8 @@ Documentos que apoiam a mudança somente quando são afetados (`AGENTS.md` §11)
 | Documento | Papel | Autoridade que o governa |
 |---|---|---|
 | `docs/FASE1_STATUS.md` | log cronológico da Fase 1 | Estado: `docs/rtm.md` |
-| `docs/MVP_IMPROVEMENT_PLAN.md` | propostas priorizadas de melhoria, sem estado ou requisito próprio | Demanda, especificação, ADRs e RTM; ativação exige decisão explícita |
+| `docs/LUME_ROADMAP.md` | prioridades vigentes do produto pessoal Lume, sem estado ou prova de implementação | ADR-0032 e especificação corrente |
+| `docs/MVP_IMPROVEMENT_PLAN.md` | propostas históricas da fase MVP, sem estado ou requisito próprio | ADR-0032; documentos históricos associados |
 | `docs/FINAL_ANALYSIS_CHECKLIST.md` | checklist consolidado das análises de código/documentação, com fatos, reproduções e destino de cada recomendação | Demanda, especificação, ADRs e RTM; ativação de cada item exige decisão explícita |
 | `CONVENTIONS.md` | convenções de desenvolvimento para agentes LLM | Regras LLM: `AGENTS.md` |
 | `.jcode/skills/dfir-improve/SKILL.md` | checklist derivado do loop e da seleção de skills | `AGENTS.md` §16/§17 + `docs/SESSION_IMPROVEMENT.md` |

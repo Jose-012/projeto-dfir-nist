@@ -1,9 +1,11 @@
-<!-- doc-type: backlog | status: proposed -->
+<!-- doc-type: backlog | status: historical -->
 # Plano priorizado de melhorias do MVP
+
+> **Status histórico desde 2026-11-26 (ADR-0032).** Este plano descreve propostas da fase MVP, não o roadmap vigente de Lume. Consulte `docs/LUME_ROADMAP.md`; nenhum item foi promovido retroativamente.
 
 ## Natureza e base
 
-Este documento é uma **proposta derivada**, não uma fonte de requisitos nem uma matriz de estado. Ele não cria tickets, não altera `RF-*`, não promove itens a `IMPLEMENTED`, `VERIFIED` ou `ACCEPTED` e não reabre escopo adiado. A autoridade continua sendo a demanda original, a especificação, as ADRs, a RTM e os gates, nessa ordem conforme `docs/DOCUMENT_AUTHORITY.md`.
+Este documento é uma **proposta histórica derivada**, não uma fonte de requisitos nem uma matriz de estado. Ele não cria tickets, não altera `RF-*`, não promove itens a `IMPLEMENTED`, `VERIFIED` ou `ACCEPTED` e não reabre escopo adiado. A autoridade histórica era a demanda original, a especificação, as ADRs, a RTM e os gates; a autoridade vigente segue ADR-0032 e `docs/DOCUMENT_AUTHORITY.md`.
 
 - **REPO-FACT:** auditoria realizada sobre `6834a8a244981510ed3f152eea106ccf5dcc00c9`, com leitura posterior das mesmas estruturas antes desta redação.
 - **REPO-FACT:** as políticas operacionais e a skill `dfir-detect` foram separadas no commit `c72c1d1`, após `just doc-gate` local com exit 0. Isso não é evidência de release do produto.
