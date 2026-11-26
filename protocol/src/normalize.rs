@@ -493,6 +493,213 @@ mod tests {
     }
 
     #[test]
+    fn scalar_forms_and_first_present_fallback_are_observable() {
+        for (value, expected) in [
+            (json!(42), Some("42")),
+            (json!(true), Some("true")),
+            (json!({"#text": "  text "}), Some("text")),
+            (json!({"#text": 7}), Some("7")),
+            (json!([1, 2]), None),
+            (json!(null), None),
+        ] {
+            let data = json!({"Event": {"EventData": {"Value": value}}});
+            assert_eq!(data_text(&data, "Value").as_deref(), expected);
+        }
+
+        let fallback = json!({"Event": {
+            "System": {"EventID": 4728},
+            "EventData": {"MemberName": null, "MemberSid": "S-1-5-21-7"}
+        }});
+        let fields = event_fields(&fallback);
+        assert_eq!(fields.user.as_deref(), Some("S-1-5-21-7"));
+        assert_eq!(fields.action.as_deref(), Some("group_member_added"));
+
+        let unknown = json!({"Event": {
+            "System": {"EventID": 9999},
+            "EventData": {"TargetUserName": null, "SubjectUserName": 7}
+        }});
+        assert_eq!(event_fields(&unknown).user.as_deref(), Some("7"));
+    }
+
+    #[test]
+    fn textual_event_id_objects_and_invalid_numbers_are_handled() {
+        let data = json!({"Event": {"System": {"EventID": {"#text": " 4624 "}}}});
+        assert_eq!(event_id(&data), Some(4624));
+        for bad in [json!("not-a-number"), json!(u64::from(u32::MAX) + 1)] {
+            let data = json!({"Event": {"System": {"EventID": {"#text": bad}}}});
+            assert_eq!(event_id(&data), None);
+        }
+    }
+
+    #[test]
+    fn security_keywords_determine_success_failure_and_precedence() {
+        for (keywords, expected) in [
+            ("0x0020000000000000", Some("success")),
+            ("0X0010000000000000", Some("failure")),
+            ("0x0030000000000000", Some("success")),
+            ("0x0", None),
+            ("not-hex", None),
+        ] {
+            let data = json!({"Event": {
+                "System": {
+                    "Provider": {"#attributes": {"Name": "Microsoft-Windows-Security-Auditing"}},
+                    "EventID": 9999,
+                    "Keywords": keywords
+                }
+            }});
+            assert_eq!(
+                event_fields(&data).outcome.as_deref(),
+                expected,
+                "keywords={keywords}"
+            );
+        }
+        let non_security = json!({"Event": {
+            "System": {
+                "Provider": {"#attributes": {"Name": "Other.Provider"}},
+                "EventID": 9999,
+                "Keywords": "0x0020000000000000"
+            }
+        }});
+        assert_eq!(event_fields(&non_security).outcome, None);
+    }
+
+    #[test]
+    fn sysmon_and_powershell_families_extract_their_own_fields() {
+        for (id, action) in [
+            (1, "process_created"),
+            (3, "network_connection"),
+            (10, "process_access"),
+        ] {
+            let data = json!({"Event": {
+                "System": {
+                    "Provider": {"#attributes": {"Name": "Microsoft-Windows-Sysmon"}},
+                    "EventID": id
+                },
+                "EventData": {
+                    "User": "sysmon-user", "Image": "C:\\Tools\\proc.exe",
+                    "SourceImage": "C:\\Windows\\explorer.exe",
+                    "SourceIp": "192.0.2.1", "DestinationIp": "198.51.100.2"
+                }
+            }});
+            let fields = event_fields(&data);
+            assert_eq!(fields.action.as_deref(), Some(action), "Sysmon {id}");
+            assert_eq!(fields.source_type.as_deref(), Some("EVTX"));
+        }
+
+        for id in [4103, 4104] {
+            let data = json!({"Event": {
+                "System": {
+                    "Provider": {"#attributes": {"Name": "Microsoft-Windows-PowerShell"}},
+                    "EventID": id
+                },
+                "EventData": {"UserId": "ps-user", "Payload": "Write-Output 7"}
+            }});
+            let fields = event_fields(&data);
+            assert_eq!(fields.action.as_deref(), Some("powershell_script_block"));
+            assert_eq!(fields.command_line.as_deref(), Some("Write-Output 7"));
+            assert_eq!(fields.user.as_deref(), Some("ps-user"));
+        }
+    }
+
+    #[test]
+    fn every_documented_event_id_family_keeps_its_action() {
+        for (id, action) in [
+            (4634, "logoff"),
+            (4647, "logoff"),
+            (4648, "logon_explicit_credentials"),
+            (4672, "special_privileges_assigned"),
+            (4697, "service_installed"),
+            (7045, "service_installed"),
+            (4698, "scheduled_task_created"),
+            (4720, "account_created"),
+            (4722, "account_enabled"),
+            (4724, "password_reset"),
+            (4725, "account_disabled"),
+            (4726, "account_deleted"),
+            (4738, "account_changed"),
+            (4740, "account_locked_out"),
+            (4781, "account_renamed"),
+            (4728, "group_member_added"),
+            (4732, "group_member_added"),
+            (4756, "group_member_added"),
+            (5140, "share_access"),
+            (5145, "share_access"),
+            (5156, "network_connection"),
+            (5157, "network_connection"),
+            (1102, "log_cleared"),
+            (4719, "audit_policy_changed"),
+        ] {
+            assert_eq!(
+                event_fields(&logon(id, json!({}))).action.as_deref(),
+                Some(action),
+                "Event ID {id}"
+            );
+        }
+    }
+
+    #[test]
+    fn service_share_and_network_fields_are_not_interchangeable() {
+        let service = event_fields(&logon(
+            7045,
+            json!({"AccountName": "svc", "ImagePath": "C:\\Services\\agent.exe"}),
+        ));
+        assert_eq!(service.user.as_deref(), Some("svc"));
+        assert_eq!(service.process.as_deref(), Some("C:\\Services\\agent.exe"));
+
+        let share = event_fields(&logon(
+            5140,
+            json!({"SubjectUserName": "share-user", "ShareName": "\\\\srv\\share"}),
+        ));
+        assert_eq!(share.user.as_deref(), Some("share-user"));
+        assert_eq!(share.process.as_deref(), Some("\\\\srv\\share"));
+
+        for (id, outcome) in [(5156, "success"), (5157, "failure")] {
+            let fields = event_fields(&logon(
+                id,
+                json!({
+                    "Application": "C:\\Tools\\net.exe", "SourceAddress": "192.0.2.4",
+                    "DestAddress": "198.51.100.8"
+                }),
+            ));
+            assert_eq!(fields.outcome.as_deref(), Some(outcome));
+            assert_eq!(fields.process.as_deref(), Some("C:\\Tools\\net.exe"));
+            assert_eq!(fields.src_ip.as_deref(), Some("192.0.2.4"));
+            assert_eq!(fields.dst_ip.as_deref(), Some("198.51.100.8"));
+        }
+    }
+
+    #[test]
+    fn epoch_micros_enforces_clock_boundaries_and_offset_direction() {
+        for valid in [
+            "2026-01-01T23:59:60Z",
+            "2026-01-01T23:59:59+01:30",
+            "2026-01-01T23:59:59-01:30",
+        ] {
+            assert!(epoch_micros(valid).is_some(), "{valid}");
+        }
+        for invalid in [
+            "2026-01-01T24:00:00Z",
+            "2026-01-01T00:60:00Z",
+            "2026-01-01T00:00:61Z",
+            "2026-01-01T00-03:00",
+        ] {
+            assert_eq!(epoch_micros(invalid), None, "{invalid}");
+        }
+        assert_eq!(
+            epoch_micros("2026-01-01T03:00:00+02:30"),
+            epoch_micros("2026-01-01T00:30:00Z")
+        );
+        assert_eq!(
+            epoch_micros("2026-01-01T03:00:00-02:30"),
+            epoch_micros("2026-01-01T05:30:00Z")
+        );
+        assert_eq!(
+            epoch_micros("2026-01-01T03:00:00+02"),
+            epoch_micros("2026-01-01T01:00:00Z")
+        );
+    }
+
+    #[test]
     fn epoch_micros_matches_known_instants() {
         assert_eq!(epoch_micros("1970-01-01T00:00:00Z"), Some(0));
         assert_eq!(epoch_micros("1970-01-01T00:00:01.5Z"), Some(1_500_000));
