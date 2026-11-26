@@ -16,13 +16,13 @@ Fonte: `docs/source/DEMANDA_ORIGINAL_SENAI_12412.md` (SAGA SENAI 12412, Avivatec
 
 | ID | Item da demanda | RF | Tickets | Estado | Lacuna / observação |
 |---|---|---|---|---|---|
-| DEM-FONTE-01 | Coleta, preservação e análise de evidências | RF-001..004, RF-054 | F1-31 | PARCIAL | Preserva, custodia e grava a proveniência que o operador declara (origem, quem forneceu, método, autorização; F1-31, ADR-0023); a análise automática é só de EVTX e não há coleta ativa (Fase 4) |
+| DEM-FONTE-01 | Coleta, preservação e análise de evidências | RF-001..004, RF-054 | F1-31 | PARCIAL | Preserva, custodia e grava a proveniência que o operador declara (origem, quem forneceu, método, autorização; F1-31, ADR-0023); a análise automática cobre EVTX e o JSONL delimitado de ADR-0033; não há coleta ativa (Fase 4) |
 | DEM-FONTE-02 | Logs de servidores | RF-005, RF-034, RF-048 | F1-16, F1-26 | COBERTO (EVTX) | EVTX com campos estruturais (F1-26, ADR-0025); `PENDING-HUMAN`. Outros formatos: ver DEM-FONTE-04/05/07 |
 | DEM-FONTE-03 | Registros de autenticação | RF-034, RF-050 | F1-26, F1-28 | COBERTO (EVTX) | Via EVTX Security: logon (4624/4625/4648), privilégios (4672), contas e grupos; regras R-AUTH, R-ACCESS, R-PRIV. Autenticação de nuvem/diretório fora do escopo (ADIADO) |
-| DEM-FONTE-04 | Tráfego de rede | RF-034, RF-049 | F1-27, F1-31 | ADIADO (decisão do operador, ADR-0025) | Só o que o EVTX registra de rede (5156, Sysmon 3, quando a auditoria está ligada). Importador CSV/JSONL (Zeek/Wireshark) e PCAP: fora do protótipo |
-| DEM-FONTE-05 | Sistemas de monitoramento / SIEM | RF-034, RF-049 | F1-27 | ADIADO (decisão do operador, ADR-0025) | Exportações CSV/JSONL não são importadas; o analista pode registrar achados e IOCs à mão |
+| DEM-FONTE-04 | Tráfego de rede | RF-034, RF-049 | F1-27, F1-31 | PARCIAL — JSONL delimitado; CSV/PCAP adiados | EVTX registra rede quando a auditoria está ligada. JSONL genérico delimitado entra na timeline; mapeamentos específicos Zeek/Wireshark, CSV e PCAP não são inferidos |
+| DEM-FONTE-05 | Sistemas de monitoramento / SIEM | RF-034, RF-049 | F1-27 | PARCIAL — JSONL delimitado (ADR-0033); CSV adiado | O envelope Lume e evento Windows JSON entram na timeline. Exports arbitrários precisam ser convertidos a esse contrato; não há conector SIEM nem detecção automática sobre JSONL |
 | DEM-FONTE-06 | Endpoints e estações de trabalho | RF-005, RF-034, RF-050 | F1-16, F1-28 | COBERTO (EVTX) | EVTX de estação (4688 com linha de comando, PowerShell 4104, Sysmon quando presente); coleta especializada é Fase 4 (RF-023) |
-| DEM-FONTE-07 | Dispositivos de segurança | RF-034, RF-049 | F1-27 | ADIADO (decisão do operador, ADR-0025) | Exportações de firewall/IDS não são importadas |
+| DEM-FONTE-07 | Dispositivos de segurança | RF-034, RF-049 | F1-27 | PARCIAL — JSONL delimitado; CSV adiado | Exports de firewall/IDS só entram se forem convertidos ao contrato JSONL de ADR-0033; não há parser específico nem conector remoto |
 
 ## 2. Identificação (Detalhamento, parágrafo 2)
 
@@ -34,7 +34,7 @@ Fonte: `docs/source/DEMANDA_ORIGINAL_SENAI_12412.md` (SAGA SENAI 12412, Avivatec
 | DEM-ID-04 | Escalonamento de privilégios | RF-018, RF-050 | F1-28 | COBERTO | `R-PRIV-001..002` (privilégios sensíveis em conta de usuário; membro adicionado a grupo privilegiado); `PENDING-HUMAN`. Verificado no `security.evtx` real (grupo Administrators, contas `fsir` e `archir`) |
 | DEM-ID-05 | Tentativas de exfiltração | RF-019, RF-020, RF-050 | F1-28 | COBERTO (limitado) | `R-EXFIL-001..002`, `R-COLL-001`: **tentativa** de usar ferramenta de envio ou conexão de saída por ferramenta de linha de comando. É o item mais fraco: exige auditoria 4688/5156/Sysmon e **não confirma a transferência sem log de rede**; `PENDING-HUMAN` |
 | DEM-ID-06 | Impacto em sistemas e serviços | RF-020 | — | COBERTO | Matriz de impacto com confiança |
-| DEM-TL-01 | Linha do tempo do incidente | RF-007, RF-048 | F1-18, F1-26 | COBERTO (EVTX) | EVTX completo: todos os eventos, ordenados por UTC, paginados e filtrados no SQLite, com campos estruturais e filtro `campo:valor` (ADR-0020/0021/0025) e avisos de arquivo truncado; só EVTX |
+| DEM-TL-01 | Linha do tempo do incidente | RF-007, RF-048 | F1-18, F1-26 | COBERTO (EVTX e JSONL delimitado) | EVTX e JSONL de ADR-0033 ordenados por UTC, paginados e filtrados no SQLite, com campos estruturais e avisos de registros inválidos; formatos específicos adicionais não são inferidos |
 | DEM-CR-01 | Causa raiz (Benefício 1) | RF-051 | F1-25 | COBERTO | Níveis causa-raiz / provável / fator contribuinte, com lacunas explícitas (F1-25, ADR-0023); `PENDING-HUMAN` |
 
 ## 3. Avaliação NIST CSF 2.0 (Detalhamento, parágrafo 3)

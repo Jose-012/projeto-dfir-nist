@@ -36,7 +36,7 @@ Sem subcomando, `dfir-app` abre a interface nativa. Os subcomandos são não int
 |---|---|---|
 | `import` | `import <ARQUIVO> [--source ..] [--provided-by ..] [--collection-method ..] [--collection-tool ..] [--collection-tool-version ..] [--collected-at AAAA-MM-DD] [--authorization ..] [--personal-data]` | preserva, calcula hash e registra custódia/proveniência declarada |
 | `evidence-list` | `evidence-list` | lista evidências ativas |
-| `analyze` | `analyze <ID> [--kind EVTX_TIMELINE ou YARA_SCAN] [--max-output-bytes N] [--max-items N]` | executa análise; o padrão é `EVTX_TIMELINE` |
+| `analyze` | `analyze <ID> [--kind EVTX_TIMELINE, JSONL_TIMELINE ou YARA_SCAN] [--max-output-bytes N] [--max-items N]` | executa análise; o padrão é `EVTX_TIMELINE` |
 | `cancel-analysis` | `cancel-analysis <ID>` | cancela a análise vigente da evidência, persiste `CANCELLED` e encerra o engine |
 | `results` | `results <JOB_ID> [--offset N] [--limit N] [--filter TEXTO]` | pagina a timeline; aceita texto livre e `campo:valor` |
 | `findings` | `findings <ID>` | lista resultados analíticos da evidência |
@@ -75,7 +75,7 @@ A análise não trunca a timeline por padrão (ADR-0020). Tempo, memória, taman
 
 A demanda original está em `docs/source/DEMANDA_ORIGINAL_SENAI_12412.md` e é rastreada em `docs/DEMAND_TRACE.md`. A especificação canônica é `docs/PROJECT_SPEC_v6_5_1.md`.
 
-O protótipo analisa **EVTX**. Outros arquivos podem ser preservados, mas não são analisados. Importação CSV/JSONL e coletas de rede estão adiadas (ADR-0025).
+O Lume analisa **EVTX** e o **JSONL delimitado de ADR-0033**. Outros arquivos podem ser preservados e varridos com YARA, mas não ganham timeline automaticamente. CSV, parsers específicos Zeek/Wireshark, PCAP e coletas de rede continuam fora dessa fatia.
 
 - Estado de requisitos e tickets: `docs/rtm.md`.
 - Gates e evidências executadas: `docs/RELEASE_GATE.md` e `docs/EVIDENCE_REGISTER.md`.
@@ -89,7 +89,7 @@ A detecção só enxerga o que o log registrou. Ausência de candidato não prov
 - audit chain append-only com BLAKE3-256-v2-JCS e verificação da versão anterior;
 - preservação com SHA-256, custódia e proveniência declarada;
 - engine separado, JSONL versionado e sandbox Linux;
-- timeline EVTX com campos estruturais e filtro `campo:valor`;
+- timeline EVTX e JSONL com campos estruturais e filtro `campo:valor`;
 - YARA-X e detecção determinística com confirmação/rejeição pelo analista;
 - NIST Current/Target/Gap e visão por Function;
 - ATT&CK, caminho crítico, impacto, IOCs, achados e recomendações;

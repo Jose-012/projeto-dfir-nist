@@ -91,6 +91,19 @@ PATH=/opt/rust/bin:$PATH cargo test --locked --workspace
 
 Isto **não** substitui o `rustup` do operador; é só o caminho que funcionou onde o `rustup` não alcança. Para checar o engine contra Windows (type-check, sem executar): `micromamba install -p /opt/rust -c conda-forge rust-std-x86_64-pc-windows-gnu=1.100.0` e `cargo check --workspace --locked --target x86_64-pc-windows-gnu` (precisa de `x86_64-w64-mingw32-gcc`).
 
+## QA empírica de protocolo e loops
+
+Ferramentas de engenharia/QA, fora do runtime e do gate `just verify` por padrão:
+
+- **hyperfine 2.0.0**: mede comandos completos com warmup e repetições; decisões de cache/loop usam o JSON exportado, não amostras isoladas.
+- **cargo-mutants 27.1.0**: `cargo mutants -p dfir-protocol --test-tool nextest ...` mede eficácia dos testes. Exit 2 com mutantes `missed` é achado de QA, não falha do harness.
+- **cargo-llvm-cov 0.9.1 + llvm-tools-preview**: `just coverage-protocol` executa nextest com instrumentação e grava `target/llvm-cov/protocol.json`. Não há limiar numérico promovido a critério de release sem análise prévia.
+- **cargo-fuzz 0.13.2 + nightly**: `just fuzz-protocol <alvo> <segundos>` executa campanhas limitadas com ASan sobre `protocol_jsonl`, `protocol_items` e `normalize_event`; `just fuzz-jsonl <segundos>` cobre `jsonl_import` e o roundtrip de eventos aceitos. O workspace `fuzz/` tem lockfile próprio e não entra no runtime nem no lockfile principal. Na receita Linux, o target é `x86_64-unknown-linux-gnu`; o default musl do cargo-fuzz 0.13.2 falhou neste host por ASan com libc estática. Seeds sintéticas nomeadas são versionadas; corpus gerado e crashes ficam fora do Git.
+
+Uma campanha sem crash prova apenas o orçamento executado. Cobertura e mutantes orientam novos testes, mas não substituem revisão nem os gates integrados.
+
+Em 2026-11-26, a terceira campanha de mutantes chegou a **238 capturados, 12 inviáveis e 1 sobrevivente equivalente** (o Before tinha 61 missed); o mutante restante altera uma comparação que não produz comportamento novo porque o relógio ainda exige minutos. Essa campanha antecedeu `protocol/src/jsonl.rs` e não cobre esse módulo. A cobertura de 41 testes anteriores ao importador foi 90,73% de linhas, 94,62% de funções e 87,51% de regiões. O novo `jsonl_import` executou 1.110.515 entradas em 31 s sem crash, e o E2E integrado passou 141/141; nenhum desses números substitui os gates finais do workspace.
+
 ## Evidência
 
 A versão efetiva de Rust/Cargo/Python usada em um gate deve ser registrada. Manifests pinam a referência; eles não provam que uma ferramenta foi executada. `just doctor` consulta as versões sem instalar ou alterar ferramentas; divergência de Python/nextest é aviso, ausência de Rust/Cargo/nextest ou Rust fora do pin é erro. Ferramentas locais opcionais (`just`, Git, `delta`, Bacon, mold e sccache) produzem `INFO` quando ausentes, não erro.

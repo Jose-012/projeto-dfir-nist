@@ -232,7 +232,7 @@ python3 scripts/native_x11_smoke.py \
   --results <RESULTADOS_JSON_EM_SCRATCH>
 ```
 
-O script recusa uma raiz não vazia, a janela cujo título completo é `DFIR — Análise Forense Local` e seletores preexistentes. Outras janelas que apenas contenham `DFIR` no título não são tratadas como o aplicativo. Ele injeta ações por XTEST, mas o aceite vem de pós-condições independentes: enums de tela no log sanitizado, evidência e jobs no SQLite isolado, eventos na `timeline_index`, página de timeline com `has_page:true` e ciclo de vida da janela/processo Zenity. A timeline é localizada por essas pós-condições, com rolagem confinada à janela; o retorno ao topo precede o seletor. O cleanup afeta somente os processos iniciados pelo smoke.
+O script recusa uma raiz não vazia, a janela cujo título completo é `Lume — Análise Forense Local` e seletores preexistentes. Outras janelas que apenas contenham `Lume` ou `DFIR` no título não são tratadas como o aplicativo. Ele injeta ações por XTEST, mas o aceite vem de pós-condições independentes: enums de tela no log sanitizado, evidência e jobs no SQLite isolado, eventos na `timeline_index`, página de timeline com `has_page:true` e ciclo de vida da janela/processo Zenity. A timeline é localizada por essas pós-condições, com rolagem confinada à janela; o retorno ao topo precede o seletor. O cleanup afeta somente os processos iniciados pelo smoke.
 
 O fluxo padrão importa `tests/fixtures/senai-demo.evtx` pelo **campo manual**. Com `--import-method zenity`, a importação usa o **seletor real**: Ctrl+L no Zenity, caminho colado, Enter, outcome `path` e diálogo fechado antes da leitura do SQLite. Nos dois modos, o smoke executa EVTX e detecção, exige eventos e candidatos não vazios, abre uma página de timeline não vazia e depois abre/cancela outro seletor, conferindo que o catálogo permanece com uma evidência. Coordenadas podem ser ajustadas pelas opções `--help`; qualquer timeout, candidato vazio ou pós-condição ausente produz `flow: FAIL`. IDs, contagens e hash da fixture entram no relatório, não nomes/caminhos de evidências ou conteúdo de eventos. `EVD-060` registra os dois modos neste host, sem promover outros backends, AT-SPI ou meta de latência.
 
@@ -242,9 +242,28 @@ Com `--ui-automation`, o smoke exporta `DFIR_UI_AUTOMATION=1` somente para o pro
 
 `--capture-dir <DIRETORIO_VAZIO_EM_SCRATCH>` exige `--ui-automation` e grava `timeline-empty-filter.png` com `scrot --window <ID>`, diretamente da área do cliente da janela, sem imagem intermediária do desktop e sem sobrescrever captura existente. A dimensão do PNG precisa ser exatamente a da janela. A captura é evidência visual local para revisão isolada, não prova AT-SPI, aceite estético nem substitui logs/SQLite.
 
+## 3K. Importação JSONL delimitada (ADR-0033)
+
+Uma evidência `.jsonl` é preservada e analisada pelo engine separado com `JSONL_TIMELINE`:
+
+```bash
+target/debug/dfir-app import ./eventos.jsonl
+target/debug/dfir-app analyze <EVIDENCE_ID> --kind JSONL_TIMELINE
+target/debug/dfir-app results <JOB_ID> --filter "event:4624 user:alice"
+```
+
+Cada linha física não vazia é um evento. Há duas formas aceitas:
+
+1. envelope Lume com exatamente `timestamp` RFC3339 e `data` objeto: `{"timestamp":"2026-11-26T06:00:00Z","data":{"message":"sintético"}}`;
+2. evento Windows JSON com `Event/System/TimeCreated/#attributes/SystemTime` RFC3339, preservado integralmente.
+
+`record:<linha>` é a identidade estável e `source_type=JSONL`. O limite é 8 MiB por linha e 256 níveis de profundidade. Linhas inválidas geram `JSONL_RECORD_INVALID` sem conteúdo do evento; até 64 são toleradas quando existe ao menos um evento válido. `JSONL_RECORD_ERROR_LIMIT`, `JSONL_NO_VALID_RECORDS`, `ITEM_LIMIT` e erros de leitura falham sem publicar resultado parcial. Arquivo vazio conclui com zero eventos e `JSONL_EMPTY_INPUT`.
+
+Não há conversão implícita de CSV, PCAP, protocol batches `RESULT`, Zeek/Wireshark ou conectores remotos. Exports arbitrários precisam ser convertidos ao contrato acima. Detecção por regras não roda automaticamente sobre JSONL; YARA continua disponível como varredura independente do arquivo original.
+
 ## 4. O que este documento não cobre
 
-Bundle assinado, preflight e health/smoke automáticos, e `.dfirpkg` são Fase 4 (ADR-0018). Importar CSV/JSONL (rede, SIEM, dispositivos de segurança) foi adiado por decisão do operador (ADR-0025).
+Bundle assinado, preflight e health/smoke automáticos, e `.dfirpkg` são Fase 4 (ADR-0018). CSV, parsers específicos Zeek/Wireshark, PCAP e coletores remotos continuam fora da fatia JSONL de ADR-0033.
 
 ## 5. Amostras de evidência e fixtures (F1-16) — política de distribuição (decisão do operador, 2026-11-14)
 

@@ -1,6 +1,8 @@
 <!-- doc-type: decision | status: accepted -->
 # ADR-0025 — Evento normalizado (F1-26), detecção por regras com confirmação (F1-28) e escopo EVTX (F1-27)
 
+> **Supersessão parcial — 2026-11-26:** ADR-0033 substitui D-4 somente quanto a JSONL. O adiamento de CSV permanece; o texto histórico abaixo não foi reescrito.
+
 ## Status
 
 ACEITA — 2026-10-27, em resposta ao pedido do operador de concluir as etapas e "finalizar todos os pedidos e restrições da demanda original". Fecha F1-26 e F1-28, e **registra formalmente** a decisão do operador sobre F1-27.

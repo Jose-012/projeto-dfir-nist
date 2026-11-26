@@ -23,13 +23,15 @@ Convenções: o primeiro parâmetro de quase todas as funções é `services: &A
 | `async cancel_job` | `job_id: &str` | `AppResult<JobStatusResponse>` | Persiste `CANCELLED` com auditoria/custódia, acorda o sinal local do job e preserva `COMPLETED`; chamadas repetidas são idempotentes. |
 | `async cancel_active_analysis` | `evidence_id: &str` | `AppResult<JobStatusResponse>` | Resolve o job `PENDING`/`PROCESSING` mais recente da evidência e aplica `cancel_job`. |
 | `async recover_orphaned_jobs` | `db: &SqlitePool, staging_root: &Path` | `AppResult<u64>` | Preserva jobs cuja propriedade exclusiva ainda está bloqueada por outra instância e recupera apenas órfãos, com transição e auditoria atômicas (ADR-0031). |
-| `async latest_timeline_job` | `evidence_id: &str` | `AppResult<Option<String>>` | O job EVTX concluído mais recente da evidência, se houver (a GUI o usa para mostrar a timeline ao selecionar a evidência, sem reanalisar). |
+| `async latest_timeline_job` | `evidence_id: &str` | `AppResult<Option<String>>` | O job EVTX ou JSONL concluído mais recente da evidência, se houver (a GUI o usa para mostrar a timeline ao selecionar a evidência, sem reanalisar). |
 | `async timeline_page` | `job_id: &str, offset: u64, limit: u64, filter: Option<&str>, want_total: bool` | `AppResult<TimelinePage>` | Uma página da timeline de um job, ordenada por UTC. |
 | `async evidence_analytical_results` | `evidence_id: &str` | `AppResult<Vec<AnalyticalResultResponse>>` | — |
 | `async create_incident` | `name: &str` | `AppResult<IncidentResponse>` | — |
 | `async delete_incident` | `incident_id: &str` | `AppResult<()>` | Exclui logicamente um incidente, preservando evidências, resultados e auditoria. A atualização condicional e o evento de auditoria são atômicos. |
 | `async list_incidents` | `—` | `AppResult<Vec<IncidentResponse>>` | — |
 | `async diagnostics_report` | `db: &SqlitePool, paths: &StoragePaths, settings: serde_json::Value` | `AppResult<serde_json::Value>` | Relatório de diagnóstico para suporte (ADR-0022): versões, contagens do banco, falhas recentes por **código**, espaço livre e arquivos de log. |
+
+`analyze` aceita `EVTX_TIMELINE`, `JSONL_TIMELINE`, `YARA_SCAN` e `EVTX_DETECTION`. `JSONL_TIMELINE` exige formato `jsonl` e usa o mapeamento delimitado de ADR-0033; `EVTX_DETECTION` não roda automaticamente sobre JSONL.
 
 `timeline_page` falha fechado quando os warnings persistidos contêm JSON inválido, `warning_count` negativo ou contagem divergente do array. `warnings = NULL` com contagem zero continua válido para jobs legados; nenhum detalhe inválido vira lista vazia (`EVD-021`).
 

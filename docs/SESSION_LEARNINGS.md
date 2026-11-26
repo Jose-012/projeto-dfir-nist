@@ -307,7 +307,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Classe:** falso positivo de precondição em ferramenta de QA gráfica.
 - **Fato:** `find_dfir()` aceitava qualquer título contendo `DFIR` e recusou duas execuções porque encontrou a janela do coordenador, não o aplicativo. O controle com o predicado original identificou essa janela e seu PID; nenhum app foi iniciado ou fechado nessas recusas.
 - **Risco:** interagir com uma sessão alheia, contornar a guarda para obter execução ou atribuir a falha ao produto sem usar o mesmo predicado do harness no diagnóstico.
-- **Prevenção:** `scripts/native_x11_smoke.py` compara o título completo `DFIR — Análise Forense Local`, o mesmo de `src/gui/mod.rs`; `docs/OPERATION.md` explicita que outras janelas contendo `DFIR` não são o app. O cleanup continua restrito aos processos iniciados pelo smoke.
+- **Prevenção:** `scripts/native_x11_smoke.py` compara o título completo atual `Lume — Análise Forense Local`, o mesmo de `src/gui/mod.rs`; antes da renomeação era `DFIR — Análise Forense Local`. `docs/OPERATION.md` explicita que outras janelas contendo `Lume` ou `DFIR` não são o app. O cleanup continua restrito aos processos iniciados pelo smoke.
 - **Confirmação:** confirmada nesta sessão com o coordenador ainda aberto: uma janela continha `DFIR`, o predicado exato retornou `None`, e o fluxo Zenity/resize completo passou sem erros X11 (`validation/task-010-x11-zenity-resize.txt`).
 
 ### 38. Retângulo publicado não basta para clicar em controle de UI
@@ -330,6 +330,21 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Fato:** usar o diretório-pai do scratch e targets externos distintos deixou prefixos diferentes e produziu 332 misses/0 hits Rust antes de o probe ser interrompido. Com a raiz de cada árvore como `basedirs` e targets internos separados, o segundo probe de `dfir-protocol` obteve 9 hits/3 misses e caiu de 23,131 s para 12,500 s.
 - **Prevenção:** `.cargo/config.toml` define `SCCACHE_BASEDIRS = { value = ".", relative = true, force = false }`, portanto cada checkout normaliza sua própria raiz e uma variável explícita tem precedência. Não compartilhar `target/`; validar mudança de cache com duas árvores/targets independentes e comparar hits/misses, não apenas aceitar a configuração. `docs/TOOLCHAINS.md` registra o escopo local do cache.
 - **Confirmação:** em 2026-11-26, a configuração automática, sem variável manual, apontou para a terceira raiz e repetiu 9 hits/3 misses em 9,797 s. O `just check --all-targets` da árvore limpa seguinte terminou em 4m53s, contra o baseline frio de 636,160 s; as condições de cache iniciais diferem e essa comparação não isola `basedirs` como única causa.
+
+### 41. `git stash` usado para isolar teste em checkout compartilhado
+
+- **Classe:** erro de execução em coordenação, com risco de perda de trabalho alheio.
+- **Fato:** para verificar se um teste com falha vinha de uma lane paralela, o comando `git stash push -- arquivo` seguido de `git stash pop` conflitou e deixou outro arquivo em estado `UU`, impedindo a compilação do crate inteiro. A recuperação exigiu restaurar o arquivo em HEAD, reaplicar o patch preservado e confirmar que o conteúdo já estava em HEAD; nada foi perdido, mas a árvore ficou inutilizável por alguns minutos e uma sessão alheia pôde ter sobrescrito o arquivo nesse intervalo.
+- **Risco:** conflito de merge em arquivo fora do escopo próprio, trabalho de outra lane perdido ou oculto, e gate executado contra árvore quebrada por ação da própria sessão.
+- **Prevenção:** não usar `stash`/`checkout`/`reset` para isolar um teste em checkout com lane paralela ativa. A atribuição de uma falha se faz por leitura do diff (`git show HEAD:arquivo` contra o working tree) e por localização do hunk responsável; se for preciso comparar árvores, usar `git archive HEAD` em diretório de scratch, como já exige `AGENTS.md` §16. Antes de qualquer operação que mude o índice ou o working tree, registrar `git status --short` e fazer backup do arquivo afetado em scratch.
+- **Confirmação:** confirmada em 2026-11-26 nesta sessão: `git show HEAD:src/gui/incidents.rs` somado à inspeção do diff identificou o hunk responsável sem nova mutação da árvore; o arquivo voltou a HEAD sem marcadores de conflito e o patch preservado foi reaplicado/confirmado por conteúdo.
+
+### 42. Novo uso de dependência invalidou a justificativa supply-chain
+
+- **Classe:** documento de segurança e cobertura de gate divergindo do código.
+- **Fato:** a exceção informativa de chrono dizia que ele nunca processava entrada externa; o importador JSONL passou a validar RFC3339 de evidência. O gate principal estava verde, mas o `deny` do workspace de fuzz falhou separadamente por NCSA, licença ausente no harness e dependência path sem versão.
+- **Prevenção:** ao adicionar uma dependência direta ou mudar sua fronteira de entrada, revisar as justificativas em `deny.toml`/`.cargo/audit.toml` e executar `audit`+`deny` em todos os lockfiles afetados. Exceções de licença ficam limitadas à crate; manifests QA declaram licença e versão interna explícitas.
+- **Confirmação:** em 2026-11-26, a justificativa passou a descrever linhas JSONL limitadas e sanitizadas, NCSA ficou restrita a `libfuzzer-sys`, e os gates passaram no lock principal (621 dependências) e no de fuzz (26), com 1568 advisories e nenhuma vulnerabilidade nova.
 
 ## Próxima revisão
 

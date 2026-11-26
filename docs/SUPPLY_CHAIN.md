@@ -1,9 +1,11 @@
 <!-- doc-type: reference | status: current -->
 # Supply-chain gates
 
-## Estado vigente (2026-11-25)
+## Estado vigente (2026-11-26)
 
 > Resumo do estado atual; o histórico cronológico segue abaixo, sem alteração.
+
+- Integração Lume/JSONL em 2026-11-26: `cargo audit` e `cargo deny --workspace check` passaram com 621 dependências e 1568 advisories; somente o aviso informativo permitido de bincode. O lock QA passou `cargo audit --file fuzz/Cargo.lock` (26 dependências) e `cargo deny --manifest-path fuzz/Cargo.toml check`. `chrono 0.4.45` já estava no grafo e virou dependência direta do protocolo para RFC3339; nenhum pacote novo entrou no lock principal. NCSA é exceção apenas de `libfuzzer-sys` no harness QA.
 
 - A revisão tipográfica de 2026-11-25 (`EVD-069`, commit `b49e299`) repetiu `just supply-chain` na árvore limpa: 1568 advisories carregados, 621 dependências varridas, somente o aviso permitido `RUSTSEC-2025-0141` (`bincode`) e `advisories/bans/licenses/sources ok`. Não houve crate novo, exceção ou mudança de lock. O TTF/OFL foi revisto manualmente por commit pinado, hashes e `cmp`, pois está fora da cobertura Cargo; ver a seção específica abaixo.
 
@@ -31,7 +33,7 @@
 | `evtx` | 0.15.1 | **`RUSTSEC-2026-0431` resolvido** (`0.12.3` → `0.15.1`; alocação sem limite em `.wevtcache`). O crate passou a usar `encoding_rs` desde 0.13, então `RUSTSEC-2021-0153` (`encoding`) **saiu do grafo** e a exceção foi removida do `deny.toml`. e2e 110/110 com `security.evtx`: 2 261 eventos, 6 candidatos, sem avisos do parser — mesmo resultado da versão anterior | `EVD-002` |
 | `libsqlite3-sys` | 0.40.0 | **`RUSTSEC-2026-0459` resolvido**. `sqlx 0.9.1` admite a versão corrigida; a atualização conjunta substituiu `sqlx 0.9.0` + `libsqlite3-sys 0.37.0`. A exceção foi removida de `deny.toml` e `.cargo/audit.toml`, e `WVR-004` ficou encerrado, sem apagar seu histórico. | `EVD-051` |
 | `bincode` | 2.0.1 | exceção informativa `RUSTSEC-2025-0141` (dependência obrigatória do `yara-x 1.22.1` e também presente no dry-run de 1.23.0) mantida | `EVD-051` |
-| `chrono` | 0.4.45 | exceção informativa `RUSTSEC-2026-0543` ("unmaintained", sem CVE); uso restrito a timestamps locais e parsing RFC 3339 de dados internos; revisão até 2026-12-31 | `EVD-012` |
+| `chrono` | 0.4.45 | exceção informativa `RUSTSEC-2026-0543` ("unmaintained", sem CVE); timestamps locais e parsing RFC3339 do banco e de linhas JSONL limitadas a 8 MiB/256 níveis antes do parse, sem ecoar eventos; revisão até 2026-12-31 | `EVD-012` |
 | `ttf-parser` | — | **fora do grafo de build** desde o `eframe 0.37.0` sem `accesskit` (a exceção `RUSTSEC-2026-0192` foi removida do `deny.toml`) | `EVD-007` |
 | `zvariant, zbus_names, zvariant_derive` | — | **fora do grafo de build** desde o `eframe 0.37.0` sem `accesskit` (exceções `RUSTSEC-2026-0370`/`0371`/`0372` removidas do `deny.toml`). A pendência de política do operador ("aceitar as três ou esperar o eframe que larga o zbus") foi resolvida pelo upgrade: o `eframe 0.37.0` permite desligar a feature `accesskit` do `egui-winit`, e o projeto a desligou | `EVD-007` |
 
@@ -74,6 +76,7 @@ O release deve distinguir claramente dependências de runtime, build e tooling:
 - **Rust 1.100.0** (até 2026-11 era a 1.99.1; decisão do operador de usar a stable mais recente): toolchain do produto e dos testes Rust.
 - **CPython:** 3.14.6 é a referência declarada em `toolchains.toml` e foi efetivamente instalado em scratch, com hash conferido contra o release, para `EVD-049`: `validate_fase0.py`, `doc_gate.py` e e2e 110/110 passaram com esse interpretador. O `/usr/bin/python3` do host continua 3.13.5; os comandos devem escolher explicitamente o interpretador 3.14.6 registrado. CPython não entra na imagem de produção por padrão.
 - **Shell**: automação de desenvolvimento/QA; não é runtime da plataforma.
+- **cargo-fuzz 0.13.2 + nightly**: workspace QA separado em `fuzz/`, com `libfuzzer-sys 0.4.13` e lockfile próprio; não entra no grafo de produção. Em 2026-11-26, `cargo audit --file fuzz/Cargo.lock --no-yanked` analisou 23 crates/1568 advisories sem vulnerabilidade reportada e `cargo deny --manifest-path fuzz/Cargo.toml check` terminou com exit 0. A receita Linux usa GNU porque o default musl foi rejeitado pelo ASan. `jsonl_import` acrescentou chrono/num-traits/autocfg ao lock QA, e NCSA é permitida somente para `libfuzzer-sys`; o harness declara Apache-2.0 e a dependência interna tem versão explícita.
 
 A versão efetivamente usada no gate deve ser capturada por `rustc --version --verbose`, `cargo --version --verbose` e `python3 --version`, conforme disponibilidade. Uma linha de toolchain no manifesto não constitui prova de execução.
 

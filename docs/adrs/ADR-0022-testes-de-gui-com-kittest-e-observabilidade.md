@@ -5,6 +5,8 @@
 
 ACEITA — 2026-10-11, em resposta a duas perguntas do operador: "deveria incluir eguitest e outras formas de teste?" e "logs/telemetria mais específicos para melhor debug futuro?". Decisão de arquitetura (nível 3); não altera RF.
 
+**Atualização — 2026-11-26:** ADR-0032 D-5 e a missão explícita do operador ativam mutação, cobertura e fuzzing como ferramentas de QA. O baseline de mutação encontrou 61 sobreviventes, portanto a expectativa histórica de baixo retorno não é usada para encerrar a investigação. Fuzzing cobre contratos JSONL/normalização já existentes, sem depender do importador futuro. Cobertura continua sendo diagnóstico, não critério numérico automático de aceite. Comandos e limites estão em `docs/TOOLCHAINS.md`; nenhum resultado promove release sozinho.
+
 ## Contexto
 
 1. **Testes de GUI.** Sob Xvfb a GUI renderizou e cliques/rolagem funcionaram, mas o teclado sintético não chegou à caixa de filtro: digitar o filtro **não pôde ser verificado**. Xvfb + `xdotool` também é frágil (depende de coordenadas, de captura de tela e de um servidor X) e não roda em CI sem display.
