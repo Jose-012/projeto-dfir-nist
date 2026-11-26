@@ -1,13 +1,15 @@
-# 27 — Importador estruturado CSV/JSONL
+# 27 — Importador estruturado JSONL delimitado; CSV adiado
 
-**What to build:** Mapeamento declarativo de colunas para o evento normalizado, para exportações de SIEM, autenticação, firewall/IDS, Zeek/Wireshark em CSV e logs de e-mail/identidade (M365/Entra, cenário BEC), sem parser por produto. Linhas inválidas são contadas e exibidas, nunca descartadas em silêncio; análise roda no engine isolado.
+**What to build:** A fatia vigente é ADR-0033: envelope Lume `{timestamp,data}` e evento Windows JSON viram `NormalizedEvent` no engine isolado, com identidade pela linha física, timeline/filtros e diagnósticos explícitos. CSV, PCAP, parsers específicos de SIEM/firewall/Zeek/Wireshark e detecção automática sobre JSONL continuam fora dessa fatia.
 
 **Blocked by:** F1-26.
 
-**Status:** DEFERRED — decisão do operador (ADR-0025, 2026-10-27): o escopo do protótipo é EVTX. Independente: entra por um importador que produza o mesmo `NormalizedEvent`; as regras de F1-28 passam a valer sobre ele sem alteração.
+**Status:** IMPLEMENTED / PENDING-HUMAN — ADR-0033 (2026-11-26) para a fatia JSONL delimitada; E2E 141/141 e gates integrados, sem aceite humano/Windows. CSV e formatos específicos permanecem DEFERRED por ADR-0025. Detecção por regras não roda automaticamente sobre JSONL.
 
 **Origem:** RF-049, DEM-FONTE-03, DEM-FONTE-04, DEM-FONTE-05, DEM-FONTE-07
 
-- [ ] Exportação CSV de autenticação e JSONL de identidade viram eventos na timeline.
-- [ ] Linhas inválidas aparecem com contagem e amostra.
-- [ ] Arquivo hostil (campos gigantes, linhas sem fim, encoding inválido) é rejeitado com limite explícito.
+- [x] Envelope Lume e evento Windows JSON viram eventos na timeline.
+- [x] Linhas inválidas aparecem com contagem, número físico e categoria sanitizada.
+- [ ] Amostra de conteúdo das linhas inválidas: não implementada; diagnósticos não ecoam eventos por política de segurança.
+- [x] Arquivo hostil (campos gigantes, linhas sem fim, encoding inválido) é rejeitado com limite explícito.
+- [ ] CSV e mapeamentos específicos de identidade/rede permanecem adiados.

@@ -13,7 +13,7 @@ Ferramenta forense local/offline. Autenticação, RBAC, sessões e server-mode f
 |---|---|---|---|
 | Monólito modular Rust | IMPLEMENTED | `src/`, `engine/`, `protocol/` | Cargo |
 | SQLite + WAL + FK + FULL sync | IMPLEMENTED | `src/persistence/db.rs` | Cargo + testes |
-| Migrations locais | IMPLEMENTED | `migrations/0001_fase0.sql` até `0015_incident_logical_delete.sql` (15 arquivos em `migrations/`) | migração do zero + upgrade legado |
+| Migrations locais | IMPLEMENTED | `migrations/0001_fase0.sql` até `0016_jsonl_timeline_kind.sql` (16 arquivos em `migrations/`) | migração do zero + upgrade legado |
 | Audit chain append-only | IMPLEMENTED | `src/persistence/audit.rs` | testes concorrentes |
 | BLAKE3-256-v2-JCS + BLAKE3-v1 | IMPLEMENTED | `src/persistence/audit.rs` | testes de hash |
 | Storage/staging | IMPLEMENTED | `src/infrastructure/storage.rs` | testes adversariais |
@@ -34,7 +34,7 @@ Ferramenta forense local/offline. Autenticação, RBAC, sessões e server-mode f
 - `PENDING-HUMAN`: execução sobre incidente real. A fixture sanitizada, o cenário DEMO e os datasets públicos de `EVD-052` não substituem essa verificação. O fluxo X11 delimitado passou em `EVD-050` e a seleção real no Zenity em `EVD-060`, sem cobrir outros backends, AT-SPI, latência ou aceite de produção.
 - SBOM (`cyclonedx`): fora do escopo por ADR-0028, não é gate.
 
-> Gap origem: INC-07 e INC-04 (2026-11-04): migrations atualizadas para 0001–0012, verificação de 2026-09-22 marcada como histórica e gates reescritos com ponteiro para o registro de evidências. Atualizações factuais de escopo em 2026-11-20: migrations 0013 (ADR-0030/F1-36) e 0014 (ADR-0030/F1-38).
+> Gap origem: INC-07 e INC-04 (2026-11-04): migrations atualizadas para 0001–0012, verificação de 2026-09-22 marcada como histórica e gates reescritos com ponteiro para o registro de evidências. Atualizações factuais de escopo em 2026-11-20: migrations 0013 (ADR-0030/F1-36) e 0014 (ADR-0030/F1-38); em 2026-11-24: 0015 (exclusão lógica de incidente); em 2026-11-26: 0016 (ADR-0033, tipo JSONL_TIMELINE).
 
 ## Histórico
 
