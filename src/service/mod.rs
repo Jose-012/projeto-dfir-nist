@@ -1349,6 +1349,8 @@ async fn analyze_inner(
                         "ruleset_sha256": item.get("ruleset_sha256"),
                         "ruleset_license": item.get("ruleset_license"),
                         "ruleset_source_origin": item.get("ruleset_source_origin"),
+                        "ruleset_min_engine_version": item.get("ruleset_min_engine_version"),
+                        "engine_version": item.get("engine_version"),
                         "engine_compatibility": item.get("engine_compatibility"),
                         "analysis_job_id": &job_id,
                     })

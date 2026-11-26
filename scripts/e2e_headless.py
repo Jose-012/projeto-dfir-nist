@@ -285,7 +285,7 @@ def demo_and_documents(runner: "Runner", evtx: Path, expected_sha: str, data_roo
         sorted(by_file) == sorted(EXPORTED_DOCUMENTS)
         and all(by_file[name]["sha256"] == file_digest(masked_dir / name) for name in EXPORTED_DOCUMENTS),
     )
-    record("manifest: declara o mascaramento e o escopo EVTX", manifest["redaction"]["masked"] is True and "EVTX" in manifest["scope"])
+    record("manifest: declara o mascaramento e o escopo EVTX/JSONL", manifest["redaction"]["masked"] is True and "EVTX" in manifest["scope"] and "JSONL" in manifest["scope"])
 
     masked_svg = (masked_dir / SVG_DOCUMENT).read_text(encoding="utf-8")
     try:

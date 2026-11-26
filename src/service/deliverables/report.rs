@@ -174,7 +174,7 @@ fn unsupported_count(data: &DeliverableData) -> usize {
 fn scope_and_limitations(doc: &mut Doc, data: &DeliverableData) {
     doc.h2("2. Escopo e limitações");
     let mut lines = vec![
-        "Análise automática: somente logs EVTX do Windows. Nenhuma outra fonte (servidores de aplicação, SIEM, firewall, IDS, tráfego de rede) foi analisada automaticamente; o que consta sobre elas foi registrado manualmente pelo analista.".to_string(),
+        "Análise estruturada automática: logs EVTX do Windows e JSONL delimitado (ADR-0033). YARA-X complementa com assinaturas nos bytes do arquivo original, sem parsing de eventos. Nenhuma outra fonte (servidores de aplicação, SIEM, firewall, IDS, tráfego de rede) foi analisada automaticamente; o que consta sobre elas foi registrado manualmente pelo analista.".to_string(),
     ];
     for section in &data.evidence {
         let name = esc(&section.evidence.original_filename);

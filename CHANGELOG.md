@@ -1,6 +1,14 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-26 - prontidão profissional, YARA-X e QA JSONL
+
+- YARA-X passa a distinguir compatibilidade mínima `yara-x 1.20.0` da versão efetiva `1.22.1`, sincronizada por teste com `Cargo.lock`. Resultado, proveniência e interface preservam o alias legado e deixam claro que a varredura ocorre nos bytes originais, não interpreta eventos nem substitui a timeline.
+- A revisão de workflow identificou manifesto e Entregável 1 ainda limitados a EVTX. Ambos agora declaram EVTX + JSONL delimitado e YARA como complemento bruto, com teste unitário e assertiva E2E reforçada. Timeline agregada por incidente e exportação de eventos filtrados ficam como recomendações P1, não implementações desta fase.
+- `jsonl.rs` ganhou testes para todas as mensagens e a fronteira exata de 8 MiB. Mutação dirigida passou de 10 caught/3 missed/1 unviable para 12 caught/1 equivalente/1 unviable. Cobertura final: 98,60% linhas, 100% funções e 98,14% regiões, com denominadores ampliados pelos testes.
+- O harness público `scripts/qa/yara_utility_harness.py` executou 12/12 requisições sem erros e confirmou roundtrip semântico EVTX/JSONL. YARA não casou nas três representações dos dois EVTX de EVD-052, enquanto as regras estruturadas geraram um e três candidatos. A amostra não é benchmark nem justifica remover YARA-X, mantido como complemento do artefato original.
+- Pesquisa com Exa, Firecrawl e fontes oficiais comparou Hayabusa, Chainsaw, Sigma, EvtxECmd, Plaso, Timesketch, Velociraptor, Autopsy, Zeek e KAPE. Os relatórios priorizam workflow/corpus e interoperabilidade por ADR, sem transformar recursos externos em requisitos ou alegar paridade.
+
 ## Unreleased - 2026-11-26 - Lume e timeline JSONL delimitada (ADR-0032/0033)
 
 - A identidade Lume substitui o MVP como teto, com navegação/preferências mais estáveis e verificação de custódia sob demanda. Tokens por pedido descartam respostas duplicadas ou atrasadas; a interface distingue cadeia íntegra, divergência e erro de infraestrutura.

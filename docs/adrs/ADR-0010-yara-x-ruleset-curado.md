@@ -53,3 +53,11 @@ A decisão original manteve as features padrão do `yara-x` "como decisão delib
 - Motivo: o ruleset embutido não usa nenhum `import`; os módulos padrão (PE, ELF, Mach-O, .NET, hash, math etc.) e a criptografia que arrastam (`rsa` com RUSTSEC-2023-0071 sem correção, `x509-parser`, curvas elípticas) eram peso e superfície sem uso. O grafo caiu de 492 para 407 pacotes e o advisory do `rsa` desapareceu.
 - Consequência: uma regra que use `import "pe"` (ou outro módulo) exige habilitar a feature do módulo e refazer a revisão de supply chain. O item YARA continua genérico (ADR-0010 original) — nada muda no formato do `YARA_MATCH`.
 - Verificado por execução: o engine compila e passa em todos os testes com essa configuração, e um `YARA_SCAN` de ponta a ponta contra o binário `dfir-engine` real detectou a string de teste EICAR.
+
+## Adendo — 2026-11-26 — versões e papel complementar
+
+Esta clarificação não altera a decisão de manter YARA-X embutido nem o ruleset curado:
+
+- `ruleset_min_engine_version` registra a API mínima validada (`yara-x 1.20.0`), enquanto `engine_version` registra a versão efetiva resolvida no lock (`yara-x 1.22.1`). `engine_compatibility` permanece como alias legado da versão mínima. Um teste impede divergência entre a constante efetiva e `Cargo.lock`, e a proveniência persistida conserva os três campos.
+- A interface apresenta o scan como assinatura nos bytes do arquivo original. YARA não interpreta eventos, não substitui timeline/candidatos e produz indícios para revisão.
+- Doze requisições públicas sobre os dois EVTX de EVD-052 e representações derivadas não produziram match YARA, enquanto as regras estruturadas produziram candidatos. Sete eventos e quatro regras não sustentam remoção, opcionalidade ou prova de utilidade ampla. Reavaliação de custo/build exige corpus e medições representativos; ver `docs/research/WINDOWS_DETECTION_REVIEW.md`.

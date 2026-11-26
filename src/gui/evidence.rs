@@ -1,6 +1,6 @@
 //! Painel "Evidência": lista, importação via diálogo nativo de arquivo,
-//! destruição, disparo de análise (EVTX_TIMELINE / YARA_SCAN) e exibição dos
-//! resultados (timeline de eventos EVTX, matches YARA). Porta funcional do
+//! destruição, disparo de análise (EVTX_TIMELINE / JSONL_TIMELINE / YARA_SCAN)
+//! e exibição dos resultados (timeline de eventos e matches YARA no arquivo original). Porta funcional do
 //! antigo `frontend/src/app.ts` + `timeline.ts`, sem o transporte HTTP.
 
 use super::backend::{Backend, Command};
@@ -197,8 +197,21 @@ fn yara_result_ui(ui: &mut egui::Ui, item: &AnalyticalResultResponse) {
             str_field(payload, "ruleset_source_origin")
         ));
         ui.label(format!(
-            "Compatibilidade do engine: {}",
-            str_field(payload, "engine_compatibility")
+            "Versão mínima compatível do engine: {}",
+            payload
+                .get("ruleset_min_engine_version")
+                .and_then(serde_json::Value::as_str)
+                .or_else(|| payload
+                    .get("engine_compatibility")
+                    .and_then(serde_json::Value::as_str))
+                .unwrap_or("não informado (registro legado)")
+        ));
+        ui.label(format!(
+            "Engine em execução: {}",
+            payload
+                .get("engine_version")
+                .and_then(serde_json::Value::as_str)
+                .unwrap_or("não informado (registro legado)")
         ));
         ui.label(format!(
             "Referência da evidência: {}",
@@ -869,8 +882,10 @@ impl EvidenceState {
                                     }
                                 }
                                 if ui
-                                    .add_enabled(!analyzing, egui::Button::new("Analisar YARA"))
-                                    .on_hover_text("Inicia uma varredura YARA nesta evidência")
+                                    .add_enabled(!analyzing, egui::Button::new("Varrer com YARA"))
+                                    .on_hover_text(
+                                        "Procura assinaturas nos bytes do arquivo original; não interpreta eventos nem substitui a timeline",
+                                    )
                                     .clicked()
                                 {
                                     self.analyzing.insert(item.id.clone());
@@ -951,7 +966,10 @@ impl EvidenceState {
             }
         });
 
-        ui.collapsing("Resultados analíticos (YARA)", |ui| {
+        ui.collapsing("Assinaturas YARA (arquivo original)", |ui| {
+            ui.weak(
+                "Busca padrões nos bytes, sem parsing de eventos. Matches são indícios para revisão.",
+            );
             let lineage = &mut self.lineage;
             let loadable = self
                 .analytical
@@ -1556,6 +1574,7 @@ mod analytical_ui_tests {
             "ruleset_license": "Apache-2.0",
             "ruleset_source_origin": "embedded://dfir-engine/rules/embedded.yar",
             "engine_compatibility": "yara-x 1.20.0",
+            "engine_version": "yara-x 1.22.1",
             "evidence_id": "evidence/ev-42",
             "confidence": "HIGH",
             "severity": "MEDIUM",
@@ -1595,7 +1614,9 @@ mod analytical_ui_tests {
                 (state, backend),
             );
         harness.step();
-        harness.get_by_label("Resultados analíticos (YARA)").click();
+        harness
+            .get_by_label("Assinaturas YARA (arquivo original)")
+            .click();
         harness.run();
 
         for label in [
@@ -1610,7 +1631,8 @@ mod analytical_ui_tests {
             format!("SHA-256 do ruleset: {}", "ab".repeat(32)),
             "Licença do ruleset: Apache-2.0".into(),
             "Origem do ruleset: embedded://dfir-engine/rules/embedded.yar".into(),
-            "Compatibilidade do engine: yara-x 1.20.0".into(),
+            "Versão mínima compatível do engine: yara-x 1.20.0".into(),
+            "Engine em execução: yara-x 1.22.1".into(),
             "Referência da evidência: evidence/ev-42".into(),
             "Ocorrências detalhadas (2)".into(),
             "Padrão $eicar · offset 128 · comprimento 68".into(),
@@ -2132,7 +2154,7 @@ mod provenance_ui_tests {
         harness.run();
         // Tooltips específicos, não genéricos que repetem o rótulo.
         harness.get_by_label("Analisar EVTX");
-        harness.get_by_label("Analisar YARA");
+        harness.get_by_label("Varrer com YARA");
         harness.get_by_label("Destruir");
         harness.get_by_label("Detectar");
     }
@@ -2157,7 +2179,10 @@ mod provenance_ui_tests {
                 "Analisar EVTX",
                 "Inicia a análise de timeline de eventos EVTX desta evidência",
             ),
-            ("Analisar YARA", "Inicia uma varredura YARA nesta evidência"),
+            (
+                "Varrer com YARA",
+                "Procura assinaturas nos bytes do arquivo original; não interpreta eventos nem substitui a timeline",
+            ),
             (
                 "Destruir",
                 "Marca a evidência para descarte; exige confirmação antes de descartar o arquivo",
@@ -2213,7 +2238,7 @@ mod provenance_ui_tests {
 
         let row_top = harness.get_by_label(filename).rect().min.y;
         let row_bottom = row_top + EVIDENCE_ROW_HEIGHT;
-        for label in ["Analisar EVTX", "Detectar", "Analisar YARA", "Destruir"] {
+        for label in ["Analisar EVTX", "Detectar", "Varrer com YARA", "Destruir"] {
             let rect = harness.get_by_label(label).rect();
             assert!(
                 rect.min.y >= row_top && rect.max.y <= row_bottom,
@@ -2244,7 +2269,7 @@ mod provenance_ui_tests {
         let row_top = filename_rect.min.y;
         let row_bottom = row_top + EVIDENCE_ROW_HEIGHT;
         let mut action_rects = Vec::new();
-        for label in ["Analisar EVTX", "Detectar", "Analisar YARA", "Destruir"] {
+        for label in ["Analisar EVTX", "Detectar", "Varrer com YARA", "Destruir"] {
             let rect = harness.get_by_label(label).rect();
             assert!(
                 rect.min.y >= row_top && rect.max.y <= row_bottom,
@@ -2332,7 +2357,9 @@ mod provenance_ui_tests {
                 (state, backend),
             );
         harness.step();
-        harness.get_by_label("Resultados analíticos (YARA)").click();
+        harness
+            .get_by_label("Assinaturas YARA (arquivo original)")
+            .click();
         harness.run();
 
         let marker = "Ocorrências truncadas: não";

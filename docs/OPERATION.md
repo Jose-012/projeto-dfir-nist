@@ -126,6 +126,8 @@ dfir-app candidate-reject  <CANDIDATE_ID> --reason "motivo"
 
 **A ausência de candidato não prova ausência de ataque.** A regra só enxerga o que o log registrou. Para as regras de processo (linha de comando), de compartilhamento e de conexão de saída existirem, a auditoria correspondente precisa estar **ligada no Windows** (criação de processo com linha de comando — 4688 —, compartilhamento de arquivos — 5140/5145 —, plataforma de filtragem — 5156 — ou Sysmon). Sem elas o log não tem o sinal: isso é **lacuna de fonte**, registre-a na aba "Lacunas".
 
+**Varrer com YARA** procura as quatro assinaturas próprias nos bytes do arquivo original. Não interpreta Event ID, contas ou sequência temporal, não substitui timeline/candidatos e produz indícios para revisão. O resultado informa separadamente a versão mínima compatível do ruleset (`yara-x 1.20.0`) e o engine efetivamente executado (`yara-x 1.22.1` neste lock); `engine_compatibility` permanece como alias legado da versão mínima. A pesquisa e a medição pública delimitada estão em `docs/research/WINDOWS_DETECTION_REVIEW.md`.
+
 ## 3E. Vínculo evidência↔incidente, custódia e auditoria (F1-19/F1-24, 2026-11-15)
 
 Na GUI, o detalhe da evidência tem o painel "Vínculo com incidente e custódia"; a aba Incidentes ganhou as abas **Evidências** (evidências vigentes daquele incidente, sem janela de tempo) e **Auditoria** (eventos com prefixo de hash encadeado). Na linha de comando:
@@ -215,7 +217,7 @@ A geração assinada reverifica antes de auditar. Preview não assina; gerar nov
 
 ## 3I. Linhagem, Incidentes e plano de hardening
 
-Em **Evidências**, abra "Resultados analíticos (YARA)" e use **Inspecionar linhagem** no resultado desejado. Em **Incidentes > Plano**, a mesma ação está disponível em cada item. A consulta é somente leitura e valida o escopo: resultado selecionado, histórico completo da `correlation_key`, versão vigente e relações de saída. Não há grafo global nem edição de relações. JSON inválido, relação desconhecida ou alvo ausente produz diagnóstico específico, não uma lista parcial silenciosa. Após uma falha, clicar novamente repete a consulta; trocar de evidência ou incidente limpa o contexto anterior.
+Em **Evidências**, abra "Assinaturas YARA (arquivo original)" e use **Inspecionar linhagem** no resultado desejado. Em **Incidentes > Plano**, a mesma ação está disponível em cada item. A consulta é somente leitura e valida o escopo: resultado selecionado, histórico completo da `correlation_key`, versão vigente e relações de saída. Não há grafo global nem edição de relações. JSON inválido, relação desconhecida ou alvo ausente produz diagnóstico específico, não uma lista parcial silenciosa. Após uma falha, clicar novamente repete a consulta; trocar de evidência ou incidente limpa o contexto anterior.
 
 A lista de **Incidentes** começa sem consulta automática: **Carregar lista** inicia o carregamento e uma falha oferece **Tentar novamente**. A contagem aparece somente quando os dados estão prontos; `Idle` não afirma que existem zero incidentes.
 

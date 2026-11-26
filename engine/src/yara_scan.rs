@@ -29,10 +29,13 @@ pub const RULESET_ID: &str = "dfir-mvp-ruleset";
 pub const RULESET_VERSION: &str = "1.1.0";
 pub const RULESET_LICENSE: &str = "Apache-2.0";
 pub const RULESET_SOURCE_ORIGIN: &str = "original; regras autorais para este projeto (docs/PROJECT_SPEC_v6_4_5.md secao 9.1/9.2); nenhum ruleset externo foi importado";
-/// Mantido em sincronia manual com a versão de `yara-x` pinada em
-/// `engine/Cargo.toml` — não há forma de ler `CARGO_PKG_VERSION` de uma
-/// dependência a partir do crate que a consome.
-pub const ENGINE_COMPATIBILITY: &str = "yara-x 1.20.0";
+/// Versão mínima da API YARA-X para a qual o ruleset foi validado.
+/// O valor permanece em `engine_compatibility` para leitores legados, mas o nome
+/// novo deixa claro que ele não identifica o crate efetivamente executado.
+pub const RULESET_MIN_ENGINE_VERSION: &str = "yara-x 1.20.0";
+/// Versão resolvida no `Cargo.lock` e verificada por teste. O manifest declara
+/// `1.20.0` como restrição mínima compatível, não como pin da versão efetiva.
+pub const YARA_X_VERSION: &str = "1.22.1";
 
 /// Tempo mínimo da varredura. Para arquivos grandes o prazo cresce com o
 /// tamanho (ver [`scan_timeout_for`]): um prazo fixo de 60 s reprovava um
@@ -167,7 +170,10 @@ pub fn scan_path(request: &Request, path: &Path) -> Result<Vec<Value>, (&'static
             "ruleset_sha256": ruleset_sha256,
             "ruleset_license": RULESET_LICENSE,
             "ruleset_source_origin": RULESET_SOURCE_ORIGIN,
-            "engine_compatibility": ENGINE_COMPATIBILITY,
+            // Alias legado: sempre a versão mínima, nunca a versão efetiva.
+            "engine_compatibility": RULESET_MIN_ENGINE_VERSION,
+            "ruleset_min_engine_version": RULESET_MIN_ENGINE_VERSION,
+            "engine_version": format!("yara-x {YARA_X_VERSION}"),
             "evidence_id": request.input_reference,
             "confidence": confidence,
             "severity": severity,
@@ -217,6 +223,36 @@ mod tests {
     fn ruleset_sha256_is_stable_and_reproducible() {
         assert_eq!(ruleset_sha256(), ruleset_sha256());
         assert_eq!(ruleset_sha256().len(), 64, "sha256 hex digest is 64 chars");
+    }
+
+    #[test]
+    fn metadata_distinguishes_minimum_compatibility_from_the_effective_engine() {
+        let eicar = br#"X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"#;
+        let file = write_fixture(eicar);
+        let items = scan_path(&test_request(), file.path()).expect("scan succeeds");
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0]["engine_compatibility"], RULESET_MIN_ENGINE_VERSION);
+        assert_eq!(
+            items[0]["ruleset_min_engine_version"],
+            RULESET_MIN_ENGINE_VERSION
+        );
+        assert_eq!(
+            items[0]["engine_version"],
+            format!("yara-x {YARA_X_VERSION}")
+        );
+    }
+
+    #[test]
+    fn effective_yara_version_matches_the_resolved_lockfile() {
+        let lockfile = include_str!("../../Cargo.lock");
+        let package = lockfile
+            .split("[[package]]")
+            .find(|section| section.contains("name = \"yara-x\""))
+            .expect("yara-x package in Cargo.lock");
+        assert!(
+            package.contains(&format!("version = \"{YARA_X_VERSION}\"")),
+            "atualize YARA_X_VERSION junto do lockfile: {package}"
+        );
     }
 
     #[test]

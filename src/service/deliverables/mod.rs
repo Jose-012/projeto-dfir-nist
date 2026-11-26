@@ -935,7 +935,7 @@ pub fn write_set(
         generated_at: generated_at.to_string(),
         tool: "dfir-app".into(),
         tool_version: env!("CARGO_PKG_VERSION").into(),
-        scope: "Análise automática apenas de logs EVTX; demais fontes só por registro manual do analista.".into(),
+        scope: "Análise estruturada de logs EVTX e JSONL delimitado; YARA complementa com assinaturas nos bytes originais; demais fontes só por registro manual do analista.".into(),
         redaction: match &set.redaction {
             Some(summary) => ManifestRedaction {
                 masked: true,
@@ -1538,7 +1538,8 @@ mod tests {
             assert_tables_are_well_formed(&document.content);
         }
         let e1 = &doc(&set, FILE_E1).content;
-        assert!(e1.contains("somente logs EVTX do Windows"));
+        assert!(e1.contains("logs EVTX do Windows e JSONL delimitado"));
+        assert!(e1.contains("YARA-X complementa com assinaturas nos bytes do arquivo original"));
         assert!(e1.contains("Causa registrada: Causa provável"));
         assert!(e1.contains("Lacuna: sem logs do firewall"));
         assert!(e1.contains("Security.evtx"));

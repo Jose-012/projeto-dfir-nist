@@ -1042,8 +1042,12 @@ source
 source_version/date
 license
 sha256
-engine_compatibility
+ruleset_min_engine_version
+engine_version
+engine_compatibility (alias legado da versão mínima)
 ```
+
+`ruleset_min_engine_version` registra a versão mínima da API YARA-X para a qual o ruleset foi validado. `engine_version` registra a versão efetivamente resolvida no `Cargo.lock` e executada. `engine_compatibility` permanece como alias legado da versão mínima; uma restrição mínima no manifest não deve ser apresentada como a versão do engine em execução.
 
 ## 9.4. Cache
 

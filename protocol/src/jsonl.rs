@@ -226,6 +226,52 @@ mod tests {
     }
 
     #[test]
+    fn exactly_max_line_bytes_is_accepted_without_relaxing_the_next_byte() {
+        let mut value = json!({"timestamp":"2026-11-26T06:00:00Z","data":{"padding":""}});
+        let empty_padding_len = value.to_string().len();
+        value["data"]["padding"] = json!("x".repeat(MAX_LINE_BYTES - empty_padding_len));
+        let line = value.to_string();
+        assert_eq!(line.len(), MAX_LINE_BYTES);
+        let event = parse_record(line.as_bytes(), 1, "evidence/input.jsonl")
+            .expect("the exact documented boundary must be accepted");
+        assert_eq!(event.event_record_id, 1);
+        assert!(parse_record(format!("{line} ").as_bytes(), 2, "evidence/input.jsonl").is_err());
+    }
+
+    #[test]
+    fn every_error_display_is_specific_and_complete() {
+        for (error, expected) in [
+            (JsonlRecordError::EmptyLine, "empty line".to_string()),
+            (
+                JsonlRecordError::LineTooLong { actual: 9, max: 8 },
+                "line has 9 bytes; maximum is 8".to_string(),
+            ),
+            (
+                JsonlRecordError::InvalidJson,
+                "line is not valid UTF-8 JSON".to_string(),
+            ),
+            (
+                JsonlRecordError::DepthExceeded { max: 256 },
+                "JSON nesting exceeds 256".to_string(),
+            ),
+            (
+                JsonlRecordError::InvalidMapping("root must be an object"),
+                "mapping rejected: root must be an object".to_string(),
+            ),
+            (
+                JsonlRecordError::InvalidTimestamp,
+                "timestamp is not valid RFC3339".to_string(),
+            ),
+            (
+                JsonlRecordError::InvalidLineNumber,
+                "physical line numbers start at 1".to_string(),
+            ),
+        ] {
+            assert_eq!(error.to_string(), expected);
+        }
+    }
+
+    #[test]
     fn diagnostics_do_not_echo_record_content() {
         let error = parse_record(b"{\"secret\":\"DO-NOT-LOG\"}", 1, "evidence/input.jsonl")
             .expect_err("missing mapping");
