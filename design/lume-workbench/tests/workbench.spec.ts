@@ -1,0 +1,672 @@
+import { expect, test, type Page } from "@playwright/test";
+import { AxeBuilder } from "@axe-core/playwright";
+
+/**
+ * Suite de navegação, filtro, bookmark, preferências, diálogos e acessibilidade
+ * do workbench Lume.
+ *
+ * Esta suite pressupõe que o mockup existe e está servido em
+ * http://127.0.0.1:4173 (ver `playwright.config.ts`). Nenhuma linha aqui
+ * conhece estrutura de DOM: só papéis acessíveis e nomes do contrato de labels
+ * abaixo. Se a aplicação expuser outro nome, o teste falha e o root decide se a
+ * UI muda ou se o contrato muda. Os pontos incertos estão documentados em
+ * `PENDING` no rodapé deste arquivo.
+ *
+ * Contrato de labels usado
+ * ------------------------
+ *   nav (role=navigation / list): Visão geral, Evidências, Timeline, Detecções,
+ *     Bookmarks, Resposta, Relatórios, Auditoria
+ *   heading h2: Timeline de eventos
+ *   campo: Filtrar eventos
+ *   botões: Aplicar filtro, Salvar vista, Exportar JSON, Preferências,
+ *     Abrir comandos
+ *   diálogos (role=dialog): Preferências da interface, Salvar vista filtrada,
+ *     Comandos do workbench
+ *   opções: Claro, Escuro, Compacta, Confortável
+ */
+
+const NAV_ITEMS = [
+  "Visão geral",
+  "Evidências",
+  "Timeline",
+  "Detecções",
+  "Bookmarks",
+  "Resposta",
+  "Relatórios",
+  "Auditoria",
+] as const;
+
+const DESTINATION_HEADINGS: Record<(typeof NAV_ITEMS)[number], string> = {
+  "Visão geral": "Visão geral do incidente",
+  Evidências: "Evidências e custódia",
+  Timeline: "Timeline de eventos",
+  Detecções: "Detecções por regras",
+  Bookmarks: "Bookmarks de eventos",
+  Resposta: "Plano de resposta",
+  Relatórios: "Relatórios e entregáveis",
+  Auditoria: "Auditoria do incidente",
+};
+
+const TIMELINE_HEADING = "Timeline de eventos";
+const FILTER_FIELD = "Filtrar eventos";
+const APPLY_FILTER = "Aplicar filtro";
+const SAVE_VIEW = "Salvar vista";
+const EXPORT_JSON = "Exportar JSON";
+const PREFERENCES = "Preferências";
+const OPEN_COMMANDS = "Abrir comandos";
+const PREFERENCES_DIALOG = "Preferências da interface";
+const SAVE_VIEW_DIALOG = "Salvar vista filtrada";
+const COMMANDS_DIALOG = "Comandos do workbench";
+const THEME_LIGHT = "Claro";
+const THEME_DARK = "Escuro";
+const DENSITY_COMPACT = "Compacta";
+const DENSITY_COMFORTABLE = "Confortável";
+
+/** Abre o mockup na raiz e espera o shell do workbench existir. */
+async function gotoWorkbench(page: Page) {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: TIMELINE_HEADING })).toBeVisible();
+}
+
+/** Conta linhas de evento na tabela ativa, sem depender de colunas. */
+async function eventRowCount(page: Page): Promise<number> {
+  return page.locator("tbody tr").count();
+}
+
+/**
+ * Exige que o destino de navegação nomeado esteja marcado como ATIVO por um
+ * atributo de acessibilidade com valor não vazio. Cor sozinha não basta.
+ */
+async function expectActiveNavItem(page: Page, label: string): Promise<void> {
+  const state = await page.evaluate(
+    (expected) => {
+      const normalize = (value: string | null | undefined) =>
+        (value ?? "").replace(/\s+/g, " ").trim();
+      const nav =
+        document.querySelector('nav') ??
+        document.querySelector('[role="navigation"]') ??
+        document.querySelector('[role="tablist"]');
+      if (!nav) return { found: false, reason: "nav ausente" };
+      const controls = Array.from(
+        nav.querySelectorAll('a, button, [role="link"], [role="button"], [role="tab"]'),
+      );
+      const match = controls.find((control) => normalize(control.textContent) === expected);
+      if (!match) return { found: false, reason: `controle "${expected}" ausente` };
+      const markers = [
+        "aria-current",
+        "aria-selected",
+        "aria-pressed",
+        "data-active",
+        "data-state",
+      ];
+      for (const marker of markers) {
+        const value = normalize(match.getAttribute(marker));
+        if (value !== "" && value !== "false" && value !== "undefined") {
+          return { found: true, marker, value };
+        }
+      }
+      return { found: false, reason: "nenhum marcador de estado ativo" };
+    },
+    label,
+  );
+  expect(state.found, `estado ativo de "${label}": ${JSON.stringify(state)}`).toBe(true);
+}
+
+test.beforeEach(async ({ page }) => {
+  await gotoWorkbench(page);
+});
+
+test.describe("navegação entre os oito destinos", () => {
+  test("a Timeline é o destino inicial com cabeçalho e barra de filtro", async ({ page }) => {
+    await expect(page.getByRole("heading", { name: TIMELINE_HEADING })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: FILTER_FIELD })).toBeVisible();
+    await expect(page.getByRole("button", { name: APPLY_FILTER })).toBeVisible();
+
+    // Navegação exposta como lista nomeada; cada item é um controle operável.
+    const nav = page.getByRole("navigation");
+    await expect(nav).toBeVisible();
+    const items = nav.getByRole("listitem");
+    await expect(items).toHaveCount(NAV_ITEMS.length);
+    for (const label of NAV_ITEMS) {
+      await expect(
+        page.getByRole("link", { name: label }).or(page.getByRole("button", { name: label })),
+      ).toBeVisible();
+    }
+  });
+
+  test("cada destino troca o conteúdo principal e mantém a navegação acessível", async ({
+    page,
+  }) => {
+    for (const label of NAV_ITEMS) {
+      const control = page
+        .getByRole("link", { name: label })
+        .or(page.getByRole("button", { name: label }));
+      await control.click();
+      await expect(page.getByRole("heading", { name: DESTINATION_HEADINGS[label], exact: true })).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: label }).or(page.getByRole("button", { name: label })),
+      ).toBeVisible();
+      // O destino ativo precisa ser distinguível sem depender de cor.
+      await expectActiveNavItem(page, label);
+    }
+  });
+
+  test("Timeline sobrevive ao retorno depois de visitar outros destinos", async ({ page }) => {
+    await page.getByRole("link", { name: "Relatórios" }).or(
+      page.getByRole("button", { name: "Relatórios" }),
+    ).click();
+    await page
+      .getByRole("link", { name: "Timeline" })
+      .or(page.getByRole("button", { name: "Timeline" }))
+      .click();
+    await expect(page.getByRole("heading", { name: TIMELINE_HEADING })).toBeVisible();
+    expect(await eventRowCount(page)).toBeGreaterThan(0);
+  });
+
+  test("os oito controles de navegação respondem ao Enter por teclado", async ({ page }) => {
+    await page.keyboard.press("Tab");
+    for (let i = 0; i < 40; i += 1) {
+      const isNav = await page.evaluate(
+        () => document.activeElement?.closest('nav') !== null &&
+          document.activeElement?.closest('nav') !== undefined,
+      );
+      if (!isNav) {
+        await page.keyboard.press("Tab");
+        continue;
+      }
+      const name = await page.evaluate(() =>
+        (document.activeElement?.textContent ?? "").trim(),
+      );
+      if (!NAV_ITEMS.includes(name as (typeof NAV_ITEMS)[number])) {
+        await page.keyboard.press("Tab");
+        continue;
+      }
+      await page.keyboard.press("Enter");
+      await expect(
+        page
+          .getByRole("link", { name: name })
+          .or(page.getByRole("button", { name: name })),
+      ).toBeVisible();
+      return;
+    }
+    throw new Error("nenhum controle de navegação recebeu foco por Tab");
+  });
+});
+
+test.describe("filtro da timeline", () => {
+  test("texto livre reduz a tabela ao conjunto correspondente", async ({ page }) => {
+    const before = await eventRowCount(page);
+    await page.getByRole("textbox", { name: FILTER_FIELD }).fill("powershell");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+
+    const after = await eventRowCount(page);
+    expect(after).toBeLessThanOrEqual(before);
+    if (after > 0) {
+      await expect(page.locator("tbody tr").first()).toContainText(/powershell/i);
+    }
+  });
+
+  test("campo desconhecido informa o erro em vez de mostrar conjunto vazio", async ({ page }) => {
+    await page.getByRole("textbox", { name: FILTER_FIELD }).fill("madeUpField:HIGH");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+    await expect(page.getByText(/Campo desconhecido/i)).toBeVisible();
+  });
+
+  test("campo válido filtra sem quebrar a lista", async ({ page }) => {
+    await page.getByRole("textbox", { name: FILTER_FIELD }).fill("channel:Security");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+    const rows = page.locator("tbody tr");
+    expect(await rows.count()).toBeGreaterThan(0);
+
+    await page.getByLabel("Gravidade").selectOption("HIGH");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+    expect(await rows.count()).toBeGreaterThan(0);
+    for (const row of await rows.all()) await expect(row).toContainText("HIGH");
+
+    await page.getByRole("textbox", { name: FILTER_FIELD }).fill("");
+    await page.getByLabel("Gravidade").selectOption("ALL");
+    await page.getByLabel("Canal").selectOption("PowerShell");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+    expect(await rows.count()).toBeGreaterThan(0);
+    for (const row of await rows.all()) await expect(row).toContainText("PowerShell");
+  });
+
+  test("nenhum resultado mostra o estado filtrado-vazio de forma explícita", async ({ page }) => {
+    await page.getByRole("textbox", { name: FILTER_FIELD }).fill("zzzz-nao-existe-zzzz");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+    await expect(page.getByText(/nenhum|sem resultado|vazio|0 eventos/i).first()).toBeVisible();
+  });
+
+  test("limpar o filtro devolve a lista completa", async ({ page }) => {
+    const before = await eventRowCount(page);
+    await page.getByRole("textbox", { name: FILTER_FIELD }).fill("zzzz-nao-existe-zzzz");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+    await page.getByRole("textbox", { name: FILTER_FIELD }).fill("");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+    expect(await eventRowCount(page)).toBe(before);
+  });
+
+  test("Exportar JSON está disponível junto do filtro sem sair da timeline", async ({
+    page,
+  }) => {
+    await expect(page.getByRole("button", { name: EXPORT_JSON })).toBeVisible();
+    await expect(page.getByRole("button", { name: EXPORT_JSON })).toBeEnabled();
+  });
+});
+
+test.describe("bookmarks", () => {
+  test("um evento da timeline pode ser marcado e conferido em Bookmarks", async ({ page }) => {
+    const firstRow = page.getByRole("row").first();
+    await firstRow.click();
+    const bookmarkControl = page
+      .getByRole("button", { name: /bookmark|marcar|salvar evento/i })
+      .first();
+    await expect(bookmarkControl).toBeVisible();
+    await bookmarkControl.click();
+
+    await page
+      .getByRole("link", { name: "Bookmarks" })
+      .or(page.getByRole("button", { name: "Bookmarks" }))
+      .click();
+    await expect(page.getByRole("heading", { name: /bookmarks/i })).toBeVisible();
+    expect(await eventRowCount(page)).toBeGreaterThan(0);
+  });
+
+  test("o bookmark persiste entre navegações na mesma sessão", async ({ page }) => {
+    const bookmarkControl = page
+      .getByRole("button", { name: /bookmark|marcar|salvar evento/i })
+      .first();
+    await bookmarkControl.click();
+    await page
+      .getByRole("link", { name: "Visão geral" })
+      .or(page.getByRole("button", { name: "Visão geral" }))
+      .click();
+    await page
+      .getByRole("link", { name: "Bookmarks" })
+      .or(page.getByRole("button", { name: "Bookmarks" }))
+      .click();
+    expect(await eventRowCount(page)).toBeGreaterThan(0);
+  });
+});
+
+test.describe("preferências de interface", () => {
+  test("Preferências abre o diálogo com tema e densidade", async ({ page }) => {
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    const dialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("radio", { name: THEME_LIGHT })).toBeVisible();
+    await expect(dialog.getByRole("radio", { name: THEME_DARK })).toBeVisible();
+    await expect(dialog.getByRole("radio", { name: DENSITY_COMPACT })).toBeVisible();
+    await expect(dialog.getByRole("radio", { name: DENSITY_COMFORTABLE })).toBeVisible();
+  });
+
+  test("tema Claro e Escuro alteram o fundo da aplicação", async ({ page }) => {
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    const dialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG });
+
+    await dialog.getByRole("radio", { name: THEME_DARK }).check();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    const dark = await page.evaluate(() =>
+      getComputedStyle(document.body).backgroundColor,
+    );
+
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", {
+      name: THEME_LIGHT,
+    }).check();
+    await page.keyboard.press("Escape");
+    const light = await page.evaluate(() =>
+      getComputedStyle(document.body).backgroundColor,
+    );
+
+    expect(light).not.toBe(dark);
+  });
+
+  test("densidade Compacta e Confortável alteram o ritmo vertical da tabela", async ({ page }) => {
+    const rowHeight = async () => {
+      const box = await page.getByRole("row").first().boundingBox();
+      return box?.height ?? 0;
+    };
+
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", {
+      name: DENSITY_COMFORTABLE,
+    }).check();
+    await page.keyboard.press("Escape");
+    const comfortable = await rowHeight();
+
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", {
+      name: DENSITY_COMPACT,
+    }).check();
+    await page.keyboard.press("Escape");
+    const compact = await rowHeight();
+
+    expect(compact).toBeLessThan(comfortable);
+  });
+
+  test("a escolha de tema persiste ao recarregar a página", async ({ page }) => {
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", {
+      name: THEME_LIGHT,
+    }).check();
+    await page.keyboard.press("Escape");
+
+    await page.reload();
+    await expect(page.getByRole("heading", { name: TIMELINE_HEADING })).toBeVisible();
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    await expect(
+      page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", {
+        name: THEME_LIGHT,
+      }),
+    ).toBeChecked();
+  });
+});
+
+test.describe("diálogos", () => {
+  test("Salvar vista abre o diálogo nomeado e aceita um nome", async ({ page }) => {
+    await page.getByRole("textbox", { name: FILTER_FIELD }).fill("channel:Security");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+
+    await page.getByRole("button", { name: SAVE_VIEW }).click();
+    const dialog = page.getByRole("dialog", { name: SAVE_VIEW_DIALOG });
+    await expect(dialog).toBeVisible();
+
+    const nameField = dialog.getByRole("textbox").first();
+    await nameField.fill("Minha vista de segurança");
+    await expect(dialog.getByRole("button", { name: /salvar|confirmar/i }).first()).toBeEnabled();
+  });
+
+  test("Comandos do workbench abre por botão e fecha por Escape", async ({ page }) => {
+    await page.getByRole("button", { name: OPEN_COMMANDS }).click();
+    const dialog = page.getByRole("dialog", { name: COMMANDS_DIALOG });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+  });
+
+  test("diálogo aberto mantém o foco dentro dele enquanto está ativo", async ({ page }) => {
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    const dialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG });
+    await expect(dialog).toBeVisible();
+    const inside = await page.evaluate(() => {
+      const active = document.activeElement;
+      const dialogs = Array.from(document.querySelectorAll('[role="dialog"]'));
+      return dialogs.some((element) => element.contains(active));
+    });
+    expect(inside).toBe(true);
+  });
+
+  test("nenhum diálogo fica preso na tela depois de fechar", async ({ page }) => {
+    for (const opener of [PREFERENCES, OPEN_COMMANDS, SAVE_VIEW]) {
+      await page.getByRole("button", { name: opener }).click();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    }
+  });
+});
+
+test.describe("viewport e reflow", () => {
+  test("não há overflow horizontal em 1440x960", async ({ page }) => {
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("o reflow sobrevive a uma viewport estreita sem overflow horizontal", async ({ page }) => {
+    await page.setViewportSize({ width: 720, height: 900 });
+    await expect(page.getByRole("heading", { name: TIMELINE_HEADING })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe("acessibilidade @a11y", () => {
+  test("Timeline passa axe sem violações", async ({ page }) => {
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test("Timeline em tema claro passa axe sem violações", async ({ page }) => {
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", {
+      name: THEME_LIGHT,
+    }).check();
+    await page.keyboard.press("Escape");
+
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test("Diálogo de preferências passa axe sem violações", async ({ page }) => {
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    const dialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG });
+    await expect(dialog).toBeVisible();
+
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test("Links de navegação têm nome acessível distinto", async ({ page }) => {
+    const names = await page
+      .getByRole("navigation")
+      .locator("a, button")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => (node.textContent ?? "").trim()).filter(Boolean),
+      );
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  test("o campo de filtro recebe foco visível quando navegado por teclado", async ({ page }) => {
+    await page.getByRole("textbox", { name: FILTER_FIELD }).focus();
+    const indicator = await page.evaluate(() => {
+      const active = document.activeElement;
+      if (!active) return null;
+      const style = getComputedStyle(active);
+      return {
+        boxShadow: style.boxShadow,
+        outlineStyle: style.outlineStyle,
+        outlineWidth: style.outlineWidth,
+      };
+    });
+    expect(indicator).not.toBeNull();
+    const hasOutline =
+      indicator!.outlineStyle !== "none" && parseFloat(indicator!.outlineWidth) > 0;
+    const hasBoxShadow = indicator!.boxShadow !== "none";
+    expect(hasOutline || hasBoxShadow).toBe(true);
+
+    const apply = page.getByRole("button", { name: APPLY_FILTER });
+    const bounds = await apply.boundingBox();
+    await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
+    await page.mouse.down();
+    const pressed = await apply.evaluate((node) => getComputedStyle(node).backgroundColor);
+    const selected = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--selected").trim());
+    const selectedRgb = await page.evaluate((hex) => {
+      const values = hex.replace("#", "").match(/.{2}/g)!.map((part) => parseInt(part, 16));
+      return `rgb(${values.join(", ")})`;
+    }, selected);
+    expect(pressed).toBe(selectedRgb);
+    await page.mouse.up();
+  });
+
+  test("as transições ficam curtas sob reduced motion", async ({ page }) => {
+    // O config lança com --force-prefers-reduced-motion; o PRODUCT.md exige
+    // comportamento de reduced motion. Transições acima de 0.2s passam a violar.
+    const longTransitions = await page.evaluate(() => {
+      const nodes = Array.from(document.querySelectorAll("*"));
+      return nodes.filter((node) => {
+        const duration = getComputedStyle(node).transitionDuration.split(",")[0].trim();
+        return duration !== "" && parseFloat(duration) > 0.2;
+      }).length;
+    });
+    expect(longTransitions).toBe(0);
+  });
+});
+
+test.describe("click-through complementar", () => {
+  test("inspector alterna tabs, copia ID e abre o candidato relacionado", async ({ page }) => {
+    const fields = page.getByRole("tab", { name: "Campos", exact: true });
+    await fields.click();
+    await expect(fields).toHaveAttribute("aria-selected", "true");
+    expect(await page.locator(".inspector-content .detail-list > div").count()).toBeGreaterThan(0);
+
+    await page.getByRole("tab", { name: "Proveniência", exact: true }).click();
+    await expect(page.getByText("Artefato original", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Copiar identificador do evento" }).click();
+    await expect(page.getByRole("status")).toContainText("Identificador copiado");
+    await page.getByRole("button", { name: /Revisar 1 candidato/ }).click();
+    await expect(page.getByRole("heading", { name: "Detecções por regras" })).toBeVisible();
+  });
+
+  test("saved view é criada e reaplicada, e Exportar JSON produz download", async ({ page }) => {
+    await page.getByRole("textbox", { name: FILTER_FIELD }).fill("channel:Security");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+    await page.getByRole("button", { name: SAVE_VIEW }).click();
+    const dialog = page.getByRole("dialog", { name: SAVE_VIEW_DIALOG });
+    await dialog.getByRole("textbox").fill("Segurança DEMO");
+    await dialog.getByRole("button", { name: SAVE_VIEW, exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+
+    const saved = page.getByLabel("Vistas salvas");
+    await expect(saved).toBeVisible();
+    await saved.selectOption({ label: "Segurança DEMO" });
+    await expect(page.getByRole("textbox", { name: FILTER_FIELD })).toHaveValue("channel:Security");
+
+    const pendingDownload = page.waitForEvent("download");
+    await page.getByRole("button", { name: EXPORT_JSON }).click();
+    const download = await pendingDownload;
+    expect(download.suggestedFilename()).toBe("lume-eventos-demo.json");
+  });
+
+  test("decisão exige motivo e o motivo sobrevive à navegação", async ({ page }) => {
+    await page.getByRole("link", { name: "Detecções", exact: true }).click();
+    const candidate = page.locator(".candidate").first();
+    const confirm = candidate.getByRole("button", { name: "Confirmar candidato" });
+    await expect(confirm).toBeDisabled();
+    await candidate.getByRole("textbox").fill("Correlação DEMO revisada pelo analista");
+    await expect(confirm).toBeEnabled();
+    await confirm.click();
+    await expect(candidate).toContainText("CONFIRMED");
+    await expect(candidate).toContainText("Correlação DEMO revisada pelo analista");
+
+    const rejected = page.locator(".candidate").nth(1);
+    await rejected.getByRole("textbox").fill("Falso positivo DEMO documentado");
+    await rejected.getByRole("button", { name: "Rejeitar com motivo" }).click();
+    await expect(rejected).toContainText("REJECTED");
+    await expect(rejected).toContainText("Falso positivo DEMO documentado");
+
+    await page.getByRole("link", { name: "Timeline", exact: true }).click();
+    await page.getByRole("link", { name: "Detecções", exact: true }).click();
+    await expect(page.locator(".candidate").first()).toContainText("Correlação DEMO revisada pelo analista");
+    await expect(page.locator(".candidate").nth(1)).toContainText("Falso positivo DEMO documentado");
+  });
+
+  test("downloads, resposta e verificação DEMO executam ações reais", async ({ page }) => {
+    await page.getByRole("link", { name: "Evidências", exact: true }).click();
+    let pendingDownload = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Manifesto" }).first().click();
+    expect((await pendingDownload).suggestedFilename()).toMatch(/manifest-demo\.json$/);
+
+    await page.getByRole("link", { name: "Resposta", exact: true }).click();
+    const responseState = page.getByLabel("Estado").first();
+    await responseState.selectOption("VERIFIED");
+    await expect(responseState).toHaveValue("VERIFIED");
+
+    await page.getByRole("link", { name: "Relatórios", exact: true }).click();
+    pendingDownload = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Baixar prévia" }).first().click();
+    expect((await pendingDownload).suggestedFilename()).toMatch(/-demo\.txt$/);
+
+    await page.getByRole("link", { name: "Auditoria", exact: true }).click();
+    await page.getByRole("button", { name: "Verificar cadeia DEMO" }).click();
+    await expect(page.getByRole("status")).toContainText("não é uma verificação criptográfica real");
+    pendingDownload = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Exportar trilha" }).click();
+    expect((await pendingDownload).suggestedFilename()).toBe("lume-audit-demo.json");
+  });
+
+  test("visão geral, fechar diálogo e comandos por Ctrl+K levam a ações reais", async ({ page }) => {
+    await page.getByRole("link", { name: "Visão geral", exact: true }).click();
+    await page.getByRole("button", { name: "Revisar", exact: true }).first().click();
+    await expect(page.getByRole("heading", { name: "Detecções por regras" })).toBeVisible();
+    await page.getByRole("link", { name: "Visão geral", exact: true }).click();
+    await page.getByRole("button", { name: "Abrir plano de resposta" }).click();
+    await expect(page.getByRole("heading", { name: "Plano de resposta" })).toBeVisible();
+
+    await page.keyboard.press("Control+k");
+    const commands = page.getByRole("dialog", { name: COMMANDS_DIALOG });
+    await expect(commands).toBeVisible();
+    await commands.getByRole("textbox").fill("Auditoria");
+    await commands.getByRole("button", { name: "Auditoria", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Auditoria do incidente" })).toBeVisible();
+
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    await page.getByRole("button", { name: "Fechar diálogo" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("todos os controles mobile têm alvo mínimo de 44px sem overflow de página", async ({ page }) => {
+    await page.setViewportSize({ width: 720, height: 900 });
+    const tooSmall = await page.locator("button, a[href], select, input:not([type='radio']):not([type='checkbox'])").evaluateAll((nodes) =>
+      nodes.flatMap((node) => {
+        const rect = node.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return [];
+        return rect.width >= 44 && rect.height >= 44 ? [] : [{
+          name: node.getAttribute("aria-label") || node.textContent?.trim() || node.tagName,
+          width: rect.width,
+          height: rect.height,
+        }];
+      }),
+    );
+    expect(tooSmall).toEqual([]);
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    const dialogTooSmall = await page.getByRole("dialog").locator("button, select, input:not([type='radio']):not([type='checkbox']), label").evaluateAll((nodes) =>
+      nodes.flatMap((node) => {
+        const rect = node.getBoundingClientRect();
+        return rect.width >= 44 && rect.height >= 44 ? [] : [{ name: node.textContent?.trim(), width: rect.width, height: rect.height }];
+      }),
+    );
+    expect(dialogTooSmall).toEqual([]);
+    await page.keyboard.press("Escape");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("loading, empty e error têm conteúdo explícito e retry restaura a Timeline", async ({ page }) => {
+    for (const [state, text] of [["loading", "Carregando eventos"], ["empty", "Nenhum dado"], ["error", "Falha ao carregar a fonte DEMO"]] as const) {
+      await page.getByRole("button", { name: PREFERENCES }).click();
+      const dialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG });
+      await dialog.getByLabel("Exercitar dados").selectOption(state);
+      await dialog.getByRole("button", { name: "Aplicar e fechar" }).click();
+      await expect(page.getByText(text, { exact: true })).toBeVisible();
+      if (state !== "loading") {
+        await page.getByRole("button", { name: "Tentar novamente" }).click();
+        await expect(page.locator(".event-table tbody tr").first()).toBeVisible();
+      }
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// PENDING (documentados, não enfraquecidos)
+//
+// P1. Tipo de controle de navegação. O contrato de label não fixa se os oito
+//     destinos são `link` (hash router / react-router) ou `button` (estado
+//     interno). Os testes aceitam qualquer um via `link().or(button())`, mas
+//     exigem aria-current/data-active/aria-selected para o destino ativo. Se a
+//     app nascer com outro marcador de ATIVO, atualize o teste, não o app, para
+//     não enfraquecer a asserção de estado.
+//
+// P2. Botão de bookmark do evento. O label exato não está no contrato de
+//     labels da missão; usa-se um match /bookmark|marcar|salvar evento/i no
+//     primeiro controle correspondente da linha selecionada. Assim que o nome
+//     final existir, troque o regex pelo nome exato.
+//
+// P3. Nome do campo "Salvar vista filtrada". O contrato de labels fala do
+//     diálogo `Salvar vista filtrada`; assume-se um textbox único. Se o campo
+//     tiver label próprio, use getByLabel em vez de getByRole("textbox").first().
+// ---------------------------------------------------------------------------

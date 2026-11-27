@@ -1,0 +1,140 @@
+import { useEffect, useMemo, useState } from "react";
+import { Activity, Bookmark, ChevronRight, Command, FileClock, FileText, FolderSearch, LayoutDashboard, SearchCheck, Settings, ShieldCheck, Wrench } from "lucide-react";
+import { auditEntries, deliverables, detectionCandidates, evidenceItems, responseItems, timelineEvents } from "./data/demo";
+import { usePersistentState } from "./hooks/usePersistentState";
+import { TimelineView } from "./views/TimelineView";
+import { SecondaryView } from "./views/SecondaryViews";
+import { Modal } from "./components/Modal";
+import type { CandidateStatus, DataState, Density, Theme, ViewId } from "./types";
+
+const NAV = [
+  ["overview", "Visão geral", LayoutDashboard],
+  ["evidence", "Evidências", FolderSearch],
+  ["timeline", "Timeline", FileClock],
+  ["detections", "Detecções", SearchCheck],
+  ["bookmarks", "Bookmarks", Bookmark],
+  ["response", "Resposta", Wrench],
+  ["reports", "Relatórios", FileText],
+  ["audit", "Auditoria", ShieldCheck],
+] as const;
+
+export default function App() {
+  const [view, setView] = useState<ViewId>(() => {
+    const route = window.location.hash.replace(/^#\/?/, "") as ViewId;
+    return NAV.some(([id]) => id === route) ? route : "timeline";
+  });
+  const [theme, setTheme] = usePersistentState<Theme>("lume-demo-theme", "dark");
+  const [density, setDensity] = usePersistentState<Density>("lume-demo-density", "compact");
+  const [dataState, setDataState] = useState<DataState>("ready");
+  const [bookmarks, setBookmarks] = usePersistentState<string[]>("lume-demo-bookmarks", ["evt-420"]);
+  const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
+  const [selectedEvent, setSelectedEvent] = useState(timelineEvents.find((event) => event.id === "evt-420") ?? timelineEvents[0]);
+  const [candidates, setCandidates] = useState(detectionCandidates);
+  const [decisionReasons, setDecisionReasons] = useState<Record<string, string>>({});
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [commandsOpen, setCommandsOpen] = useState(false);
+  const [toast, setToast] = useState("");
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.density = density;
+  }, [theme, density]);
+
+  useEffect(() => {
+    window.location.hash = `/${view}`;
+  }, [view]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandsOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(""), 3500);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  function navigate(next: ViewId) {
+    setView(next);
+    setDataState("ready");
+  }
+
+  function toggleBookmark(id: string) {
+    setBookmarks((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  }
+
+  function decideCandidate(id: string, status: CandidateStatus, reason: string) {
+    setCandidates((current) => current.map((candidate) => candidate.id === id ? { ...candidate, status } : candidate));
+    setDecisionReasons((current) => ({ ...current, [id]: reason.trim() }));
+    setToast(status === "CONFIRMED" ? "Candidato DEMO confirmado pelo analista." : "Candidato DEMO rejeitado com motivo registrado.");
+  }
+
+  function download(filename: string, content: string) {
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setToast(`${filename} gerado localmente.`);
+  }
+
+  const secondaryProps = {
+    dataState,
+    events: timelineEvents,
+    evidence: evidenceItems,
+    candidates,
+    decisionReasons,
+    responseItems,
+    deliverables,
+    auditEntries,
+    onRetry: () => setDataState("ready"),
+    onNavigate: navigate,
+    onSelectEvent: (event: typeof timelineEvents[number]) => { setSelectedEvent(event); navigate("timeline"); },
+    onCandidateDecision: decideCandidate,
+    onDownload: download,
+    onNotify: setToast,
+  };
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">Lume<small>DFIR WORKBENCH</small></div>
+        <div className="incident"><strong>[DEMO] BEC: acesso e exfiltração</strong><span>Incidente sintético · 2 fontes · custódia DEMO verificada</span></div>
+        <div className="topbar-spacer" />
+        <span className="demo-label">DADOS SINTÉTICOS</span>
+        <button className="button button-secondary" onClick={() => setCommandsOpen(true)}><Command size={15} aria-hidden="true" />Abrir comandos</button>
+        <button className="icon-button" aria-label="Preferências" onClick={() => setPreferencesOpen(true)}><Settings size={18} aria-hidden="true" /></button>
+      </header>
+      <div className="app-body">
+        <nav className="nav" aria-label="Destinos do workbench"><ul>{NAV.map(([id, label, Icon]) => (
+          <li key={id}><a href={`#/${id}`} aria-current={view === id ? "page" : undefined} className={view === id ? "nav-link is-active" : "nav-link"} onClick={(event) => { event.preventDefault(); navigate(id); }}><Icon size={17} aria-hidden="true" /><span>{label}</span>{id === "detections" && <span className="nav-count" data-count={candidates.filter((item) => item.status === "PENDING").length} aria-hidden="true" />}</a></li>
+        ))}</ul><div className="nav-foot"><Activity size={15} aria-hidden="true" /><span>Engine desconectado<br />neste mockup</span></div></nav>
+        <main className="main-content">
+          {(view === "timeline" || view === "bookmarks") ? <TimelineView events={timelineEvents} candidates={candidates} bookmarks={bookmarkSet} selectedEvent={selectedEvent} dataState={dataState} bookmarksOnly={view === "bookmarks"} onToggleBookmark={toggleBookmark} onSelectEvent={setSelectedEvent} onRetry={() => setDataState("ready")} onNavigate={navigate} onNotify={setToast} /> : <SecondaryView {...secondaryProps} view={view} />}
+        </main>
+      </div>
+      <footer className="statusbar"><span><span className="status-dot" aria-hidden="true" />Custódia DEMO íntegra</span><span>Local, sem telemetria</span><span className="statusbar-right">UTC · {density === "compact" ? "Compacta" : "Confortável"} · {view}</span></footer>
+      {toast && <div className="toast" role="status">{toast}</div>}
+
+      {preferencesOpen && <Modal title="Preferências da interface" onClose={() => setPreferencesOpen(false)}><div className="preference-grid">
+        <fieldset><legend>Tema</legend><label><input type="radio" name="theme" checked={theme === "dark"} onChange={() => setTheme("dark")} />Escuro</label><label><input type="radio" name="theme" checked={theme === "light"} onChange={() => setTheme("light")} />Claro</label><p>Baixa luz ou ambiente claro, com contraste equivalente.</p></fieldset>
+        <fieldset><legend>Densidade</legend><label><input type="radio" name="density" checked={density === "compact"} onChange={() => setDensity("compact")} />Compacta</label><label><input type="radio" name="density" checked={density === "comfortable"} onChange={() => setDensity("comfortable")} />Confortável</label><p>32px para varredura ou 42px para leitura espaçada.</p></fieldset>
+        <fieldset><legend>Estado do mockup</legend><label>Exercitar dados<select value={dataState} onChange={(event) => setDataState(event.target.value as DataState)}><option value="ready">Pronto</option><option value="loading">Carregando</option><option value="empty">Vazio</option><option value="error">Erro</option></select></label><p>Controle de demonstração, não afeta uma fonte real.</p></fieldset>
+      </div><button className="button button-primary" onClick={() => setPreferencesOpen(false)}>Aplicar e fechar</button></Modal>}
+
+      {commandsOpen && <Modal title="Comandos do workbench" onClose={() => setCommandsOpen(false)}><label className="field"><span className="field-label">Buscar comando</span><input className="field-input" autoFocus placeholder="Digite para filtrar" onChange={(event) => {
+        const value = event.target.value.toLowerCase();
+        document.querySelectorAll<HTMLButtonElement>("[data-command-label]").forEach((button) => { button.hidden = !button.dataset.commandLabel!.includes(value); });
+      }} /></label><div className="command-list">{NAV.map(([id, label, Icon]) => <button key={id} data-command-label={label.toLowerCase()} className="command-item" onClick={() => { navigate(id); setCommandsOpen(false); }}><Icon size={17} aria-hidden="true" />{label}<ChevronRight size={15} aria-hidden="true" /></button>)}<button data-command-label="alternar tema" className="command-item" onClick={() => { setTheme(theme === "dark" ? "light" : "dark"); setCommandsOpen(false); }}><Settings size={17} aria-hidden="true" />Alternar tema</button></div><p className="view-subtitle">Ctrl+K abre esta paleta. Escape fecha qualquer diálogo.</p></Modal>}
+    </div>
+  );
+}
