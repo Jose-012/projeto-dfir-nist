@@ -119,6 +119,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Risco:** perder uma entrega válida, sobrescrever correções ou commitar uma versão cuja autoria e conteúdo não foram revisados.
 - **Prevenção:** `AGENTS.md` §17, `docs/SESSION_IMPROVEMENT.md`, `dfir-improve` e `swarm-prompt` exigem confirmar estado terminal e reler o artefato antes de assumir sua escrita; o `doc_gate` preserva essa salvaguarda e a distinção de IDs de await.
 - **Confirmação:** confirmada em 2026-11-20: após a parada terminal do worker timeline, o root releu `evidence.rs` imediatamente antes de assumir a escrita, revisou a consolidação e integrou a expansão sem sobrescrever o diff anterior.
+- **Confirmação adicional em 2026-11-26:** após a parada terminal, o worker cow entregou tardiamente `PROFESSIONAL_WORKFLOW_REVIEW.md`. O root não commitou nem sobrescreveu a entrega: confirmou o estado terminal, releu o arquivo, integrou as fontes Exa/Firecrawl e corrigiu o escopo dos entregáveis antes de repetir 810 testes e 141/141 E2E.
 
 ### 15. Spawn visível abriu fora do checkout informado
 

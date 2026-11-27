@@ -8,6 +8,7 @@
 - `jsonl.rs` ganhou testes para todas as mensagens e a fronteira exata de 8 MiB. Mutação dirigida passou de 10 caught/3 missed/1 unviable para 12 caught/1 equivalente/1 unviable. Cobertura final: 98,60% linhas, 100% funções e 98,14% regiões, com denominadores ampliados pelos testes.
 - O harness público `scripts/qa/yara_utility_harness.py` executou 12/12 requisições sem erros e confirmou roundtrip semântico EVTX/JSONL. YARA não casou nas três representações dos dois EVTX de EVD-052, enquanto as regras estruturadas geraram um e três candidatos. A amostra não é benchmark nem justifica remover YARA-X, mantido como complemento do artefato original.
 - Pesquisa com Exa, Firecrawl e fontes oficiais comparou Hayabusa, Chainsaw, Sigma, EvtxECmd, Plaso, Timesketch, Velociraptor, Autopsy, Zeek e KAPE. Os relatórios priorizam workflow/corpus e interoperabilidade por ADR, sem transformar recursos externos em requisitos ou alegar paridade.
+- Fechamento: código/testes em `62f6345`, com `EVD-070`. Clean archive passou 810 passed/1 skipped, doctests, Clippy, doc-gate 73/73, E2E 141/141 e supply chain 621/1568 com um warning permitido. O exit 2 inicial do E2E por `CARGO_TARGET_DIR` foi preservado e corrigido com caminhos explícitos. Nenhum push, aceite estético, release, Windows, aarch64 ou incidente real foi promovido.
 
 ## Unreleased - 2026-11-26 - Lume e timeline JSONL delimitada (ADR-0032/0033)
 

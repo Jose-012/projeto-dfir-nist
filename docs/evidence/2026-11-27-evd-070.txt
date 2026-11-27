@@ -1,0 +1,114 @@
+EVD-070 - prontidao profissional, YARA-X, JSONL e pesquisa DFIR
+================================================================
+
+Status: PASS somente no escopo local executado e descrito abaixo.
+Aceite estetico, release e avaliacao em incidente real: PENDING-HUMAN.
+Periodo UTC das atividades desta evidencia: 2026-11-26T13:49Z..2026-11-27T00:00Z.
+Codigo/testes: 62f634574fdec3b6d3ef61e62700b4f81d7e7b61,
+tree e4a159bc46f42d07cdeb2c21e1a1f076db0e5733.
+Documentacao desta evidencia: commit seguinte.
+Ambiente: Linux x86_64, Debian 13, rustc/cargo 1.100.0, nextest 0.9.151,
+CPython 3.13.5. just doctor: 0 erros e 1 aviso porque a referencia Python e
+3.14.6. Nenhuma ferramenta foi instalada ou alterada. Sem push.
+
+Escopo integrado
+----------------
+YARA-X agora distingue ruleset_min_engine_version=1.20.0 de
+engine_version=yara-x 1.22.1. O alias engine_compatibility conserva a versao
+minima. Um teste sincroniza a constante efetiva com Cargo.lock. Resultado,
+provenance_json e UI preservam as versoes e explicam que YARA varre bytes do
+arquivo original, nao interpreta eventos nem substitui timeline/candidatos.
+
+protocol/src/jsonl.rs ganhou testes do limite exato de 8 MiB e de todas as
+mensagens Display. A mutacao inicial encontrou 14 mutantes: 10 caught, 3 missed
+e 1 unviable. A repeticao pos-testes encontrou 12 caught, 1 missed equivalente
+e 1 unviable. O sobrevivente troca || por && entre campos que continuam sendo
+exigidos por validacoes independentes. Cobertura do arquivo: antes 94,67%
+linhas/100% funcoes/89,57% regioes; depois 98,60%/100%/98,14%. Os denominadores
+cresceram com os testes, portanto a mutacao e a evidencia causal mais direta.
+Logs SHA-256: initial 5e264790bcc4d1f378b2969ac8c6c07281be88085fd8e393a41b0a70409347ac;
+after b2513dd3030c9843304d7507165f05beca8b42e0d68da1b2fa078e49aa540486.
+
+O harness scripts/qa/yara_utility_harness.py foi comparado byte a byte com o
+script executado em scratch e repetiu 12/12 requisicoes sem erro de protocolo.
+Dois EVTX publicos de EVD-052, com 7 eventos no total, geraram JSONL estrito e
+texto derivado. O roundtrip preservou a semantica, exceto identidades e o
+source_type intencionalmente diferente. YARA nao casou nas tres representacoes;
+as regras estruturadas geraram 1 e 3 candidatos. Isso nao e benchmark nem mede
+recall. Mantem YARA como complemento e nao justifica remocao por amostra nula.
+Relatorio sanitizado SHA-256:
+9adfcb5f67f287dbe3f6acf3b11e995a48ecebc89d48e8c5095cd1aeb77df7e8.
+
+Pesquisa e correcao de entregaveis
+----------------------------------
+A pesquisa usou Exa e Firecrawl, alem de READMEs oficiais, para comparar
+Hayabusa, Chainsaw, Sigma, EvtxECmd, Plaso, Timesketch, Velociraptor, Autopsy,
+Zeek e KAPE. Resultados nao oficiais foram descartados. Os relatorios em
+docs/research/ distinguem REPO-FACT, EXTERNAL-FACT e INFERENCE, documentam
+limites Sigma/JSONL e priorizam workflow e interoperabilidade por ADR.
+
+Um worker parado entregou PROFESSIONAL_WORKFLOW_REVIEW.md tardiamente. O root
+confirmou o estado terminal, releu e integrou a entrega em vez de sobrescreve-la.
+A revisao confirmou duas lacunas P1: timeline agregada por incidente e export
+de eventos filtrados. Elas ficaram no roadmap, nao foram implementadas sem ADR.
+Tambem encontrou manifesto e Entregavel 1 ainda limitados a EVTX. Os textos
+foram corrigidos para EVTX + JSONL delimitado e YARA complementar. O teste
+focado passou e o E2E agora exige EVTX e JSONL no manifesto.
+
+Falhas preservadas e corrigidas
+-------------------------------
+1. O harness publico inicialmente exportou NormalizedEvent completo, incompativel
+   com o envelope estrito, e esperou COMPLETE em vez de COMPLETED. Apos corrigir
+   o envelope, restou source_type, cuja diferenca e intencional. O harness final
+   passou 12/12. Nenhuma falha foi atribuida ao parser sem esse controle.
+2. A primeira suite completa parou com 130 passed, 2 failed e 1 skipped porque
+   testes procuravam o rotulo antigo Analisar YARA. Quatro ocorrencias e o
+   tooltip foram sincronizados. Os 4 testes focados passaram antes da repeticao
+   completa, sem reduzir assertivas.
+3. No clean archive, just e2e retornou exit 2 porque CARGO_TARGET_DIR apontava
+   para fora do archive e o default do script buscava target/debug relativo.
+   Verify e doc-gate ja tinham passado. O E2E foi repetido sem rebuild com
+   --app e --engine absolutos, concluindo 141/141. O log de setup foi mantido.
+4. A primeira tentativa de comando do archive foi recusada pela protecao de
+   shell por destinos de log variaveis e nao executou. A repeticao usou somente
+   caminhos literais, sem apagar dados.
+
+Arvore limpa e gates
+--------------------
+O commit 62f6345 foi exportado por git archive para clean-62f6345. Os 17
+arquivos do commit foram comparados por cmp com o checkout revisado. Os cinco
+artefatos untracked preservados estavam ausentes. O Cargo.toml com o perfil dev
+do operador ficou fora do commit e do archive. O archive nao tem .git e git
+status nao foi usado como pos-condicao. Target ficou em scratch e Cargo pesado
+foi sequencial.
+
+just verify: exit 0. Fase 0 com 0 erros/0 avisos, fmt/check verdes,
+810 passed/1 skipped, doctests 0 e Clippy --workspace --all-targets
+--all-features -D warnings verde. Log SHA-256:
+bee95e52cddc8858782337d49930e76db77229fa99709cdb6afb3b45dc9eef24.
+
+just doc-gate: exit 0. Fase 0 com 0 erros/0 avisos, documentation gate PASS,
+coordination gates e 73/73 testes. Log SHA-256:
+a3afdb085bbbc80a47ad69e2f0168ce272a12aab7beac59b492b2af09e6c7ba5.
+
+E2E corrigido: exit 0 e 141/141 etapas, com app e engine construidos no archive.
+Log SHA-256:
+c629d7e012d17ac3e92dd6896136189add9d3f7398ad595e9252a41b2b93bc4c.
+
+just supply-chain: exit 0. cargo audit --no-yanked carregou 1568 advisories e
+varreu 621 dependencias; somente o aviso permitido RUSTSEC-2025-0141/bincode.
+cargo deny --workspace check: advisories/bans/licenses/sources ok; duplicidades
+e warnings conhecidos permanecem visiveis. Log SHA-256:
+e8ecd7166df0ba5be46f71889eb5b1e04236002bb31e6f30cc6fa9d8f56fed37.
+
+Logs ficam em /home/jose/.jcode/scratch/lume-professional.gwbNSt.
+A validacao reconciliada do checkout tambem terminou 810 passed/1 skipped,
+doctests/Clippy verdes, E2E 141/141 e supply chain verde antes do commit.
+
+Limites
+-------
+Este PASS cobre o commit e os comandos descritos. Nao declara preferencia
+estetica humana, release build, CI, Windows 11/Job Object, Linux aarch64,
+incidente real, paridade com as ferramentas pesquisadas ou precisao/recall de
+deteccao. X11 nao foi repetido nesta fase; os testes de GUI usam kittest.
+Nao houve push, dados de caso ou arquivos preservados no commit.
