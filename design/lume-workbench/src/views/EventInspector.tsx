@@ -36,7 +36,7 @@ export function EventInspector({ event, bookmarked, showHeader = true, ...props 
   }
 
   function moveTab(keyboardEvent: KeyboardEvent<HTMLButtonElement>, index: number) {
-    let next = index;
+    let next: number;
     if (keyboardEvent.key === "ArrowRight") next = (index + 1) % TABS.length;
     else if (keyboardEvent.key === "ArrowLeft") next = (index - 1 + TABS.length) % TABS.length;
     else if (keyboardEvent.key === "Home") next = 0;

@@ -82,7 +82,7 @@ export default function App() {
     setView(next);
     setDataState("ready");
     const nextHash = `#/${next}`;
-    if (window.location.hash !== nextHash) window.location.hash = nextHash;
+    if (window.location.hash !== nextHash) window.location.assign(nextHash);
   }
 
   function selectEvent(event: typeof timelineEvents[number], returnToTimeline = false) {
@@ -90,7 +90,7 @@ export default function App() {
     if (returnToTimeline) {
       setView("timeline");
       setDataState("ready");
-      window.location.hash = `/timeline?event=${event.id}`;
+      window.location.assign(`#/timeline?event=${event.id}`);
     } else {
       window.history.replaceState(null, "", `#/${view}?event=${event.id}`);
     }
@@ -100,7 +100,7 @@ export default function App() {
     setSelectedEvent(event);
     setView("detections");
     setDataState("ready");
-    window.location.hash = `/detections?event=${event.id}`;
+    window.location.assign(`#/detections?event=${event.id}`);
   }
 
   function toggleBookmark(id: string) {

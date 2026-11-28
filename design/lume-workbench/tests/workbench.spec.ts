@@ -680,6 +680,32 @@ test.describe("click-through complementar", () => {
     await expect(page.getByRole("heading", { name: "Detecções por regras" })).toBeVisible();
   });
 
+  test("saved view pode ser excluída sem alterar os eventos", async ({ page }) => {
+    await page.getByRole("button", { name: SAVE_VIEW }).click();
+    const dialog = page.getByRole("dialog", { name: SAVE_VIEW_DIALOG });
+    await dialog.getByRole("textbox").fill("Vista temporária");
+    await dialog.getByRole("button", { name: "Salvar vista" }).click();
+    const select = page.getByLabel("Vistas salvas");
+    await select.selectOption({ label: "Vista temporária" });
+    await page.getByRole("button", { name: "Excluir vista Vista temporária" }).click();
+    await expect(select).toHaveCount(0);
+    expect(await eventRowCount(page)).toBe(19);
+    await page.reload();
+    await expect(page.getByLabel("Vistas salvas")).toHaveCount(0);
+  });
+
+  test("agrupar rajadas é opt-in e expansão preserva todos os eventos", async ({ page }) => {
+    expect(await eventRowCount(page)).toBe(19);
+    await page.getByRole("button", { name: "Agrupar rajadas" }).click();
+    expect(await eventRowCount(page)).toBe(10);
+    await page.getByRole("button", { name: /Expandir rajada de 10 eventos/ }).click();
+    expect(await eventRowCount(page)).toBe(20);
+    await page.getByRole("button", { name: /Recolher rajada de 10 eventos/ }).click();
+    expect(await eventRowCount(page)).toBe(10);
+    await page.getByRole("button", { name: "Desagrupar rajadas" }).click();
+    expect(await eventRowCount(page)).toBe(19);
+  });
+
   test("saved view é criada e reaplicada, e Exportar JSON produz download", async ({ page }) => {
     await page.getByRole("textbox", { name: FILTER_FIELD }).fill("channel:Security");
     await page.getByRole("button", { name: APPLY_FILTER }).click();

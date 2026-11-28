@@ -6,6 +6,7 @@ import {
   eventTime,
   filterEvents,
   formatBytes,
+  groupEventBursts,
   validateFilter,
 } from "./filter";
 
@@ -235,6 +236,37 @@ describe("filterEvents", () => {
     filterEvents(DEMO_EVENTS, "channel:System", "ALL", "ALL");
     expect(DEMO_EVENTS).toEqual(snapshot);
     expect(DEMO_EVENTS).toHaveLength(3);
+  });
+});
+
+describe("groupEventBursts", () => {
+  it("agrupa somente eventos consecutivos equivalentes a até 60 segundos", () => {
+    const events = [
+      makeEvent(),
+      makeEvent({ id: "evt-2", timestamp: "2026-03-11T14:23:41.500Z" }),
+      makeEvent({ id: "evt-3", timestamp: "2026-03-11T14:24:41.500Z" }),
+      makeEvent({ id: "evt-4", timestamp: "2026-03-11T14:25:42.500Z" }),
+    ];
+    expect(groupEventBursts(events).map((group) => ids(group))).toEqual([["evt-1", "evt-2", "evt-3"], ["evt-4"]]);
+  });
+
+  it("quebra a rajada quando host, ação ou ordem cronológica muda", () => {
+    const events = [
+      makeEvent(),
+      makeEvent({ id: "evt-2", host: "OTHER", timestamp: "2026-03-11T14:23:11.500Z" }),
+      makeEvent({ id: "evt-3", timestamp: "2026-03-11T14:23:41.500Z" }),
+      makeEvent({ id: "evt-4", timestamp: "2026-03-11T14:23:21.500Z" }),
+    ];
+    expect(groupEventBursts(events).map((group) => ids(group))).toEqual([["evt-1"], ["evt-2"], ["evt-3"], ["evt-4"]]);
+  });
+
+  it("não muta os eventos nem a ordem de entrada", () => {
+    const events = [makeEvent(), makeEvent({ id: "evt-2", timestamp: "2026-03-11T14:23:11.500Z" })];
+    const snapshot = [...events];
+    const groups = groupEventBursts(events);
+    expect(groups).toHaveLength(1);
+    expect(events).toEqual(snapshot);
+    expect(groups[0]).not.toBe(events);
   });
 });
 

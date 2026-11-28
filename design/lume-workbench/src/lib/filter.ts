@@ -68,6 +68,26 @@ export function filterEvents(
   });
 }
 
+export function groupEventBursts(events: TimelineEvent[]): TimelineEvent[][] {
+  const groups: TimelineEvent[][] = [];
+  for (const event of events) {
+    const current = groups.at(-1);
+    const previous = current?.at(-1);
+    const elapsed = previous ? Date.parse(event.timestamp) - Date.parse(previous.timestamp) : Number.NaN;
+    const equivalent = previous && previous.eventId === event.eventId
+      && previous.channel === event.channel
+      && previous.host === event.host
+      && previous.account === event.account
+      && previous.action === event.action
+      && previous.outcome === event.outcome
+      && previous.summary === event.summary
+      && previous.evidenceId === event.evidenceId;
+    if (current && equivalent && elapsed >= 0 && elapsed <= 60_000) current.push(event);
+    else groups.push([event]);
+  }
+  return groups;
+}
+
 export function eventTime(timestamp: string): string {
   return timestamp.slice(11, 19);
 }

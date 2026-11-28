@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
-import { Bookmark, Download, Save, Search } from "lucide-react";
-import { filterEvents, eventTime, validateFilter } from "../lib/filter";
+import { Fragment, useMemo, useState } from "react";
+import { Bookmark, ChevronDown, ChevronRight, Download, Layers3, Save, Search, Trash2 } from "lucide-react";
+import { filterEvents, eventTime, groupEventBursts, validateFilter } from "../lib/filter";
 import { usePersistentState } from "../hooks/usePersistentState";
 import { Modal } from "../components/Modal";
 import { useMediaQuery } from "../hooks/useMediaQuery";
@@ -35,8 +35,12 @@ export function TimelineView(props: TimelineProps) {
   const [saveOpen, setSaveOpen] = useState(false);
   const [viewName, setViewName] = useState("");
   const [savedViews, setSavedViews] = usePersistentState<SavedView[]>("lume-demo-saved-views", []);
+  const [activeSavedView, setActiveSavedView] = useState("");
+  const [groupBursts, setGroupBursts] = useState(false);
+  const [expandedBursts, setExpandedBursts] = useState<Set<string>>(new Set());
   const [inspectorOpen, setInspectorOpen] = useState(false);
   const visible = useMemo(() => filterEvents(bookmarksOnly ? events.filter((event) => bookmarks.has(event.id)) : events, appliedQuery, appliedSeverity, appliedChannel), [events, bookmarks, bookmarksOnly, appliedQuery, appliedSeverity, appliedChannel]);
+  const displayGroups = useMemo(() => groupBursts ? groupEventBursts(visible) : visible.map((event) => [event]), [visible, groupBursts]);
 
   function apply() {
     const validation = validateFilter(query);
@@ -53,6 +57,23 @@ export function TimelineView(props: TimelineProps) {
   function selectEvent(event: TimelineEvent) {
     props.onSelectEvent(event);
     if (compact) setInspectorOpen(true);
+  }
+
+  function toggleBurst(id: string) {
+    setExpandedBursts((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function deleteActiveSavedView() {
+    const active = savedViews.find((item) => item.id === activeSavedView);
+    if (!active) return;
+    setSavedViews((current) => current.filter((item) => item.id !== active.id));
+    setActiveSavedView("");
+    props.onNotify(`Vista DEMO ${active.name} excluída.`);
   }
 
   function exportJson() {
@@ -72,9 +93,10 @@ export function TimelineView(props: TimelineProps) {
         <header className="view-header">
           <div>
             <h1 id="timeline-title">{bookmarksOnly ? "Bookmarks de eventos" : "Timeline de eventos"}</h1>
-            <p>{visible.length} de {bookmarksOnly ? bookmarks.size : events.length} eventos sintéticos, ordenados em UTC.</p>
+            <p>{visible.length} de {bookmarksOnly ? bookmarks.size : events.length} eventos sintéticos, ordenados em UTC{groupBursts ? ` · ${displayGroups.length} grupos` : ""}.</p>
           </div>
           <div className="button-row">
+            <button className="button button-secondary" type="button" aria-pressed={groupBursts} onClick={() => { setGroupBursts((current) => !current); setExpandedBursts(new Set()); }}><Layers3 size={15} aria-hidden="true" />{groupBursts ? "Desagrupar rajadas" : "Agrupar rajadas"}</button>
             <button className="button button-secondary" type="button" onClick={() => setSaveOpen(true)}><Save size={15} aria-hidden="true" />Salvar vista</button>
             <button className="button button-secondary" type="button" onClick={exportJson}><Download size={15} aria-hidden="true" />Exportar JSON</button>
           </div>
@@ -87,21 +109,24 @@ export function TimelineView(props: TimelineProps) {
           <label><span>Gravidade</span><select value={severity} onChange={(event) => { setSeverity(event.target.value as "ALL" | Severity); setFilterError(""); }}><option value="ALL">Todas</option><option>HIGH</option><option>MEDIUM</option><option>LOW</option><option>INFO</option></select></label>
           <label><span>Canal</span><select value={channel} onChange={(event) => { setChannel(event.target.value as "ALL" | Channel); setFilterError(""); }}><option value="ALL">Todos</option><option>Security</option><option>PowerShell</option><option>JSONL</option><option>System</option><option>Sysmon</option></select></label>
           <button className="button button-primary" type="submit">Aplicar filtro</button>
-          {savedViews.length > 0 && <label><span>Vistas salvas</span><select defaultValue="" onChange={(event) => {
+          {savedViews.length > 0 && <div className="saved-view-control"><label><span>Vistas salvas</span><select value={activeSavedView} onChange={(event) => {
+            setActiveSavedView(event.target.value);
             const saved = savedViews.find((item) => item.id === event.target.value);
             if (saved) { setQuery(saved.query); setAppliedQuery(saved.query); setSeverity(saved.severity); setAppliedSeverity(saved.severity); setChannel(saved.channel); setAppliedChannel(saved.channel); setFilterError(""); }
-          }}><option value="">Aplicar…</option>{savedViews.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
+          }}><option value="">Aplicar…</option>{savedViews.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>{activeSavedView && <button type="button" className="icon-button" aria-label={`Excluir vista ${savedViews.find((item) => item.id === activeSavedView)?.name ?? "selecionada"}`} onClick={deleteActiveSavedView}><Trash2 size={15} aria-hidden="true" /></button>}</div>}
         </form>
         {filterError && <p className="notice notice-error" role="alert">{filterError} Os resultados do último filtro válido foram preservados.</p>}
         {props.dataState !== "ready" ? <DataPanel state={props.dataState} onRetry={props.onRetry} /> : visible.length === 0 ? (
           <div className="state-block"><h2>Nenhum evento encontrado</h2><p>Ajuste ou limpe o filtro para rever os eventos DEMO.</p><button className="button button-secondary" onClick={() => { setQuery(""); setAppliedQuery(""); setSeverity("ALL"); setAppliedSeverity("ALL"); setChannel("ALL"); setAppliedChannel("ALL"); setFilterError(""); }}>Limpar filtro</button></div>
         ) : compact ? (
-          <EventList events={visible} bookmarks={bookmarks} selectedId={selectedEvent.id} onSelect={selectEvent} onToggleBookmark={props.onToggleBookmark} />
+          <EventList groups={displayGroups} bookmarks={bookmarks} selectedId={selectedEvent.id} onSelect={selectEvent} onToggleBookmark={props.onToggleBookmark} />
         ) : (
           <div className="table-scroll">
             <table className="data-table event-table">
               <thead><tr><th>Horário UTC</th><th>Evento</th><th>Canal</th><th>Origem</th><th>Descrição</th><th>Estado<span className="sr-only">Filtro atual: {appliedQuery}</span></th><th><span className="sr-only">Ações</span></th></tr></thead>
-              <tbody>{visible.map((event) => (
+              <tbody>{displayGroups.map((group) => <Fragment key={group[0].id}>
+                {group.length > 1 && <tr className="event-burst-row"><td colSpan={7}><button type="button" className="burst-button" aria-expanded={expandedBursts.has(group[0].id)} onClick={() => toggleBurst(group[0].id)}>{expandedBursts.has(group[0].id) ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}{expandedBursts.has(group[0].id) ? "Recolher" : "Expandir"} rajada de {group.length} eventos, {group[0].summary}<span>{eventTime(group[0].timestamp)}–{eventTime(group.at(-1)!.timestamp)}</span></button></td></tr>}
+                {(group.length === 1 || expandedBursts.has(group[0].id)) && group.map((event) => (
                 <tr key={event.id} className={selectedEvent.id === event.id ? "is-selected" : ""} onClick={() => selectEvent(event)}>
                   <td className="mono route-cell"><span className="route-node" aria-hidden="true" />{eventTime(event.timestamp)}</td>
                   <td className="mono">{event.eventId}<span className="record-id">#{event.recordId}</span></td>
@@ -110,7 +135,8 @@ export function TimelineView(props: TimelineProps) {
                   <td><span className={`status-badge severity-${event.severity}`}>{event.severity}</span></td>
                   <td><button className="icon-button" aria-label={`${bookmarks.has(event.id) ? "Remover bookmark de" : "Marcar evento"} ${event.rawReference}`} onClick={(click) => { click.stopPropagation(); props.onToggleBookmark(event.id); }}><Bookmark size={16} fill={bookmarks.has(event.id) ? "currentColor" : "none"} aria-hidden="true" /></button></td>
                 </tr>
-              ))}</tbody>
+                ))}
+              </Fragment>)}</tbody>
             </table>
           </div>
         )}

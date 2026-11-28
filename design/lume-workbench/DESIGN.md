@@ -137,10 +137,10 @@ Badges usam 3px, controles 4px, botões 5px e overlays 7px. Não há pills gener
 
 ## Components
 
-- **Timeline:** 19 eventos DEMO, filtros, seleção, bookmarks e exportação do conjunto visível. A conta detalhada fica no inspector para preservar a densidade da tabela.
+- **Timeline:** 19 eventos DEMO, filtros, deep links, seleção, bookmarks e exportação do conjunto visível. Agrupamento de rajadas é opt-in, limitado a eventos consecutivos equivalentes a até 60s, e cada registro pode ser expandido.
 - **Inspector:** Detalhes, Campos e Proveniência mantêm fonte e decisão próximas do evento, com tabs navegáveis por setas, Home e End. O record ID tem cópia assíncrona e erro honesto; no compacto, o mesmo componente aparece em um sheet nativo.
 - **Painéis secundários:** agrupam um workflow por região, sem cards aninhados ou seções de preenchimento.
-- **Candidatos:** exigem motivo para confirmar ou rejeitar. Status e motivo sobrevivem à navegação na sessão.
+- **Candidatos:** exigem motivo para confirmar ou rejeitar. Status e motivo sobrevivem à navegação e ao reload neste navegador DEMO. O contexto `?event=` liga o evento ao candidato e cada `record:` retorna ao registro.
 - **Saved views e preferências:** persistem localmente como demonstração. Não representam custódia ou produção.
 - **Downloads:** identificam o formato real. Prévias de relatórios são texto, não DOCX/PDF disfarçados.
 - **Estados:** loading, empty, filtered-empty e error têm mensagem e recuperação explícitas.
@@ -166,7 +166,8 @@ Badges usam 3px, controles 4px, botões 5px e overlays 7px. Não há pills gener
 Atualização de 28 de novembro de 2026:
 
 - Build de produção, typecheck e ESLint: aprovados.
-- Playwright: 49/49 em Chromium, incluindo histórico, persistência, filtros atômicos, clipboard com falha, downloads, oito destinos, sheet, bottom navigation e tabs por teclado.
+- Vitest: 23/23, incluindo filtros e agrupamento de rajadas por equivalência e intervalo.
+- Playwright: 55/55 em Chromium, incluindo histórico, deep links, candidato relacionado, persistência, filtros atômicos, clipboard com falha, downloads, oito destinos, sheet, bottom navigation, saved views e tabs por teclado.
 - axe-core: zero violações na Timeline em Sinal, Porcelana, Vento Áureo e Alto contraste, e no diálogo de Preferências.
 - Overflow da página em 1440×960, 720×900 e 390×844: 0px. Overflow interno da coleção em 720×900: 0px, contra 148px na baseline.
 - Reduced motion: duração de entrada computada de até 0,01ms. Alvos móveis: pelo menos 44px, com opções de tema a 46px.
