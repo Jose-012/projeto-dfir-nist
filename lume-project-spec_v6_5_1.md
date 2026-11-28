@@ -1,3 +1,4 @@
+<!-- ADR-0034-shell-tauri-workbench-isolada.md e ADR-0035-tauri-interface-definitiva-e-consolidacao.md: a shell Tauri isolada foi promovida a interface definitiva; Egui e a pasta de design são removidos pela consolidação autorizada em 2026-11-28. -->
 # DOCUMENTO DE ARQUITETURA, ESPECIFICAÇÃO TÉCNICA E DIRETRIZES DE IMPLEMENTAÇÃO
 
 ## Versão 6.5.1 — Lume como projeto pessoal e produto real, com o MVP tratado como fase histórica
@@ -4680,8 +4681,8 @@ Para evitar conflitos entre arquivos que descrevem o mesmo projeto, a autoridade
     <secondary>ADRs que aprofundam decisões já existentes</secondary>
   </domain>
   <domain name="implementation-status">
-    <authority>docs/FASE0_STATUS.md</authority>
-    <secondary>RTM + evidências de execução</secondary>
+    <authority>docs/rtm.md</authority>
+    <secondary>CHANGELOG.md + evidências de execução</secondary>
   </domain>
   <domain name="traceability">
     <authority>docs/rtm.md</authority>

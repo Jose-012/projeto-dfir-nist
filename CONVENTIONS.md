@@ -25,7 +25,7 @@ Comece por `AGENTS.md` e `docs/DOCUMENT_AUTHORITY.md`. Depois adicione somente o
 
 - requisito/escopo: demanda original, `docs/DEMAND_TRACE.md`, especificação canônica e ADRs afetadas;
 - estado atual: `docs/rtm.md`, sem narrativas duplicadas;
-- trabalho restante: `docs/FASE1_BACKLOG.md` e tickets afetados;
+- trabalho restante: `docs/LUME_ROADMAP.md` e tickets afetados;
 - gates/evidências: `docs/RELEASE_GATE.md` e `docs/EVIDENCE_REGISTER.md`;
 - autoaprimoramento: `docs/SESSION_IMPROVEMENT.md` e as lições aplicáveis em `docs/SESSION_LEARNINGS.md`;
 - operação/toolchain: somente os documentos e manifests afetados.
@@ -111,7 +111,7 @@ Linux x86_64 não prova Windows nem Linux aarch64. Fixture DEMO, testes sintéti
 
 ## Documentação e rastreabilidade
 
-Siga `AGENTS.md` §11: atualize apenas os documentos afetados, mantenha `docs/rtm.md` como única matriz de estado e use `docs/FASE1_STATUS.md` apenas como histórico. Não crie `RELATORIO_ALTERACOES_*` para rotina; o Git log registra as rodadas.
+Siga `AGENTS.md` §11: atualize apenas os documentos afetados e mantenha `docs/rtm.md` como única matriz de estado. Use `CHANGELOG.md` e ADRs para histórico. Não crie relatórios permanentes para rotina; o Git log registra as rodadas.
 
 Preserve IDs normativos e de evidência. Não reutilize IDs existentes.
 

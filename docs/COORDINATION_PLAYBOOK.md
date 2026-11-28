@@ -53,7 +53,7 @@ Uma entrega incompleta pode ser útil quando seu estado é `PENDING`, `BLOCKED` 
 ### Autoridade (ordem de precedência)
 1. **Requisitos explícitos da demanda** — `docs/source/DEMANDA_ORIGINAL_SENAI_12412.md`, rastreabilidade em `docs/DEMAND_TRACE.md`
 2. **Corpo normativo da especificação** — `docs/PROJECT_SPEC_v6_5_1.md`
-3. **Decisões/ADRs/RTM/status e contratos** — `docs/adrs/`, `docs/rtm.md`, `docs/FASE1_BACKLOG.md`
+3. **Decisões/ADRs/RTM/status e contratos** — `docs/adrs/`, `docs/rtm.md`, `docs/LUME_ROADMAP.md`
 4. **Índices/XML/prompt derivados** — `docs/API.md`, `docs/NATIVE_UI_ARCHITECTURE.md`, `.jcode/swarm-prompt.md`
 5. **Hipóteses, exemplos, sugestões** — nunca viram requisito sem processo de autoridade
 

@@ -1,4 +1,5 @@
-<!-- doc-type: decision | status: accepted -->
+<!-- doc-type: decision | status: partially-superseded -->
+> **PARTIALLY SUPERSEDED BY ADR-0035 em 2026-11-28.** `egui_kittest` sai com Egui e é substituído por Playwright, axe e smoke nativo Tauri. A observabilidade local desta ADR permanece vigente.
 # ADR-0022 — Testes de GUI com `egui_kittest` e observabilidade (logs em arquivo, spans, diagnóstico)
 
 ## Status

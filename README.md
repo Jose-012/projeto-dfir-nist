@@ -79,7 +79,7 @@ O Lume analisa **EVTX** e o **JSONL delimitado de ADR-0033**. Outros arquivos po
 
 - Estado de requisitos e tickets: `docs/rtm.md`.
 - Gates e evidências executadas: `docs/RELEASE_GATE.md` e `docs/EVIDENCE_REGISTER.md`.
-- Trabalho remanescente: `docs/FASE1_BACKLOG.md`.
+- Trabalho remanescente e prioridades: `docs/LUME_ROADMAP.md`.
 
 A detecção só enxerga o que o log registrou. Ausência de candidato não prova ausência de ataque e, sem log de rede, exfiltração não pode ser confirmada. Fixture e cenário DEMO não substituem incidente real.
 

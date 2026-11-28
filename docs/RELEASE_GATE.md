@@ -11,7 +11,7 @@ O release é fechado somente com evidência executada.
 
 > **Atualização 2026-11-15.** Pistas C e D do plano remanescente histórico (`docs/archive/FASE1_BACKLOG_plano_2026-10_2026-11.md` §7) concluídas: Gate Rust `PASS` (`EVD-010`: fmt ok, clippy `-D warnings` limpo, nextest 424/424) e e2e `PASS` 110/110 sem arquivo externo sobre a fixture versionada `tests/fixtures/senai-demo.evtx` (`EVD-011`). Tickets F1-16, F1-19, F1-20, F1-21, F1-23, F1-24 e F1-33 promovidos a `VERIFIED` em `docs/rtm.md`/`docs/FASE1_STATUS.md`, cada um com teste próprio.
 >
-> **Plano remanescente (2026-11-18).** As pendências atuais estão em [`docs/FASE1_BACKLOG.md`](FASE1_BACKLOG.md): verificação externa, decisão de CI, revisões de supply chain e fechamento do RC. O plano detalhado anterior foi preservado em `docs/archive/FASE1_BACKLOG_plano_2026-10_2026-11.md`.
+> **Prioridades vigentes.** O trabalho restante está em [`docs/LUME_ROADMAP.md`](LUME_ROADMAP.md). A RTM continua sendo a única matriz de estado e o histórico de Fase 0/Fase 1 permanece apenas em `docs/archive/` quando necessário.
 >
 > **Atualização 2026-11-18.** Pin subiu para **rustc/cargo 1.100.0** (stable de 2026-11-12) e todos os gates locais rodaram nesse toolchain (`EVD-012`): fmt ok, check `--workspace --locked --all-targets` ok, clippy `-D warnings` limpo, nextest **426/426** (1 ignorado) incluindo os testes novos de RF-003 e RF-027, e2e **110/110** com engine real e sandbox `required`, supply chain verde (deny+audit com 2 exceções justificadas: WVR-004/RUSTSEC-2026-0459 e RUSTSEC-2026-0543 chrono informativo), doc-gate PASS. Pistas A (Windows/aarch64/incidente real), B (CI) e E (revisão recorrente) continuam abertas com waivers até 2026-12-31; pista F segue sem RF MVP pendente sem waiver.
 

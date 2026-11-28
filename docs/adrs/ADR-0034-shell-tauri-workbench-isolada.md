@@ -1,4 +1,5 @@
-<!-- doc-type: decision | status: accepted-prototype -->
+<!-- doc-type: decision | status: superseded -->
+> **SUPERSEDED BY ADR-0035 em 2026-11-28.** A shell deixa de ser protótipo isolado e passa a interface definitiva em `apps/lume-workbench/`.
 # ADR-0034 - Shell Tauri 2 isolada para o workbench
 
 ## Status

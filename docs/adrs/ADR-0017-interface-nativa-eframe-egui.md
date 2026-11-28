@@ -1,4 +1,5 @@
-<!-- doc-type: decision | status: accepted -->
+<!-- doc-type: decision | status: superseded -->
+> **SUPERSEDED BY ADR-0035 em 2026-11-28.** Tauri 2 é a interface definitiva. Este documento permanece apenas como decisão histórica.
 # ADR-0017 — Interface nativa (eframe/egui/egui_extras) substitui o par Axum + `frontend/` TypeScript
 
 ## Status

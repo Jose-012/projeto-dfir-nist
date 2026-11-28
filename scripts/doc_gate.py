@@ -35,7 +35,6 @@ if spec.read_bytes() != root_spec.read_bytes():
 # a build artifact on disk.
 for path in (
     ROOT / "docs" / "DOCUMENT_AUTHORITY.md",
-    ROOT / "docs" / "DEFINITION_OF_READY.md",
     ROOT / "docs" / "SESSION_IMPROVEMENT.md",
     ROOT / "docs" / "SESSION_LEARNINGS.md",
     ROOT / ".jcode" / "swarm-prompt.md",

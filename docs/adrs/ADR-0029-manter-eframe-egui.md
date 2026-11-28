@@ -1,4 +1,5 @@
-<!-- doc-type: decision | status: accepted -->
+<!-- doc-type: decision | status: superseded -->
+> **SUPERSEDED BY ADR-0035 em 2026-11-28.** A autorização explícita atual remove Egui e adota Tauri definitivamente.
 # ADR-0029 - Reavaliação da interface e manutenção de eframe/egui
 
 ## Status

@@ -14,9 +14,9 @@ Este roadmap orienta o produto pessoal Lume após a fase histórica de MVP. Ele 
 5. **Operação diária.** Melhorar busca, filtragem, salvamento, comparação e revisão de análises com base em problemas reproduzidos e testes de workflow.
 6. **Identidade e distribuição.** Concluir rebrand de apresentação, mover o checkout para `/mnt/hd/projetos/lume` e verificar Git/Cargo/just/Bacon/cache no novo caminho. Renomeações técnicas adicionais exigem migração própria.
 
-## Revisão profissional de 2026-11-26
+## Decisões de prioridade de 2026-11-26
 
-As revisões [Detecção Windows e YARA-X](research/WINDOWS_DETECTION_REVIEW.md) e [Workflows profissionais](research/PROFESSIONAL_WORKFLOW_REVIEW.md) usaram Exa, Firecrawl e fontes oficiais. Elas são pesquisa derivada, não novos requisitos.
+Os achados das revisões profissionais já incorporados ao roadmap foram preservados nesta seção. Os relatórios temporários foram removidos pela ADR-0035; esta síntese não cria novos requisitos.
 
 - **P0:** demonstrar o workflow atual com corpus público representativo, lacunas de fonte explícitas, aceite humano e plataformas pendentes antes de alegar prontidão profissional geral.
 - **P1:** priorizar interoperabilidade delimitada por casos reais. Sigma, saídas Plaso/KAPE/Zeek/Hayabusa e detecção sobre JSONL exigem esquema, fixtures, perdas e ADR próprios. Compartilhar a extensão `.jsonl` não é compatibilidade.

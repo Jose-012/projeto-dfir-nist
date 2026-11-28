@@ -17,7 +17,7 @@ Ordem de precedência:
 
 Não transforme hipótese, exemplo, inferência ou sugestão em requisito.
 
-Pedidos do operador do projeto que mudam tecnologia ou escopo (ex.: ADR-0017, interface nativa; ADR-0018, poda de escopo; ADR-0019 a ADR-0022, CLI headless, sem limite de saída, timeline no banco/guarda de disco e observabilidade; ADR-0023, tipos analíticos novos e plano de conclusão do protótipo; ADR-0024, contenção do engine e terminologia de sandbox; ADR-0025, evento normalizado, detecção por regras com confirmação e escopo EVTX; ADR-0026, cópia verificada do banco antes de migration; ADR-0027, harness de agente de desenvolvimento; ADR-0028, SBOM fora do escopo; ADR-0029, reavaliação e manutenção de eframe/egui; ADR-0030, reintrodução delimitada de melhorias de inspeção, integridade e operação; ADR-0031, propriedade de jobs por lock exclusivo e recuperação multiinstância; ADR-0032, identidade Lume, projeto pessoal e fim do MVP como teto; ADR-0033, importação JSONL delimitada para a timeline) são **decisões de arquitetura/escopo** (nível 3), registradas por ADR com atualização da especificação. Não são "requisitos explícitos da demanda histórica". **Exceção delimitada:** ADR-0032 transfere a autoridade de negócio vigente aos requisitos explícitos do operador para Lume; a demanda escolar original permanece histórica e rastreável.
+Pedidos do operador do projeto que mudam tecnologia ou escopo (ex.: ADR-0017, interface nativa; ADR-0018, poda de escopo; ADR-0019 a ADR-0022, CLI headless, sem limite de saída, timeline no banco/guarda de disco e observabilidade; ADR-0023, tipos analíticos novos e plano de conclusão do protótipo; ADR-0024, contenção do engine e terminologia de sandbox; ADR-0025, evento normalizado, detecção por regras com confirmação e escopo EVTX; ADR-0026, cópia verificada do banco antes de migration; ADR-0027, harness de agente de desenvolvimento; ADR-0028, SBOM fora do escopo; ADR-0029, reavaliação e manutenção de eframe/egui; ADR-0030, reintrodução delimitada de melhorias de inspeção, integridade e operação; ADR-0031, propriedade de jobs por lock exclusivo e recuperação multiinstância; ADR-0032, identidade Lume, projeto pessoal e fim do MVP como teto; ADR-0033, importação JSONL delimitada para a timeline; ADR-0034, shell Tauri inicialmente isolada; ADR-0035, Tauri como interface definitiva e consolidação do Lume) são **decisões de arquitetura/escopo** (nível 3), registradas por ADR com atualização da especificação. Não são "requisitos explícitos da demanda histórica". **Exceção delimitada:** ADR-0032 transfere a autoridade de negócio vigente aos requisitos explícitos do operador para Lume; a demanda escolar original permanece histórica e rastreável.
 
 ## 2. Classes de runtime
 
@@ -164,14 +164,14 @@ IDs normativos (`RF-*`, `D*`, `LLM-*`, `CA-*`, `TEST-*`, `GATE-*`, `ADR-*`, `EVD
 Atualize somente os documentos afetados pela mudança:
 
 - requisitos/arquitetura: `docs/PROJECT_SPEC_v6_5_1.md`, cópia raiz equivalente, `docs/DEMAND_TRACE.md` e `docs/adrs/`;
-- estado/rastreabilidade: `docs/rtm.md`, `docs/FASE1_BACKLOG.md` e tickets afetados;
+- estado/rastreabilidade: `docs/rtm.md`, `docs/LUME_ROADMAP.md` e tickets afetados;
 - gates/evidências: `docs/RELEASE_GATE.md`, `docs/EVIDENCE_REGISTER.md` e `docs/evidence/`;
 - uso/operação: `README.md`, `docs/OPERATION.md`, `docs/DEMO.md`, `docs/TOOLCHAINS.md`, `docs/SUPPLY_CHAIN.md`;
 - contratos específicos: `docs/NATIVE_UI_ARCHITECTURE.md`, `docs/DETECTION_RULES.md`, `docs/API.md`;
-- histórico: `docs/FASE1_STATUS.md` ou `CHANGELOG.md`, sem copiar matriz de estado nem repetir toda a narrativa;
+- histórico: `CHANGELOG.md` e ADRs, sem copiar matriz de estado nem repetir toda a narrativa;
 - regras de agente: `AGENTS.md`, `CONVENTIONS.md`, `docs/DOCUMENT_AUTHORITY.md`, `docs/SESSION_IMPROVEMENT.md` e `docs/SESSION_LEARNINGS.md`.
 
-`docs/FASE0_STATUS.md`, `docs/DEFINITION_OF_READY.md` e `RELATORIO_ALTERACOES_*` são históricos; só mudam para correção factual ou atualização do histórico. O Git log registra as rodadas novas. Não crie um relatório permanente para cada alteração de rotina.
+`docs/archive/` contém somente histórico referenciado e não é contexto automático. O Git log registra as rodadas novas. Não crie um relatório permanente para cada alteração de rotina.
 
 > Gap origem: AUS-01/INC-14; simplificação de documentação em 2026-11-18.
 

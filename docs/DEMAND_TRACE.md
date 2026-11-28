@@ -3,7 +3,7 @@
 
 Fonte: `docs/source/DEMANDA_ORIGINAL_SENAI_12412.md` (SAGA SENAI 12412, Avivatec). Esta matriz é a ponte entre a **demanda** e os RFs da seção 39 da especificação. Item da demanda sem linha aqui é defeito de documentação.
 
-**Estados** (nível de cobertura do projeto, reconciliado em 2026-10-27; não é nível de verificação — para verificação ver `docs/FASE1_STATUS.md`):
+**Estados** (nível de cobertura do projeto, reconciliado em 2026-10-27; não é nível de verificação, para verificação ver `docs/rtm.md` e `docs/EVIDENCE_REGISTER.md`):
 
 - `COBERTO` — existe implementação do requisito (ainda `PENDING-HUMAN` onde indicado na RTM).
 - `PARCIAL` — existe parte; a lacuna está nomeada.

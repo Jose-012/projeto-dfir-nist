@@ -35,12 +35,10 @@ required = [
     "scripts/setup.sh",
     "scripts/setup.ps1",
     "docs/rtm.md",
-    "docs/FASE0_STATUS.md",
     "docs/RELEASE_GATE.md",
     "docs/adrs/ADR-0001-fase0.md",
     "docs/adrs/ADR-0018-realinhamento-demanda-original.md",
     "docs/DEMAND_TRACE.md",
-    "docs/FASE1_BACKLOG.md",
     "docs/source/DEMANDA_ORIGINAL_SENAI_12412.md",
     "README.md",
     "tests/security/fase0_config.py",
@@ -321,7 +319,7 @@ except NameError:
 ticket_dir = ROOT / ".scratch/fase1-backlog/issues"
 ticket_numbers = {path.name.split("-", 1)[0] for path in ticket_dir.glob("*.md")} if ticket_dir.is_dir() else set()
 spec_for_trace = (spec_candidates[-1].read_text(encoding="utf-8") if spec_candidates else "")
-for doc in ["docs/DEMAND_TRACE.md", "docs/FASE1_BACKLOG.md", "docs/adrs/ADR-0018-realinhamento-demanda-original.md", "docs/rtm.md"]:
+for doc in ["docs/DEMAND_TRACE.md", "docs/adrs/ADR-0018-realinhamento-demanda-original.md", "docs/rtm.md"]:
     doc_path = ROOT / doc
     if not doc_path.is_file():
         continue
@@ -371,8 +369,6 @@ STALE_IDENTIFIERS = [
     "MAX_PERSISTED_YARA_MATCHES",
 ]
 HISTORICAL_DOCS = {
-    "docs/FASE1_STATUS.md",
-    "docs/FASE0_STATUS.md",
     "docs/rtm.md",
     "CHANGELOG.md",
 }
@@ -468,7 +464,7 @@ if _rf_claim:
             errors.append(f"specification requirement table is missing RF-{_n:03d}, although the XML index declares RF-001 to RF-{_rf_claim.group(1)} (INC-16)")
 aud_ids = set(re.findall(r"\bAUD-\d{2}[a-z]?\b", _read("docs/archive/REVIEW_2026-10-02-auditoria-demanda.md") + _read("docs/DOCUMENT_AUTHORITY.md")))
 KNOWN_OPEN_RF: set[str] = set()  # INC-16 fechado na spec 6.5.1 (RF-024 e RF-031 de volta à tabela); sem exceções abertas
-id_sources = ["docs/DEMAND_TRACE.md", "docs/FASE1_BACKLOG.md", "docs/rtm.md"] + [p.relative_to(ROOT).as_posix() for p in ticket_files]
+id_sources = ["docs/DEMAND_TRACE.md", "docs/rtm.md"] + [p.relative_to(ROOT).as_posix() for p in ticket_files]
 for rel in id_sources:
     text = _read(rel)
     for number in sorted(set(re.findall(r"\bADR-(\d{4})\b", text))):
@@ -587,17 +583,8 @@ for phrase in ("limites de linha, saída, itens", "timeline derivada dos resulta
     if phrase in readme_text:
         errors.append(f"README.md again contains the stale text: {phrase} (INC-09)")
 migrations = sorted((ROOT / "migrations").glob("*.sql"))
-if migrations and migrations[-1].name not in _read("docs/FASE0_STATUS.md"):  # INC-07
-    errors.append(f"docs/FASE0_STATUS.md does not cite the latest migration {migrations[-1].name} (INC-07)")
-backlog_lines = _read("docs/FASE1_BACKLOG.md").split("\n")
-for number, line in enumerate(backlog_lines):  # INC-11
-    if "seguem `PLANNED`" in line and "INC-11" not in " ".join(backlog_lines[number : number + 5]):
-        errors.append(f"docs/FASE1_BACKLOG.md:{number + 1} keeps a superseded PLANNED statement without the INC-11 note")
-# INC-13: o RTM é a única matriz de estado. FASE1_STATUS é só histórico;
-# reintroduzir linhas F1-* ali recria a divergência que este check antigo causava.
-fase1_status = _read("docs/FASE1_STATUS.md")
-if re.search(r"^\|\s*F1-\d{2}\s*\|", fase1_status, re.M):
-    errors.append("docs/FASE1_STATUS.md must not duplicate the RTM ticket matrix (INC-13)")
+if migrations and migrations[-1].name not in _read("docs/rtm.md"):
+    errors.append(f"docs/rtm.md does not cite the latest migration {migrations[-1].name} (INC-07)")
 for line_number, line in enumerate(agents_text_all.split("\n"), 1):  # INC-14
     if line.startswith("## ") and not re.match(r"^## \d+\. ", line):
         errors.append(f"AGENTS.md:{line_number} has an unnumbered section heading (INC-14)")
@@ -626,11 +613,6 @@ for crate in re.findall(r"^- ([A-Za-z0-9_-]+) \d", direct_section.group(0) if di
         errors.append(f"LICENSES_THIRD_PARTY.md lists {crate}, which is not in Cargo.lock (AUS-04)")
 register_text = _read("docs/EVIDENCE_REGISTER.md")  # EVI-01
 known_evidence = set(re.findall(r"\|\s*`(EVD-(?!XXXX)[\w-]+)`", register_text)) | set(re.findall(r"\|\s*`(WVR-[\w-]+)`", register_text))
-for number, line in enumerate(_read("docs/DEFINITION_OF_READY.md").split("\n"), 1):
-    if "[x]" in line.lower():
-        cited = set(re.findall(r"\b(?:EVD|WVR)-[\w-]+", line))
-        if not cited or not cited <= known_evidence:
-            errors.append(f"docs/DEFINITION_OF_READY.md:{number} is checked without an EVD-*/WVR-* present in docs/EVIDENCE_REGISTER.md (EVI-01)")
 api_text = _read("docs/API.md")  # AUS-05
 for service_file in sorted((ROOT / "src/service").rglob("*.rs")) + [ROOT / "src/persistence/backup.rs"]:
     source = service_file.read_text(encoding="utf-8")
