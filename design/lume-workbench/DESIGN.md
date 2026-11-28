@@ -167,10 +167,11 @@ Atualização de 28 de novembro de 2026:
 
 - Build de produção, typecheck e ESLint: aprovados.
 - Vitest: 23/23, incluindo filtros e agrupamento de rajadas por equivalência e intervalo.
-- Playwright: 55/55 em Chromium, incluindo histórico, deep links, candidato relacionado, persistência, filtros atômicos, clipboard com falha, downloads, oito destinos, sheet, bottom navigation, saved views e tabs por teclado.
-- axe-core: zero violações na Timeline em Sinal, Porcelana, Vento Áureo e Alto contraste, e no diálogo de Preferências.
+- Playwright: 58/58 em Chromium, incluindo histórico, deep links, candidato relacionado, persistência, filtros atômicos, clipboard com falha, downloads, oito destinos, sheet, bottom navigation, saved views e tabs por teclado.
+- axe-core: zero violações nas oito views em Sinal, na Timeline em Porcelana, Vento Áureo e Alto contraste, no sheet móvel e no diálogo de Preferências.
 - Overflow da página em 1440×960, 720×900 e 390×844: 0px. Overflow interno da coleção em 720×900: 0px, contra 148px na baseline.
 - Reduced motion: duração de entrada computada de até 0,01ms. Alvos móveis: pelo menos 44px, com opções de tema a 46px.
+- Produção Chromium, amostra de 19 eventos: navegação de 86,5ms; quatro recursos e 137.024 bytes codificados; 20 filtros com média de 78,75ms incluindo automação; heap usado de 3,67MB; um long task de 65ms; zero rAF em 1s idle; console e pageerror vazios. Não é benchmark nativo nem de grande timeline.
 - Aceitação estética humana, testes com tecnologia assistiva e validação nativa: **PENDING-HUMAN**.
 
 ## Final review captures

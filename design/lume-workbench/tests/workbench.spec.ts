@@ -628,6 +628,33 @@ test.describe("acessibilidade @a11y", () => {
   });
 });
 
+test.describe("auditoria ampliada de acessibilidade", () => {
+  test("todas as oito views passam axe no tema Sinal", async ({ page }) => {
+    for (const label of NAV_ITEMS) {
+      await page.getByRole("link", { name: label, exact: true }).click();
+      await expect(page.getByRole("heading", { name: DESTINATION_HEADINGS[label], exact: true })).toBeVisible();
+      const results = await new AxeBuilder({ page }).analyze();
+      expect(results.violations, `Violações em ${label}`).toEqual([]);
+    }
+  });
+
+  test("bottom navigation e inspector sheet passam axe em telefone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator(".event-list-main").first().click();
+    await expect(page.getByRole("dialog", { name: "Evento selecionado" })).toBeVisible();
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test("largura efetiva de zoom 200% não cria overflow nem esconde o filtro", async ({ page }) => {
+    await page.setViewportSize({ width: 640, height: 800 });
+    await expect(page.getByRole("textbox", { name: FILTER_FIELD })).toBeVisible();
+    await expect(page.getByRole("button", { name: APPLY_FILTER })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
 test.describe("continuidade investigativa", () => {
   test("deep link de evento abre e preserva o registro após reload", async ({ page }) => {
     await page.goto("/#/timeline?event=evt-423");

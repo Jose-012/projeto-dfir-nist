@@ -1,0 +1,90 @@
+{
+  "measuredAt": "2026-11-28T07:36:45.605Z",
+  "url": "http://127.0.0.1:4174/#/timeline",
+  "scope": "Production browser build, 19 synthetic events. Not a native or large-timeline benchmark.",
+  "navigation": {
+    "name": "http://127.0.0.1:4174/#/timeline",
+    "entryType": "navigation",
+    "startTime": 0,
+    "duration": 86.5,
+    "navigationId": 8620,
+    "initiatorType": "navigation",
+    "deliveryType": "",
+    "nextHopProtocol": "http/1.1",
+    "renderBlockingStatus": "non-blocking",
+    "contentType": "text/html",
+    "contentEncoding": "",
+    "workerStart": 0,
+    "workerRouterEvaluationStart": 0,
+    "workerCacheLookupStart": 0,
+    "workerMatchedRouterSource": "",
+    "workerFinalRouterSource": "",
+    "workerMatchedSourceType": "",
+    "workerFinalSourceType": "",
+    "redirectStart": 0,
+    "redirectEnd": 0,
+    "fetchStart": 0.30000000074505806,
+    "domainLookupStart": 1.5,
+    "domainLookupEnd": 1.699999999254942,
+    "connectStart": 1.699999999254942,
+    "secureConnectionStart": 0,
+    "connectEnd": 1.800000000745058,
+    "requestStart": 2.699999999254942,
+    "responseStart": 5.300000000745058,
+    "firstInterimResponseStart": 0,
+    "finalResponseHeadersStart": 5.300000000745058,
+    "responseEnd": 6,
+    "transferSize": 950,
+    "encodedBodySize": 650,
+    "decodedBodySize": 650,
+    "responseStatus": 200,
+    "serverTiming": [],
+    "unloadEventStart": 0,
+    "unloadEventEnd": 0,
+    "domInteractive": 21.600000001490116,
+    "domContentLoadedEventStart": 86.30000000074506,
+    "domContentLoadedEventEnd": 86.5,
+    "domComplete": 86.5,
+    "loadEventStart": 86.5,
+    "loadEventEnd": 86.5,
+    "type": "navigate",
+    "redirectCount": 0,
+    "activationStart": 0,
+    "criticalCHRestart": 0,
+    "notRestoredReasons": null,
+    "confidence": {
+      "randomizedTriggerRate": 0.4994798,
+      "value": "high"
+    }
+  },
+  "resources": {
+    "count": 4,
+    "transferBytes": 138224,
+    "encodedBytes": 137024,
+    "remoteRequests": []
+  },
+  "filter": {
+    "iterations": 20,
+    "totalMs": 1574.9061159999999,
+    "averageMs": 78.7453058
+  },
+  "idle": {
+    "observationMs": 1000,
+    "rafRequests": 0
+  },
+  "longTasks": [
+    65
+  ],
+  "console": {
+    "messages": [],
+    "pageErrors": []
+  },
+  "runtime": {
+    "jsHeapUsedBytes": 3667868,
+    "jsHeapTotalBytes": 9244672,
+    "nodes": 661,
+    "documents": 1,
+    "layoutCount": 49,
+    "recalcStyleCount": 150
+  }
+}

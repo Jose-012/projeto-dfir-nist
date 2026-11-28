@@ -7,6 +7,20 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    files: ["**/*.mjs"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: { console: "readonly", process: "readonly" }
+    }
+  },
+  {
+    files: ["scripts/measure-performance.mjs"],
+    languageOptions: {
+      globals: { window: "readonly", performance: "readonly", PerformanceObserver: "readonly" }
+    }
+  },
+  {
     files: ["**/*.{ts,tsx}"],
     plugins: { "react-hooks": reactHooks },
     rules: {
