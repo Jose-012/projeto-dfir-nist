@@ -2,9 +2,9 @@
 
 ## Decisão
 
-Egui fica abandonado para a nova direção visual. Tauri 2 é a shell nativa escolhida para uma fase posterior. Este handoff não autoriza migrar produção antes da revisão humana do mockup.
+Egui permanece no binário de produção até paridade e aprovação humana. Tauri 2 é a shell escolhida para o protótipo da nova direção visual, conforme ADR-0034; isso não autoriza migrar produção automaticamente.
 
-Nenhum `src-tauri`, comando Rust, capability, plugin ou configuração nativa foi criado nesta fase.
+A revisão de 2026-11-28 criou `src-tauri` isolado, CSP/capability mínimas e contratos `lume.workbench.v1`. O único comando é `workbench_contract_version`; nenhum comando de engine ou persistência foi conectado.
 
 ## Pré-requisitos medidos neste host
 
@@ -20,11 +20,19 @@ Isso bloqueia uma compilação Tauri Linux neste host até que as dependências 
 
 ## Condições para iniciar
 
-1. O usuário revisa o mockup e aprova a direção visual e a arquitetura.
+1. O usuário autorizou o início do protótipo; aceitação visual final e migração de produção continuam PENDING-HUMAN.
 2. Registrar uma ADR que marque a nova decisão sem reescrever o histórico Egui.
 3. Delimitar paridade funcional e compatibilidade com os fluxos atuais antes de remover código antigo.
 4. Preparar WebKitGTK/Tauri CLI no Linux e WebView2/Build Tools no Windows, conforme os targets escolhidos.
 5. Manter pnpm e assets locais. Não introduzir npm, telemetria ou conteúdo remoto.
+
+## Implementação atual
+
+- `src-tauri/tauri.conf.json`: `devUrl`, `frontendDist`, comandos pnpm, CSP e janela mínima.
+- `src-tauri/capabilities/default.json`: somente `core:default` para `main`.
+- `src-tauri/src/contracts.rs`: estados explícitos, DTOs de timeline, paginação e decisão, erros sanitizados.
+- `bundle.active: false`: não há packaging nem release.
+- JSON e `cargo fmt --check`: verdes. Testes puros usam harness offline separado; build nativo continua bloqueado.
 
 ## Sequência proposta depois da aprovação
 

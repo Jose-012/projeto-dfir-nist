@@ -1,7 +1,7 @@
 <!-- doc-type: reference | status: current -->
 # Índice de ADRs (Architecture Decision Records)
 
-Este índice lista os 33 ADRs do projeto Lume, seus status, relações de supersessão e links relativos.
+Este índice lista os 34 ADRs do projeto Lume, seus status, relações de supersessão e links relativos.
 
 > **Autoridade:** `docs/DOCUMENT_AUTHORITY.md`. ADR-0032 formaliza os requisitos vigentes do operador para Lume e a origem escolar como histórica. As demais ADRs são decisões de arquitetura/escopo (nível 3), salvo a autoridade de negócio expressamente transferida por ADR-0032. Mudanças usam `supersedes`/`superseded-by`; IDs nunca são reutilizados.
 
@@ -44,6 +44,7 @@ Este índice lista os 33 ADRs do projeto Lume, seus status, relações de supers
 | **ADR-0031** | Propriedade de jobs por lock exclusivo e recuperação multiinstância | ACEITA — 2026-11-24 | ADR-0020 item 6; ADR-0030 D-4 (somente recovery) | — | [ADR-0031-ownership-de-jobs-por-lock.md](ADR-0031-ownership-de-jobs-por-lock.md) |
 | **ADR-0032** | Lume como projeto pessoal e produto real, com o MVP tratado como fase histórica | ACEITA — 2026-11-26 | autoridade escolar/MVP vigente (ADR-0018, parcial) | — | [ADR-0032-lume-projeto-pessoal-pos-mvp.md](ADR-0032-lume-projeto-pessoal-pos-mvp.md) |
 | **ADR-0033** | Importação JSONL delimitada para a timeline Lume | ACEITA — 2026-11-26 | ADR-0025 D-4 (somente JSONL) | — | [ADR-0033-jsonl-timeline-delimitado.md](ADR-0033-jsonl-timeline-delimitado.md) |
+| **ADR-0034** | Shell Tauri 2 isolada para o workbench | ACEITA para protótipo — 2026-11-28 | — | — | [ADR-0034-shell-tauri-workbench-isolada.md](ADR-0034-shell-tauri-workbench-isolada.md) |
 
 ---
 
@@ -84,11 +85,11 @@ Este índice lista os 33 ADRs do projeto Lume, seus status, relações de supers
 
 ## Contagem
 
-- **Total:** 33 ADRs (ADR-0001 a ADR-0033)
-- **Sem metadata de supersessão:** 30
+- **Total:** 34 ADRs (ADR-0001 a ADR-0034)
+- **Sem metadata de supersessão:** 31
 - **Partially Superseded:** 1 (ADR-0005)
 - **Superseded:** 1 (ADR-0009)
 
 ---
 
-*Atualizado em 2026-11-26 pela ADR-0033; índice anterior gerado em 2026-11-24.*
+*Atualizado em 2026-11-28 pela ADR-0034; índice anterior gerado em 2026-11-26.*

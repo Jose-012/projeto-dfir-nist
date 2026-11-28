@@ -72,6 +72,10 @@ A stack `eframe/egui` foi mantida após auditoria prática e leitura dos módulo
 
 A feature `accesskit` do `eframe` permanece desativada: a árvore interna usada pelo `egui_kittest` não é AT-SPI. Não se declara compatibilidade com leitor de tela externo.
 
+## Protótipo Tauri isolado (ADR-0034)
+
+Em 2026-11-28 foi criada `design/lume-workbench/src-tauri`, fora do workspace de produção, para avaliar o workbench refinado em Tauri 2. Essa shell não altera o objetivo nem as camadas Egui acima. Ela serve apenas o build local do mockup, usa CSP/capability mínimas e expõe somente a versão do contrato. Não há comandos de engine, packaging ou paridade nativa. A eventual retirada de Egui depende dos gates da ADR-0034 e de aprovação humana.
+
 ## Limitações conhecidas da interface
 
 - NIST tem seletores independentes e somente leitura para percorrer o histórico de Current e Target, mas não há diff lado a lado. A seleção mostra metadados e entradas da versão escolhida, sinaliza quando não é a vigente e não recalcula gaps nem altera a versão usada em novas análises.
