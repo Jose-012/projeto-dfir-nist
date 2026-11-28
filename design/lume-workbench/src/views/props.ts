@@ -15,6 +15,7 @@ export interface SecondaryViewProps {
   events: TimelineEvent[];
   evidence: EvidenceItem[];
   candidates: DetectionCandidate[];
+  relatedEvent?: TimelineEvent;
   decisionReasons: Record<string, string>;
   responseItems: ResponseItem[];
   deliverables: Deliverable[];

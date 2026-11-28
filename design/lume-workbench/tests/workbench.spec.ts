@@ -628,6 +628,43 @@ test.describe("acessibilidade @a11y", () => {
   });
 });
 
+test.describe("continuidade investigativa", () => {
+  test("deep link de evento abre e preserva o registro após reload", async ({ page }) => {
+    await page.goto("/#/timeline?event=evt-423");
+    await expect(page.locator(".inspector-head")).toContainText("evt-423");
+    await expect(page.getByRole("heading", { name: "Conta adicionada a Administrators", exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.locator(".inspector-head")).toContainText("evt-423");
+  });
+
+  test("selecionar um evento atualiza a URL e permite restaurá-lo", async ({ page }) => {
+    await page.getByRole("button", { name: "Conta adicionada a Administrators", exact: true }).click();
+    expect(page.url()).toContain("event=evt-423");
+    await page.reload();
+    await expect(page.locator(".inspector-head")).toContainText("evt-423");
+  });
+
+  test("evento abre somente seu candidato e o candidato retorna ao registro", async ({ page }) => {
+    await page.goto("/#/timeline?event=evt-423");
+    await page.getByRole("button", { name: "Revisar 1 candidato(s)" }).click();
+    await expect(page.getByRole("heading", { name: "Detecções por regras" })).toBeVisible();
+    expect(page.url()).toContain("event=evt-423");
+    await expect(page.locator("[data-candidate-id]")).toHaveCount(1);
+    await expect(page.locator("[data-candidate-id='cand-priv-002']")).toBeVisible();
+    await page.getByRole("button", { name: "Abrir registro record:423" }).click();
+    await expect(page.locator(".inspector-head")).toContainText("evt-423");
+  });
+
+  test("decisão e motivo do candidato relacionado sobrevivem ao reload", async ({ page }) => {
+    await page.goto("/#/detections?event=evt-423");
+    await page.getByRole("textbox", { name: "Motivo da decisão ou rejeição" }).fill("Privilégio incompatível com o chamado DEMO.");
+    await page.getByRole("button", { name: "Confirmar candidato" }).click();
+    await page.reload();
+    await expect(page.locator("[data-candidate-id='cand-priv-002']")).toContainText("CONFIRMED");
+    await expect(page.locator("[data-candidate-id='cand-priv-002']")).toContainText("Privilégio incompatível com o chamado DEMO.");
+  });
+});
+
 test.describe("click-through complementar", () => {
   test("inspector alterna tabs, copia ID e abre o candidato relacionado", async ({ page }) => {
     const fields = page.getByRole("tab", { name: "Campos", exact: true });

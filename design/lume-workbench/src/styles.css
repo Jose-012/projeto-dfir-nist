@@ -232,6 +232,11 @@ a { text-underline-offset: 3px; }
 .metric-strip { display: grid; grid-template-columns: repeat(3, 1fr); margin: 16px 0; border: 1px solid var(--line); }.metric { padding: 14px; background: var(--panel); }.metric + .metric { border-left: 1px solid var(--line); }.metric strong, .metric span { display: block; }.metric strong { font: 22px "IBM Plex Mono", monospace; }.metric span { margin-top: 4px; color: var(--muted); }
 .split-panel { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(260px,1fr); gap: 14px; }.panel { margin-bottom: 14px; padding: 14px; border: 1px solid var(--line); background: var(--panel); }.panel-header h2 { margin: 0 0 12px; font-size: 15px; }.list-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }.list-row > div { flex: 1; }.list-row p { margin: 3px 0; color: var(--muted); font-size: 12px; }
 .candidate-head { display: flex; justify-content: space-between; gap: 12px; }.candidate-head h2 { margin: 7px 0 2px; font-size: 17px; }.candidate-head p { margin: 0; color: var(--muted); }.hash { overflow-wrap: anywhere; }
+.candidate-context { align-items: center; justify-content: space-between; }
+.candidate-context p { flex: 1; }
+.related-event-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.event-ref-link { min-height: 30px; padding: 3px 7px; border: 1px solid var(--line-soft); border-radius: 4px; color: var(--accent-strong); background: transparent; font-size: 12px; text-decoration: none; }
+.event-ref-link:hover { border-color: var(--accent); background: var(--selected); }
 
 @keyframes workspace-enter {
   from { opacity: .88; filter: blur(1.5px); transform: translateY(4px); }

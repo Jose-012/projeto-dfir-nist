@@ -23,6 +23,12 @@ function routeFromHash(): ViewId {
   return NAV.some(([id]) => id === route) ? route : "timeline";
 }
 
+function eventFromHash() {
+  const query = window.location.hash.split("?")[1] ?? "";
+  const id = new URLSearchParams(query).get("event");
+  return timelineEvents.find((event) => event.id === id);
+}
+
 export default function App() {
   const [view, setView] = useState<ViewId>(routeFromHash);
   const [theme, setTheme] = usePersistentState<Theme>("lume-demo-theme", "dark");
@@ -30,10 +36,10 @@ export default function App() {
   const [dataState, setDataState] = useState<DataState>("ready");
   const [bookmarks, setBookmarks] = usePersistentState<string[]>("lume-demo-bookmarks", ["evt-420"]);
   const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
-  const [selectedEvent, setSelectedEvent] = useState(timelineEvents.find((event) => event.id === "evt-420") ?? timelineEvents[0]);
+  const [selectedEvent, setSelectedEvent] = useState(() => eventFromHash() ?? timelineEvents.find((event) => event.id === "evt-420") ?? timelineEvents[0]);
   const [responsePlan, setResponsePlan] = usePersistentState<ResponseItem[]>("lume-demo-response-plan", responseItems);
-  const [candidates, setCandidates] = useState(detectionCandidates);
-  const [decisionReasons, setDecisionReasons] = useState<Record<string, string>>({});
+  const [candidates, setCandidates] = usePersistentState("lume-demo-candidates", detectionCandidates);
+  const [decisionReasons, setDecisionReasons] = usePersistentState<Record<string, string>>("lume-demo-decision-reasons", {});
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [commandsOpen, setCommandsOpen] = useState(false);
   const [toast, setToast] = useState("");
@@ -44,12 +50,11 @@ export default function App() {
   }, [theme, density]);
 
   useEffect(() => {
-    window.location.hash = `/${view}`;
-  }, [view]);
-
-  useEffect(() => {
+    if (!window.location.hash) window.history.replaceState(null, "", "#/timeline");
     const onHashChange = () => {
       setView(routeFromHash());
+      const linkedEvent = eventFromHash();
+      if (linkedEvent) setSelectedEvent(linkedEvent);
       setDataState("ready");
     };
     window.addEventListener("hashchange", onHashChange);
@@ -76,6 +81,26 @@ export default function App() {
   function navigate(next: ViewId) {
     setView(next);
     setDataState("ready");
+    const nextHash = `#/${next}`;
+    if (window.location.hash !== nextHash) window.location.hash = nextHash;
+  }
+
+  function selectEvent(event: typeof timelineEvents[number], returnToTimeline = false) {
+    setSelectedEvent(event);
+    if (returnToTimeline) {
+      setView("timeline");
+      setDataState("ready");
+      window.location.hash = `/timeline?event=${event.id}`;
+    } else {
+      window.history.replaceState(null, "", `#/${view}?event=${event.id}`);
+    }
+  }
+
+  function reviewCandidates(event: typeof timelineEvents[number]) {
+    setSelectedEvent(event);
+    setView("detections");
+    setDataState("ready");
+    window.location.hash = `/detections?event=${event.id}`;
   }
 
   function toggleBookmark(id: string) {
@@ -99,18 +124,21 @@ export default function App() {
     setToast(`${filename} gerado localmente.`);
   }
 
+  const relatedEvent = view === "detections" && eventFromHash()?.id === selectedEvent.id ? selectedEvent : undefined;
+
   const secondaryProps = {
     dataState,
     events: timelineEvents,
     evidence: evidenceItems,
     candidates,
+    relatedEvent,
     decisionReasons,
     responseItems: responsePlan,
     deliverables,
     auditEntries,
     onRetry: () => setDataState("ready"),
     onNavigate: navigate,
-    onSelectEvent: (event: typeof timelineEvents[number]) => { setSelectedEvent(event); navigate("timeline"); },
+    onSelectEvent: (event: typeof timelineEvents[number]) => selectEvent(event, true),
     onCandidateDecision: decideCandidate,
     onResponseChange: (id: string, state: ResponseItem["state"]) => {
       setResponsePlan((current) => current.map((item) => item.id === id ? { ...item, state } : item));
@@ -134,7 +162,7 @@ export default function App() {
           <li key={id} className={["overview", "timeline", "detections", "response"].includes(id) ? "nav-primary" : "nav-secondary"}><a href={`#/${id}`} aria-label={label} title={label} aria-current={view === id ? "page" : undefined} className={view === id ? "nav-link is-active" : "nav-link"} onClick={(event) => { event.preventDefault(); navigate(id); }}><Icon size={17} aria-hidden="true" /><span>{label}</span>{id === "detections" && <span className="nav-count" data-count={candidates.filter((item) => item.status === "PENDING").length} aria-hidden="true" />}</a></li>
         ))}<li className="nav-more-item"><button type="button" className="nav-link mobile-nav-more" aria-label="Mais destinos" title="Mais destinos" onClick={() => setCommandsOpen(true)}><Menu size={18} aria-hidden="true" /><span>Mais</span></button></li></ul><div className="nav-foot"><Activity size={15} aria-hidden="true" /><span>Engine desconectado<br />neste mockup</span></div></nav>
         <main className="main-content">
-          {(view === "timeline" || view === "bookmarks") ? <TimelineView events={timelineEvents} candidates={candidates} bookmarks={bookmarkSet} selectedEvent={selectedEvent} dataState={dataState} bookmarksOnly={view === "bookmarks"} onToggleBookmark={toggleBookmark} onSelectEvent={setSelectedEvent} onRetry={() => setDataState("ready")} onNavigate={navigate} onNotify={setToast} /> : <SecondaryView {...secondaryProps} view={view} />}
+          {(view === "timeline" || view === "bookmarks") ? <TimelineView events={timelineEvents} candidates={candidates} bookmarks={bookmarkSet} selectedEvent={selectedEvent} dataState={dataState} bookmarksOnly={view === "bookmarks"} onToggleBookmark={toggleBookmark} onSelectEvent={(event) => selectEvent(event)} onRetry={() => setDataState("ready")} onNavigate={(next) => next === "detections" ? reviewCandidates(selectedEvent) : navigate(next)} onNotify={setToast} /> : <SecondaryView {...secondaryProps} view={view} />}
         </main>
       </div>
       <footer className="statusbar"><span><span className="status-dot" aria-hidden="true" />Custódia DEMO íntegra</span><span>Local, sem telemetria</span><span className="statusbar-right">UTC · {density === "compact" ? "Compacta" : "Confortável"} · {view}</span></footer>
