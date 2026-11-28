@@ -1,0 +1,393 @@
+use crate::contracts::{
+    AnalyzeEvidenceRequest, AnalyzeResponseDto, CONTRACT_VERSION, CommandError, ErrorCode,
+    EvidenceDto, ImportEvidenceRequest, TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
+};
+use serde::de::DeserializeOwned;
+use std::{
+    ffi::OsString,
+    path::{Path, PathBuf},
+    process::Stdio,
+    time::Duration,
+};
+use tokio::io::AsyncReadExt;
+
+const MAX_STDOUT_BYTES: usize = 64 * 1024 * 1024;
+const MAX_STDERR_BYTES: usize = 64 * 1024;
+const DEFAULT_TIMEOUT_SECONDS: u64 = 300;
+const MAX_TIMEOUT_SECONDS: u64 = 3600;
+
+#[derive(Debug, Clone)]
+pub struct HeadlessConfig {
+    dfir_app: PathBuf,
+    engine: PathBuf,
+    data_root: PathBuf,
+    timeout: Duration,
+}
+
+impl HeadlessConfig {
+    fn from_env() -> Result<Self, CommandError> {
+        let dfir_app = required_path("LUME_DFIR_APP")?;
+        let engine = required_path("LUME_DFIR_ENGINE")?;
+        let data_root = required_path("LUME_WORKBENCH_DATA_ROOT")?;
+        if !dfir_app.is_file() || !engine.is_file() || !data_root.is_absolute() {
+            return Err(unavailable("real backend is not configured"));
+        }
+        let timeout_seconds = std::env::var("LUME_HEADLESS_TIMEOUT_SECONDS")
+            .ok()
+            .and_then(|value| value.parse::<u64>().ok())
+            .filter(|value| (1..=MAX_TIMEOUT_SECONDS).contains(value))
+            .unwrap_or(DEFAULT_TIMEOUT_SECONDS);
+        Ok(Self {
+            dfir_app,
+            engine,
+            data_root,
+            timeout: Duration::from_secs(timeout_seconds),
+        })
+    }
+
+    #[cfg(test)]
+    fn for_paths(dfir_app: PathBuf, engine: PathBuf, data_root: PathBuf) -> Self {
+        Self {
+            dfir_app,
+            engine,
+            data_root,
+            timeout: Duration::from_secs(DEFAULT_TIMEOUT_SECONDS),
+        }
+    }
+}
+
+fn required_path(name: &str) -> Result<PathBuf, CommandError> {
+    std::env::var_os(name)
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
+        .ok_or_else(|| unavailable("real backend is not configured"))
+}
+
+#[derive(Debug)]
+pub struct WorkbenchState {
+    config: Option<HeadlessConfig>,
+}
+
+impl WorkbenchState {
+    pub fn from_env() -> Self {
+        Self {
+            config: HeadlessConfig::from_env().ok(),
+        }
+    }
+
+    pub fn status(&self) -> WorkbenchStatusDto {
+        WorkbenchStatusDto {
+            contract: CONTRACT_VERSION.into(),
+            backend_available: self.config.is_some(),
+            mode: if self.config.is_some() {
+                "real"
+            } else {
+                "demo"
+            }
+            .into(),
+        }
+    }
+
+    fn config(&self) -> Result<&HeadlessConfig, CommandError> {
+        self.config
+            .as_ref()
+            .ok_or_else(|| unavailable("real backend is not configured"))
+    }
+}
+
+fn error(code: ErrorCode, message: &'static str, retryable: bool) -> CommandError {
+    CommandError {
+        code,
+        message: message.into(),
+        retryable,
+    }
+}
+
+fn unavailable(message: &'static str) -> CommandError {
+    error(ErrorCode::Unavailable, message, false)
+}
+
+fn internal(message: &'static str) -> CommandError {
+    error(ErrorCode::Internal, message, false)
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct BoundedOutput {
+    bytes: Vec<u8>,
+    exceeded: bool,
+}
+
+async fn read_bounded<R>(mut reader: R, limit: usize) -> std::io::Result<BoundedOutput>
+where
+    R: tokio::io::AsyncRead + Unpin,
+{
+    let mut bytes = Vec::new();
+    let mut exceeded = false;
+    let mut chunk = [0_u8; 8192];
+    loop {
+        let read = reader.read(&mut chunk).await?;
+        if read == 0 {
+            break;
+        }
+        let remaining = limit.saturating_sub(bytes.len());
+        let retained = remaining.min(read);
+        bytes.extend_from_slice(&chunk[..retained]);
+        exceeded |= retained < read;
+    }
+    Ok(BoundedOutput { bytes, exceeded })
+}
+
+async fn run_headless(
+    config: &HeadlessConfig,
+    arguments: Vec<OsString>,
+) -> Result<Vec<u8>, CommandError> {
+    let mut child = tokio::process::Command::new(&config.dfir_app)
+        .args(arguments)
+        .env("DFIR_DATA_ROOT", &config.data_root)
+        .env("DFIR_ENGINE_PATH", &config.engine)
+        .env("DFIR_ENGINE_MAX_CONCURRENT_JOBS", "1")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true)
+        .spawn()
+        .map_err(|_| unavailable("local service executable could not be started"))?;
+    let stdout = child
+        .stdout
+        .take()
+        .ok_or_else(|| internal("local service stdout is unavailable"))?;
+    let stderr = child
+        .stderr
+        .take()
+        .ok_or_else(|| internal("local service stderr is unavailable"))?;
+    let stdout_task = tokio::spawn(read_bounded(stdout, MAX_STDOUT_BYTES));
+    let stderr_task = tokio::spawn(read_bounded(stderr, MAX_STDERR_BYTES));
+
+    let status = match tokio::time::timeout(config.timeout, child.wait()).await {
+        Ok(result) => result.map_err(|_| internal("local service wait failed"))?,
+        Err(_) => {
+            let _ = child.kill().await;
+            let _ = stdout_task.await;
+            let _ = stderr_task.await;
+            return Err(error(
+                ErrorCode::Timeout,
+                "local service exceeded its time limit",
+                true,
+            ));
+        }
+    };
+    let stdout = stdout_task
+        .await
+        .map_err(|_| internal("local service output reader failed"))?
+        .map_err(|_| internal("local service output could not be read"))?;
+    let stderr = stderr_task
+        .await
+        .map_err(|_| internal("local service error reader failed"))?
+        .map_err(|_| internal("local service diagnostics could not be read"))?;
+    if stdout.exceeded || stderr.exceeded {
+        return Err(unavailable(
+            "local service output exceeded its safety limit",
+        ));
+    }
+    if !status.success() {
+        return Err(unavailable(
+            "local service rejected or could not complete the request",
+        ));
+    }
+    Ok(stdout.bytes)
+}
+
+async fn run_json<T: DeserializeOwned>(
+    config: &HeadlessConfig,
+    arguments: Vec<OsString>,
+) -> Result<T, CommandError> {
+    let output = run_headless(config, arguments).await?;
+    serde_json::from_slice(&output)
+        .map_err(|_| internal("local service returned an invalid response"))
+}
+
+fn push_optional(arguments: &mut Vec<OsString>, flag: &str, value: Option<&String>) {
+    if let Some(value) = value
+        .map(|text| text.trim())
+        .filter(|text| !text.is_empty())
+    {
+        arguments.push(flag.into());
+        arguments.push(value.into());
+    }
+}
+
+fn import_arguments(request: &ImportEvidenceRequest, path: &Path) -> Vec<OsString> {
+    let mut arguments = vec![OsString::from("import"), path.as_os_str().to_owned()];
+    push_optional(&mut arguments, "--source", request.source.as_ref());
+    push_optional(
+        &mut arguments,
+        "--provided-by",
+        request.provided_by.as_ref(),
+    );
+    push_optional(
+        &mut arguments,
+        "--collection-method",
+        request.collection_method.as_ref(),
+    );
+    arguments.push("--collection-tool".into());
+    arguments.push("Lume Workbench Tauri".into());
+    arguments.push("--collection-tool-version".into());
+    arguments.push(env!("CARGO_PKG_VERSION").into());
+    push_optional(
+        &mut arguments,
+        "--collected-at",
+        request.collected_at.as_ref(),
+    );
+    push_optional(
+        &mut arguments,
+        "--authorization",
+        request.authorization_reference.as_ref(),
+    );
+    if request.contains_personal_data {
+        arguments.push("--personal-data".into());
+    }
+    arguments
+}
+
+pub async fn import_evidence(
+    state: &WorkbenchState,
+    request: ImportEvidenceRequest,
+) -> Result<EvidenceDto, CommandError> {
+    request.validate()?;
+    let path = PathBuf::from(&request.path);
+    if !path.is_absolute() {
+        return Err(CommandError::invalid("path must be absolute"));
+    }
+    let canonical = std::fs::canonicalize(&path)
+        .map_err(|_| CommandError::invalid("path must identify an existing local file"))?;
+    if !canonical.is_file() {
+        return Err(CommandError::invalid("path must identify a regular file"));
+    }
+    run_json(state.config()?, import_arguments(&request, &canonical)).await
+}
+
+fn analyze_arguments(request: &AnalyzeEvidenceRequest) -> Vec<OsString> {
+    let arguments = vec![
+        "analyze".into(),
+        request.evidence_id.clone().into(),
+        "--kind".into(),
+        request.kind.as_str().into(),
+        "--max-output-bytes".into(),
+        request
+            .max_output_bytes
+            .unwrap_or(268_435_456)
+            .to_string()
+            .into(),
+        "--max-items".into(),
+        request.max_items.unwrap_or(100_000).to_string().into(),
+    ];
+    arguments
+}
+
+pub async fn analyze_evidence(
+    state: &WorkbenchState,
+    request: AnalyzeEvidenceRequest,
+) -> Result<AnalyzeResponseDto, CommandError> {
+    request.validate()?;
+    run_json(state.config()?, analyze_arguments(&request)).await
+}
+
+fn timeline_arguments(request: &TimelinePageRequest) -> Vec<OsString> {
+    let mut arguments = vec![
+        "results".into(),
+        request.job_id.clone().into(),
+        "--offset".into(),
+        request.offset.to_string().into(),
+        "--limit".into(),
+        request.limit.to_string().into(),
+    ];
+    push_optional(&mut arguments, "--filter", request.filter.as_ref());
+    arguments
+}
+
+pub async fn timeline_page(
+    state: &WorkbenchState,
+    request: TimelinePageRequest,
+) -> Result<TimelinePageDto, CommandError> {
+    request.validate()?;
+    run_json(state.config()?, timeline_arguments(&request)).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::contracts::AnalysisKind;
+
+    #[test]
+    fn import_arguments_do_not_flatten_provenance_into_flags() {
+        let request = ImportEvidenceRequest {
+            path: "/tmp/input.evtx".into(),
+            source: Some("workstation --delete".into()),
+            provided_by: Some("local analyst".into()),
+            collection_method: Some("manual collection".into()),
+            collected_at: None,
+            authorization_reference: Some("ticket-1".into()),
+            contains_personal_data: true,
+        };
+        let arguments = import_arguments(&request, Path::new("/tmp/input.evtx"));
+        assert!(
+            arguments
+                .windows(2)
+                .any(|pair| pair == ["--source", "workstation --delete"])
+        );
+        assert!(arguments.contains(&"--personal-data".into()));
+        assert!(!arguments.contains(&"--source=workstation --delete".into()));
+    }
+
+    #[test]
+    fn analysis_and_timeline_arguments_preserve_bounds() {
+        let analysis = AnalyzeEvidenceRequest {
+            evidence_id: "ev-1".into(),
+            kind: AnalysisKind::JsonlTimeline,
+            max_output_bytes: Some(1024),
+            max_items: Some(20_000),
+        };
+        let arguments = analyze_arguments(&analysis);
+        assert!(arguments.contains(&"JSONL_TIMELINE".into()));
+        assert!(arguments.contains(&"1024".into()));
+        assert!(arguments.contains(&"20000".into()));
+
+        let page = TimelinePageRequest {
+            job_id: "job-1".into(),
+            offset: 400,
+            limit: 200,
+            filter: Some("event:4624 user:alice".into()),
+        };
+        let arguments = timeline_arguments(&page);
+        assert!(
+            arguments
+                .windows(2)
+                .any(|pair| pair == ["--filter", "event:4624 user:alice"])
+        );
+    }
+
+    #[tokio::test]
+    async fn bounded_reader_discards_excess_without_growing_output() {
+        let input = vec![b'x'; 20_000];
+        let output = read_bounded(&input[..], 1024).await.unwrap();
+        assert_eq!(output.bytes.len(), 1024);
+        assert!(output.exceeded);
+        let exact = read_bounded(&input[..1024], 1024).await.unwrap();
+        assert!(!exact.exceeded);
+    }
+
+    #[test]
+    fn synthetic_config_does_not_expose_paths_in_status() {
+        let state = WorkbenchState {
+            config: Some(HeadlessConfig::for_paths(
+                "/private/dfir-app".into(),
+                "/private/dfir-engine".into(),
+                "/private/evidence".into(),
+            )),
+        };
+        let status = state.status();
+        assert_eq!(status.mode, "real");
+        let serialized = serde_json::to_string(&status).unwrap();
+        assert!(!serialized.contains("/private"));
+    }
+}

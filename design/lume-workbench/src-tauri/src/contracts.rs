@@ -61,13 +61,182 @@ pub struct CommandError {
 }
 
 impl CommandError {
-    fn invalid(message: impl Into<String>) -> Self {
+    pub(crate) fn invalid(message: impl Into<String>) -> Self {
         Self {
             code: ErrorCode::InvalidRequest,
             message: message.into(),
             retryable: false,
         }
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ImportEvidenceRequest {
+    pub path: String,
+    pub source: Option<String>,
+    pub provided_by: Option<String>,
+    pub collection_method: Option<String>,
+    pub collected_at: Option<String>,
+    pub authorization_reference: Option<String>,
+    #[serde(default)]
+    pub contains_personal_data: bool,
+}
+
+impl ImportEvidenceRequest {
+    pub fn validate(&self) -> Result<(), CommandError> {
+        if self.path.is_empty() || self.path.len() > 4096 || self.path.contains('\0') {
+            return Err(CommandError::invalid(
+                "path must be a non-empty local path of at most 4096 bytes",
+            ));
+        }
+        for (name, value, maximum) in [
+            ("source", &self.source, 512),
+            ("provided_by", &self.provided_by, 512),
+            ("collection_method", &self.collection_method, 2000),
+            ("collected_at", &self.collected_at, 128),
+            (
+                "authorization_reference",
+                &self.authorization_reference,
+                512,
+            ),
+        ] {
+            if value
+                .as_ref()
+                .is_some_and(|text| text.len() > maximum || text.contains('\0'))
+            {
+                return Err(CommandError::invalid(format!(
+                    "{name} exceeds its limit or contains a null byte"
+                )));
+            }
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum AnalysisKind {
+    EvtxTimeline,
+    JsonlTimeline,
+}
+
+impl AnalysisKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::EvtxTimeline => "EVTX_TIMELINE",
+            Self::JsonlTimeline => "JSONL_TIMELINE",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AnalyzeEvidenceRequest {
+    pub evidence_id: String,
+    pub kind: AnalysisKind,
+    pub max_output_bytes: Option<u64>,
+    pub max_items: Option<u64>,
+}
+
+impl AnalyzeEvidenceRequest {
+    pub fn validate(&self) -> Result<(), CommandError> {
+        if self.evidence_id.trim().is_empty() || self.evidence_id.len() > 128 {
+            return Err(CommandError::invalid(
+                "evidence_id must contain 1 to 128 bytes",
+            ));
+        }
+        if self
+            .max_output_bytes
+            .is_some_and(|value| value == 0 || value > 268_435_456)
+        {
+            return Err(CommandError::invalid(
+                "max_output_bytes must be between 1 and 268435456",
+            ));
+        }
+        if self
+            .max_items
+            .is_some_and(|value| value == 0 || value > 100_000)
+        {
+            return Err(CommandError::invalid(
+                "max_items must be between 1 and 100000",
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EvidenceDto {
+    pub id: String,
+    pub original_filename: String,
+    pub storage_reference: String,
+    pub format: String,
+    pub size_bytes: u64,
+    pub blake3: String,
+    pub sha256: String,
+    pub imported_at: String,
+    pub status: String,
+    pub source: String,
+    pub provided_by: Option<String>,
+    pub collection_method: String,
+    pub collection_tool: Option<String>,
+    pub collection_tool_version: Option<String>,
+    pub collected_at: Option<String>,
+    pub authorization_reference: Option<String>,
+    pub contains_personal_data: bool,
+    pub incident_id: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct JobWarningDto {
+    pub code: String,
+    pub count: u64,
+    pub sample: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AnalyzeResponseDto {
+    pub request_id: String,
+    pub job_id: String,
+    pub evidence_id: String,
+    pub status: String,
+    pub analysis_kind: String,
+    pub output_reference: Option<String>,
+    pub message_count: u64,
+    pub item_count: u64,
+    pub warnings: Vec<JobWarningDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct JobStatusDto {
+    pub job_id: String,
+    pub request_id: String,
+    pub evidence_id: String,
+    pub status: String,
+    pub kind: String,
+    pub message_count: u64,
+    pub item_count: u64,
+    pub output_reference: Option<String>,
+    pub error_code: Option<String>,
+    pub error_message: Option<String>,
+    pub created_at: String,
+    pub started_at: Option<String>,
+    pub finished_at: Option<String>,
+    pub warning_count: u64,
+    pub warnings: Vec<JobWarningDto>,
+    pub cancellation_requested_at: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WorkbenchStatusDto {
+    pub contract: String,
+    pub backend_available: bool,
+    pub mode: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -102,29 +271,33 @@ impl TimelinePageRequest {
 #[serde(deny_unknown_fields)]
 pub struct TimelineEventDto {
     pub id: String,
-    pub record_id: u64,
-    pub raw_reference: String,
     pub timestamp: String,
-    pub event_id: u32,
-    pub channel: String,
-    pub host: String,
-    pub severity: Severity,
-    pub evidence_id: String,
-    pub source_format: SourceFormat,
-    pub parser: String,
-    pub normalization_status: NormalizationStatus,
-    pub candidate_ids: Vec<String>,
+    pub title: String,
+    pub description: String,
+    pub category: String,
+    pub severity: String,
+    pub event_id: Option<String>,
+    pub provider: Option<String>,
+    pub channel: Option<String>,
+    pub evidence_id: Option<String>,
+    pub raw_reference: Option<String>,
+    pub record_id: Option<String>,
+    pub host: Option<String>,
+    pub user: Option<String>,
+    pub src_ip: Option<String>,
+    pub dst_ip: Option<String>,
+    pub process: Option<String>,
+    pub action: Option<String>,
+    pub outcome: Option<String>,
+    pub source_type: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TimelinePageDto {
-    pub contract: String,
-    pub job_id: String,
+    pub job: JobStatusDto,
     pub offset: u64,
-    pub limit: u16,
-    pub total: u64,
-    pub next_offset: Option<u64>,
+    pub total: Option<u64>,
     pub events: Vec<TimelineEventDto>,
 }
 
@@ -202,19 +375,26 @@ mod tests {
     #[test]
     fn event_roundtrip_preserves_provenance_and_analysis_names() {
         let event = TimelineEventDto {
-            id: "evt-demo".into(),
-            record_id: 420,
-            raw_reference: "record:420".into(),
+            id: "evidence/ev-demo.evtx:record:420".into(),
             timestamp: "2026-11-18T10:36:17Z".into(),
-            event_id: 4624,
-            channel: "Security".into(),
-            host: "WS-DEMO".into(),
-            severity: Severity::High,
-            evidence_id: "ev-demo".into(),
-            source_format: SourceFormat::Evtx,
-            parser: "bounded-evtx-reader".into(),
-            normalization_status: NormalizationStatus::Normalized,
-            candidate_ids: vec!["cand-auth".into()],
+            title: "Event ID 4624".into(),
+            description: "Successful logon".into(),
+            category: "EVTX".into(),
+            severity: "0".into(),
+            event_id: Some("4624".into()),
+            provider: Some("Microsoft-Windows-Security-Auditing".into()),
+            channel: Some("Security".into()),
+            evidence_id: Some("evidence/ev-demo.evtx".into()),
+            raw_reference: Some("record:420".into()),
+            record_id: Some("420".into()),
+            host: Some("WS-DEMO".into()),
+            user: Some("analyst".into()),
+            src_ip: Some("10.0.0.4".into()),
+            dst_ip: None,
+            process: None,
+            action: Some("logon".into()),
+            outcome: Some("success".into()),
+            source_type: Some("EVTX".into()),
         };
         let json = serde_json::to_string(&event).unwrap();
         assert_eq!(
