@@ -1,0 +1,43 @@
+{
+  "capturedAt": "2026-11-28T17:00:45Z",
+  "clockTicksPerSecond": 100,
+  "processes": [
+    {
+      "pid": 172075,
+      "argv0": "/home/jose/.jcode/scratch/lume-native-target/debug/lume-workbench-shell",
+      "ppid": 172068,
+      "command": "(lume-workbench-)",
+      "state": "S",
+      "userHzTicks": 483,
+      "rss": "VmRSS:\t  161536 kB"
+    },
+    {
+      "pid": 172140,
+      "argv0": "/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess",
+      "ppid": 172075,
+      "command": "(WebKitNetworkPr)",
+      "state": "S",
+      "userHzTicks": 12,
+      "rss": "VmRSS:\t   65960 kB"
+    },
+    {
+      "pid": 172154,
+      "argv0": "/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess",
+      "ppid": 172075,
+      "command": "(WebKitWebProces)",
+      "state": "S",
+      "userHzTicks": 4569,
+      "rss": "VmRSS:\t  272456 kB"
+    }
+  ],
+  "rssKiBSum": 499952,
+  "networkNamespaceSockets": {
+    "172075": {
+      "tcp": 0,
+      "tcp6": 0,
+      "udp": 0,
+      "udp6": 0
+    }
+  },
+  "note": "Instantaneous RSS sum, not PSS or unique memory; debug shell after large timeline pagination."
+}

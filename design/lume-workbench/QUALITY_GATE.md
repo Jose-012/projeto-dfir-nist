@@ -1,12 +1,12 @@
 # Anti-slop Delivery Gate
 
-Resultado: PASS no escopo do mockup. Evidências principais: 35/35 testes Playwright, 20/20 unitários, três análises axe sem violações, 16 pares de contraste aprovados e três recapturas finais. Aceitação humana e testes com tecnologia assistiva continuam pendentes.
+Resultado: PASS no escopo do protótipo e da vertical slice nativa delimitada. Evidências principais: 59/59 testes Playwright, 29/29 unitários, 8/8 testes Rust isolados, análises axe sem violações nos estados exercitados, 16 pares de contraste aprovados e E2E nativo v6 com EVTX e 20.000 eventos. Aceitação humana, paridade com Egui e avaliação completa com tecnologia assistiva continuam pendentes.
 
 ## Hard Gate
 
 - R-02 PASS: nenhum em dash encontrado no deliverable.
 - R-03 PASS: 720×900 sem overflow de página, alvos mobile de pelo menos 44px, incluindo o diálogo.
-- R-17/R-18 PASS: números e registros são fixtures DEMO identificadas. Não há testimonials.
+- R-17/R-18 PASS: números e registros browser são fixtures DEMO identificadas. A vertical slice real é rotulada e separada em NATIVE_VALIDATION. Não há testimonials.
 - R-23 PASS: marca usa nome de produto e monograma de favicon como placeholder, sem avatar ou imagem inventada.
 - R-24 PASS: os oito destinos existem e o teste exige o heading correto em cada um.
 - R-25 PASS: 16 pares principais passam no contrast checker, de 4,94:1 a 15,18:1. Axe passa nos três estados testados.
@@ -16,10 +16,10 @@ Resultado: PASS no escopo do mockup. Evidências principais: 35/35 testes Playwr
 - R-32 PASS: Tab, Enter, Escape, foco visível e diálogos nativos são testados.
 - R-33 PASS: não há script de patching de UI. O código-fonte contém as regras implementadas.
 - R-34 PASS: temas escuro e claro têm testes, axe e recapturas finais.
-- R-35 PASS: build executado e click-through coberto por 35 testes, incluindo ações secundárias e downloads.
-- R-36 PASS: não há claim comercial, de compliance, segurança ou desempenho.
+- R-35 PASS: builds executados e click-through coberto por 59 testes, incluindo ações secundárias, downloads e IPC simulado explícito. A vertical slice nativa tem E2E separado.
+- R-36 PASS: não há claim comercial ou de compliance. Medições nativas são limitadas ao harness debug e não são apresentadas como benchmark de release.
 - R-37 PASS: PRODUCT, direction contract e DESIGN definem a direção. Dials: ENERGY 1 / RHYTHM 1 / MOTION 1.
-- R-38 PASS: dados sintéticos são identificados como DEMO e não apresentados como incidente real.
+- R-38 PASS: dados sintéticos são identificados como DEMO e não apresentados como incidente real. O JSONL de escala é sintético, enquanto seu processamento real é descrito separadamente.
 - R-39 PASS: controles nativos, nomes acessíveis, cursor, labels, hover, pressed, disabled e reduced motion estão presentes.
 - R-40 PASS: não há mídia remota, scripts third-party ou métricas de performance inventadas.
 
@@ -35,7 +35,7 @@ Resultado: PASS no escopo do mockup. Evidências principais: 35/35 testes Playwr
 - R-12 PASS: shadows existem somente em toast e diálogos para indicar elevação.
 - R-14 PASS: painéis agrupam workflows reais, não feature cards repetidos.
 - R-19 PASS: não há loops ou template animations. Reduced motion é respeitado.
-- R-22 PASS: não há ilustrações genéricas. As imagens entregues são capturas reais do mockup.
+- R-22 PASS: não há ilustrações genéricas. As imagens entregues são capturas reais do mockup e da vertical slice nativa.
 
 ## Liveliness
 
@@ -51,7 +51,7 @@ Resultado: PASS no escopo do mockup. Evidências principais: 35/35 testes Playwr
 - C-1 PASS: cor, layout, tipografia, espaçamento e ícones têm razões registradas em DESIGN.
 - C-2 PASS: controles têm comportamento local verificável, sem dead controls.
 - C-3 PASS: cada view serve a um workflow DFIR, sem template de marketing.
-- C-4 PASS: estados, dois temas, mobile e teclado são exercitados.
+- C-4 PASS: estados, quatro temas, mobile e teclado são exercitados no escopo documentado.
 - C-5 PASS: fixtures e limites são explícitos, sem evidência inventada.
 - R-05/R-11 PASS: não há hero template, bento, terminal falso ou pills generalizadas.
 - R-15/R-16 PASS: CTAs nomeiam ações concretas e não usam buzzwords.

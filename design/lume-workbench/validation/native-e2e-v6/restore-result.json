@@ -1,0 +1,7 @@
+{
+  "processRestartToRestoredJobSeconds": 34.095354105,
+  "restoredEvidenceEvents": 20000,
+  "restoredFirstRecord": "record:1",
+  "restoredPageRecords": 200,
+  "capture": "/home/jose/.jcode/scratch/lume-native-e2e-v6/captures/native-restored-after-process-restart.png"
+}

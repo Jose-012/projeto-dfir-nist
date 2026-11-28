@@ -45,3 +45,11 @@ A escolha reutiliza o frontend revisado, sua árvore semântica, testes Playwrig
 - `cargo fmt --check`: verde após formatação.
 - Quatro testes de DTOs: executados em harness offline separado; resultado registrado em `validation/task-008-contracts.log` no diretório overnight.
 - Build, execução, testes na WebView e packaging: **BLOQUEADOS**, pois Tauri CLI e bibliotecas de sistema estão ausentes.
+
+## Atualização de implementação em 2026-11-28
+
+A dependência foi autorizada e preparada localmente, sem sudo nem instalação de sistema. A shell passou a compilar com o toolchain fixado e a executar uma vertical slice real sobre `dfir-app` e `dfir-engine`: importação, análise e timeline paginada. O browser continua DEMO e a interface nativa identifica explicitamente o modo misto.
+
+A execução nativa cobriu EVTX com dois eventos, JSONL sintético válido com 20.000 eventos, filtros na página, paginação bidirecional, restauração após reinício, preservação de SHA-256 e namespace sem rede. O harness e as medições estão em `design/lume-workbench/NATIVE_VALIDATION.md`.
+
+Esta atualização não muda o status da decisão. Egui permanece em produção, as demais visões continuam DEMO e packaging, paridade completa, avaliação com leitor de tela e aprovação humana continuam pendentes.

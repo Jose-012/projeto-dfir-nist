@@ -1,0 +1,54 @@
+[
+  {
+    "timestamp": "2026-11-28T16:48:45.048354Z",
+    "level": "INFO",
+    "fields": {
+      "message": "evidence imported",
+      "evidence_id": "ev_0eba76ad-ad3f-4ed2-9be4-97ce50143a1c",
+      "size_bytes": 69632,
+      "format": "evtx",
+      "elapsed_ms": 11
+    },
+    "target": "dfir_app::service"
+  },
+  {
+    "timestamp": "2026-11-28T16:48:45.574469Z",
+    "level": "INFO",
+    "fields": {
+      "message": "analysis completed",
+      "evidence_id": "ev_0eba76ad-ad3f-4ed2-9be4-97ce50143a1c",
+      "kind": "EVTX_TIMELINE",
+      "job_id": "a14ce9d5-070b-479d-80bf-893890527c3d",
+      "items": 2,
+      "warnings": 0,
+      "elapsed_ms": 503
+    },
+    "target": "dfir_app::service"
+  },
+  {
+    "timestamp": "2026-11-28T16:48:49.406062Z",
+    "level": "INFO",
+    "fields": {
+      "message": "evidence imported",
+      "evidence_id": "ev_9a263876-d80c-4732-ac83-114f1df4b5d5",
+      "size_bytes": 7643181,
+      "format": "jsonl",
+      "elapsed_ms": 120
+    },
+    "target": "dfir_app::service"
+  },
+  {
+    "timestamp": "2026-11-28T16:51:29.369350Z",
+    "level": "INFO",
+    "fields": {
+      "message": "analysis completed",
+      "evidence_id": "ev_9a263876-d80c-4732-ac83-114f1df4b5d5",
+      "kind": "JSONL_TIMELINE",
+      "job_id": "dedb01d6-5d54-46ac-aa72-29e0b76215f5",
+      "items": 20000,
+      "warnings": 0,
+      "elapsed_ms": 159947
+    },
+    "target": "dfir_app::service"
+  }
+]

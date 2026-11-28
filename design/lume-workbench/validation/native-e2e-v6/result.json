@@ -1,0 +1,16 @@
+{
+  "startupToAccessibleDocumentSeconds": 31.047368423,
+  "smallImportToTimelineSeconds": 0.7609062650008127,
+  "largeImportToTimelineSeconds": 161.17918113600172,
+  "nextPageSeconds": 2.547804431997065,
+  "previousPageSeconds": 2.6263409500024864,
+  "filterToOneEventSeconds": 1.3637957329992787,
+  "captures": [
+    "/home/jose/.jcode/scratch/lume-native-e2e-v6/captures/native-evidence-form.png",
+    "/home/jose/.jcode/scratch/lume-native-e2e-v6/captures/native-real-evtx.png",
+    "/home/jose/.jcode/scratch/lume-native-e2e-v6/captures/native-real-large-page-0.png",
+    "/home/jose/.jcode/scratch/lume-native-e2e-v6/captures/native-real-large-page-1.png"
+  ],
+  "networkNamespace": "disabled",
+  "driver": "AT-SPI focus/actions with verified xdotool text entry"
+}

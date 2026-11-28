@@ -1,0 +1,20 @@
+[
+  {
+    "format": "EVTX",
+    "evidenceId": "ev_0eba76ad-ad3f-4ed2-9be4-97ce50143a1c",
+    "sourceBytes": 69632,
+    "storedBytes": 69632,
+    "sourceSha256": "05fc4e1cf2a55b2b0c1623e4404e42f281dc68e0f024503527d19f3c065d39ac",
+    "storedSha256": "05fc4e1cf2a55b2b0c1623e4404e42f281dc68e0f024503527d19f3c065d39ac",
+    "match": true
+  },
+  {
+    "format": "JSONL",
+    "evidenceId": "ev_9a263876-d80c-4732-ac83-114f1df4b5d5",
+    "sourceBytes": 7643181,
+    "storedBytes": 7643181,
+    "sourceSha256": "1b84906dbac85867c1588b84e890c5df7599609221fa0416bbb839dc8aa0c8f8",
+    "storedSha256": "1b84906dbac85867c1588b84e890c5df7599609221fa0416bbb839dc8aa0c8f8",
+    "match": true
+  }
+]
