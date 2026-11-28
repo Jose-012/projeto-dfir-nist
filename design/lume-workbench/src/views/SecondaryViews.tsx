@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Download, ShieldAlert, X } from "lucide-react";
 import { formatBytes } from "../lib/filter";
+import type { NativeImportInput } from "../lib/native";
 import type { SecondaryViewProps } from "./props";
 
 export function SecondaryView(props: SecondaryViewProps & { view: "overview" | "evidence" | "detections" | "response" | "reports" | "audit" }) {
@@ -33,7 +34,36 @@ function Overview(props: SecondaryViewProps) {
 }
 
 function Evidence(props: SecondaryViewProps) {
-  return <section className="view"><Header title="Evidências e custódia" subtitle="Artefatos originais e eventos normalizados, todos sintéticos" /><div className="notice">Importação e análise real não estão conectadas neste mockup.</div><div className="table-scroll"><table className="data-table"><thead><tr><th>Artefato</th><th>Formato</th><th>Eventos</th><th>Tamanho</th><th>Custódia DEMO</th><th>SHA-256 DEMO</th><th>Ação</th></tr></thead><tbody>{props.evidence.map((item) => <tr key={item.id}><td><strong>{item.originalFilename}</strong><span className="row-meta">{item.id} · {item.source}</span></td><td>{item.format}</td><td className="mono">{item.eventCount}</td><td>{formatBytes(item.sizeBytes)}</td><td><span className="status-badge severity-INFO">{item.custody} / DEMO</span></td><td className="mono hash">{item.sha256.slice(0, 12)}…</td><td><button className="button button-secondary" onClick={() => props.onDownload(`${item.id}-manifest-demo.json`, JSON.stringify(item, null, 2))}><Download size={14} aria-hidden="true" />Manifesto</button></td></tr>)}</tbody></table></div></section>;
+  const real = props.native?.available === true;
+  return <section className="view"><Header title="Evidências e custódia" subtitle={real ? "Importação local, proveniência e análise pelo engine separado" : "Artefatos originais e eventos normalizados, todos sintéticos"} />
+    {real ? <><div className="notice">Escopo REAL: importação, análise e timeline. Demais visões continuam DEMO. A custódia é registrada pelo serviço, não apresentada como verificação criptográfica.</div><NativeImportForm busy={props.native!.busy} error={props.native!.error} onImport={props.native!.onImport} /></> : <div className="notice">{props.native ? "Backend real não configurado. A interface permanece em DEMO até que as variáveis documentadas estejam presentes." : "Importação e análise real não estão conectadas neste mockup."}</div>}
+    <div className="table-scroll"><table className="data-table"><thead><tr><th>Artefato</th><th>Formato</th><th>Eventos</th><th>Tamanho</th><th>Custódia{real ? " registrada" : " DEMO"}</th><th>SHA-256{real ? "" : " DEMO"}</th><th>Ação</th></tr></thead><tbody>{props.evidence.map((item) => <tr key={item.id}><td><strong>{item.originalFilename}</strong><span className="row-meta">{item.id} · {item.source}</span></td><td>{item.format}</td><td className="mono">{item.eventCount}</td><td>{formatBytes(item.sizeBytes)}</td><td><span className="status-badge severity-INFO">{item.custody}{real ? "" : " / DEMO"}</span></td><td className="mono hash">{item.sha256.slice(0, 12)}…</td><td><button className="button button-secondary" onClick={() => props.onDownload(`${item.id}-${real ? "metadata" : "manifest-demo"}.json`, JSON.stringify(item, null, 2))}><Download size={14} aria-hidden="true" />{real ? "Metadados" : "Manifesto"}</button></td></tr>)}</tbody></table></div>
+  </section>;
+}
+
+function NativeImportForm({ busy, error, onImport }: { busy: boolean; error: string; onImport: (input: NativeImportInput) => Promise<boolean> }) {
+  const [path, setPath] = useState("");
+  const [source, setSource] = useState("");
+  const [providedBy, setProvidedBy] = useState("");
+  const [collectionMethod, setCollectionMethod] = useState("");
+  const [authorizationReference, setAuthorizationReference] = useState("");
+  const [containsPersonalData, setContainsPersonalData] = useState(false);
+  return <form className="panel inline-form native-import-form" aria-label="Importação real de evidência" onSubmit={(event) => {
+    event.preventDefault();
+    void onImport({ path: path.trim(), source, providedBy, collectionMethod, authorizationReference, containsPersonalData });
+  }}>
+    <div><h2>Importar e analisar arquivo local</h2><p>Use um caminho absoluto EVTX ou JSONL. O serviço preserva o original, calcula hashes e executa a análise correspondente.</p></div>
+    <label className="field"><span className="field-label">Caminho absoluto do arquivo</span><input className="field-input" required disabled={busy} value={path} onChange={(event) => setPath(event.target.value)} placeholder="/caminho/para/evidencia.evtx" autoComplete="off" /></label>
+    <div className="form-grid">
+      <label className="field"><span className="field-label">Origem declarada</span><input className="field-input" disabled={busy} value={source} onChange={(event) => setSource(event.target.value)} placeholder="Sistema ou área" /></label>
+      <label className="field"><span className="field-label">Fornecido por</span><input className="field-input" disabled={busy} value={providedBy} onChange={(event) => setProvidedBy(event.target.value)} placeholder="Pessoa ou área" /></label>
+    </div>
+    <label className="field"><span className="field-label">Método de coleta</span><textarea className="field-textarea" rows={2} disabled={busy} value={collectionMethod} onChange={(event) => setCollectionMethod(event.target.value)} placeholder="Como o arquivo foi obtido e preservado" /></label>
+    <label className="field"><span className="field-label">Referência de autorização</span><input className="field-input" disabled={busy} value={authorizationReference} onChange={(event) => setAuthorizationReference(event.target.value)} placeholder="Ticket, termo ou procedimento" /></label>
+    <label className="check-label"><input type="checkbox" disabled={busy} checked={containsPersonalData} onChange={(event) => setContainsPersonalData(event.target.checked)} />A evidência contém dados pessoais</label>
+    {error && <p className="notice notice-error" role="alert">{error}</p>}
+    <button className="button button-primary" type="submit" disabled={busy || !path.trim()}>{busy ? "Importando e analisando…" : "Importar e analisar"}</button>
+  </form>;
 }
 
 function Detections(props: SecondaryViewProps) {

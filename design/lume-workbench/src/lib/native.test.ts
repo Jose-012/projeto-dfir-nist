@@ -1,0 +1,164 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { invoke } from "@tauri-apps/api/core";
+import {
+  getNativeTimeline,
+  importNativeEvidence,
+  markEvidenceAnalyzed,
+  nativeErrorMessage,
+  nativeEvidenceToItem,
+  nativeSeverity,
+  nativeTimelineToEvents,
+  type NativeAnalysis,
+  type NativeEvidence,
+  type NativeTimelinePage,
+} from "./native";
+
+vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
+const invokeMock = vi.mocked(invoke);
+
+const evidence: NativeEvidence = {
+  id: "ev-real",
+  original_filename: "fixture.evtx",
+  storage_reference: "evidence/ev-real.evtx",
+  format: "evtx",
+  size_bytes: 69632,
+  blake3: "blake3-real",
+  sha256: "05fc4e1cf2a55b2b0c1623e4404e42f281dc68e0f024503527d19f3c065d39ac",
+  imported_at: "2026-11-28T12:23:04Z",
+  status: "FORENSIC",
+  source: "Repository fixture",
+  provided_by: "Local validation",
+  collection_method: "Imported by service",
+  collection_tool: "Lume Workbench Tauri",
+  collection_tool_version: "0.1.0",
+  collected_at: null,
+  authorization_reference: "local-test",
+  contains_personal_data: false,
+  incident_id: null,
+};
+
+const page: NativeTimelinePage = {
+  job: {
+    job_id: "job-real",
+    request_id: "request-real",
+    evidence_id: "ev-real",
+    status: "COMPLETED",
+    kind: "EVTX_TIMELINE",
+    message_count: 4,
+    item_count: 1,
+    output_reference: "staging/analysis/job-real/output/results.jsonl",
+    error_code: null,
+    error_message: null,
+    created_at: "2026-11-28T12:27:22Z",
+    started_at: null,
+    finished_at: null,
+    warning_count: 0,
+    warnings: [],
+    cancellation_requested_at: null,
+  },
+  offset: 0,
+  total: 1,
+  events: [{
+    id: "evidence/ev-real.evtx:record:2",
+    timestamp: "2020-03-08T22:11:34.3405849Z",
+    title: "Event ID 4663",
+    description: "Object access",
+    category: "EVTX",
+    severity: "0",
+    event_id: "4663",
+    provider: "Microsoft-Windows-Security-Auditing",
+    channel: "Security",
+    evidence_id: "evidence/ev-real.evtx",
+    raw_reference: "record:2",
+    record_id: "2",
+    host: "MSEDGEWIN10",
+    user: "IEUser",
+    src_ip: null,
+    dst_ip: null,
+    process: null,
+    action: null,
+    outcome: "success",
+    source_type: "EVTX",
+  }],
+};
+
+describe("native IPC contracts", () => {
+  beforeEach(() => invokeMock.mockReset());
+
+  it("keeps timeline request fields bounded and snake_case", async () => {
+    invokeMock.mockResolvedValue(page);
+    await expect(getNativeTimeline("job-real", 400, 200, "event:4624")).resolves.toBe(page);
+    expect(invokeMock).toHaveBeenCalledWith("timeline_page", {
+      request: { job_id: "job-real", offset: 400, limit: 200, filter: "event:4624" },
+    });
+  });
+
+  it("maps provenance without flattening optional values", async () => {
+    invokeMock.mockResolvedValue(evidence);
+    await importNativeEvidence({
+      path: "/tmp/fixture.evtx",
+      source: "workstation --not-a-flag",
+      containsPersonalData: true,
+    });
+    expect(invokeMock).toHaveBeenCalledWith("import_evidence", {
+      request: {
+        path: "/tmp/fixture.evtx",
+        source: "workstation --not-a-flag",
+        provided_by: null,
+        collection_method: null,
+        collected_at: null,
+        authorization_reference: null,
+        contains_personal_data: true,
+      },
+    });
+  });
+});
+
+describe("native mappers", () => {
+  it("preserves raw references and uses the job evidence UUID", () => {
+    const [event] = nativeTimelineToEvents(page);
+    expect(event.recordId).toBe(2);
+    expect(event.eventId).toBe(4663);
+    expect(event.rawReference).toBe("record:2");
+    expect(event.evidenceId).toBe("ev-real");
+    expect(event.fields["Referência da evidência"]).toBe("evidence/ev-real.evtx");
+    expect(event.severity).toBe("INFO");
+    expect(event.candidateIds).toEqual([]);
+    expect(event.parser).toBe("dfir-engine / índice SQLite");
+  });
+
+  it("does not turn unknown severity into INFO", () => {
+    expect(nativeSeverity("unexpected")).toBe("UNKNOWN");
+    expect(nativeSeverity("1")).toBe("HIGH");
+    expect(nativeSeverity("3")).toBe("MEDIUM");
+    expect(nativeSeverity("5")).toBe("LOW");
+  });
+
+  it("marks custody as recorded, not verified, and updates analysis counts", () => {
+    const item = nativeEvidenceToItem(evidence);
+    expect(item.status).toBe("IMPORTED");
+    expect(item.custody).toBe("RECORDED");
+    const analysis: NativeAnalysis = {
+      request_id: "request-real",
+      job_id: "job-real",
+      evidence_id: "ev-real",
+      status: "COMPLETED",
+      analysis_kind: "EVTX_TIMELINE",
+      output_reference: null,
+      message_count: 4,
+      item_count: 20000,
+      warnings: [{ code: "WARNING", count: 1, sample: "line 2" }],
+    };
+    expect(markEvidenceAnalyzed(item, analysis)).toMatchObject({
+      status: "ANALYZED",
+      eventCount: 20000,
+      warningCount: 1,
+      custody: "RECORDED",
+    });
+  });
+
+  it("uses only sanitized command errors", () => {
+    expect(nativeErrorMessage({ message: "local service exceeded its time limit" })).toBe("local service exceeded its time limit");
+    expect(nativeErrorMessage({ stderr: "/private/event.evtx" })).not.toContain("/private");
+  });
+});

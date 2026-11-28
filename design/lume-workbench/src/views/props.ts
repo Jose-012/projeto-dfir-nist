@@ -1,3 +1,4 @@
+import type { NativeImportInput } from "../lib/native";
 import type {
   AuditEntry,
   CandidateStatus,
@@ -10,6 +11,13 @@ import type {
   ViewId,
 } from "../types";
 
+export interface NativeEvidenceViewProps {
+  available: boolean;
+  busy: boolean;
+  error: string;
+  onImport: (input: NativeImportInput) => Promise<boolean>;
+}
+
 export interface SecondaryViewProps {
   dataState: DataState;
   events: TimelineEvent[];
@@ -20,6 +28,7 @@ export interface SecondaryViewProps {
   responseItems: ResponseItem[];
   deliverables: Deliverable[];
   auditEntries: AuditEntry[];
+  native?: NativeEvidenceViewProps;
   onRetry: () => void;
   onNavigate: (view: ViewId) => void;
   onSelectEvent: (event: TimelineEvent) => void;

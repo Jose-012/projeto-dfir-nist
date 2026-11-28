@@ -885,6 +885,78 @@ test.describe("click-through complementar", () => {
   });
 });
 
+test.describe("modo Tauri com IPC simulado", () => {
+  test("importa, apresenta timeline real e pagina sem misturar DEMO", async ({ page }) => {
+    await page.addInitScript(() => {
+      const evidence = {
+        id: "ev-native-test", original_filename: "native.evtx", storage_reference: "evidence/ev-native-test.evtx",
+        format: "evtx", size_bytes: 69632, blake3: "blake3-test", sha256: "a".repeat(64),
+        imported_at: "2026-11-28T12:00:00Z", status: "FORENSIC", source: "Native test",
+        provided_by: "Playwright", collection_method: "Synthetic IPC test", collection_tool: "Lume Workbench Tauri",
+        collection_tool_version: "0.1.0", collected_at: null, authorization_reference: "test",
+        contains_personal_data: false, incident_id: null,
+      };
+      const analysis = {
+        request_id: "request-native", job_id: "job-native", evidence_id: evidence.id, status: "COMPLETED",
+        analysis_kind: "EVTX_TIMELINE", output_reference: null, message_count: 1, item_count: 20000, warnings: [],
+      };
+      const job = {
+        ...analysis, kind: "EVTX_TIMELINE", output_reference: null, error_code: null, error_message: null,
+        created_at: "2026-11-28T12:00:00Z", started_at: null, finished_at: null, warning_count: 0,
+        cancellation_requested_at: null,
+      };
+      const timeline = (offset: number) => ({
+        job, offset, total: 20000,
+        events: [{
+          id: `evidence/ev-native-test.evtx:record:${offset + 1}`, timestamp: "2026-01-01T00:00:00Z",
+          title: `Event ID 4624 · página ${offset}`, description: "Synthetic native IPC event", category: "EVTX",
+          severity: "0", event_id: "4624", provider: "Microsoft-Windows-Security-Auditing", channel: "Security",
+          evidence_id: evidence.storage_reference, raw_reference: `record:${offset + 1}`, record_id: String(offset + 1),
+          host: "WS-NATIVE", user: "analyst", src_ip: null, dst_ip: null, process: null,
+          action: "logon", outcome: "success", source_type: "EVTX",
+        }],
+      });
+      localStorage.removeItem("lume-native-session-v1");
+      Object.assign(window, { __nativeCalls: [] });
+      Object.assign(window, {
+        __TAURI_INTERNALS__: {
+          invoke: async (command: string, args: unknown) => {
+            (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.push([command, args]);
+            if (command === "workbench_status") return { contract: "lume.workbench.v1", backend_available: true, mode: "real" };
+            if (command === "list_evidence") return [];
+            if (command === "import_evidence") return evidence;
+            if (command === "analyze_evidence") return analysis;
+            if (command === "timeline_page") {
+              const request = (args as { request: { offset: number } }).request;
+              return timeline(request.offset);
+            }
+            throw new Error(`unexpected command: ${command}`);
+          },
+        },
+      });
+    });
+    await page.reload();
+    await page.getByRole("link", { name: "Evidências" }).click();
+    await expect(page.getByRole("form", { name: "Importação real de evidência" })).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.getByLabel("Caminho absoluto do arquivo").fill("/fixtures/native.evtx");
+    await page.getByLabel("Origem declarada").fill("Playwright native fixture");
+    await page.getByRole("button", { name: "Importar e analisar" }).click();
+    await expect(page.getByRole("heading", { name: "Event ID 4624 · página 0" })).toBeVisible();
+    await expect(page.getByText("1 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true })).toBeVisible();
+    await expect(page.getByText("TIMELINE REAL · MODO MISTO", { exact: true })).toBeVisible();
+    await expect(page.getByText("Custódia registrada, não verificada", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Próxima página" }).click();
+    await expect(page.getByText("Registros 201–201 de 20000", { exact: true })).toBeVisible();
+    const offsets = await page.evaluate(() => {
+      const calls = (window as unknown as { __nativeCalls: [string, { request: { offset: number } }][] }).__nativeCalls;
+      return calls.filter(([command]) => command === "timeline_page").map(([, args]) => args.request.offset);
+    });
+    expect(offsets.at(-1)).toBe(200);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});
+
 // ---------------------------------------------------------------------------
 // PENDING (documentados, não enfraquecidos)
 //

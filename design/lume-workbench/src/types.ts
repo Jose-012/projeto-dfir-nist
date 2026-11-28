@@ -12,9 +12,9 @@ export type Theme = "dark" | "light" | "golden" | "contrast";
 export type Density = "compact" | "comfortable";
 export type DataState = "ready" | "loading" | "empty" | "error";
 export type Severity = "LOW" | "MEDIUM" | "HIGH";
-export type EventSeverity = "INFO" | Severity;
+export type EventSeverity = "INFO" | Severity | "UNKNOWN";
 export type CandidateStatus = "PENDING" | "CONFIRMED" | "REJECTED";
-export type Channel = "Security" | "System" | "PowerShell" | "Sysmon" | "JSONL";
+export type Channel = string;
 
 export interface TimelineEvent {
   id: string;
@@ -49,8 +49,8 @@ export interface EvidenceItem {
   sizeBytes: number;
   sha256: string;
   importedAt: string;
-  status: "DEMO" | "ANALYZED";
-  custody: "VERIFIED" | "PENDING";
+  status: "DEMO" | "IMPORTED" | "ANALYZED";
+  custody: "VERIFIED" | "RECORDED" | "PENDING";
   source: string;
   providedBy: string;
   collectionMethod: string;

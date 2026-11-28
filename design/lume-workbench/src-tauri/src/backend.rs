@@ -29,7 +29,12 @@ impl HeadlessConfig {
         let dfir_app = required_path("LUME_DFIR_APP")?;
         let engine = required_path("LUME_DFIR_ENGINE")?;
         let data_root = required_path("LUME_WORKBENCH_DATA_ROOT")?;
-        if !dfir_app.is_file() || !engine.is_file() || !data_root.is_absolute() {
+        if !dfir_app.is_absolute()
+            || !engine.is_absolute()
+            || !dfir_app.is_file()
+            || !engine.is_file()
+            || !data_root.is_absolute()
+        {
             return Err(unavailable("real backend is not configured"));
         }
         let timeout_seconds = std::env::var("LUME_HEADLESS_TIMEOUT_SECONDS")
@@ -247,6 +252,10 @@ fn import_arguments(request: &ImportEvidenceRequest, path: &Path) -> Vec<OsStrin
         arguments.push("--personal-data".into());
     }
     arguments
+}
+
+pub async fn list_evidence(state: &WorkbenchState) -> Result<Vec<EvidenceDto>, CommandError> {
+    run_json(state.config()?, vec!["evidence-list".into()]).await
 }
 
 pub async fn import_evidence(

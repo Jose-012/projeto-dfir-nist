@@ -21,6 +21,13 @@ fn workbench_status(state: State<'_, WorkbenchState>) -> WorkbenchStatusDto {
 }
 
 #[tauri::command]
+async fn list_evidence(
+    state: State<'_, WorkbenchState>,
+) -> Result<Vec<EvidenceDto>, contracts::CommandError> {
+    backend::list_evidence(&state).await
+}
+
+#[tauri::command]
 async fn import_evidence(
     state: State<'_, WorkbenchState>,
     request: ImportEvidenceRequest,
@@ -51,6 +58,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             workbench_contract_version,
             workbench_status,
+            list_evidence,
             import_evidence,
             analyze_evidence,
             timeline_page
