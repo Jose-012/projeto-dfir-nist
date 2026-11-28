@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Activity, Bookmark, ChevronRight, Command, FileClock, FileText, FolderSearch, LayoutDashboard, SearchCheck, Settings, ShieldCheck, Wrench } from "lucide-react";
+import { Activity, Bookmark, ChevronRight, Command, FileClock, FileText, FolderSearch, LayoutDashboard, Menu, SearchCheck, Settings, ShieldCheck, Wrench } from "lucide-react";
 import { auditEntries, deliverables, detectionCandidates, evidenceItems, responseItems, timelineEvents } from "./data/demo";
 import { usePersistentState } from "./hooks/usePersistentState";
 import { TimelineView } from "./views/TimelineView";
@@ -131,8 +131,8 @@ export default function App() {
       </header>
       <div className="app-body">
         <nav className="nav" aria-label="Destinos do workbench"><ul>{NAV.map(([id, label, Icon]) => (
-          <li key={id}><a href={`#/${id}`} aria-label={label} title={label} aria-current={view === id ? "page" : undefined} className={view === id ? "nav-link is-active" : "nav-link"} onClick={(event) => { event.preventDefault(); navigate(id); }}><Icon size={17} aria-hidden="true" /><span>{label}</span>{id === "detections" && <span className="nav-count" data-count={candidates.filter((item) => item.status === "PENDING").length} aria-hidden="true" />}</a></li>
-        ))}</ul><div className="nav-foot"><Activity size={15} aria-hidden="true" /><span>Engine desconectado<br />neste mockup</span></div></nav>
+          <li key={id} className={["overview", "timeline", "detections", "response"].includes(id) ? "nav-primary" : "nav-secondary"}><a href={`#/${id}`} aria-label={label} title={label} aria-current={view === id ? "page" : undefined} className={view === id ? "nav-link is-active" : "nav-link"} onClick={(event) => { event.preventDefault(); navigate(id); }}><Icon size={17} aria-hidden="true" /><span>{label}</span>{id === "detections" && <span className="nav-count" data-count={candidates.filter((item) => item.status === "PENDING").length} aria-hidden="true" />}</a></li>
+        ))}<li className="nav-more-item"><button type="button" className="nav-link mobile-nav-more" aria-label="Mais destinos" title="Mais destinos" onClick={() => setCommandsOpen(true)}><Menu size={18} aria-hidden="true" /><span>Mais</span></button></li></ul><div className="nav-foot"><Activity size={15} aria-hidden="true" /><span>Engine desconectado<br />neste mockup</span></div></nav>
         <main className="main-content">
           {(view === "timeline" || view === "bookmarks") ? <TimelineView events={timelineEvents} candidates={candidates} bookmarks={bookmarkSet} selectedEvent={selectedEvent} dataState={dataState} bookmarksOnly={view === "bookmarks"} onToggleBookmark={toggleBookmark} onSelectEvent={setSelectedEvent} onRetry={() => setDataState("ready")} onNavigate={navigate} onNotify={setToast} /> : <SecondaryView {...secondaryProps} view={view} />}
         </main>

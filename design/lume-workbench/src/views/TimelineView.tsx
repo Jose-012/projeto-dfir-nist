@@ -1,8 +1,11 @@
 import { useMemo, useState } from "react";
-import { Bookmark, Copy, Download, Save, Search } from "lucide-react";
+import { Bookmark, Download, Save, Search } from "lucide-react";
 import { filterEvents, eventTime, validateFilter } from "../lib/filter";
 import { usePersistentState } from "../hooks/usePersistentState";
 import { Modal } from "../components/Modal";
+import { useMediaQuery } from "../hooks/useMediaQuery";
+import { EventInspector } from "./EventInspector";
+import { EventList } from "./EventList";
 import type { Channel, DataState, DetectionCandidate, SavedView, Severity, TimelineEvent, ViewId } from "../types";
 
 interface TimelineProps {
@@ -21,6 +24,7 @@ interface TimelineProps {
 
 export function TimelineView(props: TimelineProps) {
   const { events, bookmarks, selectedEvent, bookmarksOnly = false } = props;
+  const compact = useMediaQuery("(max-width: 1100px)");
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
   const [severity, setSeverity] = useState<"ALL" | Severity>("ALL");
@@ -31,7 +35,7 @@ export function TimelineView(props: TimelineProps) {
   const [saveOpen, setSaveOpen] = useState(false);
   const [viewName, setViewName] = useState("");
   const [savedViews, setSavedViews] = usePersistentState<SavedView[]>("lume-demo-saved-views", []);
-  const [inspectorTab, setInspectorTab] = useState<"details" | "fields" | "provenance">("details");
+  const [inspectorOpen, setInspectorOpen] = useState(false);
   const visible = useMemo(() => filterEvents(bookmarksOnly ? events.filter((event) => bookmarks.has(event.id)) : events, appliedQuery, appliedSeverity, appliedChannel), [events, bookmarks, bookmarksOnly, appliedQuery, appliedSeverity, appliedChannel]);
 
   function apply() {
@@ -46,14 +50,9 @@ export function TimelineView(props: TimelineProps) {
     setFilterError("");
   }
 
-  async function copyIdentifier() {
-    try {
-      if (!navigator.clipboard) throw new Error("Clipboard API indisponível");
-      await navigator.clipboard.writeText(selectedEvent.rawReference);
-      props.onNotify("Identificador copiado.");
-    } catch {
-      props.onNotify("Não foi possível copiar. Selecione o identificador e copie manualmente.");
-    }
+  function selectEvent(event: TimelineEvent) {
+    props.onSelectEvent(event);
+    if (compact) setInspectorOpen(true);
   }
 
   function exportJson() {
@@ -96,16 +95,18 @@ export function TimelineView(props: TimelineProps) {
         {filterError && <p className="notice notice-error" role="alert">{filterError} Os resultados do último filtro válido foram preservados.</p>}
         {props.dataState !== "ready" ? <DataPanel state={props.dataState} onRetry={props.onRetry} /> : visible.length === 0 ? (
           <div className="state-block"><h2>Nenhum evento encontrado</h2><p>Ajuste ou limpe o filtro para rever os eventos DEMO.</p><button className="button button-secondary" onClick={() => { setQuery(""); setAppliedQuery(""); setSeverity("ALL"); setAppliedSeverity("ALL"); setChannel("ALL"); setAppliedChannel("ALL"); setFilterError(""); }}>Limpar filtro</button></div>
+        ) : compact ? (
+          <EventList events={visible} bookmarks={bookmarks} selectedId={selectedEvent.id} onSelect={selectEvent} onToggleBookmark={props.onToggleBookmark} />
         ) : (
           <div className="table-scroll">
             <table className="data-table event-table">
               <thead><tr><th>Horário UTC</th><th>Evento</th><th>Canal</th><th>Origem</th><th>Descrição</th><th>Estado<span className="sr-only">Filtro atual: {appliedQuery}</span></th><th><span className="sr-only">Ações</span></th></tr></thead>
               <tbody>{visible.map((event) => (
-                <tr key={event.id} className={selectedEvent.id === event.id ? "is-selected" : ""} onClick={() => props.onSelectEvent(event)}>
+                <tr key={event.id} className={selectedEvent.id === event.id ? "is-selected" : ""} onClick={() => selectEvent(event)}>
                   <td className="mono route-cell"><span className="route-node" aria-hidden="true" />{eventTime(event.timestamp)}</td>
                   <td className="mono">{event.eventId}<span className="record-id">#{event.recordId}</span></td>
                   <td>{event.channel}</td><td>{event.host}</td>
-                  <td><button className="row-select" onClick={() => props.onSelectEvent(event)}>{event.summary}</button><span className="row-meta">{event.account}{event.process ? ` · ${event.process}` : ""}</span></td>
+                  <td><button className="row-select" onClick={() => selectEvent(event)}>{event.summary}</button><span className="row-meta">{event.account}{event.process ? ` · ${event.process}` : ""}</span></td>
                   <td><span className={`status-badge severity-${event.severity}`}>{event.severity}</span></td>
                   <td><button className="icon-button" aria-label={`${bookmarks.has(event.id) ? "Remover bookmark de" : "Marcar evento"} ${event.rawReference}`} onClick={(click) => { click.stopPropagation(); props.onToggleBookmark(event.id); }}><Bookmark size={16} fill={bookmarks.has(event.id) ? "currentColor" : "none"} aria-hidden="true" /></button></td>
                 </tr>
@@ -115,17 +116,8 @@ export function TimelineView(props: TimelineProps) {
         )}
       </section>
 
-      <aside className="inspector" aria-label="Inspetor do evento selecionado">
-        <div className="inspector-head"><div><h2>Evento selecionado</h2><span className="record-id">{selectedEvent.rawReference}</span></div><button className="icon-button" aria-label="Copiar identificador do evento" onClick={() => { void copyIdentifier(); }}><Copy size={16} aria-hidden="true" /></button></div>
-        <div className="inspector-route"><span>EVIDÊNCIA</span><strong>{selectedEvent.evidenceId}</strong><span>NORMALIZAÇÃO</span><strong>{selectedEvent.normalizationStatus}</strong></div>
-        <div className="tabs" role="tablist" aria-label="Detalhes do evento">{[["details", "Detalhes"], ["fields", "Campos"], ["provenance", "Proveniência"]].map(([id, label]) => <button key={id} role="tab" aria-selected={inspectorTab === id} className={inspectorTab === id ? "tab is-active" : "tab"} onClick={() => setInspectorTab(id as typeof inspectorTab)}>{label}</button>)}</div>
-        <div className="inspector-content">
-          {inspectorTab === "details" && <><h3>{selectedEvent.summary}</h3><dl className="detail-list">{[["Timestamp", selectedEvent.timestamp], ["Event ID", selectedEvent.eventId], ["Canal", selectedEvent.channel], ["Host", selectedEvent.host], ["Conta", selectedEvent.account], ["Origem IP", selectedEvent.sourceIp ?? "Não registrada"], ["Processo", selectedEvent.process ?? "Não registrado"], ["Parser", selectedEvent.parser]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>{selectedEvent.commandLine && <pre className="code-block">{selectedEvent.commandLine}</pre>}</>}
-          {inspectorTab === "fields" && <dl className="detail-list">{Object.entries(selectedEvent.fields).map(([key, value]) => <div key={key}><dt>{key}</dt><dd className="mono">{String(value)}</dd></div>)}</dl>}
-          {inspectorTab === "provenance" && <ol className="provenance"><li><strong>Artefato original</strong><span>{selectedEvent.evidenceId} · {selectedEvent.sourceType}</span></li><li><strong>Evento normalizado</strong><span>{selectedEvent.rawReference} · {selectedEvent.parser}</span></li><li><strong>Candidatos relacionados</strong><span>{selectedEvent.candidateIds.length} hipóteses, nenhuma conclusão automática</span></li></ol>}
-        </div>
-        <div className="inspector-actions">{selectedEvent.candidateIds.length > 0 && <button className="button button-primary" onClick={() => props.onNavigate("detections")}>Revisar {selectedEvent.candidateIds.length} candidato(s)</button>}<button className="button button-secondary" onClick={() => props.onToggleBookmark(selectedEvent.id)}><Bookmark size={15} aria-hidden="true" />{bookmarks.has(selectedEvent.id) ? "Remover bookmark" : "Salvar evento"}</button></div>
-      </aside>
+      {!compact && <aside className="inspector" aria-label="Inspetor do evento selecionado"><EventInspector event={selectedEvent} bookmarked={bookmarks.has(selectedEvent.id)} onToggleBookmark={props.onToggleBookmark} onNavigate={props.onNavigate} onNotify={props.onNotify} /></aside>}
+      {compact && inspectorOpen && <Modal className="modal-inspector" title="Evento selecionado" onClose={() => setInspectorOpen(false)}><EventInspector event={selectedEvent} bookmarked={bookmarks.has(selectedEvent.id)} showHeader={false} onToggleBookmark={props.onToggleBookmark} onNavigate={props.onNavigate} onNotify={props.onNotify} /></Modal>}
       {saveOpen && <Modal title="Salvar vista filtrada" onClose={() => setSaveOpen(false)}><form className="inline-form" onSubmit={(event) => {
         event.preventDefault();
         const saved: SavedView = { id: crypto.randomUUID(), name: viewName.trim(), query: appliedQuery, severity: appliedSeverity, channel: appliedChannel };

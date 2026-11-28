@@ -5,9 +5,10 @@ interface ModalProps {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
+  className?: string;
 }
 
-export function Modal({ title, onClose, children }: ModalProps) {
+export function Modal({ title, onClose, children, className = "" }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -19,7 +20,7 @@ export function Modal({ title, onClose, children }: ModalProps) {
   }, []);
 
   return (
-    <dialog ref={ref} role="dialog" className="modal" aria-labelledby={titleId} onCancel={(event) => {
+    <dialog ref={ref} role="dialog" className={`modal ${className}`.trim()} aria-labelledby={titleId} onCancel={(event) => {
       event.preventDefault();
       onClose();
     }} onClick={(event) => {

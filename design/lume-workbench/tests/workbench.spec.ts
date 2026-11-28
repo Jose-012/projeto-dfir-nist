@@ -448,6 +448,40 @@ test.describe("viewport e reflow", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test("a coleção compacta não tem overflow interno nem inspector fora da tela", async ({ page }) => {
+    await page.setViewportSize({ width: 720, height: 900 });
+    const collection = page.locator(".table-scroll, .event-list").first();
+    const overflow = await collection.evaluate((element) => element.scrollWidth - element.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    await expect(page.getByRole("complementary", { name: "Inspetor do evento selecionado" })).toHaveCount(0);
+  });
+
+  test("selecionar um evento compacto abre um sheet acessível e Escape o fecha", async ({ page }) => {
+    await page.setViewportSize({ width: 720, height: 900 });
+    await expect(page.getByRole("list", { name: "Eventos filtrados" })).toBeVisible();
+    await page.locator(".event-list-main").first().click();
+    const sheet = page.getByRole("dialog", { name: "Evento selecionado" });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole("tab", { name: "Detalhes" })).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Escape");
+    await expect(sheet).toHaveCount(0);
+  });
+
+  test("telefone usa destinos primários nomeados e Mais destinos para o restante", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const nav = page.getByRole("navigation", { name: "Destinos do workbench" });
+    for (const label of ["Visão geral", "Timeline", "Detecções", "Resposta"]) {
+      await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
+    }
+    await nav.getByRole("button", { name: "Mais destinos" }).click();
+    const dialog = page.getByRole("dialog", { name: COMMANDS_DIALOG });
+    await dialog.getByRole("button", { name: "Evidências", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Evidências e custódia", exact: true })).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
   test("o reflow sobrevive a uma viewport estreita sem overflow horizontal", async ({ page }) => {
     await page.setViewportSize({ width: 720, height: 900 });
     await expect(page.getByRole("heading", { name: TIMELINE_HEADING })).toBeVisible();
@@ -500,6 +534,22 @@ test.describe("acessibilidade @a11y", () => {
     for (const label of NAV_ITEMS) {
       await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
     }
+  });
+
+  test("tabs do inspector seguem setas, Home e End com foco e seleção sincronizados", async ({ page }) => {
+    const details = page.getByRole("tab", { name: "Detalhes", exact: true });
+    const fields = page.getByRole("tab", { name: "Campos", exact: true });
+    const provenance = page.getByRole("tab", { name: "Proveniência", exact: true });
+    await details.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(fields).toHaveAttribute("aria-selected", "true");
+    await expect(fields).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(provenance).toHaveAttribute("aria-selected", "true");
+    await expect(provenance).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(details).toHaveAttribute("aria-selected", "true");
+    await expect(details).toBeFocused();
   });
 
   test("o campo de filtro recebe foco visível quando navegado por teclado", async ({ page }) => {
@@ -639,6 +689,18 @@ test.describe("click-through complementar", () => {
     await expect(responseState).toHaveValue("VERIFIED");
     await page.reload();
     await expect(page.getByLabel("Estado").first()).toHaveValue("VERIFIED");
+  });
+
+  test("falha do clipboard informa o erro sem anunciar sucesso", async ({ page }) => {
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: { writeText: () => Promise.reject(new Error("denied")) },
+      });
+    });
+    await page.getByRole("button", { name: "Copiar identificador do evento" }).click();
+    await expect(page.getByRole("status")).toContainText("Não foi possível copiar");
+    await expect(page.getByRole("status")).not.toContainText("Identificador copiado.");
   });
 
   test("visão geral, fechar diálogo e comandos por Ctrl+K levam a ações reais", async ({ page }) => {
