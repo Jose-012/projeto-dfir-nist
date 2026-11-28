@@ -1,5 +1,6 @@
 mod backend;
 pub mod contracts;
+mod logging;
 
 use backend::WorkbenchState;
 use contracts::{
@@ -53,8 +54,17 @@ async fn timeline_page(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let log_file = logging::init_from_env();
+    let state = WorkbenchState::from_env();
+    let status = state.status();
+    tracing::info!(
+        contract = contracts::CONTRACT_VERSION,
+        mode = status.mode.as_str(),
+        log_file = log_file.is_some(),
+        "workbench starting"
+    );
     tauri::Builder::default()
-        .manage(WorkbenchState::from_env())
+        .manage(state)
         .invoke_handler(tauri::generate_handler![
             workbench_contract_version,
             workbench_status,

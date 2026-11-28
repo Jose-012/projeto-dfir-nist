@@ -107,7 +107,7 @@ impl AttackTactic {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "RECONNAISSANCE" => Some(Self::Reconnaissance),
             "RESOURCE_DEVELOPMENT" => Some(Self::ResourceDevelopment),
@@ -358,7 +358,7 @@ impl ImpactLevel {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "NONE" => Some(Self::None),
             "LOW" => Some(Self::Low),

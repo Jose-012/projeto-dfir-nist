@@ -25,6 +25,12 @@ export LUME_WORKBENCH_DATA_ROOT=/caminho/absoluto/dados-workbench
 
 Os executáveis precisam existir e todos os caminhos precisam ser absolutos. O data root é passado ao serviço como `DFIR_DATA_ROOT`; o engine como `DFIR_ENGINE_PATH`. A concorrência do engine é limitada a um job por invocação.
 
+## Logs locais
+
+Com `LUME_WORKBENCH_DATA_ROOT` absoluto, a shell grava JSON em `logs/workbench.log`, com permissão `0600` em Unix e rotação de cinco arquivos de até 5 MiB. O stderr sempre recebe JSON. Sem configuração ou em falha de abertura, somente stderr é usado e a condição é informada.
+
+Os eventos incluem apenas contrato, modo, operação interna, código público, `retryable`, duração e flags de cleanup. Não registram paths, IDs, argumentos completos, proveniência, eventos, conteúdo de arquivos ou stderr do serviço. Targets de terceiros não são habilitados nesse logger e não há telemetria.
+
 ## Limites implementados
 
 - Timeout padrão de 300 segundos, configurável de 1 a 3600 por `LUME_HEADLESS_TIMEOUT_SECONDS`.

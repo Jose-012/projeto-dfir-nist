@@ -7,7 +7,7 @@ use std::{
     ffi::OsString,
     path::{Path, PathBuf},
     process::Stdio,
-    time::Duration,
+    time::{Duration, Instant},
 };
 use tokio::io::AsyncReadExt;
 
@@ -171,9 +171,15 @@ async fn run_headless(
     let status = match tokio::time::timeout(config.timeout, child.wait()).await {
         Ok(result) => result.map_err(|_| internal("local service wait failed"))?,
         Err(_) => {
-            let _ = child.kill().await;
-            let _ = stdout_task.await;
-            let _ = stderr_task.await;
+            let kill_failed = child.kill().await.is_err();
+            let stdout_cleanup_failed = stdout_task.await.is_err();
+            let stderr_cleanup_failed = stderr_task.await.is_err();
+            tracing::warn!(
+                kill_failed,
+                stdout_cleanup_failed,
+                stderr_cleanup_failed,
+                "local service timeout cleanup finished"
+            );
             return Err(error(
                 ErrorCode::Timeout,
                 "local service exceeded its time limit",
@@ -206,9 +212,29 @@ async fn run_json<T: DeserializeOwned>(
     config: &HeadlessConfig,
     arguments: Vec<OsString>,
 ) -> Result<T, CommandError> {
-    let output = run_headless(config, arguments).await?;
-    serde_json::from_slice(&output)
-        .map_err(|_| internal("local service returned an invalid response"))
+    let operation = arguments
+        .first()
+        .and_then(|value| value.to_str())
+        .unwrap_or("unknown")
+        .to_owned();
+    let started = Instant::now();
+    crate::logging::service_started(&operation);
+    let result = async {
+        let output = run_headless(config, arguments).await?;
+        serde_json::from_slice(&output)
+            .map_err(|_| internal("local service returned an invalid response"))
+    }
+    .await;
+    match &result {
+        Ok(_) => crate::logging::service_finished(&operation, started.elapsed()),
+        Err(error) => crate::logging::service_failed(
+            &operation,
+            error.code,
+            error.retryable,
+            started.elapsed(),
+        ),
+    }
+    result
 }
 
 fn push_optional(arguments: &mut Vec<OsString>, flag: &str, value: Option<&String>) {
@@ -383,6 +409,66 @@ mod tests {
         assert!(output.exceeded);
         let exact = read_bounded(&input[..1024], 1024).await.unwrap();
         assert!(!exact.exceeded);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn service_logs_omit_process_paths_payloads_and_stderr() {
+        use std::os::unix::fs::PermissionsExt;
+        use tracing_subscriber::layer::SubscriberExt as _;
+
+        let dir = tempfile::tempdir().expect("dir");
+        let script = dir.path().join("synthetic-service.sh");
+        std::fs::write(
+            &script,
+            "#!/bin/sh\nprintf '%s\\n' '/private/evidence.evtx child stderr job-secret authorization-reference' >&2\nexit 1\n",
+        )
+        .expect("script");
+        let mut permissions = std::fs::metadata(&script).expect("metadata").permissions();
+        permissions.set_mode(0o700);
+        std::fs::set_permissions(&script, permissions).expect("permissions");
+        let config = HeadlessConfig::for_paths(
+            script,
+            dir.path().join("unused-engine"),
+            dir.path().join("private-evidence"),
+        );
+        let log =
+            crate::logging::RotatingLog::open(&dir.path().join("logs"), 4096, 2).expect("log");
+        let subscriber = tracing_subscriber::registry().with(
+            tracing_subscriber::fmt::layer()
+                .json()
+                .with_ansi(false)
+                .with_writer(log),
+        );
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("runtime");
+        let result = tracing::subscriber::with_default(subscriber, || {
+            runtime.block_on(run_json::<serde_json::Value>(
+                &config,
+                vec!["evidence-list".into()],
+            ))
+        });
+        assert_eq!(
+            result.expect_err("nonzero status").code,
+            ErrorCode::Unavailable
+        );
+        let text =
+            std::fs::read_to_string(dir.path().join("logs").join(crate::logging::LOG_FILE_NAME))
+                .expect("read log");
+        assert!(text.contains("evidence-list"));
+        assert!(text.contains("Unavailable"));
+        for forbidden in [
+            "/private/evidence.evtx",
+            "child stderr",
+            "job-secret",
+            "authorization-reference",
+            "private-evidence",
+            "synthetic-service.sh",
+        ] {
+            assert!(!text.contains(forbidden), "log leaked {forbidden}");
+        }
     }
 
     #[test]

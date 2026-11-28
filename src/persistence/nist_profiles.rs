@@ -83,7 +83,7 @@ impl ProfileType {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "CURRENT" => Some(Self::Current),
             "TARGET" => Some(Self::Target),
@@ -113,7 +113,7 @@ impl ImplementationStatus {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "IMPLEMENTED" => Some(Self::Implemented),
             "PARTIALLY_IMPLEMENTED" => Some(Self::PartiallyImplemented),
@@ -156,7 +156,7 @@ impl Tier {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "TIER_1_PARTIAL" => Some(Self::Partial),
             "TIER_2_RISK_INFORMED" => Some(Self::RiskInformed),

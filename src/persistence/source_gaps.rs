@@ -46,7 +46,7 @@ impl GapReason {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "RETENTION" => Some(Self::Retention),
             "NOT_PROVIDED" => Some(Self::NotProvided),

@@ -20,6 +20,10 @@ doctor:
 watch:
     bacon
 
+# Non-interactive background check for agent/CI sessions; stays running on change.
+watch-headless:
+    bacon --headless
+
 validate-fase0:
     {{python}} scripts/validate_fase0.py
 
@@ -76,7 +80,7 @@ fuzz-jsonl seconds="60":
     cargo +nightly fuzz run jsonl_import --target x86_64-unknown-linux-gnu -- -max_total_time={{seconds}} -max_len=65536
 
 clippy:
-    cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+    cargo clippy --workspace --all-targets --all-features --locked -- -D warnings -D clippy::dbg_macro -D clippy::todo -D clippy::unimplemented
 
 audit:
     # `.cargo/audit.toml` espelha as exceções informativas justificadas no deny.toml.

@@ -118,7 +118,7 @@ impl AnalyticalResultType {
     }
 
     #[cfg(test)]
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "YARA_MATCH" => Some(Self::YaraMatch),
             "NIST_GAP" => Some(Self::NistGap),
@@ -203,7 +203,7 @@ impl Confidence {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "LOW" => Some(Self::Low),
             "MEDIUM" => Some(Self::Medium),
@@ -231,7 +231,7 @@ impl RelationType {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "DERIVED_FROM" => Some(Self::DerivedFrom),
             "SEQUENCE_NEXT" => Some(Self::SequenceNext),

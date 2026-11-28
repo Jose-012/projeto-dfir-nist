@@ -61,7 +61,7 @@ impl IocType {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "IP" => Some(Self::Ip),
             "DOMAIN" => Some(Self::Domain),
@@ -397,7 +397,7 @@ impl RecommendationCategory {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "IMMEDIATE" => Some(Self::Immediate),
             "STRATEGIC" => Some(Self::Strategic),

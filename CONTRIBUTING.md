@@ -29,7 +29,7 @@ just clippy
 just workbench-verify
 ```
 
-Quando o ambiente oferecer as ferramentas de supply chain, execute também `just supply-chain`.
+Quando o ambiente oferecer as ferramentas de supply chain, execute também `just supply-chain`. Para feedback contínuo não interativo durante desenvolvimento, use `just watch-headless`; ele permanece observando e não substitui os gates finais. Clippy nega warnings, `dbg!`, `todo!` e `unimplemented!`.
 
 ## Pull requests / revisão
 

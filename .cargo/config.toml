@@ -3,3 +3,7 @@
 # An explicit SCCACHE_BASEDIRS environment variable takes precedence.
 [env]
 SCCACHE_BASEDIRS = { value = ".", relative = true, force = false }
+
+# Bound transient network retries. Offline/pinned operation remains preferred.
+[net]
+retry = 2

@@ -87,7 +87,7 @@ impl PlanDomain {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         Self::ALL
             .into_iter()
             .find(|domain| domain.as_str() == value)
@@ -140,7 +140,7 @@ impl PlanPriority {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "P1" => Some(Self::P1),
             "P2" => Some(Self::P2),
@@ -176,7 +176,7 @@ impl PlanEffort {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "S" => Some(Self::Small),
             "M" => Some(Self::Medium),
@@ -206,7 +206,7 @@ impl CostClass {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "NONE" => Some(Self::NoExtraCost),
             "LOW" => Some(Self::Low),
@@ -233,7 +233,7 @@ impl PlanPhase {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "IMMEDIATE" => Some(Self::Immediate),
             "SHORT_TERM" => Some(Self::ShortTerm),

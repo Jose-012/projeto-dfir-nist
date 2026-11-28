@@ -71,7 +71,7 @@ impl FindingKind {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "VULNERABILITY" => Some(Self::Vulnerability),
             "MISCONFIGURATION" => Some(Self::Misconfiguration),
@@ -101,7 +101,7 @@ impl CauseLevel {
         }
     }
 
-    pub fn from_str(value: &str) -> Option<Self> {
+    pub(crate) fn from_str(value: &str) -> Option<Self> {
         match value {
             "ROOT_CAUSE" => Some(Self::RootCause),
             "PROBABLE_CAUSE" => Some(Self::ProbableCause),

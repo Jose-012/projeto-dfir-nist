@@ -55,7 +55,7 @@ Decisão do operador (2026-11): o projeto usa a versão **stable mais recente** 
 
 ## Feedback contínuo opcional com Bacon
 
-`just watch` abre o Bacon no job `check`: `just check` (`cargo check --workspace --locked --all-targets`), executado ao salvar arquivos Rust, manifests ou o toolchain pinado. O watcher não inclui `target/`.
+`just watch` abre o Bacon no job `check`: `just check` (`cargo check --workspace --locked --all-targets`), executado ao salvar arquivos Rust, manifests ou o toolchain pinado. O watcher não inclui `target/`. Para sessões não interativas, `just watch-headless` executa `bacon --headless` e permanece observando em background; não é um job de execução única.
 
 `bacon check-fast` usa apenas `cargo check --workspace --locked`: economiza cerca de 1 s por iteração quente no host medido, mas não verifica os targets de teste. Ele é uma alternativa explícita de menor cobertura, não o default.
 
@@ -77,6 +77,8 @@ Os built-ins adicionais exibidos por `bacon --list-jobs` não são gates do proj
 ### sccache entre árvores limpas
 
 `.cargo/config.toml` define `SCCACHE_BASEDIRS` como a raiz do próprio checkout, sem `force`: uma variável de ambiente explícita tem precedência. Com o wrapper sccache configurado pelo usuário, árvores limpas podem reutilizar entradas sem compartilhar `target/`. A configuração não instala sccache, não escolhe linker/jobs e não define backend remoto. Diretório e limite do cache permanecem na configuração local do usuário; neste host, `/mnt/hd/.cache/sccache` tem 32 GiB.
+
+O mesmo arquivo limita `net.retry` a duas tentativas para falhas transitórias de rede, e o CI fixa `CARGO_NET_RETRY=2`. O padrão de verificação continua sendo lockfile pinado e operação offline; retries não são estratégia de reconciliação nem autorização para downloads indiscriminados.
 
 ## Obter o Rust sem `rustup` (registro de 2026-10-27; repetido com `rust=1.99.1` em 2026-11-09 e 2026-11-14; `rust=1.100.0` em 2026-11-18)
 

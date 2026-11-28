@@ -12,6 +12,12 @@ Documento do operador. **Os comandos abaixo são de referência e não foram exe
 
 Em desenvolvimento, use `just run` ou `just engine-smoke`: ambos compilam `dfir-app` e `dfir-engine` antes da execução. `cargo run` sozinho compila só o app e não prepara o processo separado. Se o engine estiver ausente, o erro informa o caminho procurado e a remediação; um `DFIR_ENGINE_PATH` explícito deve apontar para um executável existente. No Windows o nome resolvido é `dfir-engine.exe`.
 
+### 1.1 Logs locais da CLI e da interface
+
+A CLI grava JSON em `<DFIR_DATA_ROOT>/logs/dfir.log`. A shell Tauri grava JSON em `<LUME_WORKBENCH_DATA_ROOT>/logs/workbench.log` quando essa raiz absoluta está configurada, além do stderr. O arquivo do workbench usa permissão `0600` em Unix e rotaciona por tamanho, com cinco arquivos de até 5 MiB. Sem raiz absoluta ou se a abertura falhar, o workbench informa a condição e usa somente stderr; não envia telemetria.
+
+Os eventos Tauri contêm somente contrato, modo DEMO/real, nome interno da operação, código público de erro, flag `retryable`, duração e flags de cleanup. Não contêm paths, IDs de evidência/job, nomes de arquivo, proveniência, eventos, argumentos completos nem stderr do subprocesso. Targets de terceiros ficam desativados nesse arquivo para não introduzir dados fora dessa política. Compartilhar um log continua sendo uma decisão explícita do operador.
+
 ## 2. Proteção do volume (RF-030)
 
 O aplicativo **não criptografa a pasta de dados por conta própria**: evidências, banco e exportações ficam em arquivos comuns. A proteção em repouso vem do volume.
@@ -199,7 +205,9 @@ A lista de **Incidentes** começa sem consulta automática: **Carregar lista** i
 
 Todo item novo do plano exige pré-condição, pós-condição e verificação manual, além de **Fonte** e **Confiança**. O formulário começa deliberadamente em `NOT_VERIFIED`/`LOW`; o analista deve elevar esses estados somente com base no que registrou. Registros antigos sem `source`/`confidence` continuam legíveis e aparecem como "não informado (registro legado)". Esses campos organizam recomendações e o Entregável 4; **nenhum hardening é executado automaticamente** nem há eficácia declarada sem verificação manual.
 
-## 3J. Smoke do fluxo nativo X11
+## 3J. Smoke Egui/X11 histórico (superseded)
+
+> **Histórico, não instrução vigente.** A ADR-0035 removeu `scripts/native_x11_smoke.py`, `scripts/ui_automation.py`, `scripts/test_ui_automation.py` e o runtime Egui. Os comandos abaixo descrevem somente como `EVD-060`/`EVD-061` foram obtidos e não devem ser executados nesta árvore. O smoke da interface Tauri exige harness e evidência próprios, sem reutilizar esse aceite.
 
 `scripts/native_x11_smoke.py` é ferramenta de Engineering/QA para uma sessão X11 disponível. Ele exige Python com `Xlib`, `xclip`, `zenity`, o binário debug e a fixture sanitizada já presentes; não instala dependências e não usa AT-SPI. `scrot` é necessário somente quando se pede captura. Use uma raiz de dados nova e caminhos de resultado/captura fora do repositório:
 
