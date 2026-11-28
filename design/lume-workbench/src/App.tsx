@@ -5,7 +5,7 @@ import { usePersistentState } from "./hooks/usePersistentState";
 import { TimelineView } from "./views/TimelineView";
 import { SecondaryView } from "./views/SecondaryViews";
 import { Modal } from "./components/Modal";
-import type { CandidateStatus, DataState, Density, Theme, ViewId } from "./types";
+import type { CandidateStatus, DataState, Density, ResponseItem, Theme, ViewId } from "./types";
 
 const NAV = [
   ["overview", "Visão geral", LayoutDashboard],
@@ -18,17 +18,20 @@ const NAV = [
   ["audit", "Auditoria", ShieldCheck],
 ] as const;
 
+function routeFromHash(): ViewId {
+  const route = window.location.hash.replace(/^#\/?/, "").split("?")[0] as ViewId;
+  return NAV.some(([id]) => id === route) ? route : "timeline";
+}
+
 export default function App() {
-  const [view, setView] = useState<ViewId>(() => {
-    const route = window.location.hash.replace(/^#\/?/, "") as ViewId;
-    return NAV.some(([id]) => id === route) ? route : "timeline";
-  });
+  const [view, setView] = useState<ViewId>(routeFromHash);
   const [theme, setTheme] = usePersistentState<Theme>("lume-demo-theme", "dark");
   const [density, setDensity] = usePersistentState<Density>("lume-demo-density", "compact");
   const [dataState, setDataState] = useState<DataState>("ready");
   const [bookmarks, setBookmarks] = usePersistentState<string[]>("lume-demo-bookmarks", ["evt-420"]);
   const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
   const [selectedEvent, setSelectedEvent] = useState(timelineEvents.find((event) => event.id === "evt-420") ?? timelineEvents[0]);
+  const [responsePlan, setResponsePlan] = usePersistentState<ResponseItem[]>("lume-demo-response-plan", responseItems);
   const [candidates, setCandidates] = useState(detectionCandidates);
   const [decisionReasons, setDecisionReasons] = useState<Record<string, string>>({});
   const [preferencesOpen, setPreferencesOpen] = useState(false);
@@ -43,6 +46,15 @@ export default function App() {
   useEffect(() => {
     window.location.hash = `/${view}`;
   }, [view]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setView(routeFromHash());
+      setDataState("ready");
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -93,13 +105,16 @@ export default function App() {
     evidence: evidenceItems,
     candidates,
     decisionReasons,
-    responseItems,
+    responseItems: responsePlan,
     deliverables,
     auditEntries,
     onRetry: () => setDataState("ready"),
     onNavigate: navigate,
     onSelectEvent: (event: typeof timelineEvents[number]) => { setSelectedEvent(event); navigate("timeline"); },
     onCandidateDecision: decideCandidate,
+    onResponseChange: (id: string, state: ResponseItem["state"]) => {
+      setResponsePlan((current) => current.map((item) => item.id === id ? { ...item, state } : item));
+    },
     onDownload: download,
     onNotify: setToast,
   };
@@ -116,7 +131,7 @@ export default function App() {
       </header>
       <div className="app-body">
         <nav className="nav" aria-label="Destinos do workbench"><ul>{NAV.map(([id, label, Icon]) => (
-          <li key={id}><a href={`#/${id}`} aria-current={view === id ? "page" : undefined} className={view === id ? "nav-link is-active" : "nav-link"} onClick={(event) => { event.preventDefault(); navigate(id); }}><Icon size={17} aria-hidden="true" /><span>{label}</span>{id === "detections" && <span className="nav-count" data-count={candidates.filter((item) => item.status === "PENDING").length} aria-hidden="true" />}</a></li>
+          <li key={id}><a href={`#/${id}`} aria-label={label} title={label} aria-current={view === id ? "page" : undefined} className={view === id ? "nav-link is-active" : "nav-link"} onClick={(event) => { event.preventDefault(); navigate(id); }}><Icon size={17} aria-hidden="true" /><span>{label}</span>{id === "detections" && <span className="nav-count" data-count={candidates.filter((item) => item.status === "PENDING").length} aria-hidden="true" />}</a></li>
         ))}</ul><div className="nav-foot"><Activity size={15} aria-hidden="true" /><span>Engine desconectado<br />neste mockup</span></div></nav>
         <main className="main-content">
           {(view === "timeline" || view === "bookmarks") ? <TimelineView events={timelineEvents} candidates={candidates} bookmarks={bookmarkSet} selectedEvent={selectedEvent} dataState={dataState} bookmarksOnly={view === "bookmarks"} onToggleBookmark={toggleBookmark} onSelectEvent={setSelectedEvent} onRetry={() => setDataState("ready")} onNavigate={navigate} onNotify={setToast} /> : <SecondaryView {...secondaryProps} view={view} />}

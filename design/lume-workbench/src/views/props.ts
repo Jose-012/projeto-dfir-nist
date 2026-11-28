@@ -23,6 +23,7 @@ export interface SecondaryViewProps {
   onNavigate: (view: ViewId) => void;
   onSelectEvent: (event: TimelineEvent) => void;
   onCandidateDecision: (id: string, status: CandidateStatus, reason: string) => void;
+  onResponseChange: (id: string, state: ResponseItem["state"]) => void;
   onDownload: (filename: string, content: string) => void;
   onNotify: (message: string) => void;
 }

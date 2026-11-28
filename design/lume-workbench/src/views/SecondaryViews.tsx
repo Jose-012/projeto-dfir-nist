@@ -42,8 +42,7 @@ function Detections(props: SecondaryViewProps) {
 }
 
 function Response(props: SecondaryViewProps) {
-  const [items, setItems] = useState(props.responseItems);
-  return <section className="view"><Header title="Plano de resposta" subtitle="Ações, responsáveis e verificação explícita para o incidente DEMO" /><div className="panel">{items.map((item) => <div className="list-row" key={item.id}><span className="tag">{item.priority}</span><div><strong>{item.action}</strong><p>{item.domain} · {item.owner}</p><p className="row-meta">Verificar: {item.verification}</p></div><label>Estado<select className="field-select" value={item.state} onChange={(event) => { setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, state: event.target.value as typeof item.state } : entry)); props.onNotify(`Estado DEMO de ${item.id} atualizado.`); }}><option>NOT_VERIFIED</option><option>IN_PROGRESS</option><option>VERIFIED</option></select></label></div>)}</div></section>;
+  return <section className="view"><Header title="Plano de resposta" subtitle="Ações, responsáveis e verificação explícita para o incidente DEMO" /><div className="panel">{props.responseItems.map((item) => <div className="list-row" key={item.id}><span className="tag">{item.priority}</span><div><strong>{item.action}</strong><p>{item.domain} · {item.owner}</p><p className="row-meta">Verificar: {item.verification}</p></div><label>Estado<select className="field-select" value={item.state} onChange={(event) => { props.onResponseChange(item.id, event.target.value as typeof item.state); props.onNotify(`Estado DEMO de ${item.id} atualizado e salvo neste navegador.`); }}><option>NOT_VERIFIED</option><option>IN_PROGRESS</option><option>VERIFIED</option></select></label></div>)}</div></section>;
 }
 
 function Reports(props: SecondaryViewProps) {

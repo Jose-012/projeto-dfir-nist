@@ -151,6 +151,17 @@ test.describe("navegação entre os oito destinos", () => {
     }
   });
 
+  test("Voltar e Avançar mantêm URL e conteúdo na mesma rota", async ({ page }) => {
+    await page.getByRole("link", { name: "Evidências", exact: true }).click();
+    await page.getByRole("link", { name: "Timeline", exact: true }).click();
+    await page.evaluate(() => history.back());
+    await expect(page.getByRole("heading", { name: "Evidências e custódia", exact: true })).toBeVisible();
+    expect(page.url()).toContain("#/evidence");
+    await page.evaluate(() => history.forward());
+    await expect(page.getByRole("heading", { name: TIMELINE_HEADING, exact: true })).toBeVisible();
+    expect(page.url()).toContain("#/timeline");
+  });
+
   test("Timeline sobrevive ao retorno depois de visitar outros destinos", async ({ page }) => {
     await page.getByRole("link", { name: "Relatórios" }).or(
       page.getByRole("button", { name: "Relatórios" }),
@@ -244,6 +255,28 @@ test.describe("filtro da timeline", () => {
     await page.getByRole("textbox", { name: FILTER_FIELD }).fill("");
     await page.getByRole("button", { name: APPLY_FILTER }).click();
     expect(await eventRowCount(page)).toBe(before);
+  });
+
+  test("query, gravidade e canal só alteram a lista ao aplicar o conjunto", async ({ page }) => {
+    const before = await eventRowCount(page);
+    await page.getByLabel("Canal").selectOption("PowerShell");
+    expect(await eventRowCount(page)).toBe(before);
+    await page.getByLabel("Gravidade").selectOption("HIGH");
+    expect(await eventRowCount(page)).toBe(before);
+    await page.getByRole("textbox", { name: FILTER_FIELD }).fill("powershell");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+    expect(await eventRowCount(page)).toBe(0);
+  });
+
+  test("filtro inválido preserva o último conjunto válido junto do erro", async ({ page }) => {
+    await page.getByRole("textbox", { name: FILTER_FIELD }).fill("channel:Security");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+    const validCount = await eventRowCount(page);
+    expect(validCount).toBeGreaterThan(0);
+    await page.getByRole("textbox", { name: FILTER_FIELD }).fill("madeUpField:HIGH");
+    await page.getByRole("button", { name: APPLY_FILTER }).click();
+    await expect(page.getByText(/Campo desconhecido/i)).toBeVisible();
+    expect(await eventRowCount(page)).toBe(validCount);
   });
 
   test("Exportar JSON está disponível junto do filtro sem sair da timeline", async ({
@@ -461,6 +494,14 @@ test.describe("acessibilidade @a11y", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  test("navegação móvel preserva os oito nomes acessíveis", async ({ page }) => {
+    await page.setViewportSize({ width: 720, height: 900 });
+    const nav = page.getByRole("navigation", { name: "Destinos do workbench" });
+    for (const label of NAV_ITEMS) {
+      await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
+    }
+  });
+
   test("o campo de filtro recebe foco visível quando navegado por teclado", async ({ page }) => {
     await page.getByRole("textbox", { name: FILTER_FIELD }).focus();
     const indicator = await page.evaluate(() => {
@@ -587,6 +628,17 @@ test.describe("click-through complementar", () => {
     pendingDownload = page.waitForEvent("download");
     await page.getByRole("button", { name: "Exportar trilha" }).click();
     expect((await pendingDownload).suggestedFilename()).toBe("lume-audit-demo.json");
+  });
+
+  test("o estado do plano de resposta sobrevive à navegação e ao reload", async ({ page }) => {
+    await page.getByRole("link", { name: "Resposta", exact: true }).click();
+    const responseState = page.getByLabel("Estado").first();
+    await responseState.selectOption("VERIFIED");
+    await page.getByRole("link", { name: "Timeline", exact: true }).click();
+    await page.getByRole("link", { name: "Resposta", exact: true }).click();
+    await expect(responseState).toHaveValue("VERIFIED");
+    await page.reload();
+    await expect(page.getByLabel("Estado").first()).toHaveValue("VERIFIED");
   });
 
   test("visão geral, fechar diálogo e comandos por Ctrl+K levam a ações reais", async ({ page }) => {
