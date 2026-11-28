@@ -90,7 +90,7 @@ A cronologia é a estrutura principal. Nós e uma linha vertical discreta conect
 
 Dials: **ENERGY 1 / RHYTHM 1 / MOTION 1**. O trabalho analítico longo exige calma, previsibilidade e poucos movimentos. A identidade vem da route spine, dos dados alinhados e do contraste entre observação e decisão.
 
-Escopo: mockup browser implementado e revisado, com dados inteiramente sintéticos. Tauri 2 é a direção futura depois da aprovação humana. Não há backend, ingestão real, telemetria ou recurso externo. localStorage é apenas estado DEMO.
+Escopo: interface Tauri definitiva em `apps/lume-workbench/`, com vertical slice real de importação, análise e timeline e demais visões DEMO. O browser usa dados sintéticos; o adapter nativo usa serviços headless locais. Não há telemetria ou recurso externo. localStorage é restrito a preferências e identificadores de sessão, nunca a conteúdo de evidências.
 
 ## Colors
 

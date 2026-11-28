@@ -3,7 +3,7 @@
 
 > Gap origem: AUS-05 (2026-11-04). Tabelas geradas das assinaturas públicas do código; descrições vêm dos comentários `///` (onde não há, aparece "—").
 
-**Não há API HTTP.** O servidor HTTP, as rotas e a porta de rede foram removidos pela ADR-0017. A interface nativa (`src/gui/`) e a CLI (`src/main.rs`) chamam estas funções diretamente, no mesmo processo. Decisão: `docs/adrs/ADR-0017-interface-nativa-eframe-egui.md`; arquitetura da interface: `docs/NATIVE_UI_ARCHITECTURE.md`.
+**Não há API HTTP.** O servidor HTTP, as rotas e a porta de rede foram removidos. A CLI (`src/main.rs`) chama estas funções diretamente. A interface Tauri não compartilha o processo: `apps/lume-workbench/src-tauri/src/backend.rs` invoca subcomandos `dfir-app` por subprocesso, com DTOs e limites próprios. Decisão: `docs/adrs/ADR-0035-tauri-interface-definitiva-e-consolidacao.md`; arquitetura: `docs/NATIVE_UI_ARCHITECTURE.md`.
 
 Convenções: o primeiro parâmetro de quase todas as funções é `services: &AppServices` (pool SQLite, caminhos do storage e limites do engine) e foi omitido das tabelas; as funções que recebem `db`/`pool` mostram o parâmetro. O tipo de erro é `AppError`, via `AppResult<T>`. Só aparecem funções públicas (`pub`); as `pub(crate)` não fazem parte do contrato.
 
@@ -17,13 +17,13 @@ Convenções: o primeiro parâmetro de quase todas as funções é `services: &A
 | `async destroy_evidence` | `evidence_id: &str` | `AppResult<()>` | — |
 | `async link_evidence_to_incident` | `evidence_id: &str, incident_id: &str` | `AppResult<()>` | Vincula a evidência ao incidente de forma idempotente, em transação, gravando `EVIDENCE_LINKED_TO_INCIDENT` na auditoria (F1-19). |
 | `async evidence_for_incident` | `incident_id: &str` | `AppResult<Vec<EvidenceResponse>>` | Evidências vigentes do incidente, sem janela de tempo (F1-19). |
-| `async import_evidence_with_provenance` | `source_path: &Path, max_upload_bytes: u64, declared: &provenance::EvidenceProvenance` | `AppResult<EvidenceResponse>` | Importa uma evidência a partir de um caminho local já escolhido pelo operador (diálogo nativo de arquivo, `src/gui`). |
+| `async import_evidence_with_provenance` | `source_path: &Path, max_upload_bytes: u64, declared: &provenance::EvidenceProvenance` | `AppResult<EvidenceResponse>` | Importa uma evidência a partir de um caminho local informado pelo operador, canonicalizado e validado antes do serviço. |
 | `async import_evidence_classified` | `source_path: &Path, max_upload_bytes: u64, declared: &provenance::EvidenceProvenance, data_class: &str` | `AppResult<EvidenceResponse>` | Como `import_evidence_with_provenance`, com a classe do dado explícita. |
 | `async analyze` | `evidence_id: &str, kind: &str, max_output_bytes: Option<u64>, max_items: Option<u64>` | `AppResult<AnalyzeResponse>` | Executa uma análise e registra o resultado no log (job, tipo, itens, avisos e duração total, ou o erro). |
 | `async cancel_job` | `job_id: &str` | `AppResult<JobStatusResponse>` | Persiste `CANCELLED` com auditoria/custódia, acorda o sinal local do job e preserva `COMPLETED`; chamadas repetidas são idempotentes. |
 | `async cancel_active_analysis` | `evidence_id: &str` | `AppResult<JobStatusResponse>` | Resolve o job `PENDING`/`PROCESSING` mais recente da evidência e aplica `cancel_job`. |
 | `async recover_orphaned_jobs` | `db: &SqlitePool, staging_root: &Path` | `AppResult<u64>` | Preserva jobs cuja propriedade exclusiva ainda está bloqueada por outra instância e recupera apenas órfãos, com transição e auditoria atômicas (ADR-0031). |
-| `async latest_timeline_job` | `evidence_id: &str` | `AppResult<Option<String>>` | O job EVTX ou JSONL concluído mais recente da evidência, se houver (a GUI o usa para mostrar a timeline ao selecionar a evidência, sem reanalisar). |
+| `async latest_timeline_job` | `evidence_id: &str` | `AppResult<Option<String>>` | O job EVTX ou JSONL concluído mais recente da evidência, se houver. A shell Tauri usa essa seleção para restaurar a timeline sem reanalisar. |
 | `async timeline_page` | `job_id: &str, offset: u64, limit: u64, filter: Option<&str>, want_total: bool` | `AppResult<TimelinePage>` | Uma página da timeline de um job, ordenada por UTC. |
 | `async evidence_analytical_results` | `evidence_id: &str` | `AppResult<Vec<AnalyticalResultResponse>>` | — |
 | `async create_incident` | `name: &str` | `AppResult<IncidentResponse>` | — |

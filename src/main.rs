@@ -1,14 +1,5 @@
-mod application;
-mod cli;
-mod config;
-mod error;
-mod gui;
-mod infrastructure;
-mod persistence;
-mod service;
-mod text_safety;
-
 use clap::{Parser, Subcommand};
+use dfir_app::{cli, config, error, infrastructure, persistence, service};
 use persistence::db;
 
 #[derive(Parser, Debug)]
@@ -18,11 +9,9 @@ struct Cli {
     command: Option<Command>,
 }
 
-/// `Gui` não é mais um `Command` explícito: a interface nativa é o
-/// comportamento padrão do binário (sem subcomando), exatamente como
-/// `Serve` era antes (ADR-0017). `AuditVerify`/`EngineSmoke` continuam
-/// utilitários de linha de comando — não fazem sentido dentro da GUI, que é
-/// para o fluxo interativo do dia a dia.
+/// O binário `dfir-app` é exclusivamente headless. A interface definitiva é a
+/// aplicação Tauri em `apps/lume-workbench/`, que invoca estes subcomandos por
+/// processo local, sem expor servidor ou listener de rede (ADR-0035).
 #[derive(Subcommand, Debug)]
 enum Command {
     AuditVerify,
@@ -369,11 +358,12 @@ fn main() -> Result<(), error::AppError> {
         }) => run_json(async {
             cli::headless_destroy(&config, &paths, &evidence_id, &confirm_filename).await
         }),
-        // Default: nenhuma requisição HTTP inicia mais nada — a interface
-        // nativa é a própria aplicação. `gui::launch` roda seu próprio
-        // runtime Tokio numa thread dedicada (`src/gui/backend.rs`);
-        // `eframe::run_native` precisa da thread principal só para si.
-        None => gui::launch(config, paths),
+        None => {
+            println!(
+                "dfir-app é um serviço headless; use --help para listar os comandos. A interface está em apps/lume-workbench."
+            );
+            Ok(())
+        }
     }
 }
 
@@ -388,9 +378,8 @@ where
     })
 }
 
-/// Runtime Tokio de curta duração para os utilitários de CLI que
-/// permanecem além da GUI. Antes desta migração, este mesmo runtime também
-/// hospedava o servidor Axum (`Command::Serve`, removido — ver ADR-0017).
+/// Runtime Tokio de curta duração para os utilitários de CLI. A shell Tauri
+/// possui seu próprio runtime e se comunica com estes comandos por subprocesso.
 fn run_blocking<F>(future: F) -> Result<(), error::AppError>
 where
     F: std::future::Future<Output = Result<(), error::AppError>> + Send,
@@ -550,7 +539,7 @@ mod cli_parse_tests {
     }
 
     #[test]
-    fn no_subcommand_means_the_native_ui() {
+    fn no_subcommand_keeps_the_binary_headless() {
         let cli = Cli::try_parse_from(["dfir-app"]).expect("parses");
         assert!(cli.command.is_none());
     }

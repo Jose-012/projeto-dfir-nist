@@ -30,7 +30,7 @@ Documentos que apoiam a mudança somente quando são afetados (`AGENTS.md` §11)
 | `CONVENTIONS.md` | convenções de desenvolvimento para agentes LLM | Regras LLM: `AGENTS.md` |
 | `.jcode/skills/dfir-improve/SKILL.md` | checklist derivado do loop e da seleção de skills | `AGENTS.md` §16/§17 + `docs/SESSION_IMPROVEMENT.md` |
 | `.jcode/swarm-prompt.md` | template derivado para missão, lanes e integração de workers | Regras LLM: `AGENTS.md` §17; não autoriza escopo ou ações externas |
-| `docs/COORDINATION_PLAYBOOK.md` | workflows derivados de coordenação Cricket/Fox/especialistas, ferramentas, evidência e recuperação | Regras LLM: `AGENTS.md` §15-17; não cria requisito, autorização ou aceite |
+| `docs/COORDINATION_PLAYBOOK.md` | workflows derivados de coordenação por sessões e lanes funcionais, ferramentas, evidência e recuperação | Regras LLM: `AGENTS.md` §15-17; não cria requisito, autorização ou aceite |
 | `docs/SESSION_IMPROVEMENT.md` | procedimento obrigatório de aprendizado entre sessões | Regras LLM: `AGENTS.md` §16 |
 | `docs/SESSION_LEARNINGS.md` | registro vivo e sanitizado de lições operacionais, sem estado de release | `AGENTS.md` §16 + `docs/SESSION_IMPROVEMENT.md` |
 | `docs/DEMO.md` | dataset e roteiro de demonstração | Requisitos de negócio: demanda e especificação |

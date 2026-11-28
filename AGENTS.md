@@ -17,7 +17,7 @@ Ordem de precedência:
 
 Não transforme hipótese, exemplo, inferência ou sugestão em requisito.
 
-Pedidos do operador do projeto que mudam tecnologia ou escopo (ex.: ADR-0017, interface nativa; ADR-0018, poda de escopo; ADR-0019 a ADR-0022, CLI headless, sem limite de saída, timeline no banco/guarda de disco e observabilidade; ADR-0023, tipos analíticos novos e plano de conclusão do protótipo; ADR-0024, contenção do engine e terminologia de sandbox; ADR-0025, evento normalizado, detecção por regras com confirmação e escopo EVTX; ADR-0026, cópia verificada do banco antes de migration; ADR-0027, harness de agente de desenvolvimento; ADR-0028, SBOM fora do escopo; ADR-0029, reavaliação e manutenção de eframe/egui; ADR-0030, reintrodução delimitada de melhorias de inspeção, integridade e operação; ADR-0031, propriedade de jobs por lock exclusivo e recuperação multiinstância; ADR-0032, identidade Lume, projeto pessoal e fim do MVP como teto; ADR-0033, importação JSONL delimitada para a timeline; ADR-0034, shell Tauri inicialmente isolada; ADR-0035, Tauri como interface definitiva e consolidação do Lume) são **decisões de arquitetura/escopo** (nível 3), registradas por ADR com atualização da especificação. Não são "requisitos explícitos da demanda histórica". **Exceção delimitada:** ADR-0032 transfere a autoridade de negócio vigente aos requisitos explícitos do operador para Lume; a demanda escolar original permanece histórica e rastreável.
+Pedidos do operador do projeto que mudam tecnologia ou escopo (ex.: ADR-0017, interface nativa; ADR-0018, poda de escopo; ADR-0019 a ADR-0022, CLI headless, sem limite de saída, timeline no banco/guarda de disco e observabilidade; ADR-0023, tipos analíticos novos e plano de conclusão do protótipo; ADR-0024, contenção do engine e terminologia de sandbox; ADR-0025, evento normalizado, detecção por regras com confirmação e escopo EVTX; ADR-0026, cópia verificada do banco antes de migration; ADR-0027, harness de agente de desenvolvimento; ADR-0028, SBOM fora do escopo; ADR-0029, reavaliação histórica de Egui superseded pela ADR-0035; ADR-0030, reintrodução delimitada de melhorias de inspeção, integridade e operação; ADR-0031, propriedade de jobs por lock exclusivo e recuperação multiinstância; ADR-0032, identidade Lume, projeto pessoal e fim do MVP como teto; ADR-0033, importação JSONL delimitada para a timeline; ADR-0034, shell Tauri inicialmente isolada; ADR-0035, Tauri como interface definitiva e consolidação do Lume) são **decisões de arquitetura/escopo** (nível 3), registradas por ADR com atualização da especificação. Não são "requisitos explícitos da demanda histórica". **Exceção delimitada:** ADR-0032 transfere a autoridade de negócio vigente aos requisitos explícitos do operador para Lume; a demanda escolar original permanece histórica e rastreável.
 
 ## 2. Classes de runtime
 
@@ -25,31 +25,32 @@ O projeto distingue:
 
 ```text
 Production Runtime
-  Rust dfir-app (com interface nativa eframe/egui/egui_extras) + Rust dfir-engine + ferramentas indispensáveis
+  Tauri 2 + React/TypeScript em apps/lume-workbench + Rust dfir-app headless + Rust dfir-engine
 
 Build Toolchain
-  Rust/Cargo (nenhum toolchain de frontend — ADR-0017 removeu Node.js/npm/esbuild/vitest do projeto)
+  Rust/Cargo + Node.js + pnpm para os assets locais da interface
 
 Engineering/QA Tooling
-  CPython + Shell + fixtures + benchmarks + scripts
+  CPython + Shell + Vitest + Playwright + axe + fixtures + benchmarks + scripts
 ```
 
 Regra fundamental: **minimizar o runtime de produção; não exigir uma única linguagem em todas as fases de desenvolvimento**.
 
-Node, Bun e Deno não pertencem à imagem/runtime de produção nem ao build toolchain: o frontend que os usava foi removido (ADR-0017 — interface nativa eframe/egui substitui o par Axum + `frontend/` TypeScript; ADR-0009, sobre Bun→Node, fica só de valor histórico). Python também não pertence ao runtime por padrão.
+Node.js e pnpm pertencem somente ao build e QA do frontend; não são serviços de produção. Os assets finais são locais e a aplicação não abre servidor HTTP. Bun e Deno não são adotados. Python também não pertence ao runtime por padrão.
 
 ## 3. Interface
 
-A interface é nativa (eframe/egui/egui_extras, `src/gui/`), parte do mesmo binário `dfir-app`. Não há navegador, HTML, TypeScript, servidor HTTP nem porta de rede — nem em loopback (ADR-0017).
+A interface definitiva usa Tauri 2, React e TypeScript em `apps/lume-workbench/` (ADR-0035). Não há contas, servidor HTTP, porta de rede ou telemetria.
 
-- `src/gui/` chama `src/service/` diretamente, no mesmo processo — sem serialização JSON no meio, sem rota.
-- A UI (egui) roda na thread principal e é síncrona; toda chamada assíncrona (SQLite, subprocesso do engine) acontece em uma thread de backend dedicada (`src/gui/backend.rs`), nunca na thread da UI. Ver `docs/NATIVE_UI_ARCHITECTURE.md`.
-- Novas dependências de UI (crates `eframe`/`egui`/`egui_extras`/outras) entram só mediante necessidade demonstrada e nova validação de supply chain/offline — mesma régua que valia para bibliotecas de frontend antes desta migração.
-- Diálogos nativos de arquivo (`rfd`) são o único ponto de entrada de caminho escolhido interativamente pelo operador; a aplicação continua validando/canonicalizando esse caminho como qualquer outra entrada não confiável.
+- O frontend chama comandos Tauri versionados; `src-tauri/src/backend.rs` invoca `dfir-app` como subprocesso headless com argumentos, saída e tempo limitados.
+- `dfir-app` mantém domínio, persistência e serviços; `dfir-engine` permanece separado. A WebView não contém parsers nem regras forenses.
+- Novas dependências Rust ou frontend exigem necessidade demonstrada, lockfile e validação de supply chain e operação offline.
+- Caminhos de evidências são entradas não confiáveis, canonicalizados e validados antes da importação. Erros IPC não devolvem paths, stdout ou stderr sensíveis.
+- Playwright, axe e testes Rust cobrem camadas distintas. IPC simulado não é smoke nativo, e browser DEMO não é execução real do engine.
 
 ## 4. Backend e engine
 
-`dfir-app` contém a interface, domínio, persistência, auditoria, fila, relatórios e supervisão do engine.
+`dfir-app` contém CLI headless, domínio, persistência, auditoria, fila, relatórios e supervisão do engine. A interface Tauri fica no crate `lume-workbench-shell` e não é carregada pelo binário `dfir-app`.
 
 `dfir-engine` é processo separado e trata parsing/detecção/normalização/correlação. Ele não conhece SQLite, identidade de usuário, sessão, NIST ou geração final de documentos.
 
@@ -237,7 +238,7 @@ Estas regras coordenam ferramentas de agente. Elas não alteram escopo, arquitet
 - Use swarm para trabalho paralelo com entrega concreta e arquivos ou fronteiras de escopo independentes. Não use para tarefa trivial, investigação sem artefato, ou lanes que editam os mesmos arquivos sem um dono definido.
 - Antes de iniciar, o coordenador registra no todo a lane, a entrega, as pós-condições, o orçamento e o dono. O coordenador mantém a autoridade, a integração e o resultado final.
 - Use `.jcode/swarm-prompt.md` como template derivado para preparar a missão e o contrato das lanes. Preencha os campos da tarefa sem transformar o template em requisito ou autorização de ações externas.
-- Para os workflows detalhados de Cricket, Fox e especialistas, consulte `docs/COORDINATION_PLAYBOOK.md`. O playbook é derivado: não substitui este documento, o template, as skills ou os gates, e não transfere a integração nem o aceite final do coordenador.
+- Para os workflows detalhados do coordenador root, do coordenador de lanes e das lanes especialistas, consulte `docs/COORDINATION_PLAYBOOK.md`. O playbook é derivado: não substitui este documento, o template, as skills ou os gates, e não transfere a integração nem o aceite final do coordenador.
 - `owner = "worker"` (ou `lane_owner = "worker"`) pode iniciar o worker automaticamente. Escolha **um único mecanismo**: não combine esse modo com `swarm spawn` para a mesma lane. Se usar spawn explícito, não configure também início automático.
 - Não escolha modelos por memória nem trate a configuração de um role como a de outro. Antes do spawn, consulte `/agents` e `/subagent-model` quando disponíveis, `swarm list_models` para coordenador/default e, se for necessário auditar a sessão sem runtime, somente seu sidecar `<id>.agent-models.meta`, nunca o transcript. A precedência é override de sessão, depois default global; o fallback sem pin depende do role, e memory usa auto-seleção salvo `inherit` explícito. Com `agents.swarm_model_selection=false` ou allowlist vazia, o parâmetro `model` é removido do schema: omita-o em vez de contornar a política. Também omita `spawn_mode` salvo pedido do usuário; a configuração do host já define o default. Registre os modelos efetivos na missão como fotografia operacional, não como requisito.
 - Cada worker tem escopo exclusivo de escrita, lê as instruções aplicáveis e entrega mudança, teste ou decisão útil. Não crie lanes apenas de leitura/revisão sem artefato. Builds e testes Rust pesados permanecem sequenciais e coordenados pelo root.

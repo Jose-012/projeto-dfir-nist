@@ -3,7 +3,7 @@
 # Fast feedback on save; heavy jobs run only when explicitly selected.
 default_job = "check"
 default_watch = false
-watch = ["src", "engine", "protocol", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "justfile", "bacon.toml"]
+watch = ["src", "engine", "protocol", "apps/lume-workbench/src-tauri", "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "justfile", "bacon.toml"]
 grace_period = "100ms"
 on_change_strategy = "wait_then_restart"
 env.CARGO_TERM_COLOR = "always"
@@ -22,7 +22,7 @@ need_stdout = false
 
 [jobs.nextest]
 # Additional test filters can be appended, for example:
-# bacon nextest -- gui::fonts
+# bacon nextest -- lume_workbench_shell
 command = [
     "cargo", "nextest", "run", "--workspace", "--locked",
     "--hide-progress-bar", "--failure-output", "final",
@@ -47,7 +47,7 @@ command = ["just", "doc-gate"]
 need_stdout = true
 default_watch = false
 watch = [
-    "docs", "scripts", "tests", "justfile", "bacon.toml",
+    "docs", "scripts", "tests", "apps/lume-workbench", "justfile", "bacon.toml",
     "Cargo.toml", "Cargo.lock", "toolchains.toml", "rust-toolchain.toml",
     "AGENTS.md", "CLAUDE.md", "CONVENTIONS.md", "CONTRIBUTING.md",
     "CHANGELOG.md", "README.md", "LICENSES_THIRD_PARTY.md",

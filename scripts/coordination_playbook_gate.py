@@ -17,8 +17,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TARGET = ROOT / "docs" / "COORDINATION_PLAYBOOK.md"
 
-REQUIRED_CP_IDS = tuple(f"CP-{index:02d}" for index in range(29))
-REQUIRED_ROLES = ("Cricket", "Fox", "Lobster", "Ox", "Rat")
+REQUIRED_CP_IDS = tuple(f"CP-{index:02d}" for index in range(30))
+REQUIRED_ROLES = (
+    "Coordenador root",
+    "Coordenador de lanes",
+    "Lane visual/documental",
+    "Lane de tooling e QA",
+    "Lane de artefatos",
+)
+HISTORICAL_ROLE_LABELS = ("Cricket", "Fox", "Lobster", "Ox", "Rat")
 REQUIRED_REFERENCES = (
     "AGENTS.md",
     "CONVENTIONS.md",
@@ -37,6 +44,9 @@ REQUIRED_REFERENCES = (
 CP_HEADING = re.compile(r"(?m)^#{2,6}[ \t]+(CP-\d{2})\b[^\n]*$")
 ROLE_HEADING = re.compile(
     r"(?m)^#{3,6}[ \t]+(" + "|".join(re.escape(role) for role in REQUIRED_ROLES) + r")\b[^\n]*$"
+)
+HISTORICAL_LABEL = re.compile(
+    r"(?<![A-Za-z0-9_])(?:" + "|".join(re.escape(label) for label in HISTORICAL_ROLE_LABELS) + r")(?![A-Za-z0-9_])"
 )
 PLACEHOLDER_FIELD = re.compile(r"\{\{[^{}\n]+\}\}")
 PLACEHOLDER_TOKEN = re.compile(r"(?<![A-Za-z0-9_])(?:TODO|TBD)(?![A-Za-z0-9_])")
@@ -140,6 +150,29 @@ def _non_code_paragraphs(text: str) -> list[tuple[int, str]]:
     return paragraphs
 
 
+def _historical_label_diagnostics(text: str, text_without_fences: str) -> list[Diagnostic]:
+    """Flag historical codenames used as if they were live rules.
+
+    A codename is acceptable only as an explicitly marked historical label, which
+    means wrapped in inline code (a backtick span). Any other occurrence - in
+    prose, a heading, a JSON field, or a table cell that drives a rule - is a
+    live reference and fails the gate. Fenced blocks are masked because literal
+    code inside them is not document structure.
+    """
+    diagnostics: list[Diagnostic] = []
+    text_without_code = _without_inline_code(text_without_fences)
+    for match in HISTORICAL_LABEL.finditer(text_without_code):
+        diagnostics.append(
+            Diagnostic(
+                _line_number(text, match.start()),
+                "codenames_as_rules",
+                f"historical label {match.group(0)!r} is used as a live rule; "
+                "identify the function or session ID instead",
+            )
+        )
+    return diagnostics
+
+
 def validate(text: str) -> list[Diagnostic]:
     diagnostics: list[Diagnostic] = []
     text_without_fences = _mask_fenced_blocks(text)
@@ -216,6 +249,9 @@ def validate(text: str) -> list[Diagnostic]:
                     f"required dedicated role heading {role!r} is absent",
                 )
             )
+
+    for diagnostic in _historical_label_diagnostics(text, text_without_fences):
+        diagnostics.append(diagnostic)
 
     normalized_paragraphs = _non_code_paragraphs(text_without_fences)
     grouped: dict[str, list[int]] = {}

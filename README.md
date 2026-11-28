@@ -8,29 +8,36 @@ Repositório remoto privado, com nome técnico legado preservado: [Jose-012/proj
 ## Arquitetura
 
 ```text
-dfir-app - Rust + eframe/egui + SQLite
+apps/lume-workbench - Tauri 2 + React/TypeScript
+  │
+  │ IPC local versionado
+  ▼
+dfir-app - CLI e serviços Rust + SQLite
   │
   │ stdin/stdout + JSONL
   ▼
 dfir-engine - Rust + evtx + yara-x (um processo por job)
 ```
 
-A aplicação é nativa, local e offline, sem contas, login, sessões, RBAC, servidor HTTP ou porta de rede. A GUI chama `src/service/` diretamente. O parser recebe evidência como entrada não confiável e roda em processo separado, com caminhos validados e storage autorizado (ADR-0017 e ADR-0024).
+A aplicação é nativa, local e offline, sem contas, login, sessões, RBAC, servidor HTTP ou porta de rede. A shell Tauri chama `dfir-app` por subprocesso headless com limites de tempo e saída. O parser recebe evidência como entrada não confiável e roda em processo separado, com caminhos validados e storage autorizado (ADR-0035 e ADR-0024).
 
 ## Execução em desenvolvimento
 
-Use `just run` para abrir a GUI. A receita compila **os dois binários** antes de executar o app. O equivalente manual, inclusive no PowerShell do Windows, é:
+Use `just workbench-install` uma vez para instalar as dependências frontend com pnpm. Depois, `just run` compila `dfir-app` e `dfir-engine` e abre a shell Tauri. Configure os caminhos absolutos do modo real antes de iniciar:
 
 ```bash
-cargo build --locked -p dfir-app -p dfir-engine
-cargo run --locked --bin dfir-app
+export LUME_DFIR_APP="$PWD/target/debug/dfir-app"
+export LUME_DFIR_ENGINE="$PWD/target/debug/dfir-engine"
+export LUME_WORKBENCH_DATA_ROOT="$PWD/storage/workbench"
+mkdir -p "$LUME_WORKBENCH_DATA_ROOT"
+just run
 ```
 
-`cargo run` sozinho compila apenas `dfir-app`; sem um `dfir-engine` já existente ao lado dele, a análise falha ao iniciar o processo separado. Nesse caso, o erro informa o caminho procurado, o comando de build acima e a alternativa `DFIR_ENGINE_PATH`. Para validar esse caminho sem abrir a GUI, use `just engine-smoke`.
+Sem essas variáveis, a interface informa modo DEMO e não finge que o backend está disponível. O equivalente manual e os pré-requisitos WebKitGTK estão em `apps/lume-workbench/README.md`. Para validar somente o processo de análise sem abrir a interface, use `just engine-smoke`.
 
 ## Linha de comando (headless)
 
-Sem subcomando, `dfir-app` abre a interface nativa. Os subcomandos são não interativos, escrevem JSON em stdout e logs em stderr.
+Sem subcomando, `dfir-app` informa que é um serviço headless e mostra como obter ajuda. Os subcomandos são não interativos, escrevem JSON em stdout e logs em stderr.
 
 | Subcomando | Uso | O que faz |
 |---|---|---|
@@ -65,7 +72,7 @@ O fluxo ponta a ponta usa `just e2e caminho/arquivo.evtx`. Operação, volume pr
 - `dfir-app diagnostics` produz JSON seguro para suporte.
 - A timeline fica no SQLite, paginada e filtrável no banco. Ela reaparece sem reanálise.
 - `DFIR_MIN_FREE_DISK_BYTES` protege importação e análise contra falta de espaço. Avisos do parser ficam no job e na timeline.
-- Testes de GUI usam `egui_kittest`; evidência de execução real fica em `docs/EVIDENCE_REGISTER.md`.
+- Vitest, Playwright e axe cobrem frontend e IPC explicitamente simulado. O smoke nativo e o E2E headless são evidências separadas; execução real fica em `docs/EVIDENCE_REGISTER.md` e `docs/evidence/`.
 
 ## Limites de saída
 
@@ -101,7 +108,7 @@ O parser usa `evtx 0.15.1` com `default-features = false`. BinXML não é reimpl
 
 ## Interface
 
-A interface usa `eframe`/`egui`/`egui_extras` e roda na thread principal. SQLite e subprocessos ficam na thread de backend (`docs/NATIVE_UI_ARCHITECTURE.md`). O seletor nativo de arquivos é apenas a entrada interativa do caminho, que continua sendo validado.
+A interface definitiva usa Tauri 2, React e TypeScript em `apps/lume-workbench/`. O adapter Rust valida contratos, limita subprocessos e sanitiza erros IPC. A integração real atual cobre listagem, importação, análise e timeline; as demais visões continuam DEMO. Detalhes e limites: `docs/NATIVE_UI_ARCHITECTURE.md`.
 
 ## Configuração
 
@@ -116,6 +123,8 @@ Variáveis principais:
 - `DFIR_ENGINE_SANDBOX`
 - `DFIR_MAX_UPLOAD_BYTES`
 - `DFIR_MIN_FREE_DISK_BYTES`
+- `LUME_DFIR_APP`, `LUME_DFIR_ENGINE` e `LUME_WORKBENCH_DATA_ROOT` configuram o modo real da shell Tauri.
+- `LUME_HEADLESS_TIMEOUT_SECONDS` ajusta o timeout do adapter entre 1 e 3600 segundos.
 - `RUST_LOG`
 - `DFIR_ENGINE_INPUT_FILE`, `DFIR_ENGINE_INPUT_ROOT`, `DFIR_ENGINE_OUTPUT_ROOT` e `DFIR_ENGINE_MEMORY_LIMIT_BYTES` são internas e não devem ser configuradas manualmente.
 
@@ -127,6 +136,7 @@ Valores, padrões e fallback de instalação: `docs/OPERATION.md` e `src/config.
 just doctor
 just watch       # opcional: Bacon; check --all-targets ao salvar Rust
 just doc-gate
+just workbench-verify
 just verify
 just supply-chain
 just e2e tests/fixtures/senai-demo.evtx
@@ -163,24 +173,10 @@ A evidência original é preservada. A cadeia de auditoria é tamper-evident e s
 
 ### Preferências da interface
 
-A janela **Preferências da interface**, aberta pela navegação lateral, oferece:
+A shell oferece os temas Sinal, Porcelana, Vento Áureo e Alto contraste, densidades compacta e confortável e respeito a movimento reduzido. As preferências ficam no armazenamento local do frontend; eventos, proveniência e conteúdo de evidências não são persistidos ali.
 
-- presets Light, Dark, **Vento Áureo** e Custom;
-- pré-visualização imediata das alterações;
-- **Cancelar** para descartar o rascunho e restaurar o tema salvo;
-- **Salvar preferências** para persistir preset, acento customizado e movimento reduzido;
-- **Reduzir movimento** para concluir transições imediatamente.
+### Entrada de arquivos
 
-Em larguras menores, a navegação fica compacta e mantém os nomes acessíveis **Evidências** e **Incidentes**. O roteiro manual correspondente está em `docs/DEMO.md`; o exercício manual não é, por si só, evidência de aceite visual.
+O formulário de importação recebe um caminho absoluto. A shell canonicaliza o caminho, exige um arquivo regular e o envia ao serviço como argumento separado. Não há plugin de filesystem ou diálogo `rfd`; a validação do serviço e a preservação byte a byte permanecem obrigatórias.
 
-### Seletor de arquivos
-
-`DFIR_FILE_DIALOG_BACKEND` aceita `auto`, `zenity` e `rfd`. No Linux, `auto` faz uma sonda curta fora da UI e usa Zenity quando disponível; `rfd` conserva a limitação legada de não distinguir cancelamento de falha do seletor. O caminho escolhido continua sendo validado, e indisponibilidade/falha preserva diagnóstico específico.
-
-Detalhes de operação, alternativas ao seletor e limitações estão em `docs/OPERATION.md`.
-
----
-
-## Interface
-
-A interface usa `eframe`/`egui`/`egui_extras` e roda na thread principal. SQLite e subprocessos ficam na thread de backend (`docs/NATIVE_UI_ARCHITECTURE.md`). O seletor nativo de arquivos é apenas a entrada interativa do caminho, que continua sendo validado.
+Detalhes de operação e limitações estão em `docs/OPERATION.md` e `apps/lume-workbench/README.md`.

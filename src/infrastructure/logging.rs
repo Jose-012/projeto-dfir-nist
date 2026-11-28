@@ -129,15 +129,6 @@ impl<S> Filter<S> for RecoverableProbeFilter {
     }
 }
 
-/// Contadores para a UI informar, depois de obter um adaptador, que as sondas
-/// recuperáveis foram resumidas. Contagens não contêm dados de evidência.
-pub(crate) fn suppressed_native_probe_counts() -> (usize, usize) {
-    (
-        SUPPRESSED_EGL_PROBES.load(Ordering::Relaxed),
-        SUPPRESSED_XSETTINGS_WARNINGS.load(Ordering::Relaxed),
-    )
-}
-
 struct State {
     dir: PathBuf,
     file: Option<File>,

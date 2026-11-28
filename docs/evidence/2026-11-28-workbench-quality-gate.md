@@ -1,5 +1,7 @@
 # Anti-slop Delivery Gate
 
+> **Registro histórico.** Este gate pertence à vertical slice anterior à ADR-0035. Ele será reexecutado após a consolidação; não é evidência da nova árvore integrada.
+
 Resultado: PASS no escopo do protótipo e da vertical slice nativa delimitada. Evidências principais: 59/59 testes Playwright, 29/29 unitários, 8/8 testes Rust isolados, análises axe sem violações nos estados exercitados, 16 pares de contraste aprovados e E2E nativo v6 com EVTX e 20.000 eventos. Aceitação humana, paridade com Egui e avaliação completa com tecnologia assistiva continuam pendentes.
 
 ## Hard Gate

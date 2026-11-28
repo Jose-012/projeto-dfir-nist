@@ -45,7 +45,7 @@ class CoordinationPlaybookGateTests(unittest.TestCase):
 
         def remove_role_section(text: str, role: str) -> str:
             pattern = re.compile(
-                rf"(?ms)^### {re.escape(role)}\b[^\n]*\n.*?(?=^### [A-Za-z]+\b|^## CP-\d{{2}}\b|\Z)"
+                rf"(?ms)^### {re.escape(role)}\b[^\n]*\n.*?(?=^### [A-Za-z]|^## CP-\d{{2}}\b|\Z)"
             )
             mutated, count = pattern.subn("", text)
             self.assertEqual(count, 1, f"fixture role {role} must exist exactly once")
@@ -69,7 +69,15 @@ class CoordinationPlaybookGateTests(unittest.TestCase):
             ),
             (
                 "missing_role",
-                lambda text: remove_role_section(text, "Fox"),
+                lambda text: remove_role_section(text, "Coordenador de lanes"),
+            ),
+            (
+                "codenames_as_rules",
+                lambda text: text.replace(
+                    "## CP-29 — Sessions and lanes\n",
+                    "## CP-29 — Sessions and lanes\n"
+                    "O coordenador de lanes Fox integra drafts sem aceite próprio.\n",
+                ),
             ),
             (
                 "excessive_duplicate",

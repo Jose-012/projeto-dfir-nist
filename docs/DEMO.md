@@ -30,14 +30,14 @@ dfir-app deliverables <incident_id> --out ./saida-bruta --no-redaction   # os me
 dfir-app deliverables <incident_id> --out ./saida-assinada --sign-with /caminho/externo/chave.hex
 dfir-app verify-deliverables ./saida-assinada --public-key <chave_publica_hex>
 dfir-app audit-verify                                      # cadeias de auditoria e de custódia
-dfir-app                                                   # a interface: o incidente [DEMO] já está na lista
+dfir-app evidence-list                                       # evidências e jobs preservados no data root
 ```
 
 Ou, com `just`: `just demo caminho/security.evtx`. Cada execução de `demo` cria um **incidente novo** e importa a evidência de novo; use uma pasta de dados nova para começar limpo.
 
 Para ver a revisão de candidatos de detecção (o que a demo deixa pendente): `dfir-app candidates <evidence_id>` lista as hipóteses com regra, ATT&CK sugerida e eventos de origem; `candidate-confirm`/`candidate-reject` decidem (ver `docs/OPERATION.md` §3C). Os candidatos da amostra **não** pertencem ao cenário BEC; confirmar um deles o acrescenta ao incidente `[DEMO]` como um achado real do que o arquivo contém.
 
-Na interface, abra o incidente `[DEMO]` e percorra as abas (achados, plano, NIST, lacunas, entregáveis). A aba "Entregáveis" mostra a pré-visualização e gera os arquivos.
+Na shell Tauri atual, a integração real cobre evidências, análise e timeline. Para consultar esse mesmo data root, configure `LUME_WORKBENCH_DATA_ROOT` com o valor de `DFIR_DATA_ROOT`, além de `LUME_DFIR_APP` e `LUME_DFIR_ENGINE`, e execute `just run`. As visões analíticas fora dessa vertical slice continuam DEMO e não devem ser confundidas com os registros gerados por `dfir-app demo`; a CLI permanece o caminho completo desta demonstração.
 
 ## Onde a cadeia do cenário aparece
 

@@ -1,17 +1,13 @@
-//! Camada de serviço: a lógica de negócio que antes vivia em `src/web/mod.rs`
-//! (handlers Axum), agora livre de HTTP/JSON-sobre-fio. A interface nativa
-//! (`src/gui/`) chama estas funções diretamente, no mesmo processo — não há
-//! mais servidor local, rota, nem serialização de ida e volta.
+//! Camada de serviço: lógica de negócio livre de HTTP, usada pela CLI headless.
+//! A interface Tauri invoca esses comandos por subprocesso, sem compartilhar
+//! o processo nem reimplementar as transações em TypeScript.
 //!
-//! A extração é deliberadamente comportamental, não uma reescrita: cada
-//! função aqui corresponde 1:1 a um handler antigo, com a mesma validação,
-//! as mesmas transações SQLite (`BEGIN IMMEDIATE`/`COMMIT`/`ROLLBACK`) e os
-//! mesmos eventos de auditoria/custódia. Ver `docs/adrs/ADR-0017-interface-nativa-eframe-egui.md`.
+//! Cada função preserva validação, transações SQLite
+//! (`BEGIN IMMEDIATE`/`COMMIT`/`ROLLBACK`) e eventos de auditoria/custódia.
+//! A fronteira vigente está na ADR-0035 e em `docs/NATIVE_UI_ARCHITECTURE.md`.
 //!
 //! `src/persistence/`, `src/application/` (engine/process) e
-//! `src/infrastructure/storage.rs` não mudam: só a camada que os orquestrava
-//! para servir uma requisição HTTP foi substituída por uma que os orquestra
-//! para servir uma ação da interface.
+//! `src/infrastructure/storage.rs` continuam separados desta orquestração.
 
 pub mod critical_path_svg;
 pub mod deliverables;
@@ -369,12 +365,10 @@ async fn destroy_evidence_core(
     Ok(())
 }
 
-/// Importa uma evidência a partir de um caminho local já escolhido pelo
-/// operador (diálogo nativo de arquivo, `src/gui`). Diferente do antigo
-/// `POST /api/evidence` (multipart via browser), a interface nativa lê o
-/// arquivo diretamente do disco do próprio operador — não há mais fronteira
-/// de rede nem upload em partes; o hashing em streaming e a transação de
-/// importação (evidência + auditoria + custódia) continuam idênticos.
+/// Importa uma evidência a partir de um caminho local informado pelo operador
+/// e validado pela fronteira CLI/Tauri. Não há upload em partes nem fronteira
+/// de rede; hashing em streaming e a transação de importação (evidência,
+/// auditoria e custódia) permanecem atômicos.
 /// Importa uma evidência e registra o resultado no log (id, tamanho, formato e
 /// duração; **nunca o nome do arquivo**, ADR-0022).
 ///
@@ -651,7 +645,7 @@ pub struct AnalyzeResponse {
     pub job_id: String,
     pub evidence_id: String,
     pub status: String,
-    /// `EVTX_TIMELINE`, `JSONL_TIMELINE` ou `YARA_SCAN`; a GUI usa para só recarregar a timeline
+    /// `EVTX_TIMELINE`, `JSONL_TIMELINE` ou `YARA_SCAN`; a shell recarrega a timeline
     /// quando o job realmente produziu eventos (AUD-32).
     pub analysis_kind: String,
     pub output_reference: Option<String>,
@@ -1821,7 +1815,7 @@ pub struct TimelinePage {
 
 #[cfg(test)]
 impl TimelinePage {
-    /// Página sintética para testes de GUI.
+    /// Página sintética para testes de interface e serviços.
     pub fn for_test(
         job_id: &str,
         total: Option<u64>,
@@ -2138,8 +2132,8 @@ fn like_pattern(text: &str) -> String {
     pattern
 }
 
-/// O job de timeline concluído mais recente da evidência, se houver (a GUI o usa para
-/// mostrar a timeline ao selecionar a evidência, sem reanalisar).
+/// O job de timeline concluído mais recente da evidência, se houver. A shell Tauri
+/// usa esse identificador para restaurar a timeline sem reanalisar.
 pub async fn latest_timeline_job(
     services: &AppServices,
     evidence_id: &str,

@@ -3,7 +3,7 @@ name = "lume-workbench-shell"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
-description = "Isolated Tauri 2 shell for the validated Lume workbench prototype"
+description = "Tauri 2 production interface for the local Lume workbench"
 license = "Apache-2.0"
 
 [lib]
@@ -21,6 +21,3 @@ tokio = { version = "1", features = ["io-util", "process", "rt", "time"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt"] }
-
-# Keeps this prototype outside the existing dfir-app workspace.
-[workspace]

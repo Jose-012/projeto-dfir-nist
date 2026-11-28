@@ -7,20 +7,20 @@ This synthetic fixture defines the purpose of a coordination playbook without co
 The hierarchy is governed by AGENTS.md, CONVENTIONS.md, docs/DOCUMENT_AUTHORITY.md, docs/SESSION_IMPROVEMENT.md, and docs/SESSION_LEARNINGS.md.
 
 ## CP-02 — Roles
-### Cricket — root coordinator
-Cricket retains authority, conflict resolution, risk decisions, and final acceptance.
+### Coordenador root — coordinator of authority
+The root coordinator retains authority, conflict resolution, risk decisions, and final acceptance.
 
-### Fox — editorial coordinator
-Fox coordinates independent lanes and integrates drafts without granting release acceptance.
+### Coordenador de lanes — editorial coordinator
+The lane coordinator distributes independent lanes and integrates drafts without granting release acceptance.
 
-### Lobster — visual specialist
-Lobster grounds visual and documentary findings with controlled synthetic evidence.
+### Lane visual/documental — visual specialist
+The visual lane grounds visual and documentary findings with controlled synthetic evidence.
 
-### Ox — tooling specialist
-Ox performs narrow edits, deterministic harnesses, and structural tooling checks.
+### Lane de tooling e QA — tooling specialist
+The tooling lane performs narrow edits, deterministic harnesses, and structural tooling checks.
 
-### Rat — artifact specialist
-Rat normalizes artifact metadata and preserves links to the original validation logs.
+### Lane de artefatos — artifact specialist
+The artifact lane normalizes artifact metadata and preserves links to the original validation logs.
 
 ## CP-03 — States
 Work advances through planned, implemented, integrated, verified, and accepted states with explicit evidence.
@@ -43,19 +43,19 @@ The mission contract records authority, scope, exclusions, postconditions, budge
 ## CP-09 — Lane contract
 Each lane names one owner, exclusive write boundary, dependency, budget, observable acceptance, and one start mechanism.
 
-## CP-10 — Cricket workflow
+## CP-10 — Root coordinator workflow
 The root workflow separates difficult decisions, delegation, integration, evidence review, and final acceptance.
 
-## CP-11 — Fox workflow
-The editorial workflow distributes work, tracks complete identifiers, reviews final artifacts, and escalates conflicts.
+## CP-11 — Lane coordinator workflow
+The lane coordinator distributes work, tracks complete identifiers, reviews final artifacts, and escalates conflicts.
 
-## CP-12 — Lobster workflow
-The visual workflow uses one image at a time, grounded textual references, and explicit uncertainty states.
+## CP-12 — Visual lane workflow
+The visual lane uses one image at a time, grounded textual references, and explicit uncertainty states.
 
-## CP-13 — Ox workflow
+## CP-13 — Tooling lane workflow
 The narrow-edit workflow freezes a baseline hash, applies the smallest edit, and compares hashes and diffs at every iteration.
 
-## CP-14 — Rat workflow
+## CP-14 — Artifact lane workflow
 The artifact workflow separates normalization from execution and links every summary to an absolute source log.
 
 ## CP-15 — State machine
@@ -99,5 +99,8 @@ Each observed error maps to a prevention, an executable control, and a localizab
 
 ## CP-28 — Definition of done
 Completion states distinguish lane delivery, integration, and release acceptance and keep unresolved work explicit.
+
+## CP-29 — Sessions and lanes
+Coordination budgets per session and lane, prevents reprocessing, enforces one writer per file, and requires a concrete deliverable.
 
 The gate also requires docs/RELEASE_GATE.md, docs/EVIDENCE_REGISTER.md, .jcode/swarm-prompt.md, and the local skill paths .jcode/skills/dfir-improve/SKILL.md, .jcode/skills/dfir-change/SKILL.md, .jcode/skills/dfir-verify/SKILL.md, and .jcode/skills/dfir-detect/SKILL.md.

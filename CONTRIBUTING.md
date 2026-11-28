@@ -10,7 +10,8 @@
 
 ## Camadas
 
-- Rust: caminho de produção confiável, incluindo a interface nativa (eframe/egui/egui_extras, `src/gui/`) e a camada de serviço que ela chama (`src/service/`).
+- Rust: serviços headless, engine e shell Tauri (`apps/lume-workbench/src-tauri/`).
+- React/TypeScript: interface local (`apps/lume-workbench/src/`), sem parsers ou regras forenses duplicadas.
 - Python/Shell: QA/tooling.
 
 ## Antes de mudar
@@ -25,13 +26,14 @@ just fmt
 just check
 just test
 just clippy
+just workbench-verify
 ```
 
 Quando o ambiente oferecer as ferramentas de supply chain, execute também `just supply-chain`.
 
 ## Pull requests / revisão
 
-Quando CI com proteção de merge existir, os gates configurados ali devem refletir `just verify` e os gates de supply chain definidos pelo projeto. Até lá, `justfile` e `docs/RELEASE_GATE.md` são a referência operacional.
+Quando CI com proteção de merge existir, os gates configurados ali devem refletir `just verify`, `just workbench-verify` e os gates de supply chain definidos pelo projeto. Até lá, `justfile` e `docs/RELEASE_GATE.md` são a referência operacional.
 
 
 Toolchains de referência: `toolchains.toml`.

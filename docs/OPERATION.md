@@ -107,13 +107,11 @@ Em um candidato de detecção com referências preservadas, **Ver eventos na tim
 
 **Selecione uma linha da timeline para inspecionar o evento.** Um filtro válido sem correspondências mostra **Nenhum evento corresponde ao filtro aplicado**, sem o prompt de seleção. O painel mostra descrição integral, Event ID, registro/referência, provedor, canal, host, conta, IPs, processo, ação, resultado e tipo de fonte quando esses campos normalizados existem; campos ausentes não são inventados. Em telas largas, o painel usa a lateral com scroll próprio; em telas estreitas, fica abaixo da tabela. **Fechar detalhes** encerra a seleção, e mudar o filtro ou despejar a página do cache descarta a seleção anterior. O cabeçalho usa `1 evento`/`N eventos` e abrevia o job, mantendo o ID completo no tooltip.
 
-A trilha textual no topo do painel central mostra `Evidências > <nome lógico>` ou `Incidentes > <incidente> > <aba>`. Ela deriva da seleção que já controla a tela e converge no quadro seguinte às ações, sem criar uma segunda navegação nem depender de imagens. Esse comportamento foi testado sem janela; não é uma declaração de suporte AT-SPI nem de fluxo X11 verificado.
-
-O menu lateral acompanha a largura da janela e também tem um **ícone de recolher/expandir**, com tooltip e nome acessível, para override manual. A largura muda efetivamente entre 188 e 64 pontos. A troca entre Evidências e Incidentes faz uma revelação curta de 140 ms, sem animação ambiente; **Reduzir movimento** resolve a mudança imediatamente.
+A navegação Tauri usa os oito destinos do workbench, deep links locais e o inspetor de evento. Em telas estreitas, o evento abre em diálogo e a navegação principal fica na parte inferior. As preferências de tema, densidade e reduced motion são cobertas por Playwright; isso não substitui AT-SPI, leitor de tela ou aceite humano.
 
 ## 3C. Detecção por regras e revisão de candidatos
 
-Na tela de evidência (EVTX), **Detectar** roda as regras (`docs/DETECTION_RULES.md`) e abre o painel "Detecções por regras". Na linha de comando:
+Na CLI, **Detectar** roda as regras (`docs/DETECTION_RULES.md`) e grava candidatos pendentes. As visões Tauri de detecção continuam DEMO nesta fatia e não devem ser apresentadas como resultado do engine. Comandos reais:
 
 ```bash
 dfir-app detect <EVIDENCE_ID>                       # roda as regras; grava candidatos PENDENTES
@@ -126,11 +124,11 @@ dfir-app candidate-reject  <CANDIDATE_ID> --reason "motivo"
 
 **A ausência de candidato não prova ausência de ataque.** A regra só enxerga o que o log registrou. Para as regras de processo (linha de comando), de compartilhamento e de conexão de saída existirem, a auditoria correspondente precisa estar **ligada no Windows** (criação de processo com linha de comando — 4688 —, compartilhamento de arquivos — 5140/5145 —, plataforma de filtragem — 5156 — ou Sysmon). Sem elas o log não tem o sinal: isso é **lacuna de fonte**, registre-a na aba "Lacunas".
 
-**Varrer com YARA** procura as quatro assinaturas próprias nos bytes do arquivo original. Não interpreta Event ID, contas ou sequência temporal, não substitui timeline/candidatos e produz indícios para revisão. O resultado informa separadamente a versão mínima compatível do ruleset (`yara-x 1.20.0`) e o engine efetivamente executado (`yara-x 1.22.1` neste lock); `engine_compatibility` permanece como alias legado da versão mínima. A pesquisa e a medição pública delimitada estão em `docs/research/WINDOWS_DETECTION_REVIEW.md`.
+**Varrer com YARA** procura as quatro assinaturas próprias nos bytes do arquivo original. Não interpreta Event ID, contas ou sequência temporal, não substitui timeline/candidatos e produz indícios para revisão. O resultado informa separadamente a versão mínima compatível do ruleset (`yara-x 1.20.0`) e o engine efetivamente executado (`yara-x 1.22.1` neste lock); `engine_compatibility` permanece como alias legado da versão mínima. A pesquisa e a medição pública delimitada permanecem nas evidências históricas correspondentes, fora do contexto automático.
 
 ## 3E. Vínculo evidência↔incidente, custódia e auditoria (F1-19/F1-24, 2026-11-15)
 
-Na GUI, o detalhe da evidência tem o painel "Vínculo com incidente e custódia"; a aba Incidentes ganhou as abas **Evidências** (evidências vigentes daquele incidente, sem janela de tempo) e **Auditoria** (eventos com prefixo de hash encadeado). Na linha de comando:
+A CLI oferece vínculo evidência-incidente, custódia e auditoria. A shell Tauri apresenta custódia registrada na vertical slice, mas ainda não integra as abas administrativas desses registros. Comandos reais:
 
 ```bash
 dfir-app link-evidence <EVIDENCE_ID> --incident <INCIDENT_ID>   # idempotente; grava EVIDENCE_LINKED_TO_INCIDENT
@@ -141,57 +139,35 @@ dfir-app audit [--limit N]                                      # eventos de aud
 
 Confirmar um candidato (`candidate-confirm`) também vincula a evidência ao incidente. A destruição de evidência preserva custódia e auditoria (F1-21).
 
-Na GUI, **Excluir incidente…** exige uma segunda confirmação e faz **exclusão lógica**: o incidente sai da lista e deixa de aceitar vínculos ou edições, mas evidências, resultados analíticos e histórico de auditoria não são apagados. A migration 0015 grava `incidents.deleted_at` e a mesma transação registra `INCIDENT_DELETED` com `deletion_mode=logical`. Uma falha mantém o incidente selecionado e mostra o motivo. Não há restauração pela interface nesta versão; feche a confirmação somente depois de revisar o nome.
+Na camada de serviço, `delete_incident` faz **exclusão lógica**: o incidente sai da lista e deixa de aceitar vínculos ou edições, mas evidências, resultados analíticos e histórico de auditoria não são apagados. A migration 0015 grava `incidents.deleted_at` e a mesma transação registra `INCIDENT_DELETED` com `deletion_mode=logical`. Uma falha preserva o incidente. Não há restauração nem comando Tauri para esse fluxo nesta versão.
 
 Desde a migration 0013 (F1-36/ADR-0030), `custody_state` mantém por evidência a contagem e o hash da cabeça, atualizados na mesma transação de cada append. A verificação falha fechado se a âncora estiver ausente ou divergir da cadeia, inclusive quando a cauda é removida. O upgrade preenche âncoras a partir das entradas existentes, sem reescrevê-las. Esse backfill não pode descobrir uma remoção que já tenha ocorrido antes da migration; também não impede um atacante com escrita no banco de alterar coordenadamente entradas e âncora de forma consistente. A âncora é uma guarda local adicional, não uma assinatura ou uma âncora externa de confiança.
 
-## 3D. Diálogo nativo de arquivos no Linux (GUI-01)
+## 3D. Entrada de arquivos na shell Tauri
 
-O aplicativo **não precisa** de portal nem de `zenity` para iniciar e analisar evidência. O
-seletor "Importar evidência…" usa o `file_dialog.rs` que escolhe o backend via
-variável de ambiente `DFIR_FILE_DIALOG_BACKEND`:
+O aplicativo não precisa de portal, `zenity` ou `rfd`. O formulário **Importar evidência** recebe um caminho absoluto. A shell canonicaliza o caminho, exige um arquivo regular e o envia ao `dfir-app` como argumento separado, sem shell intermediário. O serviço repete a validação antes de copiar e calcular os hashes.
 
-- `auto` (padrão): no Linux, sonda curta e cacheada (executa `zenity --version` **fora da UI**) escolhe `zenity` quando disponível; caso contrário, cai para `rfd`. Nas demais plataformas, sempre `rfd`.
-- `zenity`: sempre o `zenity` direto via `std::process::Command` (sem shell, **sem timeout enquanto o operador escolhe**, saída limitada). Em outra plataforma, devolve `Picked::Unavailable` com diagnóstico explícito.
-- `rfd`: sempre o caminho legado `rfd` (portal primeiro no Linux), com a limitação residual de não distinguir cancelamento de falha do seletor.
-
-Um valor **inválido** devolve erro específico (mesma régua de `DFIR_ENGINE_SANDBOX`), para que erro de digitação não pareça configuração padrão.
-
-No caminho `rfd` legado, quando o portal não responde (D-Bus ~25 s), o seletor devolve "nada escolhido" por limitação da API; o Zenity distingue indisponibilidade e falha. A janela **não congela**, porque o diálogo roda em uma thread própria (`src/gui/file_dialog.rs`).
-
-Instalação de referência em Debian/Ubuntu (a versão exata depende da distribuição):
+O modo real exige:
 
 ```bash
-sudo apt install xdg-desktop-portal xdg-desktop-portal-gtk zenity
+export LUME_DFIR_APP=/caminho/absoluto/lume/target/debug/dfir-app
+export LUME_DFIR_ENGINE=/caminho/absoluto/lume/target/debug/dfir-engine
+export LUME_WORKBENCH_DATA_ROOT=/caminho/absoluto/dados-workbench
 ```
 
-Depois, encerre e abra a sessão novamente (ou reinicie o serviço do portal). Para
-diagnosticar:
+Sem essas configurações, a interface informa DEMO e não apresenta operações como reais. O timeout do adapter é 300 segundos por padrão e pode ser ajustado por `LUME_HEADLESS_TIMEOUT_SECONDS` entre 1 e 3600. Stdout e stderr são limitados, e erros IPC não devolvem paths ou saída sensível.
 
-```bash
-which zenity
-echo "$XDG_CURRENT_DESKTOP"
-systemctl --user status xdg-desktop-portal
-busctl --user list | grep -i portal
-```
-
-Se o seletor não abrir, há dois caminhos que não dependem dele: digitar o caminho no campo
-"Ou informe o caminho:" e usar "Importar caminho", ou **arrastar o arquivo** para a janela.
-O aplicativo trata os três caminhos pela mesma validação (`request_import`): caminho vazio,
-pasta ou importação já em andamento são recusados com uma mensagem na tela; vários arquivos
-soltos importam o primeiro e avisam quantos ficaram de fora. O `rfd` legado não distingue
-"cancelado" de "seletor indisponível"; por isso a mensagem orienta os caminhos alternativos,
-em vez de fingir que a importação ocorreu.
+Não há plugin Tauri de filesystem ou diálogo. A importação e a timeline reais cobrem a vertical slice descrita em `apps/lume-workbench/README.md`; outras visões continuam DEMO até integração própria.
 
 ## 3F. Entregáveis e SVG do caminho crítico (F1-39/ADR-0030)
 
 Além dos cinco documentos Markdown, a geração grava `caminho-critico.svg` e o inclui no `manifest.json`: são seis entradas em `documents` e sete arquivos no total, contando o manifest. O SVG ordena os estágios por sequência e ID, valida as arestas, neutraliza caracteres invisíveis e escapa texto para XML 1.0. Não contém JavaScript nem recursos externos; `<title>` e `<desc>` preservam uma alternativa textual integral, inclusive quando não há estágios. Payload inválido, ID duplicado ou aresta sem origem/destino fazem a geração falhar com diagnóstico, em vez de produzir um grafo incompleto.
 
-A pré-visualização continua mostrando os cinco Markdown e não grava nem assina arquivos. O SVG é uma representação exportada dos dados atuais; seu teste headless não comprova renderização em navegador, X11 ou tecnologia assistiva.
+A pré-visualização dos cinco Markdown não grava nem assina arquivos. Na shell Tauri, a visão de entregáveis permanece DEMO nesta fatia; geração e assinatura reais usam a CLI. O SVG é uma representação exportada dos dados atuais; seu teste headless não comprova renderização em navegador ou tecnologia assistiva.
 
 ## 3G. Cancelamento explícito de análise (F1-38/ADR-0030)
 
-Na tela da evidência, **Cancelar análise** aparece enquanto existe análise vigente. Na linha de comando:
+Na CLI, **Cancelar análise** usa o identificador da evidência. A shell Tauri ainda não expõe cancelamento nesta fatia:
 
 ```bash
 dfir-app cancel-analysis <EVIDENCE_ID>   # cancela o job vigente mais recente

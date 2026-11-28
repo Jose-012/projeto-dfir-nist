@@ -26,7 +26,7 @@ libc = "0.2.189"
 
 [target.'cfg(windows)'.dependencies]
 # Job Object do Windows (limite de memória, sem processo filho, sem interface).
-# Já está no grafo (egui, tokio); só as features usadas. Ver ADR-0024.
+# Já está no grafo de desenvolvimento; aqui apenas as features usadas pelo Job Object.
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_System_JobObjects",

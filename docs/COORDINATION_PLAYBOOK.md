@@ -1,5 +1,5 @@
 <!-- doc-type: procedure | status: current -->
-# Playbook de coordenação Cricket, Fox e especialistas
+# Playbook de coordenação multiagente por sessões e lanes
 
 ## CP-00 Controle do documento, finalidade e uso
 
@@ -11,21 +11,35 @@ Em conflito, prevalece a hierarquia de `docs/DOCUMENT_AUTHORITY.md`. Uma sugest�
 
 ### Finalidade
 
-1. Reservar ao Cricket as decisões de maior impacto e reduzir seu trabalho mecânico e suas toolcalls seriadas.
-2. Permitir que o Fox distribua, acompanhe e integre trabalho sem aprovar o próprio resultado.
+1. Reservar ao coordenador root as decisões de maior impacto e reduzir seu trabalho mecânico e suas toolcalls seriadas.
+2. Permitir que o coordenador de lanes distribua, acompanhe e integre trabalho sem aprovar o próprio resultado.
 3. Dar a cada especialista um contrato compatível com sua capacidade observada e com as falhas já registradas.
 4. Transformar erros em prevenções executáveis, não em narrativa ou culpa.
 5. Tornar toda conclusão verificável por artefato, comando, diagnóstico e pós-condição.
 
 ### Público e uso por tarefa
 
-- **Cricket:** ler CP-01 a CP-11 e CP-23 antes de coordenar; consultar os demais blocos conforme o risco.
-- **Fox:** ler CP-01 a CP-16, CP-22, CP-23, CP-25 e CP-27 antes de distribuir ou integrar lanes.
-- **Lobster:** usar CP-08, CP-09, CP-12, CP-17, CP-19, CP-20 e CP-25.
-- **Ox:** usar CP-05, CP-06, CP-08, CP-09, CP-13, CP-18, CP-20, CP-21 e CP-25.
-- **Rat:** usar CP-08, CP-09, CP-14, CP-20, CP-24, CP-26 e CP-25.
+- **Coordenador root:** ler CP-01 a CP-11 e CP-23 antes de coordenar; consultar os demais blocos conforme o risco.
+- **Coordenador de lanes:** ler CP-01 a CP-16, CP-22, CP-23, CP-25 e CP-27 antes de distribuir ou integrar lanes.
+- **Lane visual/documental:** usar CP-08, CP-09, CP-12, CP-17, CP-19, CP-20 e CP-25.
+- **Lane de tooling e QA:** usar CP-05, CP-06, CP-08, CP-09, CP-13, CP-18, CP-20, CP-21 e CP-25.
+- **Lane de artefatos:** usar CP-08, CP-09, CP-14, CP-20, CP-24, CP-26 e CP-25.
 
 Uma tarefa pequena não exige ler o documento inteiro nem criar lanes. O checklist usado deve ser proporcional ao risco, mas os limites de autoridade e evidência não são opcionais.
+
+### Modelo de identificação: sessões e lanes, não apelidos
+
+A coordenação identifica cada agente por **session ID real** e cada frente de trabalho por **lane funcional**. Apelidos como `Cricket`, `Fox`, `Lobster`, `Ox` e `Rat` são **rótulos históricos de função**, preservados apenas para citar rodadas anteriores; nenhuma regra vigente depende deles. Onde um rótulo histórico aparece, a regra vale para a função descrita e pode ser executada por qualquer sessão que receba a lane correspondente no contrato CP-08/CP-09.
+
+Uma sessão pode acumular duas funções somente quando a missão declarar os dois papéis, os escopos exclusivos de escrita e os aceites separados. Função não é pessoa: trocar de sessão preserva a lane, o artefato, o orçamento e as pós-condições.
+
+| Função vigente | Rótulo histórico | Identificação atual |
+|---|---|---|
+| Coordenador root — autoridade, conflito, risco e aceite | `Cricket` | session ID real da sessão root, registrado na missão |
+| Coordenador de lanes — distribui, acompanha e integra drafts | `Fox` | session ID real da sessão de integração, com lane de integração |
+| Lane visual/documental | `Lobster` | session ID real mais lane funcional declarada no contrato |
+| Lane de tooling e QA | `Ox` | session ID real mais lane funcional declarada no contrato |
+| Lane de artefatos e normalização | `Rat` | session ID real mais lane funcional declarada no contrato |
 
 ### Qualidade esperada, sem promessa impossível
 
@@ -78,23 +92,23 @@ Uma entrega incompleta pode ser útil quando seu estado é `PENDING`, `BLOCKED` 
 
 ## CP-02 Papéis, direitos de decisão e RACI
 
-### Cricket
+### Coordenador root
 
-Planejador, coordenador de autoridade, integrador e avaliador final. Prioriza autoridade, risco, conflitos, segurança, arquitetura e aceite.
+Planejador, coordenador de autoridade, integrador e avaliador final. Prioriza autoridade, risco, conflitos, segurança, arquitetura e aceite. Toda rodada identifica esta função pelo **session ID real** da sessão root, registrado na missão.
 
-### Fox
+### Coordenador de lanes
 
-Editor e subcoordenador de lanes. Detalha contratos, distribui trabalho, acompanha dependências, integra drafts e eleva exceções. Não aprova o próprio trabalho.
+Editor e subcoordenador de lanes. Detalha contratos, distribui trabalho, acompanha dependências, integra drafts e eleva exceções. Não aprova o próprio trabalho. É uma **lane funcional** exercida pela sessão de integração, não um agente obrigatório e permanente.
 
-### Lobster
+### Lane visual/documental
 
 Especialista visual e documental. Produz grounding visual/documental, schemas visuais e capítulos relacionados. Trabalha com dados sintéticos e uma imagem por vez quando imagens forem autorizadas.
 
-### Ox
+### Lane de tooling e QA
 
 Especialista de implementação e tooling. Produz edição estreita, testes determinísticos, ferramentas de QA e fixtures. Mantém baseline, hash e logs por iteração.
 
-### Rat
+### Lane de artefatos e normalização
 
 Especialista de normalização e artefatos. Produz tabelas, formatos, schemas, checklists e resumos vinculados a fontes. Não apresenta normalização como execução independente.
 
@@ -102,7 +116,7 @@ Especialista de normalização e artefatos. Produz tabelas, formatos, schemas, c
 
 `R` executa, `A` responde pela decisão final, `C` é consultado e `I` é informado. Somente uma função `A` por atividade.
 
-| Atividade | Cricket | Fox | Lobster | Ox | Rat |
+| Atividade | Coordenador root | Coordenador de lanes | Lane visual/documental | Lane de tooling e QA | Lane de artefatos |
 |---|---|---|---|---|---|
 | Interpretar missão e precedência | A/R | C | I | I | I |
 | Definir escopo e risco | A/R | C | I | C | I |
@@ -121,18 +135,18 @@ Especialista de normalização e artefatos. Produz tabelas, formatos, schemas, c
 
 ### Limites de delegação
 
-O Fox pode reordenar etapas, pedir correções e consolidar drafts dentro da missão. Ele não pode ampliar escopo, criar autorização, alterar requisitos, aceitar comportamento não reproduzido, declarar gate final ou fazer commit/push.
+O coordenador de lanes pode reordenar etapas, pedir correções e consolidar drafts dentro da missão. Ele não pode ampliar escopo, criar autorização, alterar requisitos, aceitar comportamento não reproduzido, declarar gate final ou fazer commit/push.
 
-O especialista pode escolher detalhes locais de implementação dentro do arquivo/fronteira recebido. Ele deve parar e escalar quando a entrega exigir outro arquivo, outra API, nova dependência, comportamento diferente, dado sensível ou ação externa.
+A lane especialista pode escolher detalhes locais de implementação dentro do arquivo/fronteira recebido. Ela deve parar e escalar quando a entrega exigir outro arquivo, outra API, nova dependência, comportamento diferente, dado sensível ou ação externa.
 
-### Escalada obrigatória ao Cricket
+### Escalada obrigatória ao coordenador root
 
 - conflito entre autoridade e missão;
 - `unsafe`, concorrência, lifetimes complexos, macros ou API pública;
 - mudança comportamental ou forense fora da hipótese aprovada;
 - necessidade de dependência, serviço, transporte ou configuração global;
 - risco a dados, secrets ou evidências;
-- divergência entre relatório e artefato que o Fox não consegue resolver;
+- divergência entre relatório e artefato que o coordenador de lanes não consegue resolver;
 - duas tentativas sem informação nova;
 - ausência de evidência necessária para o estado pretendido;
 - rejeição de conteúdo visual pelo provedor;
@@ -140,7 +154,7 @@ O especialista pode escolher detalhes locais de implementação dentro do arquiv
 
 ### Uma única autoridade de aceite
 
-O Fox pode marcar um draft como editorialmente integrado. O especialista pode marcar sua implementação como pronta para revisão. Somente o Cricket pode marcá-la como integrada/verificada no repositório, e apenas depois de conferir a evidência correspondente. `APROVADO`, `LIMPO` ou `PASS` escrito por um worker é texto de relatório, não mudança de estado.
+O coordenador de lanes pode marcar um draft como editorialmente integrado. A lane especialista pode marcar sua implementação como pronta para revisão. Somente o coordenador root pode marcá-la como integrada/verificada no repositório, e apenas depois de conferir a evidência correspondente. `APROVADO`, `LIMPO` ou `PASS` escrito por um worker é texto de relatório, não mudança de estado.
 
 ---
 
@@ -179,7 +193,7 @@ PASS / WAIVED / PENDING / BLOCKED / STALE
 
 ### Seleção de tarefas (ordem de prioridade)
 1. **Bloqueadores críticos** — risco a dados, segredo vazado, autorização crítica ausente, conflito de autoridade.
-2. **Dependências de integração** — tarefas que desbloqueiam múltiplas lanes (ex.: schema comum do Rat antes de Fox integrar).
+2. **Dependências de integração** — tarefas que desbloqueiam múltiplas lanes (ex.: schema comum da lane de artefatos antes da lane de integração).
 3. **Gates obrigatórios** — verificação que impede progresso sem evidência (linter, doc-gate, supply-chain).
 4. **Entregas de valor direto** — artefatos solicitados pela missão (CP-XX, drafts, schemas, linter).
 5. **Melhorias e limpeza** — deduplicação, formatação, refatoração de texto.
@@ -202,15 +216,15 @@ PASS / WAIVED / PENDING / BLOCKED / STALE
 ### Consolidação precoce
 - Se o orçamento restante não comportar uma nova hipótese com verificação, consolidar em vez de abrir nova lane.
 - Quando várias lanes dependerem do mesmo insumo, concluir ou substituir essa dependência antes de iniciar trabalho que a reutilize.
-- Cricket não abre workers enquanto apenas espera — consolida resultado parcial útil e informa pendências.
+- O coordenador root não abre workers enquanto apenas espera — consolida resultado parcial útil e informa pendências.
 
 ---
 
-## CP-05 — Orçamento de contexto, latência e toolcalls do Cricket; pontos de delegação
+## CP-05 — Orçamento de contexto, latência e toolcalls do coordenador root; pontos de delegação
 
 ### Gatilho de entrada
 
-O Cricket precisa delegar trabalho ou coordenar mais de uma lane com artefatos independentes. O gatilho não autoriza criar worker: primeiro devem existir missão, dono, escopo exclusivo, dependências, pós-condições observáveis, orçamento e autorização externa.
+O coordenador root precisa delegar trabalho ou coordenar mais de uma lane com artefatos independentes. O gatilho não autoriza criar worker: primeiro devem existir missão, dono, escopo exclusivo, dependências, pós-condições observáveis, orçamento e autorização externa.
 
 ### Insumos
 
@@ -219,11 +233,11 @@ O Cricket precisa delegar trabalho ou coordenar mais de uma lane com artefatos i
 - Registro de toolcalls e tempo por fase da rodada anterior, quando disponível.
 - Limites de `AGENTS.md` §§15–17 e da lição de “sequência mecânica sem hipótese”.
 
-### Orçamento numérico do Cricket
+### Orçamento numérico do coordenador root
 
-Os limites abaixo são **heurística inicial de planejamento por fase**, não meta de preencher, limiar de qualidade ou regra universal. Ajuste-os à complexidade e às métricas observadas; nunca reduza a verificação final para caber no teto. O Cricket registra o consumo real para retrospectiva, mas não cria lane de métrica para uma única tarefa trivial.
+Os limites abaixo são **heurística inicial de planejamento por fase**, não meta de preencher, limiar de qualidade ou regra universal. Ajuste-os à complexidade e às métricas observadas; nunca reduza a verificação final para caber no teto. O coordenador root registra o consumo real para retrospectiva, mas não cria lane de métrica para uma única tarefa trivial.
 
-| Fase do Cricket | Tempo-alvo | Teto | Toolcalls root-alvo | Teto | Postcondição para sair da fase |
+| Fase do coordenador root | Tempo-alvo | Teto | Toolcalls root-alvo | Teto | Postcondição para sair da fase |
 |---|---:|---:|---:|---:|---|
 | Setup | 5 min | 8 min | 6 | 8 | Checkout/HEAD/status confirmados; missão e escopo decididos; lanes independentes identificadas |
 | Delegação | 7 min | 12 min | 8 | 12 | Cada lane tem dono, artefato, fronteira, dependência, orçamento e mecanismo único de início |
@@ -235,10 +249,10 @@ Regras de contenção:
 
 1. O orçamento conta **toolcalls do root**, não todas as chamadas dos workers. Toolcalls de gate e verificação são contados na fase em que forem executados.
 2. Callbacks síncronos e respostas de workers não são contados como toolcalls do root. Respostas humanas e contenções de incidente também não.
-3. Se uma fase ultrapassar 80% do alvo, o Cricket reduz escopo, consolida ou escala. Não abre nova lane para “compensar” consumo.
+3. Se uma fase ultrapassar 80% do alvo, o coordenador root reduz escopo, consolida ou escala. Não abre nova lane para “compensar” consumo.
 4. Em setup, um `batch` com até seis leituras independentes custa uma chamada de root, não seis. Em integração, até dez verificações independentes podem formar um `batch`.
 5. Cada tentativa mecânica precisa de hipótese, método de confirmação e pós-condição. Duas tentativas sem informação nova mudam o método ou encerram a investigação.
-6. O Cricket não copia path resumido de relatório. Localiza o artefato, usa caminho absoluto e lê o log real.
+6. O coordenador root não copia path resumido de relatório. Localiza o artefato, usa caminho absoluto e lê o log real.
 
 ### Mapa de custo e dependência das chamadas
 
@@ -265,11 +279,11 @@ Regras de dependência:
 
 ### Matriz de delegação obrigatória
 
-| Trabalho | Cricket | Fox | Lobster | Ox | Rat | Motivo/evidência de aceite |
+| Trabalho | Coordenador root | Coordenador de lanes | Lane visual/documental | Lane de tooling e QA | Lane de artefatos | Motivo/evidência de aceite |
 |---|---|---|---|---|---|---|
 | Autoridade, precedência, conflito, risco, aceite final, commit | **decide** | consulta | informa | informa | informa | O root preserva a decisão e a responsabilidade final |
-| Missão, seleção e distribuição de lanes | decide | **prepara/distribui** | consulta | consulta | consulta | Fox coordena sem se autoaprovar |
-| Formatação normalizada e schema de artefato | decide formato mínimo | revisa | informa | informa | **executa** | O especialista entrega o schema; o root decide e integra |
+| Missão, seleção e distribuição de lanes | decide | **prepara/distribui** | consulta | consulta | consulta | O coordenador de lanes coordena sem se autoaprovar |
+| Formatação normalizada e schema de artefato | decide formato mínimo | revisa | informa | informa | **executa** | A lane especialista entrega o schema; o root decide e integra |
 | OCR ou grounding visual controlado | decide escopo | integra | **executa** | revisa artefato final | normaliza resumo | Imagem não entra no contexto automático; uma imagem por vez |
 | Parsing serial de artefatos/logs | decide campos | revisa | visual | linter/determinístico | **normaliza** | Não apresentar normalização como gate independente |
 | Cliques mecânicos e tentativas seriais | formula hipótese e limite | coordena | executa como especialista | não | não | Duas tentativas sem informação nova mudam o método |
@@ -277,7 +291,7 @@ Regras de dependência:
 | Gates Rust | concede vez e registra | acompanha | não | **prepara ordem/artefatos** | não | Único dono, execução sequencial |
 | Relatório final, logs, paths, contagens e warnings | **decide texto e evidência** | consolida drafts | entrega como especialista | entrega como especialista | normaliza | O relatório é índice; a evidência real fica no log |
 
-**Limite inviolável:** Cricket pode ler o mínimo para decidir e delegar. Ele não executa formatação especializada, OCR, parsing serial ou cliques mecânicos quando um especialista pode entregar o artefato com evidência. Ele mantém a autoridade, a resolução de conflito, a classificação de risco, o julgamento de staleness e o aceite.
+**Limite inviolável:** o coordenador root pode ler o mínimo para decidir e delegar. Ele não executa formatação especializada, OCR, parsing serial ou cliques mecânicos quando uma lane especialista pode entregar o artefato com evidência. Ele mantém a autoridade, a resolução de conflito, a classificação de risco, o julgamento de staleness e o aceite.
 
 ### Saída
 
@@ -290,11 +304,11 @@ Regras de dependência:
 - Setup, delegação, execução e integração têm números, não apenas recomendações qualitativas.
 - Cada toolcall relevante tem custo, dependência e antiuso explicitado.
 - Nenhum toolcall é prescrito por ideologia; a escolha decorre de custo, dependência e pós-condição.
-- O Cricket conserva autoridade, conflito, risco, staleness e aceite.
+- O coordenador root conserva autoridade, conflito, risco, staleness e aceite.
 
 ### Critério de parada e escalada
 
-Parar a fase ao atingir o teto, perder dependência, violar escopo, não conseguir localizar evidência ou exceder duas tentativas sem informação nova. Escalar conflito de autoridade, risco a dados, autorização externa ausente ou divergência entre relatório e artefato ao Cricket. Fox eleva decisões de escopo; o root decide.
+Parar a fase ao atingir o teto, perder dependência, violar escopo, não conseguir localizar evidência ou exceder duas tentativas sem informação nova. Escalar conflito de autoridade, risco a dados, autorização externa ausente ou divergência entre relatório e artefato ao coordenador root. O coordenador de lanes eleva decisões de escopo; o root decide.
 
 ---
 
@@ -454,11 +468,13 @@ Carregue **somente** skills cuja descrição corresponda à tarefa. As instruç�
 ### Leitura mínima por papel
 | Papel | Skills obrigatórias | Leitura adicional |
 |---|---|---|
-| Cricket | `.jcode/skills/dfir-improve/SKILL.md`, `.jcode/skills/dfir-verify/SKILL.md` | `AGENTS.md`, `CONVENTIONS.md`, `docs/DOCUMENT_AUTHORITY.md`, `docs/SESSION_IMPROVEMENT.md`, `.jcode/swarm-prompt.md` |
-| Fox | `.jcode/skills/dfir-improve/SKILL.md`, `.jcode/skills/dfir-change/SKILL.md`, `.jcode/skills/dfir-verify/SKILL.md` | Documentos da missão, matriz de falhas e mapa de preservação aplicáveis |
-| Lobster | `.jcode/skills/dfir-verify/SKILL.md` | Fontes textuais e schemas visuais da tarefa |
-| Ox | `.jcode/skills/dfir-change/SKILL.md`, `.jcode/skills/dfir-verify/SKILL.md` | Fontes de implementação, contrato do linter e logs da tarefa |
-| Rat | `.jcode/skills/dfir-verify/SKILL.md` | Artefatos, schemas e fontes de normalização da tarefa |
+| Função | Skills locais | Documentos de autoridade e missão |
+|---|---|---|
+| Coordenador root | `.jcode/skills/dfir-improve/SKILL.md`, `.jcode/skills/dfir-verify/SKILL.md` | `AGENTS.md`, `CONVENTIONS.md`, `docs/DOCUMENT_AUTHORITY.md`, `docs/SESSION_IMPROVEMENT.md`, `.jcode/swarm-prompt.md` |
+| Coordenador de lanes | `.jcode/skills/dfir-improve/SKILL.md`, `.jcode/skills/dfir-change/SKILL.md`, `.jcode/skills/dfir-verify/SKILL.md` | Documentos da missão, matriz de falhas e mapa de preservação aplicáveis |
+| Lane visual/documental | `.jcode/skills/dfir-verify/SKILL.md` | Fontes textuais e schemas visuais da tarefa |
+| Lane de tooling e QA | `.jcode/skills/dfir-change/SKILL.md`, `.jcode/skills/dfir-verify/SKILL.md` | Fontes de implementação, contrato do linter e logs da tarefa |
+| Lane de artefatos | `.jcode/skills/dfir-verify/SKILL.md` | Artefatos, schemas e fontes de normalização da tarefa |
 
 ---
 
@@ -483,7 +499,7 @@ Carregue **somente** skills cuja descrição corresponda à tarefa. As instruç�
 <PREENCHER: ARQUIVOS_DE_INTEGRACAO>       # ex.: docs/COORDINATION_PLAYBOOK.md, AGENTS.md
 
 ## Orçamento total e horário limite
-<PREENCHER: ORCAMENTO_TOTAL>              # ex.: "90 min Fox, 45 min cada especialista, 20:00 UTC"
+<PREENCHER: ORCAMENTO_TOTAL>              # ex.: "45 min na lane de integração, 30 min por lane especialista, 20:00 UTC"
 
 ## Pós-condições globais
 <PREENCHER: POS_CONDICOES_GLOBAIS>        # observáveis, não comandos
@@ -495,7 +511,7 @@ Carregue **somente** skills cuja descrição corresponda à tarefa. As instruç�
 <PREENCHER: COORDENADOR_SWARM_REVIEW_JUDGE_MEMORY_AMBIENT>  # registro operacional, não requisito
 
 ## Política de commits desta tarefa
-<PREENCHER: QUEM_COMMITA_E_QUANDO>        # padrão: Cricket commita após revisão; worker não faz push
+<PREENCHER: QUEM_COMMITA_E_QUANDO>        # padrão: coordenador root commita após revisão; worker não faz push
 
 ## Autorizações externas explícitas
 <PREENCHER: AUTORIZACOES_EXTERNAS_OU_NENHUMA>  # ação, alvo, escopo; NENHUMA se não houver
@@ -511,7 +527,7 @@ Carregue **somente** skills cuja descrição corresponda à tarefa. As instruç�
 ### Exemplo fictício preenchido
 ```markdown
 ## Missão
-Produzir docs/COORDINATION_PLAYBOOK.md com CP-00..CP-28, linter e templates.
+Produzir docs/COORDINATION_PLAYBOOK.md com CP-00..CP-29, linter e templates.
 
 ## Requisitos, ADRs, contratos e tickets aplicáveis
 AGENTS.md §15-17, CONVENTIONS.md, docs/DOCUMENT_AUTHORITY.md e docs/SESSION_IMPROVEMENT.md
@@ -529,7 +545,7 @@ docs/COORDINATION_PLAYBOOK.md, AGENTS.md, docs/DOCUMENT_AUTHORITY.md e justfile
 90 min de coordenação, 45 min por especialista e deadline <DEADLINE_ISO8601>
 
 ## Pós-condições globais
-- CP-00..CP-28 presentes uma vez e com conteúdo
+- CP-00..CP-29 presentes uma vez e com conteúdo
 - Cinco papéis com fluxo, checklist e limites
 - Decisões pendentes registradas com dono e razão
 - Relatório contém arquivos, comandos/exits, diagnósticos e pendências reais
@@ -541,7 +557,7 @@ Linter Python stdlib, positivo e mutações negativas, just doc-gate, git diff -
 Registrar modelos por role e escopo da fotografia, sem tratá-los como requisito
 
 ## Política de commits
-Cricket commita após revisão; workers não fazem push
+O coordenador root commita após revisão; workers não fazem push
 
 ## Autorizações externas
 NENHUMA
@@ -575,17 +591,17 @@ NENHUMA
 - 15 min método improdutivo → consolida ou muda método.
 - 30 min lane exploratória sem resultado útil → consolida.
 
-### Aceite (exemplos por papel)
-| Papel | Artefato | Pós-condições observáveis |
+### Aceite (exemplos por função)
+| Função | Artefato | Pós-condições observáveis |
 |---|---|---|
-| Lobster | `visual-documentation.md`, `lobster-delivery.json` | Referências arquivo:linha, sem placeholders, nenhuma imagem quando proibida e uma imagem por vez quando autorizada |
-| Ox | `ox-tooling.md`, `ox-delivery.json`, `scripts/coordination_playbook_gate.py`, `tests/fixtures/coordination_playbook/**` | Baseline hash estável, diffs incrementais, linter passa positivo + falha negativas, comandos/exits/paths absolutos |
-| Rat | `validation-artifacts.md`, `lane-delivery-schema.json`, `rat-delivery.json` | Schema válido, formatos copiáveis, links para logs, sem execução de gates |
-| Fox | `core-coordination.md`, `playbook-integrated.md`, `fox-delivery.json`, `fox-decisions.md` | Todos CP-00..CP-28 presentes, 5 papéis cobertos, decisões listadas, delivery JSON válido |
+| Lane visual/documental | `visual-documentation.md`, `lane-visual-delivery.json` | Referências arquivo:linha, sem placeholders, nenhuma imagem quando proibida e uma imagem por vez quando autorizada |
+| Lane de tooling e QA | `tooling-report.md`, `lane-tooling-delivery.json`, `scripts/coordination_playbook_gate.py`, `tests/fixtures/coordination_playbook/**` | Baseline hash estável, diffs incrementais, linter passa positivo + falha negativas, comandos/exits/paths absolutos |
+| Lane de artefatos | `validation-artifacts.md`, `lane-delivery-schema.json`, `lane-artifacts-delivery.json` | Schema válido, formatos copiáveis, links para logs, sem execução de gates |
+| Coordenador de lanes | `core-coordination.md`, `playbook-integrated.md`, `lane-integration-delivery.json`, `lane-decisions.md` | Todos CP-00..CP-29 presentes, funções cobertas, decisões listadas, delivery JSON válido |
 
 ---
 
-## CP-10 — Workflow Cricket: decisões difíceis, contratos, integração e aceite
+## CP-10 — Workflow do coordenador root: decisões difíceis, contratos, integração e aceite
 
 ### Gatilho
 Nova demanda, mudança de escopo/tecnologia, ou coordenação complexa que requer autoridade root.
@@ -603,12 +619,12 @@ Nova demanda, mudança de escopo/tecnologia, ou coordenação complexa que reque
 5. **Spawn workers** — um mecanismo por lane (`lane_owner=worker` OU `swarm spawn`).
 6. **Acompanhar** — copiar IDs completos, `swarm list`/`bg list`, não cancelar build silencioso sem inspecionar.
 7. **Integrar** — aguardar workers necessários, revisar diff semântico, `git diff --check`, gates aplicáveis.
-8. **Resolver conflitos** — elevados via `fox-decisions.md` ou DM direto; Cricket decide.
+8. **Resolver conflitos** — elevados via `lane-decisions.md` ou DM direto; o coordenador root decide.
 9. **Commits temáticos** — pequenos, após gates, só arquivos da tarefa, sem dados operacionais.
 10. **Fechamento** — `swarm list`/`bg list` zerados, revisão semântica final, `SESSION_LEARNINGS.md` se lição nova.
 
 ### Saída
-- Missão preenchida, lanes definidas, workers spawnados, `fox-decisions.md` iniciado.
+- Missão preenchida, lanes definidas, workers spawnados, `lane-decisions.md` iniciado.
 
 ### Pós-condições
 - Template swarm com campos obrigatórios preenchidos e pós-condições verificáveis.
@@ -618,14 +634,14 @@ Nova demanda, mudança de escopo/tecnologia, ou coordenação complexa que reque
 ### Parada/Falha/Escalada
 - **Parada**: orçamento esgotado, dependência/autorização ausente, conflito de autoridade, risco a dados, falta de progresso (critérios CP-04).
 - **Falha**: worker não entrega artefato, relatório diverge do arquivo, gate não passa.
-- **Escalada**: Fox → Cricket para decisões críticas; registra em `fox-decisions.md`.
+- **Escalada**: do coordenador de lanes para o coordenador root em decisões críticas; registra em `lane-decisions.md`.
 
 ---
 
-## CP-11 — Workflow Fox: distribuir, acompanhar, integrar drafts e elevar conflitos
+## CP-11 — Workflow do coordenador de lanes: distribuir, acompanhar, integrar drafts e elevar conflitos
 
 ### Gatilho
-Missão recebida do Cricket com contrato CP-08 preenchido.
+Missão recebida do coordenador root com contrato CP-08 preenchido.
 
 ### Insumos
 - Contrato de missão (CP-08).
@@ -643,42 +659,42 @@ Missão recebida do Cricket com contrato CP-08 preenchido.
    - Se worker silencioso > 15 min: inspecionar progresso/consumo antes de cancelar.
 4. **Receber entregas** — ler artefato final **antes** de integrar; confirmar diff semântico, comandos/exits, pós-condições.
 5. **Integrar drafts** —
-   - Combinar `core-coordination.md` + `visual-documentation.md` + `ox-tooling.md` + `validation-artifacts.md` → `playbook-integrated.md`.
-   - Preservar todos CP-00..CP-28, evitar duplicação, manter ordem canônica.
+   - Combinar `core-coordination.md` + `visual-documentation.md` + `tooling-report.md` + `validation-artifacts.md` → `playbook-integrated.md`.
+   - Preservar todos CP-00..CP-29, evitar duplicação, manter ordem canônica.
    - Referenciar autoridades (não copiar).
    - Substituir placeholders por conteúdo real.
 6. **Elevação de conflitos** —
-   - Conflito entre workers (escopo, dependência, prioridade) → registrar em `fox-decisions.md` com opções, aguardar Cricket.
-   - Omissão no design brief → registrar, propor preenchimento, aguardar Cricket.
-   - Relatório divergente do arquivo → não integrar, devolver ao worker com diagnóstico.
-7. **Produzir entregas Fox** —
+   - Conflito entre lanes (escopo, dependência, prioridade) → registrar em `lane-decisions.md` com opções, aguardar o coordenador root.
+   - Omissão no design brief → registrar, propor preenchimento, aguardar o coordenador root.
+   - Relatório divergente do arquivo → não integrar, devolver à lane com diagnóstico.
+7. **Produzir entregas da lane de integração** —
    - `playbook-integrated.md` (documento completo).
-   - `fox-delivery.json` (schema do Rat).
-   - `fox-decisions.md` (conflitos/omissões pendentes root).
-8. **Executar prechecks** — linter, schema quando aplicável e controle de diff nos drafts. O `just doc-gate` final, a revisão semântica e os demais gates de integração pertencem ao Cricket.
+   - `lane-integration-delivery.json` (schema da lane de artefatos).
+   - `lane-decisions.md` (conflitos/omissões pendentes do root).
+8. **Executar prechecks** — linter, schema quando aplicável e controle de diff nos drafts. O `just doc-gate` final, a revisão semântica e os demais gates de integração pertencem ao coordenador root.
 
 ### Saída
 - `playbook-integrated.md` pronto para revisão root.
-- `fox-delivery.json` e `fox-decisions.md`.
+- `lane-integration-delivery.json` e `lane-decisions.md`.
 
 ### Pós-condições
-- Todos CP-00..CP-28 presentes, sem seções vazias/placeholders.
-- 5 papéis com fluxo, checklist, limites.
-- `fox-decisions.md` lista conflitos/omissões para root.
-- `fox-delivery.json` com arquivos, comandos/exits, diagnósticos e pendências reais; schema é validado somente quando essa verificação for aplicável e executada.
+- Todos CP-00..CP-29 presentes, sem seções vazias/placeholders.
+- 5 funções com fluxo, checklist, limites.
+- `lane-decisions.md` lista conflitos/omissões para root.
+- `lane-integration-delivery.json` com arquivos, comandos/exits, diagnósticos e pendências reais; schema é validado somente quando essa verificação for aplicável e executada.
 
 ### Parada/Falha/Escalada
-- **Parada**: orçamento Fox definido na missão esgotado, dependência worker não entregue ou autorização root ausente.
+- **Parada**: orçamento da lane de integração esgotado, dependência worker não entregue ou autorização root ausente.
 - **Falha**: linter/schema falha, duplicação excessiva, CP ausente.
-- **Escalada**: para Cricket via `fox-decisions.md` e DM.
+- **Escalada**: para o coordenador root via `lane-decisions.md` e DM.
 
 ---
 
-## CP-12. Workflow Lobster: grounding visual/documental e limites
+## CP-12. Workflow da lane visual/documental: grounding visual/documental e limites
 
 ### Gatilho de entrada
 
-A lane é acionada por uma missão visual/documental com escopo, fontes e restrições explícitas. O contrato define os artefatos permitidos e se imagens podem ser abertas. Sem autorização para imagens, Lobster trabalha apenas com código, relatórios textuais e schemas sanitizados já disponíveis.
+Uma lane é acionada por uma missão visual/documental com escopo, fontes e restrições explícitas. O contrato define os artefatos permitidos e se imagens podem ser abertas. Sem autorização para imagens, a lane visual/documental trabalha apenas com código, relatórios textuais e schemas sanitizados já disponíveis.
 
 ### Insumos e propriedade das fontes
 
@@ -688,9 +704,10 @@ As fontes devem ser versionadas ou identificadas por caminho absoluto no índice
 |---|---|---|
 | `docs/SESSION_LEARNINGS.md` | Registro vivo de falhas e controles | Origina prevenções sem transformar narrativa em requisito. |
 | `docs/DOCUMENT_AUTHORITY.md` | Autoridade por domínio | Define a propriedade documental e a deduplicação por referência. |
-| `src/gui/theme.rs` | Fonte de implementação dos tokens, contraste e transição de tema | Sustenta as decisões documentais sobre tema, movimento reduzido e duração. |
-| `src/gui/effects.rs` | Fonte de implementação dos efeitos de transição e seleção | Sustenta as decisões sobre crossfade, movimento reduzido, gradiente e ausência de animação periódica. |
-| `src/gui/mod.rs` | Fonte de integração da UI e das preferências | Sustenta as decisões sobre navegação, janela de preferências, cancelamento e integração dos efeitos. |
+| `apps/lume-workbench/src/styles.css` | Fonte dos tokens, temas, contraste, layout responsivo e movimento | Sustenta as decisões documentais sobre apresentação e reduced motion. |
+| `apps/lume-workbench/src/App.tsx` | Fonte de navegação, estado da sessão e coordenação das visões | Sustenta as decisões sobre navegação, seleção e integração dos estados. |
+| `apps/lume-workbench/src/hooks/usePersistentState.ts` | Fonte das preferências persistidas no frontend | Delimita o que pode ser restaurado sem copiar evidências para localStorage. |
+| `apps/lume-workbench/tests/workbench.spec.ts` | Fonte dos fluxos Playwright, axe e IPC simulado | Distingue comportamento verificado no browser de execução nativa real. |
 | `super-vl-doc-sync.md` | Relatório textual da sincronização anterior | É índice de uma revisão anterior, não substitui a fonte nem o diff final. |
 | `super-vl-visual-review.json` e `super-vl-golden-visual-review.json` | Relatórios textuais de inspeções controladas anteriores | Sustentam o formato da revisão e suas limitações, sem reclassificar as imagens nesta missão. |
 | `root-integration-review.md` | Revisão textual do root | Registra o pipe indevido removido e a regra de aceitar arquivo e diff, não anúncio. |
@@ -717,7 +734,7 @@ Uma seção de playbook com workflow acionável, checklist, esquema do relatóri
 - O documento não afirma animação, estética ou contraste a partir de um quadro estático.
 - Relatórios visuais antigos são citados como evidência histórica, com o HEAD e as limitações preservados.
 - Nenhuma imagem é aberta, anexada, reenviada ou convertida em base64.
-- A revisão final do root decide a integração e o aceite. Um relatório de Lobster não é gate.
+- A revisão final do root decide a integração e o aceite. Um relatório de lane visual/documental não é gate.
 
 ### Critério de parada e escalada
 
@@ -725,18 +742,18 @@ O orçamento da lane é definido pela missão. Duas tentativas sem informação 
 
 ### Grounding técnico para o playbook
 
-- **Tema e preferência visual.** `ThemeTokens::new` resolve a base, a personalização de matiz/croma e a duração de movimento (`src/gui/theme.rs:150-205`). O ajuste de acento deve ser descrito a partir dessa função, sem generalizar para cores semânticas, que permanecem estáveis (`src/gui/theme.rs:1-4`).
-- **Movimento reduzido.** A duração zero é criada nos tokens quando `reduced_motion` está ativo (`src/gui/theme.rs:200-204`). A UI também resolve imediatamente a troca de tema quando o alvo ou os tokens ativos têm movimento zero (`src/gui/mod.rs:402-407`). O playbook deve preservar essa distinção, pois o relatório anterior registrou uma confusão entre os dois pontos (`super-vl-doc-sync.md:10-13`).
-- **Duração e progressão de tema.** `MOTION_DURATION` é 160 ms (`src/gui/theme.rs:11`). `ThemeTransition::apply` interpola progressivamente e só agenda repaint enquanto a transição está ativa (`src/gui/theme.rs:354-368`). A descrição documental deve usar a fonte atual, não o relatório antigo que apontou HEAD distinto (`super-vl-doc-sync.md:3-5`).
-- **Efeitos de ação.** A duração recomendada é 150 ms e o teto é 180 ms (`src/gui/effects.rs:25-35`). Movimento reduzido ou duração zero resulta em progresso final imediato (`src/gui/effects.rs:44-62` e `src/gui/effects.rs:86-94`).
-- **Crossfade.** O crossfade usa o temporizador interno do egui, resolve imediatamente em movimento reduzido e não mantém scheduler em repouso (`src/gui/effects.rs:238-290`). Ao deselecionar, o estado é removido e o scheduler é zerado (`src/gui/effects.rs:293-306`).
-- **Gradiente de seleção.** O gradiente é horizontal, limitado à área da seleção e recortado pelo mesmo raio do controle (`src/gui/effects.rs:314-408`). A borda mascarada usa gradiente alfa, sem multiplicação gama/linear (`src/gui/effects.rs:410-432`).
-- **Navegação e preferências.** A navegação usa item selecionado com preenchimento e gradiente de borda (`src/gui/mod.rs:439-501`). A janela de preferências permite tema/base, matiz, croma e movimento reduzido; cancelamento restaura o tema salvo (`src/gui/mod.rs:537-635`).
-- **Ausência de animação periódica.** O módulo de efeitos declara que cada efeito parte de evento explícito e termina, sem animação ambiente ou temporização periódica (`src/gui/effects.rs:1-11`). A UI registra que backend, seletores e animações pedem repaint na origem, sem timer periódico em idle (`src/gui/mod.rs:1011-1015`).
+- **Tema e preferência visual.** Os tokens semânticos e os temas ficam em `apps/lume-workbench/src/styles.css`; a direção e a razão das escolhas ficam em `docs/LUME_WORKBENCH_DESIGN.md`. Ajustes de acento não podem apagar a distinção textual entre observação, decisão, severidade e DEMO.
+- **Movimento reduzido.** A folha de estilo contém a regra `prefers-reduced-motion`, e `apps/lume-workbench/playwright.config.ts` força essa preferência nos testes. Transições novas precisam de propósito, teste e uma forma imediata ou não essencial sob reduced motion.
+- **Duração e progressão.** Durações e easing devem ser citados da declaração CSS atual, nunca de relatórios da interface Egui removida. Um quadro estático não prova duração, progressão nem ausência de repaint.
+- **Efeitos de ação.** Hover, foco, seleção e estados ativos são verificados por semântica, foco visível e testes de interação. Não se deve inferir comportamento de animação apenas pela presença de `transition`.
+- **Navegação e preferências.** `apps/lume-workbench/src/App.tsx` controla navegação e visões; `apps/lume-workbench/src/hooks/usePersistentState.ts` delimita a persistência local. Preferências não podem incluir eventos, proveniência ou conteúdo de evidências.
+- **Responsividade e diálogos.** Os breakpoints e o comportamento de overflow são verificados nos testes Playwright e nas viewports declaradas. `apps/lume-workbench/src/components/Modal.tsx` é a fonte para foco, Escape e retorno de foco dos diálogos cobertos.
+- **Acessibilidade automatizada.** Os casos `@a11y` em `apps/lume-workbench/tests/workbench.spec.ts` executam axe nos estados selecionados. Isso não substitui teclado em todos os fluxos, AT-SPI, leitor de tela ou aceite humano.
+- **Escopo da evidência.** IPC simulado, browser DEMO, E2E headless e smoke nativo são evidências distintas. Nenhuma regra documental pode promover uma delas como prova das demais.
 
 ---
 
-## CP-13 — Workflow Ox: edição estreita, baseline/hash e loop determinístico
+## CP-13 — Workflow da lane de tooling e QA: edição estreita, baseline/hash e loop determinístico
 
 ### Gatilho de entrada
 
@@ -782,7 +799,7 @@ Parar quando o diff convergir, o gate aplicável falhar, o arquivo mudar fora da
 
 ---
 
-## CP-14 — Workflow Rat: normalização, schemas, formatação e vínculo com logs
+## CP-14 — Workflow da lane de artefatos: normalização, schemas, formatação e vínculo com logs
 
 ### Gatilho
 
@@ -806,7 +823,7 @@ Normalizar uma entrega recebida de lane ou preparar um contrato que o root possa
 
 ### Saída
 
-- Schema comum de entrega, distribuído como artefato da rodada e referenciado pelo playbook.
+- Schema comum de entrega, distribuído como artefato da rodada pela lane de artefatos e referenciado pelo playbook.
 - Uma instância normalizada da categoria entregue, com `schema_version: 1.0.0` e `delivery_kind` correspondente.
 
 ### Pós-condição
@@ -861,55 +878,55 @@ A validação estrutural do root deve, no mínimo:
 INTAKE → LANE_EXECUTION → INTEGRATION → GATE_VERIFICATION → CLOSURE
 ```
 
-Cada estado tem critérios de entrada, ações obrigatórias e saída para o próximo.
+Cada estado tem critérios de entrada, ações obrigatórias e saída para o próximo. O nome entre parênteses indica a **função responsável**, não o session ID. O session ID real de cada função é registrado no contrato de missão (CP-08) e nos contratos de lane (CP-09); trocar de sessão preserva o estado, o artefato e as pós-condições.
 
-### 1. INTAKE (Cricket)
+### 1. INTAKE (coordenador root)
 **Gatilho**: Nova demanda, ADR propondo mudança, ou coordenação complexa.
 **Entrada**: Contrato de missão (CP-08) preenchido, template swarm validado.
 **Ações**:
 - Classificar precedência (demanda vs decisão vs hipótese).
 - Definir lanes via algoritmo CP-04.
-- Preencher contratos de lane (CP-09) para cada especialista.
+- Preencher contratos de lane (CP-09) para cada lane.
 - Spawn workers (um mecanismo por lane).
-- Iniciar `fox-decisions.md`.
-**Saída**: Missão ativa, workers executando, Fox acompanhando.
-**Handoff para LANE_EXECUTION**: IDs dos workers copiados, orçamentos alocados, dependências declaradas.
+- Iniciar `lane-decisions.md`.
+**Saída**: Missão ativa, lanes executando, coordenação acompanhada.
+**Handoff para LANE_EXECUTION**: IDs completos dos workers copiados, orçamentos alocados, dependências declaradas.
 
-### 2. LANE_EXECUTION (Fox acompanha, Workers executam)
-**Gatilho**: Workers spawnados e confirmados.
+### 2. LANE_EXECUTION (lanes executam; acompanhamento pela coordenação)
+**Gatilho**: Lanes iniciadas e confirmadas.
 **Entrada**: Contratos de lane válidos, escopo exclusivo, orçamentos.
-**Ações Fox**:
+**Ações do acompanhamento**:
 - `swarm status` / `bg list` a cada ciclo.
-- Copiar IDs completos, confirmar progresso.
-- Não iniciar trabalho Rust pesado sem vez.
-- Worker silencioso > 15 min → inspecionar antes de cancelar.
-**Ações Workers**:
+- Copiar IDs completos, confirmar progresso pelo artefato, não pelo anúncio.
+- Não iniciar trabalho Rust pesado sem vez concedida.
+- Lane silenciosa > 15 min → inspecionar antes de cancelar.
+**Ações das lanes**:
 - Entregar artefato + relatório JSON no escopo exclusivo.
-- Atualizar todo da própria lane.
+- Atualizar o todo da própria lane.
 - Não editar fora da fronteira.
-**Saída**: Artefatos prontos nos drafts, relatórios JSON recebidos.
-**Handoff para INTEGRATION**: Fox confirma entregas lidas, diff semântico revisado, pós-condições observadas.
+**Saída**: Artefatos prontos, relatórios JSON recebidos.
+**Handoff para INTEGRATION**: entregas lidas, diff semântico revisado, pós-condições observadas.
 
-### 3. INTEGRATION (Fox)
+### 3. INTEGRATION (coordenador de lanes)
 **Gatilho**: Todas as lanes necessárias entregaram (ou orçamento esgotado com resultado parcial útil).
-**Entrada**: `core-coordination.md`, `visual-documentation.md`, `ox-tooling.md`, `validation-artifacts.md`, relatórios JSON.
+**Entrada**: `core-coordination.md`, `visual-documentation.md`, `tooling-report.md`, `validation-artifacts.md`, relatórios JSON.
 **Ações**:
 - Ler cada artefato final **antes** de integrar.
-- Combinar em `playbook-integrated.md` preservando CP-00..CP-28, ordem canônica, sem duplicação.
+- Combinar em `playbook-integrated.md` preservando CP-00..CP-29, ordem canônica, sem duplicação.
 - Referenciar autoridades (não copiar).
 - Substituir placeholders por conteúdo real.
-- Registrar conflitos/omissões em `fox-decisions.md`.
-- Produzir `fox-delivery.json` (schema Rat).
-**Saída**: `playbook-integrated.md`, `fox-delivery.json`, `fox-decisions.md`.
+- Registrar conflitos/omissões em `lane-decisions.md`.
+- Produzir `lane-integration-delivery.json` (schema da lane de artefatos).
+**Saída**: `playbook-integrated.md`, `lane-integration-delivery.json`, `lane-decisions.md`.
 **Handoff para GATE_VERIFICATION**: Artefatos prontos para linter, schema, doc-gate, diff-check.
 
-### 4. GATE_VERIFICATION (Fox prepara, Cricket executa e valida)
+### 4. GATE_VERIFICATION (coordenador de lanes prepara, coordenador root executa e valida)
 **Gatilho**: Integração editorial concluída e arquivos reservados entregues ao root.
 **Entrada**: Draft integrado, relatórios disponíveis, linter, schema quando aplicável e diff real do checkout.
-**Ações Fox**:
+**Ações do coordenador de lanes**:
 - Entregar prechecks e diagnósticos, sem promover estados finais.
 - Resolver divergências editoriais antes do handoff.
-**Ações Cricket**:
+**Ações do coordenador root**:
 - Repetir linter Python stdlib com positivo e mutações negativas.
 - Validar schema quando essa verificação for aplicável e houver validador disponível; caso contrário registrar PENDING.
 - Executar `just doc-gate` após ligar o linter ao `justfile`.
@@ -917,7 +934,7 @@ Cada estado tem critérios de entrada, ações obrigatórias e saída para o pr�
 **Saída**: Gates PASS/WAIVED/PENDING/BLOCKED/STALE registrados pelo root com evidência.
 **Handoff para CLOSURE**: Gates aplicáveis PASS ou pendências explicitamente registradas; WAIVED somente por governança autorizada.
 
-### 5. CLOSURE (Cricket)
+### 5. CLOSURE (coordenador root)
 **Gatilho**: Gates verificados.
 **Entrada**: `playbook-integrated.md` validado, decisões pendentes resolvidas ou registradas.
 **Ações**:
@@ -925,7 +942,7 @@ Cada estado tem critérios de entrada, ações obrigatórias e saída para o pr�
 - Revisão semântica final do diff.
 - Commits temáticos pequenos, só arquivos da tarefa.
 - `SESSION_LEARNINGS.md` se lição nova recorrente/confirmada.
-- Relatório final ao Cricket: arquivos, commits, comandos/exits, gates, pendências, ações externas.
+- Relatório final: arquivos, commits, comandos/exits, gates, pendências, ações externas.
 **Saída**: Commits locais, estado limpo, documentação atualizada.
 **Fim**: Coordenação encerrada.
 
@@ -933,11 +950,11 @@ Cada estado tem critérios de entrada, ações obrigatórias e saída para o pr�
 
 | De → Para | Artefato de handoff | Critério de aceite do receptor |
 |---|---|---|
-| Cricket → Fox | Contrato missão (CP-08) + lanes (CP-09) | Missão válida, orçamento alocado, autorizações explícitas |
-| Workers → Fox | Artefato + JSON delivery | Arquivo lido, diff semântico OK, pós-condições observadas |
-| Fox → Cricket (integration) | `playbook-integrated.md` + `fox-decisions.md` | CP-00..CP-28 presentes, sem placeholders, 5 papéis cobertos |
-| Fox → Cricket (gates) | Resultados linter/schema/doc-gate/diff | PASS ou WAIVED justificado; PENDING/BLOCKED documentados |
-| Cricket → Fim | Commits + relatório | `git status` limpo, `swarm list`/`bg list` vazios, lições registradas |
+| Coordenador root → coordenador de lanes | Contrato missão (CP-08) + lanes (CP-09) | Missão válida, orçamento alocado, autorizações explícitas |
+| Lanes → coordenador de lanes | Artefato + JSON delivery | Arquivo lido, diff semântico OK, pós-condições observadas |
+| Coordenador de lanes → coordenador root (integration) | `playbook-integrated.md` + `lane-decisions.md` | CP-00..CP-29 presentes, sem placeholders, funções cobertas |
+| Coordenador de lanes → coordenador root (gates) | Resultados linter/schema/doc-gate/diff | PASS ou WAIVED justificado; PENDING/BLOCKED documentados |
+| Coordenador root → Fim | Commits + relatório | `git status` limpo, `swarm list`/`bg list` vazios, lições registradas |
 
 ---
 
@@ -954,19 +971,19 @@ Cada estado tem critérios de entrada, ações obrigatórias e saída para o pr�
 | **R5 — API pública/contrato** | JSONL stdin/stdout engine, SQLite schema, CLI args | `dfir-protocol`, migrations, `AppConfig` | **Médio** — breaking changes, compatibilidade | Contratos versionados; migrations históricas não editadas; ADR para mudança. |
 | **R6 — Comportamento/UX** | Animações, reduced motion, repaint, focus, acessibilidade | `ThemeTransition` 160ms, `Crossfade` step_dt, `selection_gradient` | **Médio** — regressão visual, acessibilidade | Testes com `step_dt=1/60`, assertivas monotonicidade, harness estrito, VL controlado. |
 | **R7 — Dados/evidência** | Arquivos EVTX, hashes, custódia, PII, secrets | Dados de caso, exports, manifests e logs | **Alto** — vazamento, adulteração, perda | Validar e canonicalizar paths; não logar nomes/conteúdo sensíveis; usar sandbox e diagnósticos sem dados. |
-| **R8 — Ações externas** | Push, PR, dispatch workflow, envio email, pagamento | `git push`, `gh`, MCP web, browser | **Crítico** — irreversível, externo | **Nunca** por worker; só Cricket com autorização explícita (ação, alvo, escopo); `gh auth git-credential`; sem tokens no repo. |
+| **R8 — Ações externas** | Push, PR, dispatch workflow, envio email, pagamento | `git push`, `gh`, MCP web, browser | **Crítico** — irreversível, externo | **Nunca** por worker lane; só o coordenador root com autorização explícita (ação, alvo, escopo); `gh auth git-credential`; sem tokens no repo. |
 
 ### Escalas de decisão por classe
 
 | Classe | Quem detecta | Quem decide | Prazo | Evidência mínima |
 |---|---|---|---|---|
-| R1, R8 | Qualquer (worker relata) | **Cricket** (root) | Imediato — para a coordenação | Classificação de risco, autoridade aplicável ou autorização explícita registrada |
-| R2, R3, R7 | Ox (tooling), Fox (integração), Rat (artefatos) | **Fox** eleva para Cricket se crítico | ≤ 15 min após detecção | Log absoluto, hash, diagnóstico, baseline |
-| R4, R5 | Ox (linter, supply chain) | **Fox** (integração) / Cricket (ADR) | Próximo gate | `cargo deny`/`audit`, migration, contrato JSONL |
-| R6 | Lobster (VL), Fox (testes) | **Fox** (testes) / Cricket (aceite estético) | Orçamento lane | Schema VL, teste harness, relatório textual |
+| R1, R8 | Qualquer sessão (a lane relata) | **Coordenador root** | Imediato — para a coordenação | Classificação de risco, autoridade aplicável ou autorização explícita registrada |
+| R2, R3, R7 | lane de tooling (tooling), coordenação de lanes (integração), lane de artefatos | **Coordenador de lanes** eleva ao coordenador root se crítico | ≤ 15 min após detecção | Log absoluto, hash, diagnóstico, baseline |
+| R4, R5 | lane de tooling (linter, supply chain) | **Coordenador de lanes** (integração) / coordenador root (ADR) | Próximo gate | `cargo deny`/`audit`, migration, contrato JSONL |
+| R6 | lane visual/documental (VL), coordenação de lanes (testes) | **Coordenador de lanes** (testes) / coordenador root (aceite estético) | Orçamento da lane | Schema VL, teste harness, relatório textual |
 
 ### Regra de ouro
-**Nenhum worker decide sobre R1 ou R8.** `unsafe` novo é escalado ao root e segue a autoridade aplicável. Ação externa exige autorização explícita do operador com ação, alvo e escopo registrados pelo Cricket. O playbook não concede autorização nem cria requisito adicional.
+**Nenhuma sessão worker decide sobre R1 ou R8.** `unsafe` novo é escalado ao root e segue a autoridade aplicável. Ação externa exige autorização explícita do operador com ação, alvo e escopo registrados pelo coordenador root. O playbook não concede autorização nem cria requisito adicional.
 
 ---
 
@@ -1014,7 +1031,7 @@ Uma seção de relatório com `overall`, uma entrada por imagem, observações, 
 
 ### Limites de aceite
 
-Uma imagem pode sustentar apenas o que foi observado naquele quadro e naquele estado. Quadros estáticos não provam animação (`super-vl-visual-review.json:19-23` e `super-vl-golden-visual-review.json:19-23`). Uma diferença de preferências entre rodadas é estado diferente, não regressão ou melhora. A revisão anterior não usou amostras RGB, e o contraste observado foi subjetivo (`super-vl-golden-visual-review.json:19-23`). A implementação da interface, por outro lado, mantém testes explícitos de contraste mínimo 4.5:1 (`src/gui/theme.rs:531-563`), o que é uma garantia de implementação e não substitui inspeção estética.
+Uma imagem pode sustentar apenas o que foi observado naquele quadro e naquele estado. Quadros estáticos não provam animação (`super-vl-visual-review.json:19-23` e `super-vl-golden-visual-review.json:19-23`). Uma diferença de preferências entre rodadas é estado diferente, não regressão ou melhora. A revisão anterior não usou amostras RGB, e o contraste observado foi subjetivo (`super-vl-golden-visual-review.json:19-23`). Na interface Tauri, os casos `@a11y` de `apps/lume-workbench/tests/workbench.spec.ts` executam axe nos estados declarados, o que é uma garantia automatizada delimitada e não substitui inspeção estética, contraste medido em todos os estados ou tecnologia assistiva real.
 
 ### Falha, indisponibilidade e escalada
 
@@ -1053,7 +1070,7 @@ Uma mudança Rust afeta compilação, testes, lint, API, comportamento ou depend
 
 ### Passos
 
-1. **Identificar o dono único.** O Cricket concede a vez; um único agente executa todo trabalho Rust pesado naquele checkout. Fox e workers aguardam.
+1. **Identificar o dono único.** O coordenador root concede a vez; uma única sessão executa todo trabalho Rust pesado naquele checkout. As demais lanes e sessões aguardam.
 2. **Congelar o plano de gates.** Registrar, antes de executar, a sequência, o ID do trabalho em segundo plano, o path absoluto de cada log e o critério de staleness.
 3. **Executar sequencialmente.** Usar `just verify` como gate oficial, cuja ordem atual é `just validate-fase0`, `just fmt`, `just check`, `just nextest`, `just doctest` e `just clippy`. Se algum estágio for executado individualmente, preservar a mesma ordem. Usar `just supply-chain` quando lock, dependências ou advisories mudarem. A autoridade da ordem é o `justfile`, não este resumo.
 4. **Usar um único trabalho em segundo plano por vez.** Se um comando for movido para segundo plano, o dono espera `bg wait` no **mesmo ID completo** antes de iniciar o próximo comando Rust. Não usar ID de `await_members` em `bg wait`.
@@ -1111,7 +1128,7 @@ O workflow é acionado quando um documento precisa ser sincronizado com o códig
 | MCPs e fontes externas | `AGENTS.md` §17 (`AGENTS.md:255-261`) | Referenciar o envelope, a validação e os limites de dados. |
 | Convenções de código e segurança | `CONVENTIONS.md:35-110` | Referenciar a regra aplicável por mudança, sem criar lista paralela. |
 | Procedimento de verificação | `.jcode/skills/dfir-verify/SKILL.md:17-39` | Referenciar o gate apropriado e exigir logs, pós-condição e controles negativos. |
-| Grounding visual e revisão controlada | `src/gui/theme.rs`, `src/gui/effects.rs`, `src/gui/mod.rs` e relatórios textuais sanitizados | Registrar decisões visuais com arquivo e linha e manter o código como autoridade de implementação. |
+| Grounding visual e revisão controlada | `apps/lume-workbench/src/styles.css`, `apps/lume-workbench/src/App.tsx`, `apps/lume-workbench/tests/workbench.spec.ts` e relatórios textuais sanitizados | Registrar decisões visuais com arquivo e linha e manter o código como autoridade de implementação. |
 | Procedimento de melhoria | `.jcode/skills/dfir-improve/SKILL.md:13-58` | Referenciar abertura, execução, integração e fechamento sem duplicar o checklist. |
 | Template de swarm | `.jcode/swarm-prompt.md` | Exigir seus campos preenchidos e explicar o uso, sem incorporá-lo. |
 
@@ -1166,7 +1183,7 @@ Integrar uma entrega de lane no draft canônico.
 1. Artefato final da lane.
 2. Estado do repositório antes e depois.
 3. Logs absolutos, diffs semânticos e task cards.
-4. Schema comum de entrega distribuído na rodada Rat.
+4. Schema comum de entrega distribuído na rodada da lane de artefatos.
 
 ### Passos
 
@@ -1197,7 +1214,7 @@ Integrar uma entrega de lane no draft canônico.
 ### Critério de parada e falha/escalada
 
 - Parar se houver path relativo de artefato de rodada, log ausente, hash divergente, exit sem diagnóstico ou relatório incompatível com o arquivo final.
-- Escalar divergência factual ao Fox e ao root. Se a escrita estiver atrasada, confirmar o estado terminal do worker e reler o artefato imediatamente antes de assumir a escrita.
+- Escalar divergência factual ao coordenador de lanes e ao root. Se a escrita estiver atrasada, confirmar o estado terminal do worker e reler o artefato imediatamente antes de assumir a escrita.
 
 ### Campos obrigatórios do artefato
 
@@ -1287,7 +1304,7 @@ O hash e o tamanho acima são reais para `docs/SESSION_LEARNINGS.md` no HEAD de 
   "id": "task-003",
   "title": "Normalizar artefatos e contratos de entrega da rodada",
   "description": "Produzir schema comum, contrato Before/After, métricas e templates copiáveis para as lanes da rodada.",
-  "owner": "Rat",
+  "owner": "lane-artefatos",
   "status": "active",
   "priority": "high",
   "source": "Requisito explícito do root para a rodada do playbook de coordenação",
@@ -1307,7 +1324,7 @@ O hash e o tamanho acima são reais para `docs/SESSION_LEARNINGS.md` no HEAD de 
     ]
   },
   "after": {
-    "change": "A lane Rat produziu schema comum e formatos Before/After, métricas e handoff, e registrou o aprendizado no documento vivo.",
+    "change": "A lane de artefatos produziu schema comum e formatos Before/After, métricas e handoff, e registrou o aprendizado no documento vivo.",
     "files_changed": ["docs/SESSION_LEARNINGS.md"],
     "evidence": [
       {
@@ -1387,14 +1404,15 @@ Uma mudança será integrada, declarada implementada ou apresentada como verific
 
 O linter `scripts/coordination_playbook_gate.py` usa apenas Python stdlib e implementa estas regras determinísticas:
 
-1. `missing_cp_id`: ausência de qualquer `CP-00` a `CP-28`.
+1. `missing_cp_id`: ausência de qualquer `CP-00` a `CP-29`.
 2. `duplicate_cp_id`: ID CP repetido em mais de um heading.
 3. `empty_cp_section`: heading CP sem conteúdo textual.
 4. `placeholder_field`: presença de `{{...}}`.
 5. `placeholder_token`: presença isolada de `TODO` ou `TBD`.
 6. `missing_reference`: ausência de referência obrigatória a autoridades, template, skills, gate e registro de evidência.
-7. `missing_role`: ausência de heading dedicado para Cricket, Fox, Lobster, Ox ou Rat.
-8. `excessive_duplicate`: mesmo parágrafo normalizado repetido três ou mais vezes.
+7. `missing_role`: ausência de heading dedicado para alguma função canônica: coordenador root, coordenador de lanes, lane visual/documental, lane de tooling e QA, lane de artefatos.
+8. `codenames_as_rules`: apelidos históricos (`Cricket`, `Fox`, `Lobster`, `Ox`, `Rat`) usados como regra vigente. A regra só aceita o apelido como texto explicativo entre backticks; qualquer ocorrência fora de inline code — em prosa, heading, campo JSON ou célula de tabela — é referência viva e falha. Fences continuam mascarados, porque código literal não é estrutura do documento.
+9. `excessive_duplicate`: mesmo parágrafo normalizado repetido três ou mais vezes.
 
 O linter **não** mede qualidade por linhas, não infere sentido, não valida a verdade factual e **não** declara aceite semântico. O diagnóstico tem path absoluto, linha, regra e mensagem. O caminho válido retorna exit 0; cada mutação negativa isolada retorna exit 1 com a regra esperada.
 
@@ -1451,25 +1469,25 @@ Parar quando uma regra negativa não for detectada, o log não puder ser localiz
 **Sintoma**: `git rev-parse --show-toplevel` diverge do checkout absoluto da missão.
 **Detecção**: Início de worker (contrato exige confirmação), ou `swarm message` relatando path.
 **Recuperação**:
-1. Fox envia DM: "Corrija a sessão existente — não crie worker duplicado."
+1. O coordenador de lanes envia DM: "Corrija a sessão existente — não crie worker duplicado."
 2. Worker executa `cd <checkout_absoluto>` e reconfirma `git rev-parse HEAD`.
 3. Se já escreveu fora do escopo ou do checkout, interromper a escrita, preservar o artefato sem integrá-lo e escalar ao root. Corrigir a sessão existente; substituir worker somente depois de estado terminal e decisão explícita, nunca como reação automática.
 **Prevenção**: Contrato de lane inclui checkout absoluto; spawn inclui `working_dir` mas worker **deve** confirmar.
 
 ### RB-02 — Schema inválido (linter/template/swarm prompt falha validação)
-**Sintoma**: Linter do Ox reporta falha: IDs ausentes, placeholders, referências obrigatórias, papéis ausentes, duplicação excessiva.
+**Sintoma**: O linter da lane de tooling reporta falha: IDs ausentes, placeholders, referências obrigatórias, funções ausentes, duplicação excessiva.
 **Detecção**: Gate `scripts/coordination_playbook_gate.py` falha.
 **Recuperação**:
-1. Fox lê diagnóstico do linter (arquivo/regra/linha).
-2. Identifica CP afetado e autor (Fox ou worker).
-3. Se Fox: corrige no draft, reexecuta linter.
-4. Se worker: devolve com diagnóstico, worker corrige e reentrega.
+1. O coordenador de lanes lê diagnóstico do linter (arquivo/regra/linha).
+2. Identifica CP afetado e autor (coordenação ou lane).
+3. Se coordenação: corrige no draft, reexecuta linter.
+4. Se lane: devolve com diagnóstico, a lane corrige e reentrega.
 5. Não prossegue para integração enquanto linter falhar.
 **Prevenção**: Linter roda **antes** de integração; templates preenchidos validados no intake.
 
 ### RB-03 — Busca vazia inesperada (agentgrep/read/glob retorna vazio mas esperado conteúdo)
 **Sintoma**: Busca por símbolo/arquivo/termo conhecido retorna vazio.
-**Detecção**: Fox ou worker relata "busca vazia inesperada" no relatório.
+**Detecção**: O coordenador de lanes ou a lane relata "busca vazia inesperada" no relatório.
 **Recuperação**:
 1. **Controle positivo**: buscar termo que DEVE existir (ex.: `fn main` em Rust, `CP-00` no playbook).
 2. Se controle positivo falha → ferramenta/index com problema → usar método alternativo (`bash` com `rg`/`fd`, ou leitura direta `read`).
@@ -1478,8 +1496,8 @@ Parar quando uma regra negativa não for detectada, o log não puder ser localiz
 **Prevenção**: AGENTS.md §16 — busca vazia inesperada exige controle positivo ou método alternativo.
 
 ### RB-04 — Build silencioso (cargo/nextest sem output por > 15 min)
-**Sintoma**: `bg tail` ou `swarm status` mostra worker ativo mas sem progresso visível.
-**Detecção**: Fox monitora `bg list` / `swarm list` a cada ciclo.
+**Sintoma**: `bg tail` ou `swarm status` mostra lane ativa mas sem progresso visível.
+**Detecção**: O coordenador de lanes monitora `bg list` / `swarm list` a cada ciclo.
 **Recuperação**:
 1. `bg output <job_id>` ou `swarm message` para inspecionar progresso/consumo (CPU, RAM, disco).
 2. Se compilação legítima (ex.: crate grande) → aguardar, não cancelar.
@@ -1488,46 +1506,46 @@ Parar quando uma regra negativa não for detectada, o log não puder ser localiz
 **Prevenção**: Builds Rust pesados têm dono único + `bg wait` no mesmo ID; `ENOSPC` guardado por `cargo clean` + `df -h` prévio (EVD-055).
 
 ### RB-05 — Relatório divergente do arquivo (worker anuncia X, arquivo contém Y)
-**Sintoma**: Fox lê artefato final e diff semântico não bate com `worker-delivery.json`.
+**Sintoma**: O coordenador de lanes lê artefato final e diff semântico não bate com o JSON delivery da lane.
 **Detecção**: Passo 4 do CP-11 — "ler artefato final **antes** de integrar".
 **Recuperação**:
-1. **Não integrar**. Devolver ao worker com: "Relatório diverge do arquivo. Diferença: [detalhe]. Corrija e reentregue ambos."
-2. Worker corrige artefato **e** relatório, reenvia JSON atualizado.
-3. Se worker parado → Fox assume escrita **após** confirmar estado terminal e reler artefato (escrita atrasada = nova entrega concorrente).
+1. **Não integrar**. Devolver à lane com: "Relatório diverge do arquivo. Diferença: [detalhe]. Corrija e reentregue ambos."
+2. A lane corrige artefato **e** relatório, reenvia JSON atualizado.
+3. Se a lane parou → a coordenação assume a escrita **após** confirmar estado terminal e reler artefato (escrita atrasada = nova entrega concorrente).
 **Prevenção**: Contrato exige relatório com comandos/exits/paths absolutos/contagens/diagnósticos; `git status`/index são fonte do estado.
 
-### RB-06 — Escrita atrasada (worker parado, Fox assume escrita)
-**Sintoma**: Worker status `stopped`/`failed`, Fox precisa completar artefato.
-**Detecção**: `swarm status` ou `bg status` mostram worker terminal.
+### RB-06 — Escrita atrasada (lane parada, coordenação assume a escrita)
+**Sintoma**: Lane em estado `stopped`/`failed` e o artefato precisa ser completado.
+**Detecção**: `swarm status` ou `bg status` mostram a lane em estado terminal.
 **Recuperação**:
-1. Confirmar estado terminal do worker (`swarm status <id>` → `stopped`/`completed`/`failed`).
+1. Confirmar estado terminal da lane (`swarm status <id>` → `stopped`/`completed`/`failed`).
 2. Reler artefato **imediatamente antes** de editar (escrita atrasada = nova entrega concorrente a revisar).
 3. Editar apenas no escopo da lane original.
-4. Registrar no `fox-decisions.md`: "Escrita assumida por Fox após worker <id> <status>. Diff: [resumo]."
+4. Registrar no `lane-decisions.md`: "Escrita assumida pela coordenação após lane <id> <status>. Diff: [resumo]."
 5. Não sobrescrever correções concorrentes — revisar diff antes.
-**Prevenção**: Acompanhar progresso, não deixar worker aberto enquanto só espera.
+**Prevenção**: Acompanhar progresso, não deixar lane aberta enquanto só se espera.
 
 ### RB-07 — Cancelamento de coordenação (orçamento esgotado, dependência ausente, risco)
 **Sintoma**: Critérios de parada CP-04/CP-15 atingidos.
-**Detecção**: Fox ou Cricket identifica critério.
+**Detecção**: O coordenador de lanes ou o coordenador root identifica critério.
 **Recuperação**:
-1. Registrar em `fox-decisions.md`: critério, decisão (consolidar/parar), pendências.
-2. Confirmar IDs completos e estado antes de `swarm stop`; registrar IDs de `await_members` em `todo.waiting_on`, nunca usar worker ID como ID de `bg wait`.
+1. Registrar em `lane-decisions.md`: critério, decisão (consolidar/parar), pendências.
+2. Confirmar IDs completos e estado antes de `swarm stop`; registrar IDs de `await_members` em `todo.waiting_on`, nunca usar ID de worker como ID de `bg wait`.
 3. `bg cancel` jobs próprios ativos.
 4. Consolidar resultado parcial útil (artefatos entregues e válidos).
 5. Relatório final: o que foi feito, o que não, pendências, ações externas autorizadas.
 6. `swarm list` / `bg list` → zerados.
-**Prevenção**: Orçamentos definidos no intake; consolidação precoce CP-04; Cricket não abre workers enquanto só espera.
+**Prevenção**: Orçamentos definidos no intake; consolidação precoce CP-04; o coordenador root não abre lanes enquanto só espera.
 
-### RB-08 — Await expira ou worker apresenta downtime/qualidade insuficiente
+### RB-08 — Await expira ou a lane apresenta downtime/qualidade insuficiente
 **Sintoma**: Orçamento ou await termina sem entrega, ou o artefato tem defeito material reproduzido.
 **Recuperação**:
 1. Confirmar status, último artefato e consumo; não interpretar silêncio como falha permanente.
 2. Fazer uma devolução objetiva com arquivo, diagnóstico e pós-condição.
-3. Reproduzir o problema no estado atual antes de trocar modelo ou editar.
+3. Reproduzir o problema no estado atual antes de trocar sessão/modelo ou editar.
 4. Se o fallback for necessário e autorizado, consultar `/agents`, `/subagent-model` e `swarm list_models` quando disponíveis; registrar modelo efetivo por role.
-5. Confirmar estado terminal antes de substituir worker e manter o mesmo escopo. Não alterar configuração global por padrão e nunca trocar modelo para contornar rejeição visual.
-6. Se o root assumir, escrever somente em arquivos reservados ao root; entrega tardia do worker é nova revisão concorrente.
+5. Confirmar estado terminal antes de substituir a lane e manter o mesmo escopo. Não alterar configuração global por padrão e nunca trocar modelo para contornar rejeição visual.
+6. Se o coordenador root assumir, escrever somente em arquivos reservados ao root; entrega tardia da lane é nova revisão concorrente.
 **Pós-condição**: Uma única lane ativa por artefato, decisão registrada e nenhum trabalho duplicado.
 
 ### RB-09 — Auto-poke ou reload interrompe a espera/escrita
@@ -1552,29 +1570,29 @@ Parar quando uma regra negativa não for detectada, o log não puder ser localiz
 
 ## CP-23 — Integração, revisão semântica, commits, processos e fechamento
 
-### Integração (Fox → Cricket)
+### Integração (coordenador de lanes → coordenador root)
 
-**Pré-condições editoriais do Fox**:
+**Pré-condições editoriais do coordenador de lanes**:
 - [ ] Workers necessários entregaram ou resultado parcial útil e pendências foram registrados.
 - [ ] Cada artefato final foi lido; diff, comandos/exits e pós-condições foram comparados ao relatório.
-- [ ] O draft contém CP-00..CP-28 uma vez, sem placeholders de entrega ou duplicação acidental.
+- [ ] O draft contém CP-00..CP-29 uma vez, sem placeholders de entrega ou duplicação acidental.
 - [ ] Conflitos e omissões estão registrados para o root.
 - [ ] Prechecks disponíveis têm logs e diagnósticos, sem promoção a aceite.
 
-**Pré-condições finais do Cricket**:
+**Pré-condições finais do coordenador root**:
 - [ ] Linter do canônico e controles negativos passaram no estado atual.
 - [ ] Schema foi validado quando aplicável e havia validador; indisponibilidade permanece PENDING.
 - [ ] `just doc-gate` PASS depois da ligação mínima no `justfile`.
 - [ ] `git diff --check` limpo e revisão semântica concluída.
 
 **Processo de integração**:
-1. Fox entrega `playbook-integrated.md` + `fox-delivery.json` + `fox-decisions.md` ao Cricket via DM.
-2. Cricket revisa:
+1. O coordenador de lanes entrega `playbook-integrated.md` + `lane-integration-delivery.json` + `lane-decisions.md` ao coordenador root via DM.
+2. O coordenador root revisa:
    - Rejeita texto sem fonte ou fora do escopo.
    - Verifica ligações de autoridade (preservation-map).
    - Confirma status, arquivos, ausência de mudanças alheias/processos.
-3. Se revisão semântica falha → Cricket devolve a Fox com diagnóstico; Fox corrige e reentrega.
-4. Se revisão passa → Cricket executa commits temáticos.
+3. Se revisão semântica falha → o coordenador root devolve ao coordenador de lanes com diagnóstico; a coordenação de lanes corrige e reentrega.
+4. Se revisão passa → o coordenador root executa commits temáticos.
 
 ### Code Review e Judge nativos
 
@@ -1583,14 +1601,14 @@ Parar quando uma regra negativa não for detectada, o log não puder ser localiz
 - Depois do comando, o root confirma a sessão forked e o modelo pelos metadados, preserva o relatório bruto e reconcilia cada finding com a tree e as evidências atuais. Review e Judge não substituem gates, revisão semântica root nem aceite de produção.
 - Review é condicionado a diff material; Judge ocorre uma vez por decisão final ou disputa material. Não repetir qualquer um sem mudança de insumo ou finding novo.
 
-### Commits (Cricket)
+### Commits (coordenador root)
 
 **Regras**:
 - Pequenos, temáticos, coesos (uma mudança lógica por commit).
 - **Após** gates aplicáveis; schema somente quando exigido pela missão, nunca como substituto de leitura do artefato.
 - Só arquivos da tarefa, como `docs/COORDINATION_PLAYBOOK.md`, linter, fixtures e entradas de autoridade/links.
 - **Não incluem**: dados de caso, exports, bancos operacionais, artefatos derivados, mudanças alheias.
-- Mensagem: `<scope>: <imperativo curto>` (ex.: `playbook: add CP-00..CP-28, linter, schemas`).
+- Mensagem: `<scope>: <imperativo curto>` (ex.: `playbook: add CP-00..CP-29, linter, schemas`).
 - `git diff --check` em cada commit.
 
 **Ordem sugerida**:
@@ -1606,7 +1624,7 @@ Parar quando uma regra negativa não for detectada, o log não puder ser localiz
 2. `swarm list` → vazio (nenhum worker ativo).
 3. `bg list` → vazio (nenhum job próprio ativo).
 4. `SESSION_LEARNINGS.md` atualizado **se e somente se** lição nova recorrente/confirmada observada.
-5. Relatório final ao Cricket (ou stakeholder):
+5. Relatório final ao operador/root:
    - Artefatos e arquivos
    - Pós-condições confirmadas
    - Comandos, exits, diagnósticos
@@ -1618,7 +1636,7 @@ Parar quando uma regra negativa não for detectada, o log não puder ser localiz
 
 ### Fechamento obrigatório
 
-**Checklist de fechamento** (Cricket executa, Fox apoia):
+**Checklist de fechamento** (o coordenador root executa, o coordenador de lanes apoia):
 - [ ] Diff semântico revisado (`git diff HEAD~<n>`).
 - [ ] `git diff --check` limpo.
 - [ ] `git status --short` revisado; somente mudanças alheias conhecidas e preservadas podem permanecer.
@@ -1727,7 +1745,7 @@ O resultado é descritivo do ambiente e do hash medidos. Não é requisito de ne
 
 ## CP-25 — Checklists completos por papel e fase
 
-### Checklist Cricket (Root) — Por fase
+### Checklist do coordenador root — Por fase
 
 | Fase | Item | Critério |
 |---|---|---|
@@ -1739,11 +1757,11 @@ O resultado é descritivo do ambiente e do hash medidos. Não é requisito de ne
 | **Execução** | Workers spawnados | Um mecanismo por lane, IDs copiados |
 | | Acompanhamento | `swarm status`/`bg list` a cada ciclo |
 | | Builds Rust | Dono único, `bg wait` mesmo ID |
-| | Escaladas | Registradas em `fox-decisions.md` |
-| **Integração** | Artefatos lidos | Fox confirmou diff semântico, exits, pós-condições |
-| | Playbook integrado | CP-00..CP-28, sem placeholders, 5 papéis |
+| | Escaladas | Registradas em `lane-decisions.md` |
+| **Integração** | Artefatos lidos | O coordenador de lanes confirmou diff semântico, exits, pós-condições |
+| | Playbook integrado | CP-00..CP-29, sem placeholders, funções cobertas |
 | | Gates executados | Linter, doc-gate e diff-check PASS; schema quando aplicável; WAIVED somente por governança |
-| | Revisão semântica | Cricket aprova ou devolve com diagnóstico |
+| | Revisão semântica | O coordenador root aprova ou devolve com diagnóstico |
 | **Commits** | Temáticos e pequenos | Uma mudança lógica, após gates |
 | | Só arquivos da tarefa | Sem dados operacionais, mudanças alheias |
 | | `git diff --check` | Limpo em cada commit |
@@ -1752,7 +1770,7 @@ O resultado é descritivo do ambiente e do hash medidos. Não é requisito de ne
 | | Lições | `SESSION_LEARNINGS.md` se nova/recorrente |
 | | Relatório final | Arquivos, comandos, gates, commits, pendências |
 
-### Checklist Fox (Subcoordenador) — Por fase
+### Checklist do coordenador de lanes — Por fase
 
 | Fase | Item | Critério |
 |---|---|---|
@@ -1764,31 +1782,31 @@ O resultado é descritivo do ambiente e do hash medidos. Não é requisito de ne
 | **Integração** | Ler antes de integrar | Cada artefato final, diff semântico, exits |
 | | Combinar drafts | Ordem canônica, sem duplicação, autoridades referenciadas |
 | | Placeholders | Substituídos por conteúdo real |
-| | `fox-decisions.md` | Conflitos/omissões listados para root |
-| | `fox-delivery.json` | Schema Rat válido, dados reais |
-| **Prechecks** | Linter (Ox) | Positivo + mutações negativas PASS nos insumos do Fox |
-| | Schema (Rat) | Resultado registrado quando aplicável; indisponibilidade não vira PASS |
-| | Preparação do doc-gate | Draft e links prontos; execução final pelo Cricket |
-| | `git diff --check` | Limpo nos arquivos acessíveis ao Fox |
+| | `lane-decisions.md` | Conflitos/omissões listados para root |
+| | `lane-integration-delivery.json` | Schema da lane de artefatos válido, dados reais |
+| **Prechecks** | Linter (lane de tooling e QA) | Positivo + mutações negativas PASS nos insumos da coordenação |
+| | Schema (lane de artefatos) | Resultado registrado quando aplicável; indisponibilidade não vira PASS |
+| | Preparação do doc-gate | Draft e links prontos; execução final pelo coordenador root |
+| | `git diff --check` | Limpo nos arquivos acessíveis à coordenação de lanes |
 | **Entrega** | `playbook-integrated.md` | Completo para revisão root |
-| | `fox-decisions.md` | Conflitos pendentes (ou vazio) |
-| | `fox-delivery.json` | Schema Rat, arquivos/comandos/exits/diagnósticos/pendências |
+| | `lane-decisions.md` | Conflitos pendentes (ou vazio) |
+| | `lane-integration-delivery.json` | Schema da lane de artefatos, arquivos/comandos/exits/diagnósticos/pendências |
 
-### Checklist Lobster (Visual/Documental) — Por fase
+### Checklist da lane visual/documental — Por fase
 
 | Fase | Item | Critério |
 |---|---|---|
 | **Setup** | Checkout/HEAD confirmado | `git rev-parse --show-toplevel` e `HEAD` |
-| | Fontes textuais lidas | theme.rs, effects.rs, mod.rs, relatórios |
+| | Fontes textuais lidas | styles.css, App.tsx, usePersistentState.ts, workbench.spec.ts, relatórios |
 | **Execução** | Grounding textual | Referências arquivo:linha, sem placeholders |
 | | Sem abertura de imagens | Apenas fontes textuais e schemas |
 | | Limites aplicados | Uma imagem por vez, schema estrito, sem base64 |
 | **Validação** | Schema visual válido | Se aplicável, `super-vl-visual-review.json` |
 | | Controle textual | Whitespace/markup verificado |
 | **Entrega** | `visual-documentation.md` | CP-12, CP-17, CP-19 completos |
-| | `lobster-delivery.json` | Arquivos, comandos/exits, diagnósticos, pendências reais |
+| | `lane-visual-delivery.json` | Arquivos, comandos/exits, diagnósticos, pendências reais |
 
-### Checklist Ox (Tooling/Determinístico) — Por fase
+### Checklist da lane de tooling e QA — Por fase
 
 | Fase | Item | Critério |
 |---|---|---|
@@ -1802,12 +1820,12 @@ O resultado é descritivo do ambiente e do hash medidos. Não é requisito de ne
 | | Positivo passa | Playbook válido passa |
 | | Negativas falham | Cada mutação falha pela regra esperada |
 | | Diagnósticos | Arquivo/regra/linha |
-| **Entrega** | `ox-tooling.md` | CP-05, CP-06, CP-13, CP-18, CP-21 |
+| **Entrega** | `tooling-report.md` | CP-05, CP-06, CP-13, CP-18, CP-21 |
 | | `scripts/coordination_playbook_gate.py` | Linter funcional |
 | | `tests/fixtures/coordination_playbook/**` | Controles positivo/negativo |
-| | `ox-delivery.json` | Arquivos, comandos/exits, diagnósticos, pendências reais |
+| | `lane-tooling-delivery.json` | Arquivos, comandos/exits, diagnósticos, pendências reais |
 
-### Checklist Rat (Artefatos/Normalização) — Por fase
+### Checklist da lane de artefatos — Por fase
 
 | Fase | Item | Critério |
 |---|---|---|
@@ -1823,7 +1841,7 @@ O resultado é descritivo do ambiente e do hash medidos. Não é requisito de ne
 | **Templates** | Copiáveis | Campos obrigatórios marcados, validação |
 | **Entrega** | `validation-artifacts.md` | CP-14, CP-20, CP-24, CP-26 |
 | | `lane-delivery-schema.json` | Schema + templates |
-| | `rat-delivery.json` | Arquivos, comandos/exits, diagnósticos, pendências reais |
+| | `lane-artifacts-delivery.json` | Arquivos, comandos/exits, diagnósticos, pendências reais |
 
 ---
 
@@ -1835,10 +1853,10 @@ Início de uma coordenação com lanes, decisão em conflito ou passagem de owne
 
 ### Insumos
 
-1. Missão, autoridade, escopo e pós-condições já definidos pelo coordenador.
+1. Missão, autoridade, escopo e pós-condições já definidos pelo root.
 2. Artefatos, logs e task cards das lanes envolvidos.
 3. Formulário swarm derivado em `.jcode/swarm-prompt.md`.
-4. Schema comum de entrega distribuído na rodada Rat.
+4. Schema comum de entrega distribuído na rodada da lane de artefatos.
 
 ### Uso do template swarm
 
@@ -1904,7 +1922,7 @@ Os formulários abaixo estruturam a entrega de cada lane. Copie somente o bloco 
 ```json
 {
   "lane_id": "lane-001",
-  "owner": "Rat",
+  "owner": "lane-artefatos",
   "artifact": "Entrega concreta e arquivo final",
   "write_scope": ["docs/COORDINATION_PLAYBOOK.md"],
   "dependencies": [],
@@ -2025,7 +2043,7 @@ Os formulários abaixo estruturam a entrega de cada lane. Copie somente o bloco 
   ],
   "selected_option": "option-a",
   "rationale": "Justificativa pela autoridade aplicável",
-  "owner": "Cricket",
+  "owner": "root",
   "due_at": "<TIMESTAMP_ISO8601>",
   "state": "PROPOSED",
   "authority": ["AGENTS.md §1"]
@@ -2039,7 +2057,7 @@ Os formulários abaixo estruturam a entrega de cada lane. Copie somente o bloco 
   "id": "task-001",
   "title": "Título factual",
   "description": "Descrição do trabalho observável",
-  "owner": "Rat",
+  "owner": "lane-artefatos",
   "status": "active",
   "priority": "high",
   "source": "Requisito explícito do root para a rodada",
@@ -2092,8 +2110,8 @@ Os formulários abaixo estruturam a entrega de cada lane. Copie somente o bloco 
 ```json
 {
   "handoff_id": "handoff-001",
-  "source": "Rat",
-  "destination": "Fox",
+  "source": "lane-artefatos",
+  "destination": "coordenador-lanes",
   "inputs": [
     {
       "path": "docs/SESSION_LEARNINGS.md",
@@ -2116,7 +2134,7 @@ Os formulários abaixo estruturam a entrega de cada lane. Copie somente o bloco 
     "Receptor lê o artefato final",
     "Receptor compara relatório, diff e pós-condição"
   ],
-  "next_owner": "Fox",
+  "next_owner": "coordenador-lanes",
   "next_action": "Revisar e integrar, sem declarar aceite"
 }
 ```
@@ -2137,7 +2155,7 @@ O root e o linter devem rejeitar:
 
 ### Saída
 
-- Formulários acima, publicados no playbook, e o schema comum de entrega distribuído como artefato da rodada Rat.
+- Formulários acima, publicados no playbook, e o schema comum de entrega distribuído como artefato da rodada da lane de artefatos.
 
 ### Pós-condição
 
@@ -2149,7 +2167,7 @@ O root e o linter devem rejeitar:
 ### Critério de parada e falha/escalada
 
 - Parar se um template exigir valor que só uma decisão de root pode fornecer. Registrar `PENDING-HUMAN` ou `BLOCKED`, conforme o bloqueador.
-- Escalar conflito de prioridade ou autoridade ao Cricket. O template não autoriza ação externa.
+- Escalar conflito de prioridade ou autoridade ao coordenador root. O template não autoriza ação externa.
 
 ---
 
@@ -2178,7 +2196,7 @@ Casos sanitizados observados nas sessões. As fontes duráveis são `docs/SESSIO
 | E17 | `step_dt` padrão maior que a transição | Configurar harness com passo menor e limite de passos | Assertivas de progresso limitado e não decrescente | `docs/SESSION_LEARNINGS.md` lição 29 |
 | E18 | Mesma tentativa repetida sem informação nova | Mudar de método ou consolidar após duas tentativas | Registrar hipótese nova ou encerrar a investigação | `docs/SESSION_IMPROVEMENT.md` §2 |
 | E19 | Placeholders de entrega no documento final | Usar rótulos copiáveis somente em templates e preencher a instância real | Regras `placeholder_field` e `placeholder_token` do linter | `scripts/coordination_playbook_gate.py` |
-| E20 | Worker decide risco crítico ou ação externa | Escalar ao root; ação externa exige autorização com ação, alvo e escopo | Registro da decisão e das autorizações na missão | `AGENTS.md` §17 e CP-16 |
+| E20 | Worker lane decide risco crítico ou ação externa | Escalar ao root; ação externa exige autorização com ação, alvo e escopo | Registro da decisão e das autorizações na missão | `AGENTS.md` §17 e CP-16 |
 | E21 | Fallback ou patch iniciado a partir de gate antigo | Reproduzir o estado atual e controlar variáveis de ambiente antes de corrigir | Repetir o teste com scratch explícito, log e hash dos insumos | `docs/SESSION_IMPROVEMENT.md` §2 |
 | E22 | Texto anotado por `read` tratado como fonte bruta por automação | Remover numeração de apresentação e validar um controle positivo antes de montar | Falhar fechado se headings obrigatórios não forem extraídos; reler o arquivo escrito | `AGENTS.md` §15 e CP-06 |
 | E23 | Heading CP ou de papel em fence tratado como estrutura | Mascarar fences CommonMark preservando offsets; manter placeholders globais por decisão explícita | `test_adversarial.py` cobre backtick, til, fechamento longo, EOF e CRLF | `docs/SESSION_LEARNINGS.md` lição 30 e `scripts/coordination_playbook_gate.py` |
@@ -2208,16 +2226,16 @@ Casos sanitizados observados nas sessões. As fontes duráveis são `docs/SESSIO
 - [ ] Pendências têm motivo, dono e próxima ação.
 - [ ] Todo da lane atualizado e nenhum processo próprio deixado sem dono.
 
-### Nível Fox: integração editorial pronta para o root
+### Nível do coordenador de lanes: integração editorial pronta para o root
 
 - [ ] Todos os blocos exigidos estão presentes uma vez e na ordem definida.
-- [ ] Cinco papéis têm fluxo, checklist e limites coerentes com CP-02.
+- [ ] Cinco funções têm fluxo, checklist e limites coerentes com CP-02.
 - [ ] Fontes duráveis são versionadas; dados transitórios ficam nos relatórios da rodada.
 - [ ] Conflitos e omissões estão registrados para decisão root.
 - [ ] Prechecks têm logs e não são apresentados como gates finais.
-- [ ] Nenhum arquivo reservado ao root foi alterado pelo Fox.
+- [ ] Nenhum arquivo reservado ao root foi alterado pela coordenação de lanes.
 
-### Nível Cricket: integração e verificação
+### Nível do coordenador root: integração e verificação
 
 - [ ] Arquivo final e diff semântico foram relidos pelo root.
 - [ ] Linter do canônico, fixture positiva e todas as mutações negativas passaram no estado atual.
@@ -2227,7 +2245,7 @@ Casos sanitizados observados nas sessões. As fontes duráveis são `docs/SESSIO
 - [ ] `git diff --check` limpo e nenhum conteúdo sensível ou arquivo alheio foi incluído.
 - [ ] Pendências não executadas estão explícitas e não foram convertidas em waiver.
 
-### Nível Cricket: commit e fechamento
+### Nível do coordenador root: commit e fechamento
 
 - [ ] Commits pequenos e temáticos contêm somente arquivos da tarefa.
 - [ ] `git status --short` foi revisado; somente mudanças alheias conhecidas e preservadas podem permanecer.
@@ -2253,11 +2271,70 @@ Toda pendência inclui o porquê, o artefato afetado, o dono e a próxima ação
 
 Revisar somente quando houver mudança de autoridade, nova classe de erro, alteração de ferramenta/workflow, lição recorrente confirmada ou preparação de release candidato.
 
-1. Cricket define o gatilho e o escopo da revisão.
-2. Fox consolida as mudanças necessárias e as fontes proprietárias.
+1. O coordenador root define o gatilho e o escopo da revisão.
+2. O coordenador de lanes consolida as mudanças necessárias e as fontes proprietárias.
 3. Especialistas atualizam somente seus blocos e controles.
-4. Ox repete linter, auditoria de repositório, controles negativos, propriedades e benchmark; Rat atualiza artefatos; Lobster participa apenas se houver conteúdo visual/documental afetado.
-5. Cricket faz integração final, gates e commit.
+4. A lane de tooling e QA repete linter, auditoria de repositório, controles negativos, propriedades e benchmark; a lane de artefatos atualiza artefatos; a lane visual/documental participa apenas se houver conteúdo visual/documental afetado.
+5. O coordenador root faz integração final, gates e commit.
 6. Registrar lições novas ou confirmações em `docs/SESSION_LEARNINGS.md`, sem retrospectiva permanente de rotina.
 
 Não alterar especificação, ADRs, RTM, template swarm ou skills por deduplicação. O playbook permanece derivado e referencia essas autoridades.
+
+---
+
+## CP-29 — Coordenação por sessões e lanes: orçamentos, prevenção de reprocessamento, escopo exclusivo de escrita e entrega concreta
+
+### Gatilho de entrada
+
+Toda rodada com mais de uma sessão, ou com uma sessão que acumula duas funções. Este capítulo fixa as quatro regras operacionais que sustentam o modelo de identificação do CP-00: orçamento declarado, prevenção de reprocessamento, escopo exclusivo de escrita e entrega concreta. Sem elas, apelido, lane e sessão viram sinônimos e o gate deixa de ser verificável.
+
+### Regra 1 — Orçamentos declarados por sessão e por lane
+
+1. **Orçamento total.** A missão (CP-08) declara teto de tempo, teto de toolcalls e horário limite para a coordenação inteira. O teto é planejamento, nunca meta a preencher: consumir o orçamento não produz qualidade.
+2. **Orçamento por lane.** Cada contrato de lane (CP-09, CP-26) declara seu próprio teto em minutos e em toolcalls, derivado do orçamento total e não somado acima dele. Sessão que acumule duas funções declara os dois orçamentos separadamente.
+3. **Orçamento por método.** Um método que consumiu 80% do seu teto sem hipótese nova é encerrado ou substituído; não se abre lane nova para "compensar" consumo. Duas tentativas sem informação nova mudam o método (CP-04, CP-05).
+4. **Registro do consumo.** Tempo, toolcalls, tokens e retries observados são registrados no relatório da lane, não convertidos em métrica de qualidade textual. O registro serve à próxima rodada e à lição confirmada, não ao cargo.
+5. **Retries.** Cada lane declara no contrato quantas retries automáticas aceita e com qual handoff. Retry só repete trabalho quando a hipótese mudou ou o insumo do gate mudou (`STALE`, CP-21); retry idêntica após falha sem hipótese nova é proibida. Quando um provedor de modelo rejeitar conteúdo, a rejeição é registrada e não usada como justificativa para trocar de sessão automaticamente.
+
+### Regra 2 — Prevenção de reprocessamento
+
+1. **Uma lane por artefato.** Dois contratos não descrevem o mesmo artefato final nem a mesma fronteira de escrita. Antes de abrir lane nova, o coordenador confirma o inventário de lanes abertas (`swarm list`) e o artefato que cada uma entrega.
+2. **Não duplicar sessão.** Corrige-se a sessão existente; substituir sessão exige estado terminal confirmado (`swarm status <id>`), decisão registrada em `lane-decisions.md` e o mesmo escopo. Reagir a silêncio cancelando ou respawnando é reprocessamento, não correção.
+3. **Escrita atrasada é nova entrega concorrente.** Se uma lane escreve depois que outra assumiu o arquivo, a escrita é lida como entrega nova: reler o arquivo imediatamente antes de integrar, revisar o diff e reconciliar. Nunca sobrescrever sem ler (CP-22 RB-06).
+4. **Controle positivo e negativo antes de reprocessar.** Toda verificação repetida confirma primeiro que o gate ainda detecta o caso válido e o inválido no estado atual. Evidência anterior só é reusada se nenhum insumo mudou; caso contrário fica `STALE` e é repetida uma vez, não em ciclo.
+5. **Sem reprocessamento por inércia.** Build, linter, leitura integral de arquivo ou reescrita que não mudou desde o baseline registrado não são repetidos; registra-se `N/A` com o hash que prova a ausência de diff (CP-13).
+
+### Regra 3 — Escopo exclusivo de escrita
+
+1. **Um escritor por arquivo.** O contrato de missão lista os arquivos de cada lane e os arquivos reservados à coordenação. As duas listas não se cruzam. Um arquivo não aparece em dois contratos de lane.
+2. **Fronteira explícita.** `ESCOPO` e `FORA_DE_ESCOPO` da missão não se sobrepõem (CP-08). A lane escreve apenas nos caminhos declarados; qualquer caminho fora da fronteira é pendência no relatório, não escrita.
+3. **Conflito de escrita.** Duas lanes precisando do mesmo arquivo indica decomposição errada. O coordenador de lanes resolve por fusão de fronteira, ordem de dependência ou escrita única da coordenação, e registra a decisão. A lane não negocia a fronteira diretamente com outra lane.
+4. **Sessão acumulada.** Quando uma sessão acumula duas funções, os escopos de escrita permanecem separados e os aceites são avaliados separadamente. Acumular função não dissolve a fronteira.
+5. **Respeito à escrita alheia.** Mudança de terceiro no checkout é preservada e comunicada, não revertida nem absorvida em silêncio (CP-23, CP-24).
+
+### Regra 4 — Entrega concreta e aceite observável
+
+1. **Nenhuma lane sem artefato.** Lane de leitura, revisão ou investigação sem artefato nomeado não entra no plano (CP-04). Toda lane entrega arquivo, diff, log ou schema identificável.
+2. **Artefato antes de relatório.** O relatório é índice; o artefato final é lido pelo receptor antes de qualquer integração. Relatório que diverge do arquivo não é integrado (CP-11, CP-22 RB-05).
+3. **Pós-condição observável.** Cada entrega declara o que foi observado, não o que foi executado: arquivo existe, hash confere, contagem confere, exit esperado, diagnóstico esperado. Comando sem resultado observado permanece `PENDING`.
+4. **Comandos, exits e paths reais.** A entrega registra comando executado, exit, path absoluto do log quando aplicável, contagens, warnings e pendências. Ausência de log relevante é declarada, não preenchida por descrição.
+5. **Estado honesto.** `PENDING`, `BLOCKED`, `PENDING-HUMAN`, `STALE` e `WAIVED` são usados conforme CP-27. Entrega parcial útil é aceitável quando a parte faltante está explícita com dono e próxima ação.
+6. **Nada de aceite próprio.** A lane declara "pronto para revisão"; o aceite de integração é do coordenador root, após evidência (CP-02, CP-23).
+
+### Saída
+
+- Missão e contratos de lane com orçamentos totais, por lane e por método, e política de retry.
+- Inventário de lanes abertas com artefato e fronteira de escrita únicos.
+- Entregas com artefato, hash/diff, comandos/exits e pós-condições observadas.
+
+### Pós-condição
+
+- Nenhum artefato tem dois donos de escrita.
+- Nenhuma lane repete trabalho sem hipótese nova ou insumo alterado.
+- Nenhuma sessão é substituída sem estado terminal confirmado e decisão registrada.
+- Nenhuma entrega existe sem artefato concreto nem é aceita sem evidência observada.
+- Trocar a sessão que executa uma função não altera lane, escopo, orçamento nem pós-condição.
+
+### Critério de parada e escalada
+
+Parar quando o orçamento da fase se esgotar, duas lanes disputarem o mesmo arquivo, uma entrega atrasada criar escrita concorrente ou o artefato não puder ser localizado. Escalar ao coordenador root conflito de fronteira, orçamento excedido, rejeição de conteúdo pelo provedor, divergência entre relatório e arquivo e qualquer tentativa de declarar aceite sem evidência.

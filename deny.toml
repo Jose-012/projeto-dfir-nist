@@ -5,11 +5,6 @@
 # root package (dfir-app) is checked and the engine's dependency graph
 # (evtx, yara-x, wasmtime) is silently skipped.
 ignore = [
-  # 2026-11-14: RUSTSEC-2026-0370/0371/0372 (zvariant/zbus_names/zvariant_derive) e
-  # RUSTSEC-2026-0192 (ttf-parser) saíram do grafo: eframe 0.37.0 com a feature
-  # `accesskit` desligada remove zbus/atspi/accesskit_unix, e sctk-adwaita/ttf-parser
-  # sumiram com a atualização do winit. Exceções removidas porque
-  # "advisory-not-detected" é warning no deny 0.20. Ver docs/SUPPLY_CHAIN.md.
   { id = "RUSTSEC-2025-0141", reason = "bincode 2.0.1 is a mandatory (non-optional) dependency of yara-x 1.22.1. The advisory is informational ('unmaintained': the maintainers ceased development), not a vulnerability. yara-x uses bincode for Rules::serialize/deserialize, which this project never calls, and to decode its own in-memory compiled-rules data; the ruleset is embedded in the binary and compiled at runtime, so no serialized rules from outside are ever loaded. Re-evaluate on every yara-x upgrade." },
   # 2026-11-18: RUSTSEC-2026-0543 (chrono 0.4.45 'unmaintained', informational, sem CVE)
   # apareceu no deny após o pin subir para 1.100.0. Uso no projeto: só timestamps
@@ -45,10 +40,7 @@ allow = [
   "ISC",
   "BSL-1.0",
 ]
-# Fontes embutidas do egui: licenças de FONTE (OFL-1.1, Ubuntu Font Licence),
-# permitidas somente para esta crate, não para o resto da árvore.
 exceptions = [
-  { allow = ["OFL-1.1", "Ubuntu-font-1.0"], crate = "epaint_default_fonts" },
   # Somente QA: o runtime libFuzzer exige NCSA em conjunto com MIT/Apache-2.0.
   # NCSA é OSI-approved e permissiva; não liberada para outras crates.
   { allow = ["NCSA"], crate = "libfuzzer-sys" },

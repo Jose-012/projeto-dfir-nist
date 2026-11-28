@@ -61,7 +61,10 @@ PROHIBITED_PATTERNS = [
     ("bytes_zero", re.compile(r'"bytes": 0')),
     (
         "reserved_phrase",
-        re.compile(r"Fox executa, Cricket valida|Proibir exceto com ADR|cargo expand"),
+        re.compile(
+            r"(?:Fox|coordenador de lanes) executa, (?:Cricket|o coordenador root) valida"
+            r"|Proibir exceto com ADR|cargo expand"
+        ),
     ),
 ]
 
@@ -73,7 +76,7 @@ BACKTICK_RE = re.compile(r"`([^`\n]+)`")
 REFERENCE_LINE_SUFFIX_RE = re.compile(r":\d+(?:-\d+)?$")
 
 # Tracked reference base prefixes / root names whose existence is checked.
-TRACKED_PREFIXES = ("docs/", ".jcode/", "src/", "scripts/", "tests/")
+TRACKED_PREFIXES = ("docs/", ".jcode/", "apps/", "src/", "scripts/", "tests/")
 TRACKED_ROOT_FILES = ("AGENTS.md", "CONVENTIONS.md", "justfile")
 
 

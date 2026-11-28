@@ -32,12 +32,14 @@
 
 > **Nota de escopo vigente — 2026-11-26 (14):** **ADR-0033** supersede ADR-0025 D-4 somente quanto a JSONL. `RF-049` passa a incluir `JSONL_TIMELINE`, com envelope `{timestamp,data}` e evento Windows JSON, mapeamento no protocolo 5, engine separado, migration 0016, timeline/filtros e diagnóstico explícito de linhas inválidas. **CSV, PCAP, Zeek/Wireshark específicos, fontes remotas e detecção automática sobre JSONL continuam fora desta fatia.** A implementação e a verificação são registradas na RTM e nas evidências; esta nota não antecipa `VERIFIED` nem `ACCEPTED`.
 
+> **Nota de interface vigente — 2026-11-28 (15):** **ADR-0034** registra a shell Tauri inicialmente isolada e **ADR-0035** a promove a interface definitiva, superseding a escolha Egui da ADR-0017, a manutenção da ADR-0029 e o caráter isolado da ADR-0034. A aplicação fica em `apps/lume-workbench/`, com Tauri 2, React e TypeScript; o crate `lume-workbench-shell` integra o workspace Rust. `dfir-app` é exclusivamente headless e `dfir-engine` permanece separado. Egui, Eframe, `egui_extras`, `rfd`, `egui_kittest`, `src/gui/` e seus harnesses foram removidos. Node.js/pnpm são somente build e QA dos assets locais. Playwright, axe e testes Rust substituem os testes Egui; IPC simulado, E2E headless e smoke nativo permanecem evidências distintas. A integração real da interface cobre listagem, importação, análise e timeline; as demais visões continuam DEMO até integração própria. Referências anteriores a Egui neste documento são históricas e estão superseded por `D48`.
+
 ```xml
 <documento-projeto>
   <identificacao>
     <versao>6.5.1</versao>
     <status>PROJETO PESSOAL LUME — EVOLUÇÃO REAL APÓS A FASE HISTÓRICA DE MVP</status>
-    <data>2026-11-26</data>
+    <data>2026-11-28</data>
     <programa>Lume — projeto pessoal de análise forense local</programa>
     <origem>Projeto pessoal; origem escolar preservada somente como histórico</origem>
     <titulo>Lume — Preservação, análise e resposta a incidentes com rastreabilidade NIST CSF 2.0</titulo>
@@ -3967,8 +3969,8 @@ Estas não são pendências do “documento original”, que já foi fornecido. 
 <decisoes-arquiteturais>
   <arquitetura>Monolito modular + motor de análise Rust em processo separado</arquitetura>
   <web>nenhum; servidor HTTP removido pela ADR-0017</web>
-  <frontend>interface nativa Rust com eframe/egui/egui_extras no binário dfir-app; sem TypeScript/Node</frontend>
-  <frontend-interactivity>egui chama src/service diretamente no mesmo processo; sem navegador, HTTP ou SSE</frontend-interactivity>
+  <frontend>Tauri 2 + React/TypeScript em apps/lume-workbench, com assets locais e IPC versionado</frontend>
+  <frontend-interactivity>lume-workbench-shell invoca dfir-app headless por subprocesso; sem servidor HTTP ou listener de rede</frontend-interactivity>
   <persistencia>SQLite + WAL no contexto de worker único</persistencia>
   <engine>Rust</engine>
   <evtx-parser>`evtx 0.15.1` com `default-features=false`; sem parser BinXML próprio</evtx-parser>
@@ -4029,7 +4031,7 @@ As justificativas técnicas completas permanecem nas seções que definem as res
   <maturidade>ESPECIFICAÇÃO DE ARQUITETURA FECHADA E BASE CONTROLADA DE IMPLEMENTAÇÃO</maturidade>
   <implementacao>Não implica código já implementado</implementacao>
   <demanda-original>Incorporada</demanda-original>
-  <arquitetura>Aplicação local nativa em Rust (eframe/egui, ADR-0017); tooling Python/Shell fora do runtime; engine separado por processo, com limites explícitos de recurso</arquitetura>
+  <arquitetura>Aplicação local Tauri 2 + React/TypeScript, dfir-app headless e dfir-engine separado (ADR-0035); Node/pnpm somente no build frontend; tooling Python/Shell fora do runtime; limites explícitos de recurso</arquitetura>
   <benchmarks>Devem ser realizados na implementação</benchmarks>
   <analise-de-licencas>Inventário técnico; validação jurídica final pendente do modelo efetivo de distribuição</analise-de-licencas>
   <status>APTA PARA IMPLEMENTAÇÃO CONTROLADA — ARQUITETURA FECHADA</status>
@@ -4459,7 +4461,8 @@ Se o índice divergir do corpo, o corpo prevalece e o índice deve ser regenerad
   <decisao id="D44" secao="8">centralizar os tipos do protocolo JSONL no crate interno `dfir-protocol`; evitar trait objects de serialização e manter contratos concretos.</decisao>
   <decisao id="D45" secao="5/6/30" status="SUPERSEDED">Bun 1.3.14 é a toolchain de build/test do frontend; o runtime distribuído contém somente assets estáticos e não exige Bun, Deno ou Node. Superseded por D46: Bun não podia ser instalado em todos os ambientes de execução do projeto (rede restrita, sem acesso a bun.sh).</decisao>
   <decisao id="D46" secao="5/6/30" supersedes="D45" status="SUPERSEDED">Node.js + npm é a toolchain de build/test do frontend (`esbuild` para bundling, `vitest` para testes); o runtime distribuído continua contendo somente assets estáticos e não exige Node, Bun ou Deno. Superseded por D47: não há mais frontend nem toolchain de build associado.</decisao>
-  <decisao id="D47" secao="5/6/30" supersedes="D26,D40,D41,D42,D46">a interface é nativa em Rust (`eframe`/`egui`/`egui_extras`, `src/gui/`), parte do binário `dfir-app`; chama a lógica de negócio (`src/service/`, extraída dos antigos handlers Axum) diretamente no mesmo processo, sem servidor HTTP, rota, porta de rede (nem em loopback) ou toolchain de frontend. Requisito explícito do operador do projeto; decisão completa em ADR-0017.</decisao>
+  <decisao id="D47" secao="5/6/30" supersedes="D26,D40,D41,D42,D46" status="SUPERSEDED">a interface é nativa em Rust (`eframe`/`egui`/`egui_extras`, `src/gui/`), parte do binário `dfir-app`; chama a lógica de negócio (`src/service/`, extraída dos antigos handlers Axum) diretamente no mesmo processo, sem servidor HTTP, rota, porta de rede (nem em loopback) ou toolchain de frontend. Requisito explícito do operador do projeto; decisão completa em ADR-0017. Superseded por D48.</decisao>
+  <decisao id="D48" secao="5/6/30/37" supersedes="D47">a interface definitiva usa Tauri 2 + React/TypeScript em `apps/lume-workbench/`, integrada ao workspace Rust; `lume-workbench-shell` invoca `dfir-app` headless por subprocesso local com contratos e limites, e `dfir-engine` permanece separado. Não há servidor HTTP, listener de rede, Egui ou telemetria. Node.js/pnpm são somente build/QA; Playwright, axe e testes Rust cobrem camadas distintas. Decisão completa em ADR-0035.</decisao>
   </decisoes>
   <hipoteses total="1">
     <hipotese id="H01" secao="apx-c">Pode acelerar tempo de linkagem em builds Rust incrementais. HIPÓTESE não validada: consumo adicional estimado de ~200 MB de RAM durante o link — validar antes de assu...</hipotese>

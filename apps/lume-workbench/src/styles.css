@@ -276,6 +276,8 @@ a { text-underline-offset: 3px; }
   .nav ul { padding: 1px; }
   .icon-button { width: 44px; height: 44px; }
   .field-input, .field-select, .field-textarea, .filter-bar select, .filter-bar input, .preference-grid select { min-height: 44px; }
+  /* Preserve at least 44 CSS px after fractional layout rounding. */
+  .preference-grid label, .preference-grid select { min-height: 45px; }
   .event-table td { height: 52px; }
   .event-table .icon-button { width: 44px; height: 44px; }
   .event-table .row-select { min-height: 44px; }

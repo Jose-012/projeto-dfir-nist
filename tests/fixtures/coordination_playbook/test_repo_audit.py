@@ -57,7 +57,7 @@ Referencias versionadas existentes:
 `docs/PROJECT_SPEC_v6_5_1.md:10-20`
 `AGENTS.md:5`
 `.jcode/skills/dfir-improve/SKILL.md:1`
-`src/gui/theme.rs:1`
+`apps/lume-workbench/src/styles.css:1`
 `scripts/coordination_playbook_repo_audit.py:1`
 `tests/fixtures/coordination_playbook/test_repo_audit.py:1`
 `CONVENTIONS.md:3`
@@ -251,7 +251,7 @@ class RepoAuditTests(unittest.TestCase):
         self.assertIn("missing_reference", findings_of(findings))
 
     def test_directory_references_are_allowed(self) -> None:
-        text = VALID_PLAYBOOK + "\n`docs/adrs/` `.jcode/skills/` `src/gui`\n"
+        text = VALID_PLAYBOOK + "\n`docs/adrs/` `.jcode/skills/` `apps/lume-workbench/src`\n"
         findings, _ = AUDIT.validate(text, VALID_LESSONS, VALID_JUSTFILE)
         self.assertNotIn("missing_reference", findings_of(findings))
 
@@ -280,6 +280,11 @@ class RepoAuditTests(unittest.TestCase):
         )
         findings, _ = AUDIT.validate(text, VALID_LESSONS, VALID_JUSTFILE)
         self.assertIn("temporary_round_reference", findings_of(findings))
+
+    def test_negative_missing_apps_reference_detected(self) -> None:
+        text = VALID_PLAYBOOK + "\n`apps/lume-workbench/src/does-not-exist.css:1`\n"
+        findings, _ = AUDIT.validate(text, VALID_LESSONS, VALID_JUSTFILE)
+        self.assertIn("missing_reference", findings_of(findings))
 
     def test_negative_hash_40_detected(self) -> None:
         text = VALID_PLAYBOOK.replace(
@@ -327,7 +332,7 @@ class RepoAuditTests(unittest.TestCase):
 
     def test_negative_reserved_phrase_detected(self) -> None:
         text = VALID_PLAYBOOK.replace(
-            "Um texto narrativo", "Fox executa, Cricket valida tudo."
+            "Um texto narrativo", "O coordenador de lanes executa, o coordenador root valida tudo, desde que com ADR."
         )
         findings, _ = AUDIT.validate(text, VALID_LESSONS, VALID_JUSTFILE)
         self.assertIn("reserved_phrase", findings_of(findings))

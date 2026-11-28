@@ -5,9 +5,9 @@
 
 Nenhum runtime Node, Bun, Deno ou Python é necessário na imagem final.
 
-## Interface nativa
+## Interface nativa Tauri
 
-A interface (`src/gui/`) é parte do binário `dfir-app`, compilada pelo mesmo toolchain Rust — não há toolchain separado. Dependências: `eframe`/`egui`/`egui_extras` 0.37.0 (com `default-features = false`, sem `accesskit`, então sem a cadeia zbus/AT-SPI no build) + `rfd` 0.18.0 (ver `docs/SUPPLY_CHAIN.md` para a árvore de licenças/advisories). O toolchain de frontend (Node.js/npm, `esbuild`, `vitest`) foi removido por inteiro junto com `frontend/` (ADR-0017; ADR-0009, sobre Bun→Node, fica só de valor histórico).
+A interface definitiva fica em `apps/lume-workbench/` e usa Tauri 2, React, TypeScript, Vite e Tailwind. O crate `lume-workbench-shell` participa do workspace Rust único. Node.js 22 ou superior e pnpm 10.24.0 pertencem somente ao build e QA dos assets locais; não há runtime Node nem servidor na aplicação final. Vitest, Playwright e axe são dependências de desenvolvimento fixadas no `pnpm-lock.yaml` (ADR-0035).
 
 ## Python
 
@@ -51,7 +51,7 @@ Nenhum hook global é instalado ou exigido por essa QA.
 
 ## Rust: stable mais recente (1.100.0)
 
-Decisão do operador (2026-11): o projeto usa a versão **stable mais recente** do Rust, não a 1.97.1. Hoje é a **1.100.0** (anunciada em 2026-11-12), fixada em `rust-toolchain.toml` e `toolchains.toml`; `scripts/doc_gate.py` e `scripts/validate_fase0.py` exigem que as duas fixações sejam a mesma versão exata (`X.Y.Z`). `rust-version = "1.100"` nos três `Cargo.toml` (raiz, engine e protocol) é o piso de compatibilidade, igual ao pin. Para trocar de versão, atualize os dois arquivos e os três manifests juntos.
+Decisão do operador (2026-11): o projeto usa a versão **stable mais recente** do Rust, não a 1.97.1. Hoje é a **1.100.0** (anunciada em 2026-11-12), fixada em `rust-toolchain.toml` e `toolchains.toml`; `scripts/doc_gate.py` e `scripts/validate_fase0.py` exigem que as duas fixações sejam a mesma versão exata (`X.Y.Z`). `rust-version = "1.100"` nos quatro manifests do workspace (raiz, engine, protocol e Tauri) é o piso de compatibilidade, igual ao pin. Para trocar de versão, atualize os dois arquivos e os quatro manifests juntos.
 
 ## Feedback contínuo opcional com Bacon
 
@@ -70,7 +70,7 @@ Decisão do operador (2026-11): o projeto usa a versão **stable mais recente** 
 | `v` | `just verify` | `verify` |
 | `g` | `just doc-gate` | `doc-gate` |
 
-Também é possível iniciar um job diretamente, por exemplo `bacon clippy`, `bacon nextest` ou `bacon verify`. Para filtrar testes: `bacon nextest -- gui::fonts`. `bacon supply-chain` observa apenas manifests e configuração de supply chain. Jobs pesados são escolhidos explicitamente e, se houver nova mudança durante uma execução, o Bacon espera o processo atual terminar antes de reiniciar; não aumenta o paralelismo do Cargo.
+Também é possível iniciar um job diretamente, por exemplo `bacon clippy`, `bacon nextest` ou `bacon verify`. Para filtrar testes do adapter: `bacon nextest -- lume_workbench_shell`. `bacon supply-chain` observa apenas manifests e configuração de supply chain. Jobs pesados são escolhidos explicitamente e, se houver nova mudança durante uma execução, o Bacon espera o processo atual terminar antes de reiniciar; não aumenta o paralelismo do Cargo.
 
 Os built-ins adicionais exibidos por `bacon --list-jobs` não são gates do projeto. `just verify` continua autoritativo e deve rodar em uma árvore limpa conforme o fluxo de release. O modo headless do Bacon também permanece observando após o job; para uma execução única, use diretamente o comando `just` correspondente.
 
@@ -104,7 +104,7 @@ Uma campanha sem crash prova apenas o orçamento executado. Cobertura e mutantes
 
 Em 2026-11-26, a terceira campanha de mutantes chegou a **238 capturados, 12 inviáveis e 1 sobrevivente equivalente** (o Before tinha 61 missed); o mutante restante altera uma comparação que não produz comportamento novo porque o relógio ainda exige minutos. Essa campanha antecedeu `protocol/src/jsonl.rs` e não cobre esse módulo. A cobertura de 41 testes anteriores ao importador foi 90,73% de linhas, 94,62% de funções e 87,51% de regiões. O novo `jsonl_import` executou 1.110.515 entradas em 31 s sem crash, e o E2E integrado passou 141/141; nenhum desses números substitui os gates finais do workspace.
 
-Também em 2026-11-26, a campanha dirigida somente a `protocol/src/jsonl.rs` partiu de **14 mutantes: 10 caught, 3 missed e 1 unviable**. Testes para o limite exato de 8 MiB e todas as mensagens `Display` mataram os dois mutantes úteis. O After repetiu os mesmos 14 com **12 caught, 1 missed equivalente e 1 unviable**: trocar o segundo `||` por `&&` entre as exigências de `timestamp` e `data` não muda o comportamento porque a contagem do envelope e os dois `ok_or` independentes continuam rejeitando as mesmas entradas. A cobertura final do arquivo foi **98,60% linhas, 100% funções e 98,14% regiões**, contra 94,67%/100%/89,57% antes. Os denominadores aumentaram porque os testes ficam no próprio arquivo, portanto a mutação é a evidência causal mais direta. O harness sanitizado `scripts/qa/yara_utility_harness.py` e suas 12 execuções estão documentados em `docs/research/WINDOWS_DETECTION_REVIEW.md`.
+Também em 2026-11-26, a campanha dirigida somente a `protocol/src/jsonl.rs` partiu de **14 mutantes: 10 caught, 3 missed e 1 unviable**. Testes para o limite exato de 8 MiB e todas as mensagens `Display` mataram os dois mutantes úteis. O After repetiu os mesmos 14 com **12 caught, 1 missed equivalente e 1 unviable**: trocar o segundo `||` por `&&` entre as exigências de `timestamp` e `data` não muda o comportamento porque a contagem do envelope e os dois `ok_or` independentes continuam rejeitando as mesmas entradas. A cobertura final do arquivo foi **98,60% linhas, 100% funções e 98,14% regiões**, contra 94,67%/100%/89,57% antes. Os denominadores aumentaram porque os testes ficam no próprio arquivo, portanto a mutação é a evidência causal mais direta. O harness sanitizado `scripts/qa/yara_utility_harness.py` e suas 12 execuções permanecem descritos nas evidências históricas correspondentes, fora do contexto automático.
 
 ## Evidência
 
@@ -127,8 +127,9 @@ O parser EVTX do MVP é `evtx 0.15.1` com `default-features = false` (primeira v
 
 ## Ferramentas de teste e verificação (2026-10-11)
 
-- **`egui_kittest` 0.37.0** (dev-dependency): testes de GUI sem janela, pela árvore de acessibilidade. Exige o mesmo rustc do egui 0.37. O harness de teste usa `allow_missing_glyphs()` e nome acessível em cada widget (`labelled_by`/`from_label`), por causa das checagens novas do 0.37 (`src/gui/mod.rs`, `test_harness`).
+- **Vitest, Playwright e `@axe-core/playwright`**: unitários do frontend, fluxos Chromium e auditorias de acessibilidade nos estados declarados. `just workbench-verify` executa todos, além de typecheck, lint, build e validação da configuração Tauri.
+- **Testes Rust do `lume-workbench-shell`**: contratos, argumentos e limites do adapter, incluídos em `just nextest` e `just test`.
 - **`cargo-deny` 0.20.2** (binário oficial, fora do `Cargo.lock`): `cargo deny --workspace check`; o banco RustSec é baixado a cada execução.
 - **GitHub Actions:** o workflow usa actions fixadas por SHA completo e ferramentas com versões exatas, checksum e `fallback: none`. Antes de trocar uma action ou versão de ferramenta, confira na tag exata da `install-action` que o manifesto contém a versão e o hash da plataforma; pin de SHA, sozinho, não prova essa disponibilidade (`EVD-054`). O cache contém somente downloads do registry Cargo, sem `target/`; `df -h` e `cargo clean` antecedem o E2E no runner efêmero para preservar a guarda de disco sem reduzi-la (`EVD-055`). O supply-chain executa `cargo audit` (incluindo yanked) e `just licenses`; não repete o `cargo audit --no-yanked` do agregador `just supply-chain`, que continua disponível localmente.
-- **Xvfb + `xdotool` + ImageMagick** (apenas verificação manual da GUI em ambiente sem display, **não** é gate): renderiza com software; cliques e rolagem funcionam, o teclado sintético não chega ao egui. Para digitar, usar `egui_kittest`.
+- **AT-SPI + smoke nativo Tauri** (verificação delimitada, não gate multiplataforma): exercita WebView, IPC e serviços reais quando o harness do host está disponível. Não substitui leitor de tela, instalação normal nem aceite humano.
 - **Python** (`scripts/e2e_headless.py`): tooling de QA, nunca backend do produto.

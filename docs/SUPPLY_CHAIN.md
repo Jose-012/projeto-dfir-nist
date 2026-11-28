@@ -1,9 +1,12 @@
 <!-- doc-type: reference | status: current -->
 # Supply-chain gates
 
-## Estado vigente (2026-11-26)
+## Estado vigente (2026-11-28)
 
 > Resumo do estado atual; o histórico cronológico segue abaixo, sem alteração.
+
+- Consolidação Tauri/Egui em 2026-11-28 (ADR-0035): o workspace passou a quatro membros e o lock a 645 pacotes, 641 de terceiros, SHA-256 `9c161784e2946718bbae28ebc360ae74f30c59e242c7a94e0c67433e46472a5f`. `cargo metadata --locked --offline` passou. Eframe, Egui, `egui_extras`, `rfd` e `egui_kittest` saíram; Tauri 2.12.7 entrou com sua árvore WebKit. `LICENSES_THIRD_PARTY.md` foi regenerado por `scripts/generate_third_party_licenses.py`. Os gates `cargo audit` e `cargo deny --workspace check` desta nova árvore ainda precisam ser executados antes de qualquer promoção de release.
+- O frontend usa `apps/lume-workbench/pnpm-lock.yaml` e pnpm 10.24.0. `pnpm install --frozen-lockfile --offline` passou nesta árvore. Dependências frontend diretas e fontes OFL estão no inventário regenerado; a revisão completa de distribuição fica pendente enquanto `bundle.active` permanecer `false`.
 
 - Integração Lume/JSONL em 2026-11-26: `cargo audit` e `cargo deny --workspace check` passaram com 621 dependências e 1568 advisories; somente o aviso informativo permitido de bincode. O lock QA passou `cargo audit --file fuzz/Cargo.lock` (26 dependências) e `cargo deny --manifest-path fuzz/Cargo.toml check`. `chrono 0.4.45` já estava no grafo e virou dependência direta do protocolo para RFC3339; nenhum pacote novo entrou no lock principal. NCSA é exceção apenas de `libfuzzer-sys` no harness QA.
 
@@ -57,11 +60,11 @@ O projeto trata mudanças de dependências e de toolchain como mudanças que afe
 
 `cargo-nextest` não possui retries no perfil padrão do repositório; flakiness deve ser investigada, não mascarada.
 
-## Asset tipográfico IBM Plex Sans (2026-11-25)
+## Asset tipográfico IBM Plex Sans (registro histórico de 2026-11-25)
 
 - `assets/fonts/IBMPlexSans-Regular.ttf` é o arquivo original IBM Plex Sans Regular 3.006 do commit `ba3013d72a8419a22c758cc51c44e04ac7ea565b` de `IBM/plex`, sem subset, recompressão ou instalação no host. SHA-256: `b47ebd72b5ce53b60f909033ff84d6fc12358cc147e2981f8c321ad3f36246b6`.
 - A licença SIL OFL 1.1 e o copyright 2017 IBM Corp. ficam no pacote em `assets/fonts/OFL-IBM-Plex.txt`, SHA-256 `7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da`; o Reserved Font Name `Plex` não foi alterado porque o arquivo não foi modificado.
-- `include_bytes!` incorpora o TTF em `src/gui/fonts.rs`; não há download nem consulta a fontes do host em runtime. O `Cargo.lock` não muda. Ubuntu, emoji e fallbacks padrão permanecem no binário.
+- Na implementação Egui histórica, `include_bytes!` incorporava o TTF em `src/gui/fonts.rs`. A shell Tauri usa os pacotes npm Source Sans 3 e IBM Plex Mono, com OFL própria, e esse asset antigo não pertence mais ao runtime.
 - **Limite do gate:** `cargo deny`/`cargo audit` cobrem o grafo Cargo, não esse asset. A revisão manual compara os bytes com o upstream pinado, confere os dois hashes e mantém a OFL; os comandos e resultados do gate RustSec ficam separados na evidência da rodada.
 
 ## RNG e compatibilidade do grafo

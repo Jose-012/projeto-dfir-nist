@@ -30,11 +30,12 @@ check:
     cargo check --workspace --locked --all-targets
 
 build:
+    just workbench-build
     cargo build --workspace --locked --release
 
 run:
     cargo build --locked -p dfir-app -p dfir-engine
-    cargo run --locked --bin dfir-app
+    cd apps/lume-workbench && pnpm exec tauri dev
 
 test:
     cargo test --workspace --locked
@@ -48,6 +49,24 @@ nextest:
 coverage-protocol:
     {{python}} -c "from pathlib import Path; Path('target/llvm-cov').mkdir(parents=True, exist_ok=True)"
     cargo llvm-cov nextest --locked -p dfir-protocol --json --output-path target/llvm-cov/protocol.json
+
+# Frontend Tauri: assets locais, testes unitários, Playwright e axe.
+workbench-install:
+    cd apps/lume-workbench && pnpm install --frozen-lockfile
+
+workbench-build:
+    cd apps/lume-workbench && pnpm build
+
+workbench-browser:
+    cd apps/lume-workbench && pnpm exec playwright install chromium
+
+workbench-verify:
+    cd apps/lume-workbench && pnpm typecheck
+    cd apps/lume-workbench && pnpm lint
+    cd apps/lume-workbench && pnpm test
+    cd apps/lume-workbench && pnpm build
+    cd apps/lume-workbench && node src-tauri/scripts/validate-config.mjs
+    cd apps/lume-workbench && pnpm test:e2e
 
 # Engineering/QA only. The fuzz workspace and nightly toolchain are not part of production.
 fuzz-protocol target="protocol_items" seconds="60":
@@ -63,6 +82,9 @@ audit:
     # `.cargo/audit.toml` espelha as exceções informativas justificadas no deny.toml.
     # Uma exceção removida do grafo deve sair dos dois arquivos na mesma mudança.
     cargo audit --no-yanked
+
+licenses-inventory:
+    {{python}} scripts/generate_third_party_licenses.py
 
 # --workspace is required: the root manifest is a package, so without it
 # cargo-deny only checks dfir-app and silently skips the engine (evtx, yara-x).

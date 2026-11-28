@@ -30,9 +30,8 @@ if spec.read_bytes() != root_spec.read_bytes():
     print("specification copies differ", file=sys.stderr)
     raise SystemExit(1)
 
-# ADR-0017: no more frontend/dist artifact to check — the native UI (src/gui/)
-# is part of the dfir-app binary itself, verified by cargo check/test, not by
-# a build artifact on disk.
+# ADR-0035: a interface Tauri tem assets frontend próprios, validados por
+# `just workbench-verify`. O crate Tauri participa do workspace Rust único.
 for path in (
     ROOT / "docs" / "DOCUMENT_AUTHORITY.md",
     ROOT / "docs" / "SESSION_IMPROVEMENT.md",
@@ -89,12 +88,8 @@ for skill_name in ("dfir-improve", "dfir-change", "dfir-verify", "dfir-detect"):
                 raise SystemExit(1)
 
 text = (ROOT / "toolchains.toml").read_text(encoding="utf-8")
-# Before ADR-0017 this also checked 'initial_reference = "1.3.14"' (the Bun
-# pin). That needle was already stale by the time Node replaced Bun
-# (ADR-0009) and was never updated to Node's own pin — this check was
-# failing before this session touched anything. Removing the frontend
-# toolchain entirely (ADR-0017) removes the needle along with its bug,
-# rather than trading it for a new one.
+# O toolchain Node/pnpm atual é verificado pelo manifesto da aplicação e pelo
+# lockfile pnpm; o toolchain Rust permanece pinado nos arquivos abaixo.
 # 2026-11: o operador decidiu usar a stable mais recente, não uma versão fixa neste script.
 # O pin vem de toolchains.toml e precisa ser uma versão exata (X.Y.Z) igual à de rust-toolchain.toml.
 manifest_pin = re.search(r'\[rust\]\s*\nchannel = "(\d+\.\d+\.\d+)"', text)

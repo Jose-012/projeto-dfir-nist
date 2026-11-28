@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = [".", "engine", "protocol"]
+members = [".", "engine", "protocol", "apps/lume-workbench/src-tauri"]
 
 [package]
 name = "dfir-app"
@@ -15,13 +15,6 @@ chrono = { version = "0.4.45", features = ["serde", "clock"] }
 clap = { version = "4.6.6", features = ["derive"] }
 dfir-protocol = { path = "protocol", version = "0.1.0" }
 ed25519-dalek = { version = "3.0.0", default-features = false, features = ["zeroize"] }
-# `accesskit` desligado de propósito: o app não expõe ponte de acessibilidade
-# AT-SPI (zbus/atspi) e os testes de GUI (egui_kittest) usam a árvore interna do
-# egui. Remove zbus/zvariant/atspi do grafo de produção (RUSTSEC-2026-0370/0371/0372).
-eframe = { version = "0.37.0", default-features = false, features = ["default_fonts", "wgpu", "x11", "wayland", "clipboard", "links"] }
-egui = "0.37.0"
-egui_extras = { version = "0.37.0", default-features = true, features = ["datepicker"] }
-rfd = { version = "0.18.0", default-features = true }
 serde_json_canonicalizer = "0.3.2"
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.151"
@@ -43,6 +36,3 @@ libc = "0.2.189"
 [dev-dependencies]
 tempfile = "3.27.0"
 proptest = "1.12.0"
-# Testes de GUI sem janela (ADR-0022): consulta a árvore de acessibilidade e
-# simula clique e digitação. Só dev-dependency; não entra no binário.
-egui_kittest = "0.37.0"

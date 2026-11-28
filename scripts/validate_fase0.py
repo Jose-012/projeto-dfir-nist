@@ -28,8 +28,11 @@ required = [
     "src/persistence/audit.rs",
     "src/infrastructure/storage.rs",
     "src/service/mod.rs",
-    "src/gui/mod.rs",
-    "src/gui/backend.rs",
+    "apps/lume-workbench/src-tauri/src/lib.rs",
+    "apps/lume-workbench/src-tauri/src/backend.rs",
+    "apps/lume-workbench/src-tauri/tauri.conf.json",
+    "apps/lume-workbench/package.json",
+    "apps/lume-workbench/tests/workbench.spec.ts",
     "engine/src/main.rs",
     "protocol/src/lib.rs",
     "scripts/setup.sh",
@@ -56,14 +59,17 @@ if not _file_pin or not _manifest_pin:
     errors.append("Rust toolchain is not pinned to an exact version (X.Y.Z) in rust-toolchain.toml and toolchains.toml")
 elif _file_pin.group(1) != _manifest_pin.group(1):
     errors.append(f"Rust pin differs: rust-toolchain.toml {_file_pin.group(1)} vs toolchains.toml {_manifest_pin.group(1)}")
-if 'members = [".", "engine", "protocol"]' not in cargo:
-    errors.append("workspace must contain dfir-app, dfir-engine and dfir-protocol")
+if 'members = [".", "engine", "protocol", "apps/lume-workbench/src-tauri"]' not in cargo:
+    errors.append("workspace must contain dfir-app, dfir-engine, dfir-protocol and lume-workbench-shell")
 for forbidden_dep in ["argon2 =", "axum-extra =", "getrandom =", "axum =", "askama =", "tower-http ="]:
     if forbidden_dep in cargo:
         errors.append(f"obsolete authentication dependency remains: {forbidden_dep}")
-for required_dep in ["eframe", "egui_extras", "rfd", "blake3", "chrono", "dfir-protocol", "serde_json_canonicalizer", "serde_json", "sqlx", "tokio", "tokio-util", "futures-util", "tracing", "thiserror", "uuid"]:
+for required_dep in ["blake3", "chrono", "dfir-protocol", "serde_json_canonicalizer", "serde_json", "sqlx", "tokio", "tokio-util", "futures-util", "tracing", "thiserror", "uuid"]:
     if required_dep not in cargo:
         errors.append(f"missing adopted direct dependency: {required_dep}")
+for removed_dep in ["eframe", "egui", "egui_extras", "egui_kittest", "rfd"]:
+    if re.search(rf"(?m)^{re.escape(removed_dep)}\s*=", cargo):
+        errors.append(f"removed Egui dependency remains in dfir-app: {removed_dep}")
 
 engine_manifest = (ROOT / "engine/Cargo.toml").read_text(encoding="utf-8")
 evtx_dependency = re.search(
@@ -179,14 +185,22 @@ for marker in ["pub async fn import_evidence", "pub async fn analyze", "BEGIN IM
     if marker not in service:
         errors.append(f"service layer missing required construct: {marker}")
 
-gui_mod = (ROOT / "src/gui/mod.rs").read_text(encoding="utf-8")
-gui_backend = (ROOT / "src/gui/backend.rs").read_text(encoding="utf-8")
-if "eframe::run_native" not in gui_mod:
-    errors.append("native UI entrypoint must call eframe::run_native")
-if "tokio::runtime::Builder" not in gui_backend:
-    errors.append("GUI backend must run its own Tokio runtime off the UI thread")
+tauri_lib = (ROOT / "apps/lume-workbench/src-tauri/src/lib.rs").read_text(encoding="utf-8")
+tauri_backend = (ROOT / "apps/lume-workbench/src-tauri/src/backend.rs").read_text(encoding="utf-8")
+tauri_config = json.loads((ROOT / "apps/lume-workbench/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
+if "tauri::Builder::default()" not in tauri_lib:
+    errors.append("Tauri entrypoint must use the explicit application builder")
+if "tokio::process::Command" not in tauri_backend:
+    errors.append("Tauri backend must invoke dfir-app through a bounded local subprocess")
+if tauri_config.get("app", {}).get("withGlobalTauri") is not False:
+    errors.append("Tauri must keep withGlobalTauri disabled")
+if tauri_config.get("bundle", {}).get("active") is not False:
+    errors.append("Tauri packaging must remain disabled until separately validated")
+main_source = (ROOT / "src/main.rs").read_text(encoding="utf-8")
+if "mod gui;" in main_source or "gui::launch" in main_source:
+    errors.append("dfir-app must remain headless and must not launch Egui")
 for forbidden_route in ['"/login"', '"/logout"', '"/admin/']:
-    if forbidden_route in gui_mod or forbidden_route in service:
+    if forbidden_route in tauri_lib or forbidden_route in service:
         errors.append(f"obsolete authenticated route remains: {forbidden_route}")
 
 engine_main = (ROOT / "engine/src/main.rs").read_text(encoding="utf-8")
@@ -297,7 +311,7 @@ try:
     lock_versions: dict[str, list[str]] = {}
     for package in lock.get("package", []):
         lock_versions.setdefault(package["name"], []).append(package["version"])
-    for manifest_file in ["Cargo.toml", "engine/Cargo.toml", "protocol/Cargo.toml"]:
+    for manifest_file in ["Cargo.toml", "engine/Cargo.toml", "protocol/Cargo.toml", "apps/lume-workbench/src-tauri/Cargo.toml"]:
         for name, requirement in _direct_requirements(ROOT / manifest_file) or []:
             versions = lock_versions.get(name)
             if not versions:
@@ -625,11 +639,10 @@ for service_file in sorted((ROOT / "src/service").rglob("*.rs")) + [ROOT / "src/
             errors.append(f"docs/API.md does not document {service_file.relative_to(ROOT).as_posix()}::{match.group(1)} (AUS-05)")
 
 # 10) Lacunas conhecidas e ainda abertas: aparecem como WARNING até serem corrigidas.
-gui_modules = sorted(p.name for p in (ROOT / "src/gui").glob("*.rs") if p.name != "mod.rs")
 native_ui = _read("docs/NATIVE_UI_ARCHITECTURE.md")
-missing_gui = [name for name in gui_modules if name not in native_ui]
-if missing_gui:
-    warnings.append(f"INC-10 open: docs/NATIVE_UI_ARCHITECTURE.md does not mention src/gui modules {', '.join(missing_gui)}")
+for marker in ["apps/lume-workbench", "Tauri", "Playwright", "backend.rs", "contracts.rs"]:
+    if marker not in native_ui:
+        errors.append(f"docs/NATIVE_UI_ARCHITECTURE.md does not document the current Tauri architecture: {marker}")
 if (ROOT / "PROMPT_NOVA_CONVERSA.md").exists():
     errors.append("PROMPT_NOVA_CONVERSA.md must stay removed; agent instructions belong in AGENTS.md and CONVENTIONS.md")
 index_range = re.search(r"<requisitos-funcionais[^>]*>\s*RF-001 a RF-055", spec_all)

@@ -51,16 +51,16 @@ Synthetic base for adversarial deterministic controls of the coordination playbo
 This base references AGENTS.md, CONVENTIONS.md, docs/DOCUMENT_AUTHORITY.md, docs/SESSION_IMPROVEMENT.md, docs/SESSION_LEARNINGS.md, .jcode/swarm-prompt.md, .jcode/skills/dfir-improve/SKILL.md, .jcode/skills/dfir-change/SKILL.md, .jcode/skills/dfir-verify/SKILL.md, .jcode/skills/dfir-detect/SKILL.md, docs/RELEASE_GATE.md, docs/EVIDENCE_REGISTER.md.
 
 ## CP-02 — Roles
-### Cricket — root coordinator
-Cricket retains authority, conflict resolution, risk decisions, and final acceptance.
-### Fox — editorial coordinator
-Fox coordinates independent lanes and integrates drafts without granting release acceptance.
-### Lobster — visual specialist
-Lobster grounds visual and documentary findings with controlled synthetic evidence.
-### Ox — tooling specialist
-Ox performs narrow edits, deterministic harnesses, and structural tooling checks.
-### Rat — artifact specialist
-Rat normalizes artifact metadata and preserves links to the original validation logs.
+### Coordenador root — coordinator of authority
+The root coordinator retains authority, conflict resolution, risk decisions, and final acceptance.
+### Coordenador de lanes — editorial coordinator
+The lane coordinator distributes independent lanes and integrates drafts without granting release acceptance.
+### Lane visual/documental — visual specialist
+The visual lane grounds visual and documentary findings with controlled synthetic evidence.
+### Lane de tooling e QA — tooling specialist
+The tooling lane performs narrow edits, deterministic harnesses, and structural tooling checks.
+### Lane de artefatos — artifact specialist
+The artifact lane normalizes artifact metadata and preserves links to the original validation logs.
 
 ## CP-03 — States
 Work advances through planned, implemented, integrated, verified, and accepted states with explicit evidence.
@@ -83,19 +83,19 @@ The mission contract records authority, scope, exclusions, postconditions, budge
 ## CP-09 — Lane contract
 Each lane names one owner, exclusive write boundary, dependency, budget, observable acceptance, and one start mechanism.
 
-## CP-10 — Cricket workflow
+## CP-10 — Root coordinator workflow
 The root workflow separates difficult decisions, delegation, integration, evidence review, and final acceptance.
 
-## CP-11 — Fox workflow
-The editorial workflow distributes work, tracks complete identifiers, reviews final artifacts, and escalates conflicts.
+## CP-11 — Lane coordinator workflow
+The lane coordinator distributes work, tracks complete identifiers, reviews final artifacts, and escalates conflicts.
 
-## CP-12 — Lobster workflow
-The visual workflow uses one image at a time, grounded textual references, and explicit uncertainty states.
+## CP-12 — Visual lane workflow
+The visual lane uses one image at a time, grounded textual references, and explicit uncertainty states.
 
-## CP-13 — Ox workflow
+## CP-13 — Tooling lane workflow
 The narrow-edit workflow freezes a baseline hash, applies the smallest edit, and compares hashes and diffs at every iteration.
 
-## CP-14 — Rat workflow
+## CP-14 — Artifact lane workflow
 The artifact workflow separates normalization from execution and links every summary to an absolute source log.
 
 ## CP-15 — State machine
@@ -139,10 +139,20 @@ Each observed error maps to a prevention, an executable control, and a localizab
 
 ## CP-28 — Definition of done
 Completion states distinguish lane delivery, integration, and release acceptance and keep unresolved work explicit.
+
+## CP-29 — Sessions and lanes
+Coordination budgets per session and lane, prevents reprocessing, enforces one writer per file, and requires a concrete deliverable.
 """
 
-REQUIRED_CP_IDS = tuple(f"CP-{index:02d}" for index in range(29))
-REQUIRED_ROLES = ("Cricket", "Fox", "Lobster", "Ox", "Rat")
+REQUIRED_CP_IDS = tuple(f"CP-{index:02d}" for index in range(30))
+REQUIRED_ROLES = (
+    "Coordenador root",
+    "Coordenador de lanes",
+    "Lane visual/documental",
+    "Lane de tooling e QA",
+    "Lane de artefatos",
+)
+HISTORICAL_LABELS = ("Cricket", "Fox", "Lobster", "Ox", "Rat")
 
 
 def validate(text: str) -> list:
@@ -217,12 +227,12 @@ class AdversarialCoordinationPlaybookGateTests(unittest.TestCase):
         assert_no_diagnostics(mutated)
 
     def test_role_heading_inside_triple_backtick_fence_does_not_satisfy_role(self) -> None:
-        mutated = BASE.replace("### Fox — editorial coordinator\n", "", 1)
-        mutated += "\n\n```\n### Fox — hidden inside backtick fence\n```\n"
+        mutated = BASE.replace("### Coordenador de lanes — editorial coordinator\n", "", 1)
+        mutated += "\n\n```\n### Coordenador de lanes — hidden inside backtick fence\n```\n"
         self.assertNotEqual(mutated, BASE)
         self.assertTrue(
             any(
-                item.rule == "missing_role" and "Fox" in item.message
+                item.rule == "missing_role" and "Coordenador de lanes" in item.message
                 for item in validate(mutated)
             )
         )
@@ -272,14 +282,14 @@ class AdversarialCoordinationPlaybookGateTests(unittest.TestCase):
     def test_fence_mask_preserves_offsets_and_crlf(self) -> None:
         text = (
             "prefix\r\n````json\r\n## CP-99 hidden\r\n```\r\n"
-            "### Fox hidden\r\n````\r\nsuffix\n"
+            "### Coordenador de lanes hidden\r\n````\r\nsuffix\n"
         )
         masked = GATE._mask_fenced_blocks(text)
         self.assertEqual(len(masked), len(text))
         self.assertEqual(masked.count("\n"), text.count("\n"))
         self.assertEqual(masked.count("\r"), text.count("\r"))
         self.assertNotIn("CP-99", masked)
-        self.assertNotIn("Fox", masked)
+        self.assertNotIn("Coordenador", masked)
         self.assertIn("prefix", masked)
         self.assertIn("suffix", masked)
 
@@ -459,6 +469,59 @@ class AdversarialCoordinationPlaybookGateTests(unittest.TestCase):
                     ),
                     f"expected empty_cp_section for {cp_id}, got: {diagnostics}",
                 )
+
+    # ------------------------------------------------------------------
+    # Historical codenames used as live rules
+    # ------------------------------------------------------------------
+    def test_historical_label_in_prose_is_rejected(self) -> None:
+        for label in HISTORICAL_LABELS:
+            with self.subTest(label=label):
+                mutated = BASE + f"\nA coordenação convoca {label} para integrar o draft.\n"
+                self.assertNotEqual(mutated, BASE)
+                self.assertIn("codenames_as_rules", rules(mutated))
+
+    def test_historical_label_in_heading_is_rejected(self) -> None:
+        mutated = (
+            BASE.replace(
+                "## CP-15 — State machine\n",
+                "## CP-15 — Fluxo da Fox\n",
+                1,
+            )
+        )
+        self.assertNotEqual(mutated, BASE)
+        self.assertIn("codenames_as_rules", rules(mutated))
+
+    def test_historical_label_in_role_heading_is_rejected(self) -> None:
+        mutated = BASE.replace(
+            "### Coordenador de lanes — editorial coordinator\n",
+            "### Fox — editorial coordinator\n",
+            1,
+        )
+        self.assertNotEqual(mutated, BASE)
+        diagnostics = validate(mutated)
+        self.assertTrue(
+            any(item.rule == "missing_role" for item in diagnostics),
+            f"expected missing_role after renaming the heading, got: {diagnostics}",
+        )
+        self.assertIn("codenames_as_rules", rules(mutated))
+
+    def test_historical_label_inside_inline_code_is_accepted(self) -> None:
+        mutated = (
+            BASE
+            + "\nO rótulo histórico `Fox` identifica a função de integração, não uma pessoa.\n"
+        )
+        self.assertNotEqual(mutated, BASE)
+        self.assertNotIn("codenames_as_rules", rules(mutated))
+
+    def test_historical_label_inside_fence_is_ignored_as_structure(self) -> None:
+        mutated = BASE + "\n\n```json\n{\"owner\": \"Rat\"}\n```\n"
+        self.assertNotEqual(mutated, BASE)
+        self.assertNotIn("codenames_as_rules", rules(mutated))
+
+    def test_historical_label_as_substring_is_not_matched(self) -> None:
+        mutated = BASE + "\nFoxes and lobster traps are ordinary English words.\n"
+        self.assertNotEqual(mutated, BASE)
+        self.assertNotIn("codenames_as_rules", rules(mutated))
 
     def test_placeholder_token_at_line_start_and_end(self) -> None:
         for token in ("TODO", "TBD"):

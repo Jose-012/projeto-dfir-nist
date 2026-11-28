@@ -43,7 +43,8 @@ Antes de alterar arquitetura, transporte, persistência, fronteiras de seguranç
 ## Rust e arquitetura
 
 - O backend e o engine são Rust.
-- `dfir-app` é responsável por interface nativa e chamada direta a `src/service/`, domínio, persistência, auditoria, jobs, relatórios e supervisão do engine.
+- `dfir-app` é responsável pela CLI headless, domínio, persistência, auditoria, jobs, relatórios e supervisão do engine.
+- `apps/lume-workbench` contém a interface Tauri definitiva; o adapter chama `dfir-app` por subprocesso com contratos e limites, sem reimplementar serviços em TypeScript.
 - `dfir-engine` é processo separado e trata parsing, normalização e correlação.
 - O engine comunica com o app por stdin/stdout + JSONL.
 - O engine não acessa SQLite, identidade de usuário, sessão, NIST ou geração final de documentos.
@@ -57,7 +58,7 @@ Antes de alterar arquitetura, transporte, persistência, fronteiras de seguranç
 - Não modificar, sobrescrever ou normalizar a evidência original de forma destrutiva.
 - Preservar proveniência e hashes conforme especificação.
 - Não registrar passwords, tokens, secrets, chaves ou dados sensíveis desnecessários.
-- Não aceitar caminhos físicos arbitrários da interface nativa.
+- Não aceitar caminhos físicos arbitrários da interface sem canonicalização e validação no adapter e no serviço.
 - Não usar shell intermediário em subprocessos de produção.
 - Não criar fallback **silencioso** que execute o engine sem o isolamento exigido pela política `DFIR_ENGINE_SANDBOX` (ADR-0024): o que faltar é recusado (`required`) ou registrado no job (`best-effort`).
 - Texto vindo de log nunca é exibido nem exportado cru: caracteres de direção e invisíveis passam por `text_safety` (ADR-0024 D-7).
@@ -67,9 +68,9 @@ Antes de alterar arquitetura, transporte, persistência, fronteiras de seguranç
 
 Python e Shell são tooling de engenharia/QA. Não devem virar backend de produção sem ADR, threat model, testes, benchmark e revisão de supply chain.
 
-Rust/Cargo no build; CPython/Shell no QA (ADR-0017 removeu o frontend; não há Node.js/npm).
+Rust/Cargo no build dos serviços e da shell; Node.js/pnpm somente no build e QA do frontend; CPython/Shell no tooling de engenharia. Nenhum deles vira serviço de produção.
 
-A lista de variáveis `DFIR_*` fica no README; `src/config.rs` e o engine são a referência de implementação. Não crie uma segunda lista em convenções.
+A lista de variáveis `DFIR_*` e `LUME_*` fica no README; `src/config.rs`, o adapter Tauri e o engine são as referências de implementação. Não crie uma segunda lista em convenções.
 
 ## Dependências e supply chain
 
@@ -103,6 +104,7 @@ just nextest
 just doctest
 just clippy
 just supply-chain
+just workbench-verify
 ```
 
 Não declarar um gate como PASS sem execução real. `just verify` usa nextest mais doc-tests, sem repetir unitários/integração com `cargo test`; `just test` permanece disponível para o runner padrão completo.

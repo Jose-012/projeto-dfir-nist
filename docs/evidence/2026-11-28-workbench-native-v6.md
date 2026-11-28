@@ -1,5 +1,7 @@
 # Validação nativa da vertical slice
 
+> **Registro histórico.** Esta execução ocorreu antes da consolidação, quando a shell ainda era isolada e Egui era mantido. A ADR-0035 posterior tornou Tauri definitivo. Os resultados abaixo não foram reexecutados nem promovidos por esta mudança de caminho.
+
 Data da execução principal: 2026-11-28. Execução limpa identificada como `v6`.
 
 ## Resultado e escopo
@@ -110,18 +112,18 @@ Textos dinâmicos de parágrafos exigiram a interface de texto AT-SPI. O `<span>
 
 ## Capturas revisadas
 
-1. [Formulário de importação e escopo real](review/native-evidence-form.png)
-2. [EVTX real com eventos 4656 e 4663](review/native-real-evtx.png)
-3. [Página 201–400 da timeline de 20.000 eventos](review/native-real-large-page-1.png)
+1. [Formulário de importação e escopo real](workbench-v6/review/native-evidence-form.png)
+2. [EVTX real com eventos 4656 e 4663](workbench-v6/review/native-real-evtx.png)
+3. [Página 201–400 da timeline de 20.000 eventos](workbench-v6/review/native-real-large-page-1.png)
 
 ## Artefatos
 
-- [Resultado temporal v6](validation/native-e2e-v6/result.json)
-- [Restauração após reinício](validation/native-e2e-v6/restore-result.json)
-- [Comparação de hashes e tamanhos](validation/native-e2e-v6/custody.json)
-- [Eventos de importação e análise do serviço](validation/native-e2e-v6/backend-events.json)
-- [Snapshot de processos, RSS e sockets](validation/native-e2e-v6/process-snapshot.json)
-- [Log dos gates finais](validation/native-e2e-v6/final-gates.log)
+- [Resultado temporal v6](workbench-v6/validation/native-e2e-v6/result.json)
+- [Restauração após reinício](workbench-v6/validation/native-e2e-v6/restore-result.json)
+- [Comparação de hashes e tamanhos](workbench-v6/validation/native-e2e-v6/custody.json)
+- [Eventos de importação e análise do serviço](workbench-v6/validation/native-e2e-v6/backend-events.json)
+- [Snapshot de processos, RSS e sockets](workbench-v6/validation/native-e2e-v6/process-snapshot.json)
+- [Log dos gates finais](workbench-v6/validation/native-e2e-v6/final-gates.log)
 
 ## Regressão final
 
@@ -133,7 +135,7 @@ A suíte final terminou com exit code 0:
 - Crate Tauri isolado: 8/8 testes Rust.
 - Build oficial Tauri debug sem bundle: PASS na etapa de build anterior à execução v6.
 
-O log completo está em [final-gates.log](validation/native-e2e-v6/final-gates.log). A suíte completa do workspace Rust raiz não foi executada.
+O log completo está em [final-gates.log](workbench-v6/validation/native-e2e-v6/final-gates.log). A suíte completa do workspace Rust raiz não foi executada.
 
 ## Gates não demonstrados
 

@@ -182,12 +182,12 @@ cargo audit
 
 ## Release da interface
 
-A interface é nativa (eframe/egui/egui_extras), parte do próprio binário `dfir-app` — não há artefato de build de frontend separado para verificar ou empacotar (ADR-0017). Os binários distribuídos (`dfir-app`, `dfir-engine`) não empacotam Node, Bun, Deno, Python, cargo ou rustc.
+A interface definitiva usa Tauri 2, React e TypeScript em `apps/lume-workbench/` (ADR-0035). O build frontend é verificado por `just workbench-verify`, incluindo typecheck, lint, Vitest, build, configuração, Playwright e axe. O crate `lume-workbench-shell` participa de `just verify`; `dfir-app` e `dfir-engine` continuam headless. Packaging, assinatura, updater e instalação normal permanecem desativados e não demonstrados. Node, pnpm, Python, cargo e rustc não são serviços de produção.
 
 ## Gates de verificação acrescentados (ADR-0019, ADR-0021, ADR-0022)
 
 - **Ponta a ponta com engine real:** `just e2e caminho/arquivo.evtx` (`scripts/e2e_headless.py`) **141/141** em 2026-11-27 com a fixture versionada no clean archive `62f6345`, incluindo JSONL, cancelamento tardio, geração assinada, verificação offline, chave errada, adulterações/ausência e remoção de assinatura obsoleta - `PASS` (`EVD-070`). Anterior: **123/123** em 2026-11-25 com a fixture versionada, incluindo cancelamento tardio, geração assinada, verificação offline, chave errada, adulterações/ausência e remoção de assinatura obsoleta - `PASS` (`EVD-066`; anterior `EVD-065`; anterior `EVD-064`; anterior `EVD-063`; anteriores no mesmo formato em `EVD-059`/`EVD-058`/`EVD-057`/`EVD-056`). Resultado anterior: 110/110 com o `security.evtx` de referência (`EVD-002`). Qualquer EVTX é aceito; etapas que dependem de conteúdo (candidatos de detecção) são `FAIL` honesto quando o arquivo não contém os sinais.
-- **Testes de GUI sem janela:** `cargo test --workspace` inclui os testes com `egui_kittest` — `PASS` (`EVD-001`).
+- **Frontend, acessibilidade e IPC simulado:** `just workbench-verify` executa Vitest, Playwright e axe. Esses testes não são smoke nativo nem execução real do engine; a evidência de cada camada permanece separada.
 - **Supply chain executado, não só configurado:** `cargo deny --workspace check` com advisories, bans, licenses e sources verdes (exceção individual e justificada em `deny.toml`) — `PASS` (`EVD-003`).
 - `PASS` **Logs sem dado de evidência:** `dfir-app diagnostics` não contém nome de arquivo nem conteúdo de evento (teste dedicado) — `EVD-005`;
 - **Documentação em dia:** `scripts/validate_fase0.py` falha se uma ADR ≥ 0018 não for citada na especificação ou se a documentação viva citar identificadores removidos do código.
