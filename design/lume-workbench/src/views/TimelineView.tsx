@@ -103,7 +103,7 @@ export function TimelineView(props: TimelineProps) {
           <div>
             <h1 id="timeline-title">{bookmarksOnly ? "Bookmarks de eventos" : "Timeline de eventos"}</h1>
             <p>{props.realMode
-              ? `${events.length} eventos reais nesta página${props.pagination?.total != null ? ` de ${props.pagination.total} no job` : ""} · filtros nesta página${groupBursts ? ` · ${displayGroups.length} grupos` : ""}.`
+              ? `${visible.length} eventos reais nesta página${props.pagination?.total != null ? ` de ${props.pagination.total} no job` : ""} · filtros nesta página${groupBursts ? ` · ${displayGroups.length} grupos` : ""}.`
               : `${visible.length} de ${bookmarksOnly ? bookmarks.size : events.length} eventos sintéticos, ordenados em UTC${groupBursts ? ` · ${displayGroups.length} grupos` : ""}.`}</p>
           </div>
           <div className="button-row">

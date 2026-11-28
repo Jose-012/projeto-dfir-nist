@@ -946,6 +946,12 @@ test.describe("modo Tauri com IPC simulado", () => {
     await expect(page.getByText("1 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true })).toBeVisible();
     await expect(page.getByText("TIMELINE REAL · MODO MISTO", { exact: true })).toBeVisible();
     await expect(page.getByText("Custódia registrada, não verificada", { exact: true })).toBeVisible();
+    await page.getByLabel("Filtrar eventos").fill("event_id:9999");
+    await page.getByRole("button", { name: "Aplicar filtro" }).click();
+    await expect(page.getByText("0 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true })).toBeVisible();
+    await page.getByLabel("Filtrar eventos").fill("");
+    await page.getByRole("button", { name: "Aplicar filtro" }).click();
+    await expect(page.getByText("1 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Próxima página" }).click();
     await expect(page.getByText("Registros 201–201 de 20000", { exact: true })).toBeVisible();
     const offsets = await page.evaluate(() => {
