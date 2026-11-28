@@ -2,35 +2,51 @@
 name: Lume Workbench
 description: Workbench DFIR denso, local e orientado pela cronologia e proveniência.
 colors:
-  dark-bg: "#10181f"
-  dark-rail: "#16232d"
-  dark-panel: "#172129"
-  dark-panel-raised: "#1c2831"
-  dark-text: "#e8edf0"
-  dark-muted: "#a9b7c0"
-  dark-accent: "#8db7e8"
+  dark-bg: "#131a1f"
+  dark-rail: "#18242c"
+  dark-panel: "#18232b"
+  dark-panel-raised: "#1e2c35"
+  dark-text: "#edf2f3"
+  dark-muted: "#aab9bf"
+  dark-accent: "#93bdeb"
   dark-accent-ink: "#0d1a26"
-  dark-selected: "#233b50"
-  dark-danger: "#f09b96"
-  dark-warning: "#e5bd72"
-  dark-success: "#8fc8a6"
-  light-bg: "#edf1f3"
-  light-rail: "#dbe4e9"
-  light-panel: "#f8fafb"
-  light-panel-raised: "#e7edf0"
-  light-text: "#17232b"
-  light-muted: "#4e626e"
-  light-accent: "#245f91"
+  dark-selected: "#253f52"
+  dark-danger: "#f2a29c"
+  dark-warning: "#e8c47e"
+  dark-success: "#96cfaf"
+  light-bg: "#f3efe7"
+  light-rail: "#e6e2d9"
+  light-panel: "#fcfaf5"
+  light-panel-raised: "#eae7df"
+  light-text: "#25312d"
+  light-muted: "#53635b"
+  light-accent: "#1f7770"
   light-accent-ink: "#ffffff"
-  light-selected: "#d2e3f0"
-  light-danger: "#a52f2b"
-  light-warning: "#79520b"
-  light-success: "#236c42"
+  light-selected: "#d4e5df"
+  light-danger: "#9c3f36"
+  light-warning: "#7a5716"
+  light-success: "#28684b"
+  golden-bg: "#1c1a17"
+  golden-rail: "#26221c"
+  golden-panel: "#24211c"
+  golden-text: "#f3eada"
+  golden-muted: "#b7aa94"
+  golden-accent: "#d7ad61"
+  golden-accent-ink: "#211a10"
+  golden-selected: "#453a27"
+  contrast-bg: "#000000"
+  contrast-rail: "#000000"
+  contrast-panel: "#050505"
+  contrast-text: "#ffffff"
+  contrast-muted: "#ffffff"
+  contrast-accent: "#ffe600"
+  contrast-accent-ink: "#000000"
+  contrast-selected: "#3d3400"
 typography:
   title:
     fontFamily: "Source Sans 3 Variable, sans-serif"
-    fontSize: "20px"
-    fontWeight: 600
+    fontSize: "22px"
+    fontWeight: 650
   body:
     fontFamily: "Source Sans 3 Variable, sans-serif"
     fontSize: "14px"
@@ -55,13 +71,13 @@ components:
     textColor: "{colors.dark-accent-ink}"
     rounded: "{rounded.button}"
     padding: "5px 12px"
-    height: "33px"
+    height: "34px"
   button-primary-light:
     backgroundColor: "{colors.light-accent}"
     textColor: "{colors.light-accent-ink}"
     rounded: "{rounded.button}"
     padding: "5px 12px"
-    height: "33px"
+    height: "34px"
 ---
 
 # Design System: Lume Workbench
@@ -78,11 +94,14 @@ Escopo: mockup browser implementado e revisado, com dados inteiramente sintétic
 
 ## Colors
 
-O azul sinaliza seleção, rota e ação primária. Amber e vermelho indicam severidade. Verde marca somente o estado local DEMO da custódia. Todos os status usam também texto, nunca apenas cor.
+O accent sinaliza seleção, rota e ação primária em cada tema. Amber e vermelho indicam severidade. Verde marca somente o estado local DEMO da custódia. Todos os status usam também texto, nunca apenas cor.
 
-- Escuro: base `#10181f`, rail `#16232d`, painel `#172129`, texto `#e8edf0`, accent `#8db7e8`.
-- Claro: base `#edf1f3`, rail `#dbe4e9`, painel `#f8fafb`, texto `#17232b`, accent `#245f91`.
-- O tema escuro reduz fadiga em longas sessões de análise. O claro oferece contraste equivalente em ambientes iluminados.
+- **Sinal** (`dark`): base `#131a1f`, rail `#18242c`, painel `#18232b`, texto `#edf2f3`, accent `#93bdeb`.
+- **Porcelana** (`light`): base `#f3efe7`, rail `#e6e2d9`, painel `#fcfaf5`, texto `#25312d`, accent `#1f7770`.
+- **Vento Áureo** (`golden`): base `#1c1a17`, rail `#26221c`, painel `#24211c`, texto `#f3eada`, accent `#d7ad61`.
+- **Alto contraste** (`contrast`): base e rail `#000000`, texto e linhas `#ffffff`, accent `#ffe600`.
+- Sinal reduz fadiga em baixa luz; Porcelana favorece ambientes iluminados; Vento Áureo oferece uma leitura quente; Alto contraste maximiza foco e limites. Os aliases `dark` e `light` preservam preferências anteriores.
+- Cada tema define os mesmos tokens semânticos, inclusive foco, grade, seleção e `color-scheme`. Severidade mantém texto além de cor.
 - Os números, hashes e eventos são fixtures rotuladas como DEMO, não claims de incidentes reais.
 
 ## Typography
@@ -91,13 +110,13 @@ O azul sinaliza seleção, rota e ação primária. Amber e vermelho indicam sev
 
 **Dados:** IBM Plex Mono, reservada a timestamps, IDs, comandos, hashes e medidas tabulares. Não é usada como fantasia de terminal.
 
-Títulos usam 20px e peso 600. O corpo usa 14px. Eventos usam 12px. Metadados ficam em 11px, subordinados ao conteúdo principal. Ícones Lucide representam objetos ou ações relevantes, com stroke consistente e sem glyphs decorativos.
+Títulos usam 22px e peso 650. O corpo usa 14px; eventos em tabela usam 13px e metadados recorrentes não ficam abaixo de 12px. Ícones Lucide representam objetos ou ações relevantes, com stroke consistente e sem glyphs decorativos.
 
 ## Layout
 
-Em 1440×960, o header mede 48px, a rail 208px, o workspace 882px, o inspector 350px e o footer 26px. A tabela possui scroll interno, sem overflow da página. A densidade compacta mede 32px por evento e a confortável usa o token de 42px.
+Em 1440×960, o header mede 56px, a rail 208px, o inspector 350px e o footer 26px. A tabela possui scroll interno, sem overflow da página. A densidade compacta mede 32px por evento e a confortável usa o token de 42px.
 
-Abaixo de 1100px, a rail passa a 64px. Abaixo de 760px, usa 48px e o inspector vai para baixo da tabela. Em 720×900, os controles têm pelo menos 44px e as linhas mobile 52px. O CTA de filtro ocupa 640px dos 640px de conteúdo disponível.
+Até 1100px, a rail passa a 64px com nomes acessíveis explícitos; a tabela é substituída por uma lista e o inspector abre como diálogo nativo. Até 640px, a rail vira bottom navigation com Visão geral, Timeline, Detecções, Resposta e Mais destinos. Em 720×900 e 390×844, não há overflow interno ou de página. Controles compactos têm pelo menos 44px e as ações do sheet permanecem alcançáveis.
 
 A escala de espaçamento usa 4, 8, 12 e 16px. Grupos relacionados ficam próximos e zonas de trabalho são separadas por bordas e espaço, não por cartões flutuantes.
 
@@ -105,8 +124,12 @@ A escala de espaçamento usa 4, 8, 12 e 16px. Grupos relacionados ficam próximo
 
 O plano de trabalho é plano. Hierarquia vem de fundos tonais, bordas, tipografia e seleção. Não há glow, gradientes ou sombras em cards.
 
-- Toast (`0 10px 28px #0006`): separa feedback temporário do workspace.
-- Diálogo (`0 20px 60px #0008`): eleva o foco modal acima da análise.
+- Toast (`0 10px 28px var(--shadow-color)`): separa feedback temporário do workspace.
+- Diálogo (`0 20px 60px var(--shadow-color)`): eleva o foco modal acima da análise.
+
+## Motion
+
+A entrada de uma view usa 180ms, de 88% de opacidade, 4px de deslocamento e 1,5px de blur para o estado estável. Diálogos e toasts usam no máximo 200ms e 10px. Não há loops ou animação contínua. `prefers-reduced-motion: reduce` reduz todas as durações a 0,01ms e remove scroll animado.
 
 ## Shapes
 
@@ -115,7 +138,7 @@ Badges usam 3px, controles 4px, botões 5px e overlays 7px. Não há pills gener
 ## Components
 
 - **Timeline:** 19 eventos DEMO, filtros, seleção, bookmarks e exportação do conjunto visível. A conta detalhada fica no inspector para preservar a densidade da tabela.
-- **Inspector:** Detalhes, Campos e Proveniência mantêm fonte e decisão próximas do evento. O record ID fica abaixo do heading, sem eyebrow.
+- **Inspector:** Detalhes, Campos e Proveniência mantêm fonte e decisão próximas do evento, com tabs navegáveis por setas, Home e End. O record ID tem cópia assíncrona e erro honesto; no compacto, o mesmo componente aparece em um sheet nativo.
 - **Painéis secundários:** agrupam um workflow por região, sem cards aninhados ou seções de preenchimento.
 - **Candidatos:** exigem motivo para confirmar ou rejeitar. Status e motivo sobrevivem à navegação na sessão.
 - **Saved views e preferências:** persistem localmente como demonstração. Não representam custódia ou produção.
@@ -140,24 +163,23 @@ Badges usam 3px, controles 4px, botões 5px e overlays 7px. Não há pills gener
 
 ## Validation evidence
 
+Atualização de 28 de novembro de 2026:
+
 - Build de produção, typecheck e ESLint: aprovados.
-- Vitest: 20/20 testes unitários de filtros.
-- Playwright: 35/35 em Chromium, incluindo oito headings, downloads, saved views, decisões, estados, foco, pressed e mobile.
-- axe-core: zero violações na Timeline escura, Timeline clara e diálogo de Preferências.
-- Contraste: 16 pares principais verificados por script, de 4,94:1 a 15,18:1.
-- Console final: 0 erros e 0 warnings. Recursos externos observados: 0.
-- Overflow da página em 1440×960 e 720×900: 0px. Controles mobile: pelo menos 44px.
-- Detector Impeccable: um finding `side-tab`, corrigido pela remoção da stripe. Nenhum segundo detector foi executado.
-- `FINISH_REVIEW.md`: `disposition: ship`, limitado ao mockup revisado. Aceitação humana e testes com tecnologia assistiva continuam pendentes.
+- Playwright: 49/49 em Chromium, incluindo histórico, persistência, filtros atômicos, clipboard com falha, downloads, oito destinos, sheet, bottom navigation e tabs por teclado.
+- axe-core: zero violações na Timeline em Sinal, Porcelana, Vento Áureo e Alto contraste, e no diálogo de Preferências.
+- Overflow da página em 1440×960, 720×900 e 390×844: 0px. Overflow interno da coleção em 720×900: 0px, contra 148px na baseline.
+- Reduced motion: duração de entrada computada de até 0,01ms. Alvos móveis: pelo menos 44px, com opções de tema a 46px.
+- Aceitação estética humana, testes com tecnologia assistiva e validação nativa: **PENDING-HUMAN**.
 
 ## Final review captures
 
-| Captura final | Arquivo | SHA-256 |
+| Captura refinada | Arquivo | SHA-256 |
 | --- | --- | --- |
-| Escura, 1440×960 | `review/timeline-dark-desktop.png` | `7018771fa7097272c232e5dfd6a84c7fc7bbc22bf3eef40d7c2471848badf986` |
-| Escura, 720×900 | `review/timeline-dark-mobile.png` | `48a889cf8e9b11eba3790338c163611d730d5ef44ec746ea9ad38dd985c99346` |
-| Clara, 1440×960 | `review/timeline-light-desktop.png` | `d73587e63c6ff14e6c70bf8ae25cf93113b3a7cb757d4032192e0e7900750b06` |
+| Sinal, 1440×960 | `review/refined-sinal-desktop.png` | `cb82c26e7eafef7085ae1777f1d300e6417b249877a0d7bcebd62b9145cd76e1` |
+| Porcelana e bottom navigation, 390×844 | `review/refined-porcelana-phone.png` | `d6c5d452da21316b3123b71628ed4bc53f0b3974d0c1bb65ce61447bf66fce67` |
+| Vento Áureo, 1440×960 | `review/refined-golden-desktop.png` | `eea61c8c853be995f6fc69158c71b635764fd4780747c5c36cc9f5bc8dbd2321` |
+| Sinal e lista compacta, 720×900 | `review/refined-tablet-720.png` | `18c6e2e6cf5190c6f834c0ba46183ffaba2c5ac7a06358dda19a1316d550f338` |
+| Inspector sheet, 390×844 | `review/refined-phone-sheet-390.png` | `c1b41e3593d50bedac1189c345e4063ddea4068d54ed6defdb26eb2ed8e725f8` |
 
-Essas recapturas substituem os três checkpoints iniciais. O lote final usou no máximo duas imagens back-to-back, conforme o esclarecimento do usuário.
-
-A revisão usou o MCP 0.0.86 já cacheado e o Chromium instalado, conectados como `playwright-local`, sem instalar pacotes ou alterar a configuração global. O browser foi fechado ao final.
+Essas capturas refinam a baseline histórica, sem substituir suas evidências. Cada lote visual teve no máximo três estados antes da análise. O navegador usou o MCP local e o Chromium já instalados; nenhum recurso externo foi introduzido.

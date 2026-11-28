@@ -8,7 +8,7 @@ export type ViewId =
   | "reports"
   | "audit";
 
-export type Theme = "dark" | "light";
+export type Theme = "dark" | "light" | "golden" | "contrast";
 export type Density = "compact" | "comfortable";
 export type DataState = "ready" | "loading" | "empty" | "error";
 export type Severity = "LOW" | "MEDIUM" | "HIGH";

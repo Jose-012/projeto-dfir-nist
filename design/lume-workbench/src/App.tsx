@@ -122,7 +122,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand">Lume<small>DFIR WORKBENCH</small></div>
+        <div className="brand"><svg className="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M4 21V9l6-5 6 7 8-5v15" /><circle cx="4" cy="9" r="2" /><circle cx="10" cy="4" r="2" /><circle cx="16" cy="11" r="2" /><circle cx="24" cy="6" r="2" /></svg><span>Lume<small>DFIR WORKBENCH</small></span></div>
         <div className="incident"><strong>[DEMO] BEC: acesso e exfiltração</strong><span>Incidente sintético · 2 fontes · custódia DEMO verificada</span></div>
         <div className="topbar-spacer" />
         <span className="demo-label">DADOS SINTÉTICOS</span>
@@ -141,7 +141,7 @@ export default function App() {
       {toast && <div className="toast" role="status">{toast}</div>}
 
       {preferencesOpen && <Modal title="Preferências da interface" onClose={() => setPreferencesOpen(false)}><div className="preference-grid">
-        <fieldset><legend>Tema</legend><label><input type="radio" name="theme" checked={theme === "dark"} onChange={() => setTheme("dark")} />Escuro</label><label><input type="radio" name="theme" checked={theme === "light"} onChange={() => setTheme("light")} />Claro</label><p>Baixa luz ou ambiente claro, com contraste equivalente.</p></fieldset>
+        <fieldset><legend>Tema</legend><div className="theme-options"><label><input type="radio" name="theme" checked={theme === "dark"} onChange={() => setTheme("dark")} />Sinal <span>escuro</span></label><label><input type="radio" name="theme" checked={theme === "light"} onChange={() => setTheme("light")} />Porcelana <span>claro</span></label><label><input type="radio" name="theme" checked={theme === "golden"} onChange={() => setTheme("golden")} />Vento Áureo <span>quente</span></label><label><input type="radio" name="theme" checked={theme === "contrast"} onChange={() => setTheme("contrast")} />Alto contraste</label></div><p>Quatro leituras do mesmo sistema, com foco e estados preservados.</p></fieldset>
         <fieldset><legend>Densidade</legend><label><input type="radio" name="density" checked={density === "compact"} onChange={() => setDensity("compact")} />Compacta</label><label><input type="radio" name="density" checked={density === "comfortable"} onChange={() => setDensity("comfortable")} />Confortável</label><p>32px para varredura ou 42px para leitura espaçada.</p></fieldset>
         <fieldset><legend>Estado do mockup</legend><label>Exercitar dados<select value={dataState} onChange={(event) => setDataState(event.target.value as DataState)}><option value="ready">Pronto</option><option value="loading">Carregando</option><option value="empty">Vazio</option><option value="error">Erro</option></select></label><p>Controle de demonstração, não afeta uma fonte real.</p></fieldset>
       </div><button className="button button-primary" onClick={() => setPreferencesOpen(false)}>Aplicar e fechar</button></Modal>}
@@ -149,7 +149,7 @@ export default function App() {
       {commandsOpen && <Modal title="Comandos do workbench" onClose={() => setCommandsOpen(false)}><label className="field"><span className="field-label">Buscar comando</span><input className="field-input" autoFocus placeholder="Digite para filtrar" onChange={(event) => {
         const value = event.target.value.toLowerCase();
         document.querySelectorAll<HTMLButtonElement>("[data-command-label]").forEach((button) => { button.hidden = !button.dataset.commandLabel!.includes(value); });
-      }} /></label><div className="command-list">{NAV.map(([id, label, Icon]) => <button key={id} data-command-label={label.toLowerCase()} className="command-item" onClick={() => { navigate(id); setCommandsOpen(false); }}><Icon size={17} aria-hidden="true" />{label}<ChevronRight size={15} aria-hidden="true" /></button>)}<button data-command-label="alternar tema" className="command-item" onClick={() => { setTheme(theme === "dark" ? "light" : "dark"); setCommandsOpen(false); }}><Settings size={17} aria-hidden="true" />Alternar tema</button></div><p className="view-subtitle">Ctrl+K abre esta paleta. Escape fecha qualquer diálogo.</p></Modal>}
+      }} /></label><div className="command-list">{NAV.map(([id, label, Icon]) => <button key={id} data-command-label={label.toLowerCase()} className="command-item" onClick={() => { navigate(id); setCommandsOpen(false); }}><Icon size={17} aria-hidden="true" />{label}<ChevronRight size={15} aria-hidden="true" /></button>)}<button data-command-label="alternar tema" className="command-item" onClick={() => { setTheme(theme === "dark" ? "light" : theme === "light" ? "golden" : theme === "golden" ? "contrast" : "dark"); setCommandsOpen(false); }}><Settings size={17} aria-hidden="true" />Alternar tema</button></div><p className="view-subtitle">Ctrl+K abre esta paleta. Escape fecha qualquer diálogo.</p></Modal>}
     </div>
   );
 }

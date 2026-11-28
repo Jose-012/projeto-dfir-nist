@@ -379,6 +379,19 @@ test.describe("preferências de interface", () => {
     expect(compact).toBeLessThan(comfortable);
   });
 
+  test("Vento Áureo e Alto contraste são aplicáveis e persistem", async ({ page }) => {
+    for (const [name, value] of [["Vento Áureo", "golden"], ["Alto contraste", "contrast"]] as const) {
+      await page.getByRole("button", { name: PREFERENCES }).click();
+      await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", { name }).check();
+      await page.keyboard.press("Escape");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", value);
+    }
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "contrast");
+    await page.getByRole("button", { name: PREFERENCES }).click();
+    await expect(page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", { name: "Alto contraste" })).toBeChecked();
+  });
+
   test("a escolha de tema persiste ao recarregar a página", async ({ page }) => {
     await page.getByRole("button", { name: PREFERENCES }).click();
     await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", {
@@ -448,6 +461,12 @@ test.describe("viewport e reflow", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
+  test("reduced motion elimina a transição de entrada do workspace", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const duration = await page.locator(".work-area").evaluate((element) => parseFloat(getComputedStyle(element).animationDuration));
+    expect(duration).toBeLessThanOrEqual(0.00001);
+  });
+
   test("a coleção compacta não tem overflow interno nem inspector fora da tela", async ({ page }) => {
     await page.setViewportSize({ width: 720, height: 900 });
     const collection = page.locator(".table-scroll, .event-list").first();
@@ -508,6 +527,17 @@ test.describe("acessibilidade @a11y", () => {
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
   });
+
+  for (const [name, value] of [["Vento Áureo", "golden"], ["Alto contraste", "contrast"]] as const) {
+    test(`${name} passa axe sem violações`, async ({ page }) => {
+      await page.getByRole("button", { name: PREFERENCES }).click();
+      await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", { name }).check();
+      await page.keyboard.press("Escape");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", value);
+      const results = await new AxeBuilder({ page }).analyze();
+      expect(results.violations).toEqual([]);
+    });
+  }
 
   test("Diálogo de preferências passa axe sem violações", async ({ page }) => {
     await page.getByRole("button", { name: PREFERENCES }).click();
