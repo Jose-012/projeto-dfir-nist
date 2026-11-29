@@ -14,8 +14,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
-    "test:a11y": "playwright test --grep @a11y"
+    "test:e2e": "pnpm run build && playwright test",
+    "test:a11y": "pnpm run build && playwright test --grep @a11y"
   },
   "dependencies": {
     "@fontsource-variable/source-sans-3": "^5.3.1",

@@ -109,6 +109,8 @@ just workbench-verify
 
 Não declarar um gate como PASS sem execução real. `just verify` usa nextest mais doc-tests, sem repetir unitários/integração com `cargo test`; `just test` permanece disponível para o runner padrão completo. `just check` continua no loop rápido e pode ser executado isoladamente, mas não é repetido no `just verify`: o Clippy final cobre todos os targets e features com a árvore locked.
 
+Para iterações no workbench, `just workbench-check` executa somente lint, typecheck e Vitest. Ele é o loop rápido recomendado durante a edição, não substitui build, configuração Tauri, guardas Python nem Playwright do `just workbench-verify` antes do fechamento.
+
 Linux x86_64 não prova Windows nem Linux aarch64. Fixture DEMO, testes sintéticos e datasets públicos não substituem incidente real autorizado e sanitizado.
 
 ## Documentação e rastreabilidade

@@ -10,6 +10,7 @@ Interface definitiva do Lume em React, TypeScript e Tauri 2, integrada ao worksp
 - As demais visões continuam DEMO até receberem integração e validação próprias.
 - Custódia importada é registrada, não apresentada como verificação forense concluída.
 - Somente identificadores de sessão do job e da evidência são persistidos no frontend. Eventos e proveniência não são copiados para `localStorage`.
+- Português (Brasil) é o idioma padrão; English é opcional e persistente. A troca traduz a interface e `html lang`, preservando dados forenses, fixtures DEMO e enums técnicos.
 - Não há packaging, updater, telemetria ou aceitação final com leitor de tela.
 
 A evidência da vertical slice e seus limites estão em [validação nativa v6](../../docs/evidence/2026-11-28-workbench-native-v6.md). A arquitetura vigente está em [NATIVE_UI_ARCHITECTURE.md](../../docs/NATIVE_UI_ARCHITECTURE.md).
@@ -67,11 +68,13 @@ node src-tauri/scripts/validate-config.mjs
 Na raiz do workspace:
 
 ```sh
+just workbench-check
+just workbench-verify
 cargo fmt --all -- --check
 cargo test --locked -p lume-workbench-shell
 ```
 
-O runner Playwright constrói o app e abre preview em `127.0.0.1:4173`. Não inicie outro servidor nessa porta durante a suíte.
+`pnpm test:e2e` constrói o app uma vez e abre preview em `127.0.0.1:4173`. O `just workbench-verify` reutiliza o build de sua própria etapa e chama Playwright diretamente, sem reconstruir no `webServer`. Não inicie outro servidor nessa porta durante a suíte.
 
 O teste `modo Tauri com IPC simulado` injeta explicitamente `__TAURI_INTERNALS__`. Ele valida o contrato frontend, mas não é execução nativa nem evidência de engine. E2E headless, IPC simulado e smoke nativo permanecem separados nos relatórios.
 

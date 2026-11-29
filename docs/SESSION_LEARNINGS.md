@@ -347,6 +347,20 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** ao adicionar uma dependência direta ou mudar sua fronteira de entrada, revisar as justificativas em `deny.toml`/`.cargo/audit.toml` e executar `audit`+`deny` em todos os lockfiles afetados. Exceções de licença ficam limitadas à crate; manifests QA declaram licença e versão interna explícitas.
 - **Confirmação:** em 2026-11-26, a justificativa passou a descrever linhas JSONL limitadas e sanitizadas, NCSA ficou restrita a `libfuzzer-sys`, e os gates passaram no lock principal (621 dependências) e no de fuzz (26), com 1568 advisories e nenhuma vulnerabilidade nova.
 
+### 43. Deduplicação de build precisa preservar cada ponto de entrada
+
+- **Classe:** otimização com risco de consumir artefato obsoleto.
+- **Fato:** o gate completo construía os assets e o `webServer` Playwright repetia o mesmo build. Remover a repetição sem mover a obrigação quebraria o comando standalone.
+- **Prevenção:** cada entrada declara quem constrói e quem consome. `pnpm test:e2e` e `test:a11y` constroem antes do runner; o orquestrador chama o runner somente após seu próprio build; o `webServer` apenas serve o preview. Contar invocações no log e testar os dois caminhos evita tanto duplicidade quanto bundle obsoleto implícito.
+- **Confirmação:** em 2026-11-29, o smoke standalone passou com uma invocação `tsc`, e o gate completo passou 77/77 também com uma invocação, contra duas antes da mudança.
+
+### 44. Teste de persistência não pode limpar storage em todo documento
+
+- **Classe:** erro de harness que simulava perda de preferência.
+- **Fato:** um `addInitScript` removia a chave de idioma em cada novo documento, inclusive no reload que deveria comprovar persistência. A troca imediata do diálogo também invalidava seletores que ainda procuravam o idioma anterior.
+- **Prevenção:** limpar storage uma vez antes do cenário, recarregar sem repetir a limpeza e resolver o diálogo pelo idioma atual após cada ação. Preservar nomes acessíveis existentes evita que uma tradução altere contratos não relacionados.
+- **Confirmação:** em 2026-11-29, os quatro fluxos afetados passaram na repetição direcionada e a suíte completa final obteve 77/77, incluindo reload, nova aba, retorno a PT-BR e axe em English.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.

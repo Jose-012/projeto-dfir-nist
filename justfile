@@ -64,13 +64,18 @@ workbench-build:
 workbench-browser:
     cd apps/lume-workbench && pnpm exec playwright install chromium
 
+workbench-check:
+    cd apps/lume-workbench && pnpm lint
+    cd apps/lume-workbench && pnpm typecheck
+    cd apps/lume-workbench && pnpm test
+
 workbench-verify:
     cd apps/lume-workbench && pnpm lint
     cd apps/lume-workbench && pnpm test
     cd apps/lume-workbench && pnpm build
     cd apps/lume-workbench && node src-tauri/scripts/validate-config.mjs
     just test-native-smoke
-    cd apps/lume-workbench && pnpm test:e2e
+    cd apps/lume-workbench && pnpm exec playwright test
 
 test-native-smoke:
     {{python}} -m unittest scripts/test_tauri_native_smoke.py -v

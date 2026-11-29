@@ -47,6 +47,7 @@ A interface definitiva usa Tauri 2, React e TypeScript em `apps/lume-workbench/`
 - Novas dependências Rust ou frontend exigem necessidade demonstrada, lockfile e validação de supply chain e operação offline.
 - Caminhos de evidências são entradas não confiáveis, canonicalizados e validados antes da importação. Erros IPC não devolvem paths, stdout ou stderr sensíveis.
 - Playwright, axe e testes Rust cobrem camadas distintas. IPC simulado não é smoke nativo, e browser DEMO não é execução real do engine.
+- Durante edição do frontend, use `just workbench-check` para lint, typecheck e Vitest. Antes de fechar a mudança, execute `just workbench-verify`; o loop rápido não inclui build, configuração Tauri, guardas Python nem browser.
 
 ## 4. Backend e engine
 

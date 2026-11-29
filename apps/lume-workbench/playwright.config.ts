@@ -56,12 +56,10 @@ export default defineConfig({
   ],
 
   webServer: {
-    // O mockup ainda não existe neste checkout. O comando constrói o bundle e
-    // serve em 127.0.0.1:4173; enquanto a aplicação estiver sendo escrita o
-    // start falha por `tsc --noEmit`, o que é o sinal correto de que ainda não
-    // há o que testar. Para iterar sem build, o root pode trocar por
-    // "pnpm exec vite --host 127.0.0.1 --port 4173 --strictPort".
-    command: "pnpm run build && pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    // Standalone `pnpm test:e2e`/`test:a11y` builds in package.json. The full
+    // just gate builds before invoking Playwright directly. Preview only serves
+    // the selected bundle and never reuses an older server.
+    command: "pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: false,
     timeout: 120_000,

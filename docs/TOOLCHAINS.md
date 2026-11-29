@@ -74,6 +74,20 @@ Também é possível iniciar um job diretamente, por exemplo `bacon clippy`, `ba
 
 Os built-ins adicionais exibidos por `bacon --list-jobs` não são gates do projeto. `just verify` continua autoritativo e deve rodar em uma árvore limpa conforme o fluxo de release. Ele não repete `just check` antes de nextest: o Clippy final executa a verificação de todos os targets/features, enquanto `just check` permanece no loop rápido e disponível isoladamente. O modo headless do Bacon também permanece observando após o job; para uma execução única, use diretamente o comando `just` correspondente.
 
+### Sysroot GTK fora do checkout
+
+Em um host sem os pacotes de desenvolvimento GTK no `pkg-config` global, reutilize um sysroot local já extraído fora do checkout. Não instale dependências nem copie o sysroot para o Git como parte do gate. Defina a raiz explicitamente e valide antes do build:
+
+```bash
+export LUME_NATIVE_SYSROOT=/caminho/para/o/sysroot
+export PKG_CONFIG_SYSROOT_DIR="$LUME_NATIVE_SYSROOT"
+export PKG_CONFIG_PATH="$LUME_NATIVE_SYSROOT/usr/lib/x86_64-linux-gnu/pkgconfig:$LUME_NATIVE_SYSROOT/usr/share/pkgconfig"
+pkg-config --modversion gdk-3.0 gtk+-3.0
+just verify
+```
+
+O comando `pkg-config` precisa resolver as duas bibliotecas antes de `just verify`; uma falha de `gdk-sys` por `.pc` ausente é ambiente incompleto, não falha de teste do produto. O sysroot e qualquer shim de harness não fazem parte do runtime nem do deployment.
+
 ### sccache entre árvores limpas
 
 `.cargo/config.toml` define `SCCACHE_BASEDIRS` como a raiz do próprio checkout, sem `force`: uma variável de ambiente explícita tem precedência. Com o wrapper sccache configurado pelo usuário, árvores limpas podem reutilizar entradas sem compartilhar `target/`. A configuração não instala sccache, não escolhe linker/jobs e não define backend remoto. Diretório e limite do cache permanecem na configuração local do usuário; neste host, `/mnt/hd/.cache/sccache` tem 32 GiB.
@@ -129,7 +143,7 @@ O parser EVTX do MVP é `evtx 0.15.1` com `default-features = false` (primeira v
 
 ## Ferramentas de teste e verificação (2026-10-11)
 
-- **Vitest, Playwright e `@axe-core/playwright`**: unitários do frontend, fluxos Chromium e auditorias de acessibilidade nos estados declarados. `just workbench-verify` executa todos, além de typecheck, lint, build e validação da configuração Tauri.
+- **Vitest, Playwright e `@axe-core/playwright`**: unitários do frontend, fluxos Chromium e auditorias de acessibilidade nos estados declarados. `just workbench-check` executa lint, typecheck e Vitest durante a iteração; `just workbench-verify` executa todos, além de typecheck, lint, build e validação da configuração Tauri.
 - **Testes Rust do `lume-workbench-shell`**: contratos, argumentos e limites do adapter, incluídos em `just nextest` e `just test`.
 - **`cargo-deny` 0.20.2** (binário oficial, fora do `Cargo.lock`): `cargo deny --workspace check`; o banco RustSec é baixado a cada execução.
 - **GitHub Actions:** o workflow usa actions fixadas por SHA completo e ferramentas com versões exatas, checksum e `fallback: none`. Antes de trocar uma action ou versão de ferramenta, confira na tag exata da `install-action` que o manifesto contém a versão e o hash da plataforma; pin de SHA, sozinho, não prova essa disponibilidade (`EVD-054`). O cache contém somente downloads do registry Cargo, sem `target/`; `df -h` e `cargo clean` antecedem o E2E no runner efêmero para preservar a guarda de disco sem reduzi-la (`EVD-055`). O supply-chain executa `cargo audit` (incluindo yanked) e `just licenses`; não repete o `cargo audit --no-yanked` do agregador `just supply-chain`, que continua disponível localmente.
