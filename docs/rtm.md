@@ -5,7 +5,7 @@
 >
 > **ADR-0032:** Lume é o produto vigente. MVP, Fase 0 e Fase 1 abaixo são fases históricas de rastreabilidade, não afiliação escolar nem limite de escopo atual. IDs e estados são preservados; novas entregas recebem validação própria.
 >
-> **ADR-0035:** Tauri 2 em `apps/lume-workbench/` é a interface definitiva e Egui foi removido. A integração atual é `IMPLEMENTED / PENDING-HUMAN`: listagem, importação, análise e timeline têm vertical slice real; demais visões continuam DEMO. Resultados Egui abaixo são históricos e não validam a nova árvore. Gates e smoke da consolidação receberão evidência própria.
+> **ADR-0035:** Tauri 2 em `apps/lume-workbench/` é a interface definitiva e Egui foi removido. A integração atual é `IMPLEMENTED / PENDING-HUMAN`: listagem, importação, análise e timeline têm vertical slice real; demais visões continuam DEMO. Resultados Egui abaixo são históricos e não validam a nova árvore. `EVD-071` registra os gates e o smoke da consolidação, sem aceite humano de produção.
 
 ## Baseline Fase 0 — capacidades já aceitas
 

@@ -1,0 +1,26 @@
+{"timestamp":"2026-11-29T00:22:43.990038Z","level":"INFO","fields":{"message":"workbench starting","contract":"lume.workbench.v1","mode":"real","log_file":true},"target":"lume_workbench_shell"}
+{"timestamp":"2026-11-29T00:23:15.635193Z","level":"INFO","fields":{"message":"local service call started","operation":"evidence-list"},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:23:15.930466Z","level":"INFO","fields":{"message":"local service call succeeded","operation":"evidence-list","elapsed_ms":295},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:23:21.752156Z","level":"INFO","fields":{"message":"local service call started","operation":"import"},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:23:21.799818Z","level":"INFO","fields":{"message":"local service call succeeded","operation":"import","elapsed_ms":47},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:23:21.808649Z","level":"INFO","fields":{"message":"local service call started","operation":"analyze"},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:23:21.936696Z","level":"INFO","fields":{"message":"local service call succeeded","operation":"analyze","elapsed_ms":125},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:23:21.946758Z","level":"INFO","fields":{"message":"local service call started","operation":"results"},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:23:21.978747Z","level":"INFO","fields":{"message":"local service call succeeded","operation":"results","elapsed_ms":32},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:23:27.756829Z","level":"INFO","fields":{"message":"local service call started","operation":"import"},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:23:27.935754Z","level":"INFO","fields":{"message":"local service call succeeded","operation":"import","elapsed_ms":178},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:23:27.938751Z","level":"INFO","fields":{"message":"local service call started","operation":"analyze"},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:26:34.570678Z","level":"INFO","fields":{"message":"local service call succeeded","operation":"analyze","elapsed_ms":186631},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:26:34.574242Z","level":"INFO","fields":{"message":"local service call started","operation":"results"},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:26:34.612196Z","level":"INFO","fields":{"message":"local service call succeeded","operation":"results","elapsed_ms":37},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:26:42.605427Z","level":"INFO","fields":{"message":"local service call started","operation":"results"},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:26:42.684021Z","level":"INFO","fields":{"message":"local service call succeeded","operation":"results","elapsed_ms":78},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:26:46.421693Z","level":"INFO","fields":{"message":"local service call started","operation":"results"},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:26:46.519018Z","level":"INFO","fields":{"message":"local service call succeeded","operation":"results","elapsed_ms":97},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:26:49.871243Z","level":"INFO","fields":{"message":"local service call started","operation":"results"},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:26:50.015649Z","level":"INFO","fields":{"message":"local service call succeeded","operation":"results","elapsed_ms":144},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:26:51.423781Z","level":"INFO","fields":{"message":"workbench starting","contract":"lume.workbench.v1","mode":"real","log_file":true},"target":"lume_workbench_shell"}
+{"timestamp":"2026-11-29T00:27:22.690143Z","level":"INFO","fields":{"message":"local service call started","operation":"evidence-list"},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:27:22.717273Z","level":"INFO","fields":{"message":"local service call succeeded","operation":"evidence-list","elapsed_ms":26},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:27:22.737171Z","level":"INFO","fields":{"message":"local service call started","operation":"results"},"target":"lume_workbench_shell::logging"}
+{"timestamp":"2026-11-29T00:27:22.831792Z","level":"INFO","fields":{"message":"local service call succeeded","operation":"results","elapsed_ms":94},"target":"lume_workbench_shell::logging"}
