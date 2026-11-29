@@ -1,9 +1,11 @@
 <!-- doc-type: reference | status: current -->
 # Supply-chain gates
 
-## Estado vigente (2026-11-28)
+## Estado vigente (2026-11-29)
 
 > Resumo do estado atual; o histórico cronológico segue abaixo, sem alteração.
+
+- Reconfirmação em 2026-11-29 (`EVD-072`, CI 46246631628, HEAD `a724f55`): 1.571 advisories e 645 pacotes, três warnings informativos permitidos de bincode/proc-macro-error/glib e `advisories/bans/licenses/sources ok`. Não houve mudança de lock. Packaging e as obrigações de distribuição continuam fora desse PASS.
 
 - Consolidação Tauri/Egui em 2026-11-28 (ADR-0035): o workspace passou a quatro membros e o lock a 645 pacotes, 641 de terceiros, SHA-256 `9c161784e2946718bbae28ebc360ae74f30c59e242c7a94e0c67433e46472a5f`. `cargo metadata --locked --offline` passou. Eframe, Egui, `egui_extras`, `rfd` e `egui_kittest` saíram; Tauri 2.12.7 entrou com sua árvore WebKit. `LICENSES_THIRD_PARTY.md` foi regenerado por `scripts/generate_third_party_licenses.py`. A primeira execução integrada encontrou MPL-2.0 em cinco nomes de crates e `RUSTSEC-2024-0370`; após as exceções específicas abaixo, `just supply-chain` passou com 1571 advisories carregados, 645 pacotes varridos e `advisories/bans/licenses/sources ok`. Cargo-audit manteve três warnings informativos permitidos: bincode, proc-macro-error e glib. A execução integrada está registrada em `EVD-071`.
 - O frontend usa `apps/lume-workbench/pnpm-lock.yaml` e pnpm 10.24.0. `pnpm install --frozen-lockfile --offline` passou nesta árvore. Dependências frontend diretas e fontes OFL estão no inventário regenerado; a revisão completa de distribuição fica pendente enquanto `bundle.active` permanecer `false`.

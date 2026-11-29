@@ -53,7 +53,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Fato:** buscas por IDs conhecidos retornaram zero em caminhos que continham esses IDs. O resultado não foi usado para provar ausência; a revisão seguiu por leitura e `git diff`.
 - **Risco:** concluir que referências obsoletas não existem por falha de caminho, índice ou ferramenta.
 - **Prevenção:** controle positivo conhecido ou método alternativo obrigatório para qualquer zero inesperado usado em decisão.
-- **Confirmação:** pendente.
+- **Confirmação:** confirmada em 2026-11-29: `gh run view --log` retornou zero bytes com exit 0 para um CI conhecido; o resultado não foi tratado como ausência e o endpoint ZIP alternativo obteve 9.040 linhas, com hashes e contagens registrados em `EVD-072`.
 
 ### 7. IDs de coordenação usados incorretamente
 

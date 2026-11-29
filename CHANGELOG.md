@@ -1,6 +1,13 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-29 - pós-consolidação Tauri, i18n e gates (`EVD-072`)
+
+- Após a consolidação e o smoke nativo de `EVD-071`, o Workbench ganha PT-BR e English persistentes, traduzindo controles e rótulos sem alterar dados brutos de evidências nem enums técnicos. A troca de idioma preserva página, registro e conteúdo, sem novas chamadas IPC.
+- O loop frontend ganha `just workbench-check`, uma única construção standalone do Playwright e reutilização do build no gate completo. O verify Rust remove um `cargo check` redundante, mantendo nextest, doctests e Clippy endurecido. O README e a descrição pública do repositório foram atualizados.
+- A CI corrigiu somente duas comparações de subpixel com tolerância de 0,01 px. O teste nativo com IPC simulado cobre locale sem refetch, sem alegar smoke nativo novo.
+- Fechamento no HEAD `a724f55`: CI 46246631628 verde, 528 passed/1 skipped, Vitest 49/49, seis guardas Python, Playwright 77/77, 81 testes documentais, E2E 141/141 e supply chain 1571/645 com três warnings informativos permitidos. Packaging, release, Windows, aarch64, incidente real e aceite completo continuam pendentes.
+
 ## Unreleased - 2026-11-26 - prontidão profissional, YARA-X e QA JSONL
 
 - YARA-X passa a distinguir compatibilidade mínima `yara-x 1.20.0` da versão efetiva `1.22.1`, sincronizada por teste com `Cargo.lock`. Resultado, proveniência e interface preservam o alias legado e deixam claro que a varredura ocorre nos bytes originais, não interpreta eventos nem substitui a timeline.

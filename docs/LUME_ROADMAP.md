@@ -10,9 +10,9 @@ Este roadmap orienta o produto pessoal Lume após a fase histórica de MVP. Ele 
 1. **Confiabilidade da interface.** Corrigir layout compacto, avisos persistentes, flicker, animações, reduced motion e ações assíncronas. Validar geometria e comportamento determinístico antes de qualquer alegação visual.
 2. **Inspeção útil.** Expor verificação de custódia com resultado explícito e manter contexto/ordenação consistentes entre telas.
 3. **Eficácia de QA.** Reduzir mutantes sobreviventes relevantes, medir cobertura real, fuzzing de entradas não confiáveis e benchmarks reproduzíveis.
-4. **Importação JSONL delimitada.** Avaliar e, se aprovada por ADR específica, implementar uma única modalidade JSONL com limite de bytes/profundidade, transação atômica, avisos, falha fechada e fuzzing. CSV e rede não são implicados.
+4. **Fechamento da importação JSONL.** A fatia delimitada da ADR-0033 está implementada e com E2E; restam aceite humano e validações externas. CSV, PCAP, rede e detecção automática sobre JSONL não são implicados e exigem decisão própria.
 5. **Operação diária.** Melhorar busca, filtragem, salvamento, comparação e revisão de análises com base em problemas reproduzidos e testes de workflow.
-6. **Identidade e distribuição.** Concluir rebrand de apresentação, mover o checkout para `/mnt/hd/projetos/lume` e verificar Git/Cargo/just/Bacon/cache no novo caminho. Renomeações técnicas adicionais exigem migração própria.
+6. **Identidade e distribuição.** O checkout já está em `/mnt/hd/projetos/lume`, com Git/Cargo/just e CI exercitados. Restam verificar Bacon/cache nesse caminho, concluir o rebrand residual de apresentação e fechar licenças, packaging e instalação normal. Renomeações técnicas adicionais exigem migração própria.
 
 ## Decisões de prioridade de 2026-11-26
 
