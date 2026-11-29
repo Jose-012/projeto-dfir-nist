@@ -1072,7 +1072,7 @@ Uma mudança Rust afeta compilação, testes, lint, API, comportamento ou depend
 
 1. **Identificar o dono único.** O coordenador root concede a vez; uma única sessão executa todo trabalho Rust pesado naquele checkout. As demais lanes e sessões aguardam.
 2. **Congelar o plano de gates.** Registrar, antes de executar, a sequência, o ID do trabalho em segundo plano, o path absoluto de cada log e o critério de staleness.
-3. **Executar sequencialmente.** Usar `just verify` como gate oficial, cuja ordem atual é `just validate-fase0`, `just fmt`, `just check`, `just nextest`, `just doctest` e `just clippy`. Se algum estágio for executado individualmente, preservar a mesma ordem. Usar `just supply-chain` quando lock, dependências ou advisories mudarem. A autoridade da ordem é o `justfile`, não este resumo.
+3. **Executar sequencialmente.** Usar `just verify` como gate oficial, cuja ordem atual é `just validate-fase0`, `just fmt`, `just nextest`, `just doctest` e `just clippy`. Se algum estágio for executado individualmente, preservar a mesma ordem. `just check` continua disponível para o loop rápido e diagnóstico, mas não se repete no gate completo porque Clippy cobre todos os targets e features. Usar `just supply-chain` quando lock, dependências ou advisories mudarem. A autoridade da ordem é o `justfile`, não este resumo.
 4. **Usar um único trabalho em segundo plano por vez.** Se um comando for movido para segundo plano, o dono espera `bg wait` no **mesmo ID completo** antes de iniciar o próximo comando Rust. Não usar ID de `await_members` em `bg wait`.
 5. **Preservar warnings pré-correção.** Se o primeiro gate produzir warnings, guardar o log original antes da correção. O relatório final distingue “warnings no baseline” do “execução final limpa”, sem reescrever o primeiro resultado.
 6. **Tratar concorrência como staleness.** Testes executados concorrentemente no mesmo checkout são `STALE` até uma repetição sequencial da sequência aplicável. Resultados concorrentes não entram como PASS.
@@ -1085,10 +1085,9 @@ Uma mudança Rust afeta compilação, testes, lint, API, comportamento ou depend
 |---:|---|---|
 | 1 | `just validate-fase0` | Validação estrutural inicial concluída |
 | 2 | `just fmt` | Diff de formatação ausente |
-| 3 | `just check` | Todos os targets compilam com a árvore locked |
-| 4 | `just nextest` | Contagem de testes e skips lida |
-| 5 | `just doctest` | Doc-tests executados e contados |
-| 6 | `just clippy` | Clippy sem warnings bloqueados |
+| 3 | `just nextest` | Contagem de testes e skips lida |
+| 4 | `just doctest` | Doc-tests executados e contados |
+| 5 | `just clippy` | Todos os targets/features verificados, sem warnings bloqueados |
 | Adicional | `just supply-chain` | Lock/advisories validados quando aplicável |
 
 ### Saída

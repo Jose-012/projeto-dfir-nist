@@ -72,7 +72,7 @@ Decisão do operador (2026-11): o projeto usa a versão **stable mais recente** 
 
 Também é possível iniciar um job diretamente, por exemplo `bacon clippy`, `bacon nextest` ou `bacon verify`. Para filtrar testes do adapter: `bacon nextest -- lume_workbench_shell`. `bacon supply-chain` observa apenas manifests e configuração de supply chain. Jobs pesados são escolhidos explicitamente e, se houver nova mudança durante uma execução, o Bacon espera o processo atual terminar antes de reiniciar; não aumenta o paralelismo do Cargo.
 
-Os built-ins adicionais exibidos por `bacon --list-jobs` não são gates do projeto. `just verify` continua autoritativo e deve rodar em uma árvore limpa conforme o fluxo de release. O modo headless do Bacon também permanece observando após o job; para uma execução única, use diretamente o comando `just` correspondente.
+Os built-ins adicionais exibidos por `bacon --list-jobs` não são gates do projeto. `just verify` continua autoritativo e deve rodar em uma árvore limpa conforme o fluxo de release. Ele não repete `just check` antes de nextest: o Clippy final executa a verificação de todos os targets/features, enquanto `just check` permanece no loop rápido e disponível isoladamente. O modo headless do Bacon também permanece observando após o job; para uma execução única, use diretamente o comando `just` correspondente.
 
 ### sccache entre árvores limpas
 

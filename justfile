@@ -137,7 +137,6 @@ runtime-security:
 verify:
     just validate-fase0
     just fmt
-    just check
     just nextest
     just doctest
     just clippy

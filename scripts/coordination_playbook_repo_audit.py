@@ -7,7 +7,7 @@ Structural/deterministic checks only, separated by context:
   reference existence, prohibited path/token patterns.
 - docs/SESSION_LEARNINGS.md: lesson heading sequence (contiguous from 1, no
   duplicates/absences/out-of-order, maximum derived from content).
-- justfile: the ``verify:`` recipe only, exact six steps in canonical order.
+- justfile: the ``verify:`` recipe only, exact five steps in canonical order.
 
 Does not measure prose quality, infer semantic correctness, or grant
 acceptance. Deterministic audit only.
@@ -31,11 +31,11 @@ DEFAULT_JUSTFILE = ROOT / "justfile"
 # Lesson headings: "### N. Title"
 LESSON_HEADING = re.compile(r"(?m)^###[ \t]+(\d+)\.\s+(.+?)\s*$")
 
-# The six exact `just verify` steps in canonical order.
+# The five exact `just verify` steps in canonical order. Clippy covers the
+# same all-targets check plus all features, so the full gate does not repeat it.
 JUST_VERIFY_STEPS = (
     "just validate-fase0",
     "just fmt",
-    "just check",
     "just nextest",
     "just doctest",
     "just clippy",

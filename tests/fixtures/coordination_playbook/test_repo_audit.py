@@ -79,7 +79,6 @@ Conteúdo da terceira lição.
 VALID_JUSTFILE = """verify:
     just validate-fase0
     just fmt
-    just check
     just nextest
     just doctest
     just clippy
@@ -180,11 +179,19 @@ class RepoAuditTests(unittest.TestCase):
     def test_negative_just_verify_order_detected(self) -> None:
         text = (
             VALID_JUSTFILE.replace("    just fmt\n", "    __FMT__\n")
-            .replace("    just check\n", "    just fmt\n")
-            .replace("__FMT__\n", "    just check\n")
+            .replace("    just nextest\n", "    just fmt\n")
+            .replace("__FMT__\n", "    just nextest\n")
         )
         findings, _ = AUDIT.validate(VALID_PLAYBOOK, VALID_LESSONS, text)
         self.assertIn("just_verify_order", findings_of(findings))
+
+    def test_redundant_check_is_unexpected_in_full_verify(self) -> None:
+        text = VALID_JUSTFILE.replace(
+            "    just nextest\n",
+            "    just check\n    just nextest\n",
+        )
+        findings, _ = AUDIT.validate(VALID_PLAYBOOK, VALID_LESSONS, text)
+        self.assertIn("unexpected_just_verify_step", findings_of(findings))
 
     def test_negative_unexpected_just_verify_step_detected(self) -> None:
         text = VALID_JUSTFILE.replace(
@@ -209,7 +216,7 @@ class RepoAuditTests(unittest.TestCase):
         findings, _ = AUDIT.validate(VALID_PLAYBOOK, VALID_LESSONS, text)
         self.assertNotIn("just_verify_order", findings_of(findings))
         missing = {d.message for d in findings if d.rule == "missing_just_verify_step"}
-        self.assertTrue(any("check" in m for m in missing))
+        self.assertTrue(any("nextest" in m for m in missing))
 
     def test_verify_parser_stops_at_non_indented_line(self) -> None:
         """A non-indented line ends the verify recipe body."""
@@ -225,9 +232,9 @@ class RepoAuditTests(unittest.TestCase):
         )
         findings, _ = AUDIT.validate(VALID_PLAYBOOK, VALID_LESSONS, text)
         missing = {d.message for d in findings if d.rule == "missing_just_verify_step"}
-        # Body stops at the non-indented line: check is missing. nextest (and the
-        # rest) are also missing because parsing stopped before them.
-        self.assertTrue(any("check" in m for m in missing))
+        # Body stops at the non-indented line: nextest and the remaining gates
+        # are missing because parsing stopped before them.
+        self.assertTrue(any("nextest" in m for m in missing))
 
     # ------------------------------------------------------------------
     # Negative: JSON blocks (invalid JSON is a finding)
