@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
+import { en } from "../i18n/en";
 import {
   getNativeTimeline,
   importNativeEvidence,
@@ -125,6 +126,22 @@ describe("native mappers", () => {
     expect(event.severity).toBe("INFO");
     expect(event.candidateIds).toEqual([]);
     expect(event.parser).toBe("dfir-engine / índice SQLite");
+  });
+
+  it("maps display labels and fallbacks with the active English dictionary", () => {
+    const englishPage = {
+      ...page,
+      events: [{ ...page.events[0], provider: null, host: null, user: null }],
+    };
+    const [event] = nativeTimelineToEvents(englishPage, en);
+    expect(event.provider).toBe(en.inspector.notRecordedProcess);
+    expect(event.account).toBe(en.inspector.notRecorded);
+    expect(event.parser).toBe("dfir-engine / SQLite index");
+    expect(event.fields["Evidence reference"]).toBe("evidence/ev-real.evtx");
+    expect(nativeEvidenceToItem({ ...evidence, provided_by: null }, en).providedBy).toBe(en.notInformed);
+    expect(nativeErrorMessage({ stderr: "private" }, en)).toBe(en.nativeErrorFallback);
+    expect(event.severity).toBe("INFO");
+    expect(event.rawReference).toBe("record:2");
   });
 
   it("does not turn unknown severity into INFO", () => {

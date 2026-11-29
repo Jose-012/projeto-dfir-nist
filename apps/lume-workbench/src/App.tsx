@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Activity, Bookmark, ChevronRight, Command, FileClock, FileText, FolderSearch, LayoutDashboard, Menu, SearchCheck, Settings, ShieldCheck, Wrench } from "lucide-react";
 import { auditEntries, deliverables, detectionCandidates, evidenceItems, responseItems, timelineEvents } from "./data/demo";
 import { usePersistentState } from "./hooks/usePersistentState";
+import { useI18n, useDictionary } from "./i18n";
 import { TimelineView } from "./views/TimelineView";
 import { SecondaryView } from "./views/SecondaryViews";
 import { Modal } from "./components/Modal";
@@ -25,20 +26,28 @@ import {
   type NativeTimelinePage,
 } from "./lib/native";
 
-const NAV = [
-  ["overview", "Visão geral", LayoutDashboard],
-  ["evidence", "Evidências", FolderSearch],
-  ["timeline", "Timeline", FileClock],
-  ["detections", "Detecções", SearchCheck],
-  ["bookmarks", "Bookmarks", Bookmark],
-  ["response", "Resposta", Wrench],
-  ["reports", "Relatórios", FileText],
-  ["audit", "Auditoria", ShieldCheck],
-] as const;
+const NAV_IDS: readonly ViewId[] = ["overview", "evidence", "timeline", "detections", "bookmarks", "response", "reports", "audit"];
+
+/**
+ * Nome do produto. Não é texto de interface e por isso não entra no
+ * dicionário: permanece igual em qualquer idioma.
+ */
+const BRAND_NAME = "Lume";
+
+const NAV_ICONS = {
+  overview: LayoutDashboard,
+  evidence: FolderSearch,
+  timeline: FileClock,
+  detections: SearchCheck,
+  bookmarks: Bookmark,
+  response: Wrench,
+  reports: FileText,
+  audit: ShieldCheck,
+} as const;
 
 function routeFromHash(): ViewId {
   const route = window.location.hash.replace(/^#\/?/, "").split("?")[0] as ViewId;
-  return NAV.some(([id]) => id === route) ? route : "timeline";
+  return NAV_IDS.some((id) => id === route) ? route : "timeline";
 }
 
 function eventFromHash(events: TimelineEvent[]) {
@@ -49,6 +58,12 @@ function eventFromHash(events: TimelineEvent[]) {
 
 export default function App() {
   const nativeRuntime = isTauri();
+  const { language, setLanguage } = useI18n();
+  const t = useDictionary();
+  const nav = useMemo(
+    () => NAV_IDS.map((id) => ({ id, label: t.nav[id], Icon: NAV_ICONS[id] })),
+    [t],
+  );
   const [view, setView] = useState<ViewId>(routeFromHash);
   const [theme, setTheme] = usePersistentState<Theme>("lume-demo-theme", "dark");
   const [density, setDensity] = usePersistentState<Density>("lume-demo-density", "compact");
@@ -72,6 +87,19 @@ export default function App() {
   const [events, setEvents] = useState<TimelineEvent[]>(timelineEvents);
   const [evidence, setEvidence] = useState(evidenceItems);
   const realMode = nativeRuntime && nativeStatus?.backend_available === true;
+  const dictionaryRef = useRef(t);
+  const displayEvents = useMemo(
+    () => nativePage ? nativeTimelineToEvents(nativePage, t) : events,
+    [nativePage, t, events],
+  );
+  const displaySelectedEvent = useMemo(() => {
+    if (!nativePage || !selectedEvent) return selectedEvent;
+    return displayEvents.find((event) => event.id === selectedEvent.id) ?? displayEvents[0];
+  }, [nativePage, selectedEvent, displayEvents]);
+
+  useEffect(() => {
+    dictionaryRef.current = t;
+  }, [t]);
 
   const loadNativeTimeline = useCallback(async (jobId: string, offset = 0) => {
     setNativeBusy(true);
@@ -79,7 +107,7 @@ export default function App() {
     setNativeError("");
     try {
       const page = await getNativeTimeline(jobId, offset, 200);
-      const mapped = nativeTimelineToEvents(page);
+      const mapped = nativeTimelineToEvents(page, dictionaryRef.current);
       setNativePage(page);
       setEvents(mapped);
       setEvidence((current) => current.map((item) => item.id === page.job.evidence_id ? {
@@ -96,7 +124,7 @@ export default function App() {
       setNativeDataState("ready");
       return page;
     } catch (error) {
-      setNativeError(nativeErrorMessage(error));
+      setNativeError(nativeErrorMessage(error, dictionaryRef.current));
       setNativeDataState("error");
       return undefined;
     } finally {
@@ -120,14 +148,14 @@ export default function App() {
         setNativeDataState("empty");
         try {
           const items = await listNativeEvidence();
-          if (!cancelled) setEvidence(items.map(nativeEvidenceToItem));
+          if (!cancelled) setEvidence(items.map((item) => nativeEvidenceToItem(item, dictionaryRef.current)));
         } catch (error) {
-          if (!cancelled) setNativeError(nativeErrorMessage(error));
+          if (!cancelled) setNativeError(nativeErrorMessage(error, dictionaryRef.current));
         }
         const session = initialNativeSession.current;
         if (session && !cancelled) await loadNativeTimeline(session.jobId);
       } catch (error) {
-        if (!cancelled) setNativeError(nativeErrorMessage(error));
+        if (!cancelled) setNativeError(nativeErrorMessage(error, dictionaryRef.current));
       }
     }
     void bootstrapNative();
@@ -143,13 +171,13 @@ export default function App() {
     if (!window.location.hash) window.history.replaceState(null, "", "#/timeline");
     const onHashChange = () => {
       setView(routeFromHash());
-      const linkedEvent = eventFromHash(events);
+      const linkedEvent = eventFromHash(displayEvents);
       if (linkedEvent) setSelectedEvent(linkedEvent);
       setDataState("ready");
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, [events]);
+  }, [displayEvents]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -200,7 +228,7 @@ export default function App() {
   function decideCandidate(id: string, status: CandidateStatus, reason: string) {
     setCandidates((current) => current.map((candidate) => candidate.id === id ? { ...candidate, status } : candidate));
     setDecisionReasons((current) => ({ ...current, [id]: reason.trim() }));
-    setToast(status === "CONFIRMED" ? "Candidato DEMO confirmado pelo analista." : "Candidato DEMO rejeitado com motivo registrado.");
+    setToast(status === "CONFIRMED" ? t.toast.candidateConfirmed : t.toast.candidateRejected);
   }
 
   function download(filename: string, content: string) {
@@ -211,7 +239,7 @@ export default function App() {
     anchor.download = filename;
     anchor.click();
     URL.revokeObjectURL(url);
-    setToast(`${filename} gerado localmente.`);
+    setToast(t.toast.fileGenerated(filename));
   }
 
   async function runNativeImport(input: NativeImportInput): Promise<boolean> {
@@ -221,9 +249,9 @@ export default function App() {
     let imported: NativeEvidence;
     try {
       imported = await importNativeEvidence(input);
-      setEvidence((current) => [nativeEvidenceToItem(imported), ...current.filter((item) => item.id !== imported.id)]);
+      setEvidence((current) => [nativeEvidenceToItem(imported, t), ...current.filter((item) => item.id !== imported.id)]);
     } catch (error) {
-      setNativeError(`A importação falhou: ${nativeErrorMessage(error)}`);
+      setNativeError(`${t.evidence.importFailed}${nativeErrorMessage(error, t)}`);
       setNativeBusy(false);
       return false;
     }
@@ -233,25 +261,25 @@ export default function App() {
       setEvidence((current) => current.map((item) => markEvidenceAnalyzed(item, analysis)));
       const page = await loadNativeTimeline(analysis.job_id);
       if (!page) {
-        setNativeError("A análise foi concluída, mas a timeline não pôde ser carregada. A evidência importada foi preservada.");
+        setNativeError(t.evidence.analysisDoneNoTimeline);
         return false;
       }
-      setToast(`Importação e análise reais concluídas: ${analysis.item_count} eventos indexados.`);
+      setToast(t.evidence.importAndAnalysisDone(analysis.item_count));
       navigate("timeline");
       return true;
     } catch (error) {
-      setNativeError(`A evidência foi importada, mas a análise falhou: ${nativeErrorMessage(error)}`);
+      setNativeError(`${t.evidence.analysisFailed}${nativeErrorMessage(error, t)}`);
       return false;
     } finally {
       setNativeBusy(false);
     }
   }
 
-  const relatedEvent = view === "detections" && eventFromHash(events)?.id === selectedEvent?.id ? selectedEvent : undefined;
+  const relatedEvent = view === "detections" && eventFromHash(displayEvents)?.id === displaySelectedEvent?.id ? displaySelectedEvent : undefined;
 
   const secondaryProps = {
     dataState: realMode ? "ready" as const : dataState,
-    events,
+    events: displayEvents,
     evidence,
     candidates,
     relatedEvent,
@@ -274,23 +302,23 @@ export default function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <div className="brand"><svg className="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M4 21V9l6-5 6 7 8-5v15" /><circle cx="4" cy="9" r="2" /><circle cx="10" cy="4" r="2" /><circle cx="16" cy="11" r="2" /><circle cx="24" cy="6" r="2" /></svg><span>Lume<small>DFIR WORKBENCH</small></span></div>
-        <div className="incident"><strong>{realMode ? "[REAL] Importação e timeline local" : "[DEMO] BEC: acesso e exfiltração"}</strong><span>{realMode ? `${nativePage?.total ?? events.length} eventos no job · demais visões DEMO` : "Incidente sintético · 2 fontes · custódia DEMO verificada"}</span></div>
+        <div className="brand"><svg className="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M4 21V9l6-5 6 7 8-5v15" /><circle cx="4" cy="9" r="2" /><circle cx="10" cy="4" r="2" /><circle cx="16" cy="11" r="2" /><circle cx="24" cy="6" r="2" /></svg><span>{BRAND_NAME}<small>{t.brandTagline}</small></span></div>
+        <div className="incident"><strong>{realMode ? t.topbar.realIncident : t.topbar.demoIncident}</strong><span>{realMode ? t.topbar.realIncidentMetaCount(nativePage?.total ?? displayEvents.length) : t.topbar.demoIncidentMeta}</span></div>
         <div className="topbar-spacer" />
-        <span className="demo-label">{realMode ? "TIMELINE REAL · MODO MISTO" : "DADOS SINTÉTICOS"}</span>
-        <button className="button button-secondary" onClick={() => setCommandsOpen(true)}><Command size={15} aria-hidden="true" />Abrir comandos</button>
-        <button className="icon-button" aria-label="Preferências" onClick={() => setPreferencesOpen(true)}><Settings size={18} aria-hidden="true" /></button>
+        <span className="demo-label">{realMode ? t.topbar.realLabel : t.topbar.demoLabel}</span>
+        <button className="button button-secondary" onClick={() => setCommandsOpen(true)}><Command size={15} aria-hidden="true" />{t.topbar.openCommands}</button>
+        <button className="icon-button" aria-label={t.topbar.preferences} onClick={() => setPreferencesOpen(true)}><Settings size={18} aria-hidden="true" /></button>
       </header>
       <div className="app-body">
-        <nav className="nav" aria-label="Destinos do workbench"><ul>{NAV.map(([id, label, Icon]) => (
+        <nav className="nav" aria-label={t.nav.destinations}><ul>{nav.map(({ id, label, Icon }) => (
           <li key={id} className={["overview", "timeline", "detections", "response"].includes(id) ? "nav-primary" : "nav-secondary"}><a href={`#/${id}`} aria-label={label} title={label} aria-current={view === id ? "page" : undefined} className={view === id ? "nav-link is-active" : "nav-link"} onClick={(event) => { event.preventDefault(); navigate(id); }}><Icon size={17} aria-hidden="true" /><span>{label}</span>{id === "detections" && <span className="nav-count" data-count={candidates.filter((item) => item.status === "PENDING").length} aria-hidden="true" />}</a></li>
-        ))}<li className="nav-more-item"><button type="button" className="nav-link mobile-nav-more" aria-label="Mais destinos" title="Mais destinos" onClick={() => setCommandsOpen(true)}><Menu size={18} aria-hidden="true" /><span>Mais</span></button></li></ul><div className="nav-foot"><Activity size={15} aria-hidden="true" /><span>{realMode ? <>Engine headless conectado<br />escopo delimitado</> : <>Engine desconectado<br />neste mockup</>}</span></div></nav>
+        ))}<li className="nav-more-item"><button type="button" className="nav-link mobile-nav-more" aria-label={t.nav.moreDestinations} title={t.nav.moreDestinations} onClick={() => setCommandsOpen(true)}><Menu size={18} aria-hidden="true" /><span>{t.nav.moreLabel}</span></button></li></ul><div className="nav-foot"><Activity size={15} aria-hidden="true" /><span>{realMode ? <>{t.navFoot.realConnected}<br />{t.navFoot.realScope}</> : <>{t.navFoot.demoDisconnected}<br />{t.navFoot.demoMockup}</>}</span></div></nav>
         <main className="main-content">
           {(view === "timeline" || view === "bookmarks") ? <TimelineView
-            events={events}
+            events={displayEvents}
             candidates={realMode ? [] : candidates}
             bookmarks={bookmarkSet}
-            selectedEvent={selectedEvent}
+            selectedEvent={displaySelectedEvent}
             dataState={realMode ? nativeDataState : dataState}
             realMode={realMode}
             pagination={realMode && nativePage ? {
@@ -305,24 +333,25 @@ export default function App() {
             onToggleBookmark={toggleBookmark}
             onSelectEvent={(event) => selectEvent(event)}
             onRetry={() => { if (realMode && nativePage) void loadNativeTimeline(nativePage.job.job_id, nativePage.offset); else if (realMode) navigate("evidence"); else setDataState("ready"); }}
-            onNavigate={(next) => next === "detections" && selectedEvent ? reviewCandidates(selectedEvent) : navigate(next)}
+            onNavigate={(next) => next === "detections" && displaySelectedEvent ? reviewCandidates(displaySelectedEvent) : navigate(next)}
             onNotify={setToast}
           /> : <SecondaryView {...secondaryProps} view={view} />}
         </main>
       </div>
-      <footer className="statusbar"><span><span className="status-dot" aria-hidden="true" />{realMode ? "Custódia registrada, não verificada" : "Custódia DEMO íntegra"}</span><span>Local, sem telemetria</span><span className="statusbar-right">UTC · {density === "compact" ? "Compacta" : "Confortável"} · {view}</span></footer>
+      <footer className="statusbar"><span><span className="status-dot" aria-hidden="true" />{realMode ? t.statusbar.realCustody : t.statusbar.demoCustody}</span><span>{t.statusbar.local}</span><span className="statusbar-right">UTC · {density === "compact" ? t.density.compact : t.density.comfortable} · {view}</span></footer>
       {toast && <div className="toast" role="status">{toast}</div>}
 
-      {preferencesOpen && <Modal title="Preferências da interface" onClose={() => setPreferencesOpen(false)}><div className="preference-grid">
-        <fieldset><legend>Tema</legend><div className="theme-options"><label><input type="radio" name="theme" checked={theme === "dark"} onChange={() => setTheme("dark")} />Sinal <span>escuro</span></label><label><input type="radio" name="theme" checked={theme === "light"} onChange={() => setTheme("light")} />Porcelana <span>claro</span></label><label><input type="radio" name="theme" checked={theme === "golden"} onChange={() => setTheme("golden")} />Vento Áureo <span>quente</span></label><label><input type="radio" name="theme" checked={theme === "contrast"} onChange={() => setTheme("contrast")} />Alto contraste</label></div><p>Quatro leituras do mesmo sistema, com foco e estados preservados.</p></fieldset>
-        <fieldset><legend>Densidade</legend><label><input type="radio" name="density" checked={density === "compact"} onChange={() => setDensity("compact")} />Compacta</label><label><input type="radio" name="density" checked={density === "comfortable"} onChange={() => setDensity("comfortable")} />Confortável</label><p>32px para varredura ou 42px para leitura espaçada.</p></fieldset>
-        <fieldset><legend>Estado do mockup</legend><label>Exercitar dados<select value={dataState} onChange={(event) => setDataState(event.target.value as DataState)}><option value="ready">Pronto</option><option value="loading">Carregando</option><option value="empty">Vazio</option><option value="error">Erro</option></select></label><p>Controle de demonstração, não afeta uma fonte real.</p></fieldset>
-      </div><button className="button button-primary" onClick={() => setPreferencesOpen(false)}>Aplicar e fechar</button></Modal>}
+      {preferencesOpen && <Modal title={t.preferences.title} onClose={() => setPreferencesOpen(false)}><div className="preference-grid">
+        <fieldset><legend>{t.preferences.theme}</legend><div className="theme-options"><label><input type="radio" name="theme" checked={theme === "dark"} onChange={() => setTheme("dark")} />{t.preferences.themeDark} <span>{t.preferences.themeDarkHint}</span></label><label><input type="radio" name="theme" checked={theme === "light"} onChange={() => setTheme("light")} />{t.preferences.themeLight} <span>{t.preferences.themeLightHint}</span></label><label><input type="radio" name="theme" checked={theme === "golden"} onChange={() => setTheme("golden")} />{t.preferences.themeGolden} <span>{t.preferences.themeGoldenHint}</span></label><label><input type="radio" name="theme" checked={theme === "contrast"} onChange={() => setTheme("contrast")} />{t.preferences.themeContrast}</label></div><p>{t.preferences.themeHint}</p></fieldset>
+        <fieldset><legend>{t.preferences.density}</legend><label><input type="radio" name="density" checked={density === "compact"} onChange={() => setDensity("compact")} />{t.preferences.densityCompact}</label><label><input type="radio" name="density" checked={density === "comfortable"} onChange={() => setDensity("comfortable")} />{t.preferences.densityComfortable}</label><p>{t.preferences.densityHint}</p></fieldset>
+        <fieldset><legend>{t.preferences.language}</legend><label><input type="radio" name="language" checked={language === "pt-BR"} onChange={() => setLanguage("pt-BR")} />{t.preferences.languagePtBr}</label><label><input type="radio" name="language" checked={language === "en"} onChange={() => setLanguage("en")} />{t.preferences.languageEn}</label><p>{t.preferences.languageHint}</p></fieldset>
+        <fieldset><legend>{t.preferences.mockupState}</legend><label>{t.preferences.exerciseData}<select value={dataState} onChange={(event) => setDataState(event.target.value as DataState)}><option value="ready">{t.preferences.stateReady}</option><option value="loading">{t.preferences.stateLoading}</option><option value="empty">{t.preferences.stateEmpty}</option><option value="error">{t.preferences.stateError}</option></select></label><p>{t.preferences.mockupHint}</p></fieldset>
+      </div><button className="button button-primary" onClick={() => setPreferencesOpen(false)}>{t.common.applyAndClose}</button></Modal>}
 
-      {commandsOpen && <Modal title="Comandos do workbench" onClose={() => setCommandsOpen(false)}><label className="field"><span className="field-label">Buscar comando</span><input className="field-input" autoFocus placeholder="Digite para filtrar" onChange={(event) => {
+      {commandsOpen && <Modal title={t.commands.title} onClose={() => setCommandsOpen(false)}><label className="field"><span className="field-label">{t.commands.search}</span><input className="field-input" autoFocus placeholder={t.commands.searchPlaceholder} onChange={(event) => {
         const value = event.target.value.toLowerCase();
         document.querySelectorAll<HTMLButtonElement>("[data-command-label]").forEach((button) => { button.hidden = !button.dataset.commandLabel!.includes(value); });
-      }} /></label><div className="command-list">{NAV.map(([id, label, Icon]) => <button key={id} data-command-label={label.toLowerCase()} className="command-item" onClick={() => { navigate(id); setCommandsOpen(false); }}><Icon size={17} aria-hidden="true" />{label}<ChevronRight size={15} aria-hidden="true" /></button>)}<button data-command-label="alternar tema" className="command-item" onClick={() => { setTheme(theme === "dark" ? "light" : theme === "light" ? "golden" : theme === "golden" ? "contrast" : "dark"); setCommandsOpen(false); }}><Settings size={17} aria-hidden="true" />Alternar tema</button></div><p className="view-subtitle">Ctrl+K abre esta paleta. Escape fecha qualquer diálogo.</p></Modal>}
+      }} /></label><div className="command-list">{nav.map(({ id, label, Icon }) => <button key={id} data-command-label={label.toLowerCase()} className="command-item" onClick={() => { navigate(id); setCommandsOpen(false); }}><Icon size={17} aria-hidden="true" />{label}<ChevronRight size={15} aria-hidden="true" /></button>)}<button data-command-label={t.commands.toggleTheme.toLowerCase()} className="command-item" onClick={() => { setTheme(theme === "dark" ? "light" : theme === "light" ? "golden" : theme === "golden" ? "contrast" : "dark"); setCommandsOpen(false); }}><Settings size={17} aria-hidden="true" />{t.commands.toggleTheme}</button></div><p className="view-subtitle">{t.commands.hint}</p></Modal>}
     </div>
   );
 }

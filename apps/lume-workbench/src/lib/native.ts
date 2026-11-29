@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { EvidenceItem, EventSeverity, TimelineEvent } from "../types";
+import { ptBR, type Dictionary } from "../i18n/pt-BR";
 
 export interface NativeStatus {
   contract: string;
@@ -153,12 +154,17 @@ export async function getNativeTimeline(jobId: string, offset = 0, limit = 200, 
   });
 }
 
-export function nativeErrorMessage(error: unknown) {
+/**
+ * O mapper recebe o dicionário ativo por parâmetro. PT-BR permanece como
+ * default para preservar o contrato das chamadas e testes existentes.
+ */
+
+export function nativeErrorMessage(error: unknown, dictionary: Dictionary = ptBR) {
   if (typeof error === "object" && error !== null && "message" in error) {
     const message = (error as { message?: unknown }).message;
     if (typeof message === "string" && message.trim()) return message;
   }
-  return "O serviço local não concluiu a operação. Nenhum detalhe sensível foi exposto.";
+  return dictionary.nativeErrorFallback;
 }
 
 export function nativeSeverity(value: string): EventSeverity {
@@ -182,7 +188,7 @@ export function nativeSeverity(value: string): EventSeverity {
   }
 }
 
-export function nativeEvidenceToItem(item: NativeEvidence): EvidenceItem {
+export function nativeEvidenceToItem(item: NativeEvidence, dictionary: Dictionary = ptBR): EvidenceItem {
   return {
     id: item.id,
     originalFilename: item.original_filename,
@@ -193,7 +199,7 @@ export function nativeEvidenceToItem(item: NativeEvidence): EvidenceItem {
     status: "IMPORTED",
     custody: "RECORDED",
     source: item.source,
-    providedBy: item.provided_by ?? "Não informado",
+    providedBy: item.provided_by ?? dictionary.notInformed,
     collectionMethod: item.collection_method,
     eventCount: 0,
     warningCount: 0,
@@ -206,7 +212,7 @@ export function markEvidenceAnalyzed(item: EvidenceItem, analysis: NativeAnalysi
     : item;
 }
 
-export function nativeTimelineToEvents(page: NativeTimelinePage): TimelineEvent[] {
+export function nativeTimelineToEvents(page: NativeTimelinePage, dictionary: Dictionary = ptBR): TimelineEvent[] {
   return page.events.map((event) => {
     const sourceType = event.source_type === "JSONL" ? "JSONL" : "EVTX";
     const severity = nativeSeverity(event.severity);
@@ -217,10 +223,10 @@ export function nativeTimelineToEvents(page: NativeTimelinePage): TimelineEvent[
       timestamp: event.timestamp,
       eventId: Number.parseInt(event.event_id ?? "0", 10) || 0,
       channel: event.channel ?? sourceType,
-      provider: event.provider ?? "Não registrado",
+      provider: event.provider ?? dictionary.inspector.notRecordedProcess,
       sourceType,
-      host: event.host ?? "Não registrado",
-      account: event.user ?? "Não registrada",
+      host: event.host ?? dictionary.inspector.notRecordedProcess,
+      account: event.user ?? dictionary.inspector.notRecorded,
       severity,
       action: event.action ?? "observed",
       outcome: event.outcome === "success" || event.outcome === "failure" ? event.outcome : "observed",
@@ -229,17 +235,17 @@ export function nativeTimelineToEvents(page: NativeTimelinePage): TimelineEvent[
       sourceIp: event.src_ip ?? undefined,
       destinationIp: event.dst_ip ?? undefined,
       evidenceId: page.job.evidence_id,
-      parser: "dfir-engine / índice SQLite",
+      parser: dictionary.inspector.nativeParser,
       normalizationStatus: "NORMALIZED",
       candidateIds: [],
       fields: {
-        Descrição: event.description,
-        Categoria: event.category,
-        "Severidade original": event.severity,
-        "Ação original": event.action,
-        "Resultado original": event.outcome,
-        "Referência da evidência": event.evidence_id,
-        "Tipo de fonte": event.source_type,
+        [dictionary.inspector.fieldsLabels.description]: event.description,
+        [dictionary.inspector.fieldsLabels.category]: event.category,
+        [dictionary.inspector.fieldsLabels.originalSeverity]: event.severity,
+        [dictionary.inspector.fieldsLabels.originalAction]: event.action,
+        [dictionary.inspector.fieldsLabels.originalOutcome]: event.outcome,
+        [dictionary.inspector.fieldsLabels.evidenceReference]: event.evidence_id,
+        [dictionary.inspector.fieldsLabels.sourceType]: event.source_type,
       },
     };
   });

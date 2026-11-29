@@ -15,7 +15,7 @@ import { AxeBuilder } from "@axe-core/playwright";
  * Contrato de labels usado
  * ------------------------
  *   nav (role=navigation / list): Visão geral, Evidências, Timeline, Detecções,
- *     Bookmarks, Resposta, Relatórios, Auditoria
+ *     Favoritos, Resposta, Relatórios, Auditoria
  *   heading h2: Timeline de eventos
  *   campo: Filtrar eventos
  *   botões: Aplicar filtro, Salvar vista, Exportar JSON, Preferências,
@@ -30,7 +30,7 @@ const NAV_ITEMS = [
   "Evidências",
   "Timeline",
   "Detecções",
-  "Bookmarks",
+  "Favoritos",
   "Resposta",
   "Relatórios",
   "Auditoria",
@@ -41,7 +41,7 @@ const DESTINATION_HEADINGS: Record<(typeof NAV_ITEMS)[number], string> = {
   Evidências: "Evidências e custódia",
   Timeline: "Timeline de eventos",
   Detecções: "Detecções por regras",
-  Bookmarks: "Bookmarks de eventos",
+  Favoritos: "Favoritos de eventos",
   Resposta: "Plano de resposta",
   Relatórios: "Relatórios e entregáveis",
   Auditoria: "Auditoria do incidente",
@@ -288,7 +288,7 @@ test.describe("filtro da timeline", () => {
 });
 
 test.describe("bookmarks", () => {
-  test("um evento da timeline pode ser marcado e conferido em Bookmarks", async ({ page }) => {
+  test("um evento da timeline pode ser marcado e conferido em Favoritos", async ({ page }) => {
     const firstRow = page.getByRole("row").first();
     await firstRow.click();
     const bookmarkControl = page
@@ -298,10 +298,10 @@ test.describe("bookmarks", () => {
     await bookmarkControl.click();
 
     await page
-      .getByRole("link", { name: "Bookmarks" })
-      .or(page.getByRole("button", { name: "Bookmarks" }))
+      .getByRole("link", { name: "Favoritos" })
+      .or(page.getByRole("button", { name: "Favoritos" }))
       .click();
-    await expect(page.getByRole("heading", { name: /bookmarks/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /favoritos/i })).toBeVisible();
     expect(await eventRowCount(page)).toBeGreaterThan(0);
   });
 
@@ -315,8 +315,8 @@ test.describe("bookmarks", () => {
       .or(page.getByRole("button", { name: "Visão geral" }))
       .click();
     await page
-      .getByRole("link", { name: "Bookmarks" })
-      .or(page.getByRole("button", { name: "Bookmarks" }))
+      .getByRole("link", { name: "Favoritos" })
+      .or(page.getByRole("button", { name: "Favoritos" }))
       .click();
     expect(await eventRowCount(page)).toBeGreaterThan(0);
   });
