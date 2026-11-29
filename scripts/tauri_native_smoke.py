@@ -240,7 +240,7 @@ def validate_sanitized_log(data_root, sources, extra_forbidden):
     messages = [event.get("fields", {}).get("message", "") for event in events]
     if messages.count("workbench starting") != 2:
         raise RuntimeError("restart did not produce two independent startup events")
-    for operation in ("import", "analyze", "results"):
+    for operation in ("import", "analyze", "results", "custody-verify", "audit"):
         if not any(
             event.get("fields", {}).get("operation") == operation
             and event.get("fields", {}).get("message") == "local service call succeeded"
@@ -389,6 +389,15 @@ def main(argv=None):
         previous_seconds = time.monotonic() - previous_started
         click("Próxima página")
         wait_for("Marcar evento record:201", timeout=60)
+        click("Auditoria")
+        wait_for("Custódia e auditoria reais")
+        wait_for("Cadeia íntegra:", contains=True)
+        wait_for("EVIDENCE_IMPORTED", contains=True)
+        click("Verificar hashes")
+        wait_for("Verificação concluída: cadeia de custódia íntegra.", contains=True)
+        captures.append(capture(output_dir, "native-custody-audit"))
+        click("Timeline")
+        wait_for("Marcar evento record:201", timeout=60)
         app_pid = child_executable_pid(process.pid, app)
         network_sockets = socket_counts(app_pid)
         if any(network_sockets.values()):
@@ -415,6 +424,7 @@ def main(argv=None):
             "nextPageSeconds": next_seconds,
             "previousPageSeconds": previous_seconds,
             "filterToMatchingEventsSeconds": filter_seconds,
+            "custodyAuditVerified": True,
             "processRestartToRestoredJobSeconds": restore_seconds,
             "captures": captures,
             "networkNamespace": "disabled",

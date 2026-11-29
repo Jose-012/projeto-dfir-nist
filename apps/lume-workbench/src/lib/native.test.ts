@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
 import { en } from "../i18n/en";
 import {
+  getNativeAuditEvents,
+  getNativeCustodyVerification,
   getNativeTimeline,
   importNativeEvidence,
   markEvidenceAnalyzed,
@@ -111,6 +113,24 @@ describe("native IPC contracts", () => {
         authorization_reference: null,
         contains_personal_data: true,
       },
+    });
+  });
+
+  it("keeps custody and audit requests explicit and bounded", async () => {
+    invokeMock.mockResolvedValue({ evidence_id: "ev-real", intact: true, entries: [] });
+    await getNativeCustodyVerification("ev-real");
+    expect(invokeMock).toHaveBeenCalledWith("custody_verification", {
+      request: { evidence_id: "ev-real" },
+    });
+
+    invokeMock.mockResolvedValue([]);
+    await getNativeAuditEvents(undefined, 200);
+    expect(invokeMock).toHaveBeenCalledWith("audit_events", {
+      request: { incident_id: null, limit: 200 },
+    });
+    await getNativeAuditEvents("incident-real", 1000);
+    expect(invokeMock).toHaveBeenCalledWith("audit_events", {
+      request: { incident_id: "incident-real", limit: 1000 },
     });
   });
 });

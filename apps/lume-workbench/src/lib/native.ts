@@ -29,6 +29,38 @@ export interface NativeEvidence {
   incident_id: string | null;
 }
 
+export interface NativeCustodyEntry {
+  sequence: number;
+  entry_id: string;
+  evidence_id: string;
+  action: string;
+  actor: string;
+  timestamp: string;
+  reason: string;
+  metadata: unknown;
+  previous_entry_hash: string | null;
+  entry_hash: string;
+}
+
+export interface NativeCustodyVerification {
+  evidence_id: string;
+  intact: boolean;
+  entries: NativeCustodyEntry[];
+}
+
+export interface NativeAuditEvent {
+  sequence: number;
+  id: string;
+  timestamp: string;
+  actor_id: string | null;
+  action: string;
+  object_type: string;
+  object_id: string;
+  incident_id: string | null;
+  metadata: unknown;
+  event_hash: string;
+}
+
 export interface NativeWarning {
   code: string;
   count: number;
@@ -151,6 +183,18 @@ export async function analyzeNativeEvidence(evidenceId: string, kind: NativeAnal
 export async function getNativeTimeline(jobId: string, offset = 0, limit = 200, filter?: string) {
   return invoke<NativeTimelinePage>("timeline_page", {
     request: { job_id: jobId, offset, limit, filter: filter || null },
+  });
+}
+
+export async function getNativeCustodyVerification(evidenceId: string) {
+  return invoke<NativeCustodyVerification>("custody_verification", {
+    request: { evidence_id: evidenceId },
+  });
+}
+
+export async function getNativeAuditEvents(incidentId?: string, limit = 200) {
+  return invoke<NativeAuditEvent[]>("audit_events", {
+    request: { incident_id: incidentId || null, limit },
   });
 }
 

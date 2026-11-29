@@ -37,8 +37,8 @@ export const ptBR = {
   topbar: {
     realIncident: "[REAL] Importação e timeline local",
     demoIncident: "[DEMO] BEC: acesso e exfiltração",
-    realIncidentMeta: "eventos no job · demais visões DEMO",
-    realIncidentMetaCount: (total: number) => `${total} eventos no job · demais visões DEMO`,
+    realIncidentMeta: "eventos no job · modo misto",
+    realIncidentMetaCount: (total: number) => `${total} eventos no job · modo misto`,
     demoIncidentMeta: "Incidente sintético · 2 fontes · custódia DEMO verificada",
     realLabel: "TIMELINE REAL · MODO MISTO",
     demoLabel: "DADOS SINTÉTICOS",
@@ -54,7 +54,7 @@ export const ptBR = {
   },
 
   statusbar: {
-    realCustody: "Custódia registrada, não verificada",
+    realCustody: "Custódia registrada · verificação na Auditoria",
     demoCustody: "Custódia DEMO íntegra",
     local: "Local, sem telemetria",
   },
@@ -281,7 +281,7 @@ export const ptBR = {
     backendMissing:
       "Backend real não configurado. A interface permanece em DEMO até que as variáveis documentadas estejam presentes.",
     realScope:
-      "Escopo REAL: importação, análise e timeline. Demais visões continuam DEMO. A custódia é registrada pelo serviço, não apresentada como verificação criptográfica.",
+      "Escopo REAL: importação, análise, timeline e verificação de custódia na Auditoria. Demais visões continuam DEMO.",
     importTitle: "Importar e analisar arquivo local",
     importHint:
       "Use um caminho absoluto EVTX ou JSONL. O serviço preserva o original, calcula hashes e executa a análise correspondente.",
@@ -353,6 +353,37 @@ export const ptBR = {
     chainVerified:
       "Cadeia sintética íntegra. Isso não é uma verificação criptográfica real.",
     exportTrail: "Exportar trilha",
+    realTitle: "Custódia e auditoria reais",
+    realSubtitle: "Hashes, sequência e eventos persistidos pelo serviço local",
+    realScope: "Dados do backend local. A verificação comprova a integridade da cadeia registrada, não a veracidade dos eventos.",
+    evidenceSelector: "Evidência para custódia",
+    custodyHeading: "Cadeia de custódia",
+    auditHeading: "Eventos de auditoria",
+    verifyRealChain: "Verificar hashes",
+    verifying: "Verificando...",
+    refreshing: "Atualizando...",
+    refreshAudit: "Atualizar auditoria",
+    exportCustody: "Exportar custódia",
+    custodyIntact: (count: number) => `Cadeia íntegra: ${count} registros e âncora verificados.`,
+    custodyBroken: "Falha de integridade: hashes, sequência ou âncora não correspondem ao estado registrado.",
+    realChainVerified: "Verificação concluída: cadeia de custódia íntegra.",
+    realChainBroken: "Verificação concluída: cadeia de custódia não íntegra.",
+    custodyLoadFailed: "Falha ao verificar custódia. ",
+    auditLoadFailed: "Falha ao carregar auditoria. ",
+    loadingCustody: "Verificando a cadeia de custódia pelo serviço local.",
+    emptyCustody: "Nenhuma entrada de custódia foi registrada para esta evidência.",
+    errorCustody: "Não foi possível verificar a custódia. Tente novamente.",
+    loadingAudit: "Carregando eventos de auditoria do banco local.",
+    emptyAudit: "Nenhum evento de auditoria foi registrado.",
+    errorAudit: "Não foi possível carregar a auditoria. Tente novamente.",
+    hashAndMetadata: "Hashes e metadados",
+    entryHash: "Hash da entrada",
+    previousHash: "Hash anterior",
+    noPreviousHash: "Sem entrada anterior",
+    eventHash: "Hash do evento",
+    systemActor: "serviço local",
+    incident: "Incidente",
+    auditLimit: (count: number) => `${count} eventos mais recentes, limitados a 200 por consulta.`,
   },
 
   status: {

@@ -181,6 +181,37 @@ pub async fn headless_custody(
     to_json(&audit::list_custody(&services.db, evidence_id).await?)
 }
 
+/// Resultado da verificação real da cadeia de custódia de uma evidência.
+/// As entradas retornadas são as mesmas usadas pela visão de custódia; o
+/// booleano vem exclusivamente de `audit::verify_custody`.
+#[derive(Debug, serde::Serialize)]
+pub struct CustodyVerification {
+    pub evidence_id: String,
+    pub intact: bool,
+    pub entries: Vec<audit::CustodyEntry>,
+}
+
+/// Verifica hashes, sequência e âncora da custódia sem alterar a evidência.
+pub async fn headless_custody_verify(
+    config: &AppConfig,
+    paths: &StoragePaths,
+    evidence_id: &str,
+) -> AppResult<String> {
+    let services = build_services(config, paths).await?;
+    sqlx::query_scalar::<_, String>("SELECT id FROM evidence WHERE id=?")
+        .bind(evidence_id)
+        .fetch_optional(&services.db)
+        .await?
+        .ok_or_else(|| AppError::NotFound("evidence not found".into()))?;
+    let entries = audit::list_custody(&services.db, evidence_id).await?;
+    let intact = audit::verify_custody(&services.db, evidence_id).await?;
+    to_json(&CustodyVerification {
+        evidence_id: evidence_id.to_string(),
+        intact,
+        entries,
+    })
+}
+
 /// Eventos de auditoria (F1-24), opcionalmente filtrados por incidente.
 pub async fn headless_audit(
     config: &AppConfig,
@@ -346,7 +377,8 @@ pub async fn engine_smoke(config: &AppConfig, paths: &StoragePaths) -> AppResult
 #[cfg(test)]
 mod tests {
     use super::{
-        CommandOutput, build_services, headless_deliverables, headless_import, render_output,
+        CommandOutput, build_services, headless_custody_verify, headless_deliverables,
+        headless_import, render_output,
     };
     use crate::service::deliverables::RenderOptions;
     use crate::{config::AppConfig, infrastructure::storage::StoragePaths, service};
@@ -425,6 +457,42 @@ mod tests {
             )
             .await
             .is_err()
+        );
+    }
+
+    #[tokio::test]
+    async fn custody_verify_subcommand_returns_real_entries_and_integrity() {
+        let root = tempfile::tempdir().expect("temporary directory");
+        let paths = StoragePaths::from_root(root.path());
+        paths.ensure().expect("storage layout");
+        let config = test_config(root.path());
+        let input = tempfile::tempdir().expect("input directory");
+        let file = input.path().join("Security.evtx");
+        std::fs::write(&file, b"conteudo").expect("write sample");
+        let imported = headless_import(
+            &config,
+            &paths,
+            &file,
+            &service::provenance::EvidenceProvenance::default(),
+        )
+        .await
+        .expect("import evidence");
+        let imported: serde_json::Value = serde_json::from_str(&imported).expect("import json");
+        let evidence_id = imported["id"].as_str().expect("evidence id");
+
+        let verification = headless_custody_verify(&config, &paths, evidence_id)
+            .await
+            .expect("verify custody");
+        let verification: serde_json::Value =
+            serde_json::from_str(&verification).expect("verification json");
+        assert_eq!(verification["evidence_id"], evidence_id);
+        assert_eq!(verification["intact"], true);
+        assert_eq!(verification["entries"].as_array().map(Vec::len), Some(1));
+        assert_eq!(verification["entries"][0]["action"], "IMPORTED");
+        assert!(
+            headless_custody_verify(&config, &paths, "missing-evidence")
+                .await
+                .is_err()
         );
     }
 

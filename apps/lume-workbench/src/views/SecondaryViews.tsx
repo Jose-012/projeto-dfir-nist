@@ -4,6 +4,7 @@ import { formatBytes } from "../lib/filter";
 import type { NativeImportInput } from "../lib/native";
 import type { SecondaryViewProps } from "./props";
 import { useDictionary } from "../i18n";
+import { NativeAuditView } from "./NativeAuditView";
 
 export function SecondaryView(props: SecondaryViewProps & { view: "overview" | "evidence" | "detections" | "response" | "reports" | "audit" }) {
   if (props.dataState !== "ready") return <StateView state={props.dataState} onRetry={props.onRetry} />;
@@ -90,5 +91,6 @@ function Reports(props: SecondaryViewProps) {
 
 function Audit(props: SecondaryViewProps) {
   const t = useDictionary();
+  if (props.native?.available) return <NativeAuditView evidence={props.evidence} onDownload={props.onDownload} onNotify={props.onNotify} />;
   return <section className="view"><Header title={t.audit.title} subtitle={t.audit.subtitle} /><div className="button-row"><button className="button button-primary" onClick={() => props.onNotify(t.audit.chainVerified)}>{t.audit.verifyChain}</button><button className="button button-secondary" onClick={() => props.onDownload("lume-audit-demo.json", JSON.stringify(props.auditEntries, null, 2))}><Download size={15} aria-hidden="true" />{t.audit.exportTrail}</button></div><div className="panel"><ol className="provenance">{props.auditEntries.map((entry) => <li key={entry.id}><strong>{entry.action}</strong><span>{entry.timestamp} · {entry.actor}</span><span className="mono">{entry.hash}</span></li>)}</ol></div></section>;
 }

@@ -63,6 +63,10 @@ enum Command {
     Custody {
         evidence_id: String,
     },
+    /// Verifica hashes, sequência e âncora da custódia (headless; JSON).
+    CustodyVerify {
+        evidence_id: String,
+    },
     /// Eventos de auditoria (F1-24; headless; JSON). Sem `--incident`, todos.
     Audit {
         #[arg(long)]
@@ -258,6 +262,9 @@ fn main() -> Result<(), error::AppError> {
         }
         Some(Command::Custody { evidence_id }) => {
             run_json(async { cli::headless_custody(&config, &paths, &evidence_id).await })
+        }
+        Some(Command::CustodyVerify { evidence_id }) => {
+            run_json(async { cli::headless_custody_verify(&config, &paths, &evidence_id).await })
         }
         Some(Command::Audit { incident, limit }) => run_json(async {
             cli::headless_audit(&config, &paths, incident.as_deref(), limit).await

@@ -134,12 +134,13 @@ dfir-app candidate-reject  <CANDIDATE_ID> --reason "motivo"
 
 ## 3E. Vínculo evidência↔incidente, custódia e auditoria (F1-19/F1-24, 2026-11-15)
 
-A CLI oferece vínculo evidência-incidente, custódia e auditoria. A shell Tauri apresenta custódia registrada na vertical slice, mas ainda não integra as abas administrativas desses registros. Comandos reais:
+A CLI oferece vínculo evidência-incidente, custódia e auditoria. A visão **Auditoria** da shell Tauri verifica a custódia da evidência selecionada, apresenta entradas e hashes e lista os eventos persistidos. Comandos reais:
 
 ```bash
 dfir-app link-evidence <EVIDENCE_ID> --incident <INCIDENT_ID>   # idempotente; grava EVIDENCE_LINKED_TO_INCIDENT
 dfir-app incident-evidence <INCIDENT_ID>                        # evidências vigentes do incidente
 dfir-app custody <EVIDENCE_ID>                                  # cadeia de custódia (append-only)
+dfir-app custody-verify <EVIDENCE_ID>                           # entradas + integridade da cadeia e da âncora
 dfir-app audit [--limit N]                                      # eventos de auditoria com hash encadeado
 ```
 
@@ -163,7 +164,7 @@ export LUME_WORKBENCH_DATA_ROOT=/caminho/absoluto/dados-workbench
 
 Sem essas configurações, a interface informa DEMO e não apresenta operações como reais. O timeout do adapter é 300 segundos por padrão e pode ser ajustado por `LUME_HEADLESS_TIMEOUT_SECONDS` entre 1 e 3600. Stdout e stderr são limitados, e erros IPC não devolvem paths ou saída sensível.
 
-Não há plugin Tauri de filesystem ou diálogo. A importação e a timeline reais cobrem a vertical slice descrita em `apps/lume-workbench/README.md`; outras visões continuam DEMO até integração própria.
+Não há plugin Tauri de filesystem ou diálogo. As integrações reais cobrem importação, timeline, custódia e auditoria conforme `apps/lume-workbench/README.md`; Detecções, Resposta, Relatórios e Visão geral continuam DEMO até integração própria.
 
 ## 3F. Entregáveis e SVG do caminho crítico (F1-39/ADR-0030)
 

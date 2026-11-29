@@ -33,8 +33,8 @@ export const en: Dictionary = {
   topbar: {
     realIncident: "[REAL] Local import and timeline",
     demoIncident: "[DEMO] BEC: access and exfiltration",
-    realIncidentMeta: "events in the job · other views stay DEMO",
-    realIncidentMetaCount: (total: number) => `${total} events in the job · other views stay DEMO`,
+    realIncidentMeta: "events in the job · mixed mode",
+    realIncidentMetaCount: (total: number) => `${total} events in the job · mixed mode`,
     demoIncidentMeta: "Synthetic incident · 2 sources · DEMO custody verified",
     realLabel: "REAL TIMELINE · MIXED MODE",
     demoLabel: "SYNTHETIC DATA",
@@ -50,7 +50,7 @@ export const en: Dictionary = {
   },
 
   statusbar: {
-    realCustody: "Custody recorded, not verified",
+    realCustody: "Custody recorded · verify in Audit",
     demoCustody: "DEMO custody intact",
     local: "Local, no telemetry",
   },
@@ -276,7 +276,7 @@ export const en: Dictionary = {
     backendMissing:
       "Real backend not configured. The interface stays in DEMO until the documented variables are present.",
     realScope:
-      "REAL scope: import, analysis and timeline. The other views stay DEMO. Custody is recorded by the service, not presented as cryptographic verification.",
+      "REAL scope: import, analysis, timeline and custody verification in Audit. The other views stay DEMO.",
     importTitle: "Import and analyze a local file",
     importHint:
       "Use an absolute EVTX or JSONL path. The service preserves the original, computes hashes and runs the corresponding analysis.",
@@ -348,6 +348,37 @@ export const en: Dictionary = {
     chainVerified:
       "Synthetic chain intact. This is not a real cryptographic verification.",
     exportTrail: "Export trail",
+    realTitle: "Real custody and audit",
+    realSubtitle: "Hashes, sequence and events persisted by the local service",
+    realScope: "Data from the local backend. Verification proves the integrity of the recorded chain, not the truth of its events.",
+    evidenceSelector: "Evidence for custody",
+    custodyHeading: "Chain of custody",
+    auditHeading: "Audit events",
+    verifyRealChain: "Verify hashes",
+    verifying: "Verifying...",
+    refreshing: "Refreshing...",
+    refreshAudit: "Refresh audit",
+    exportCustody: "Export custody",
+    custodyIntact: (count: number) => `Chain intact: ${count} entries and anchor verified.`,
+    custodyBroken: "Integrity failure: hashes, sequence or anchor do not match the recorded state.",
+    realChainVerified: "Verification complete: chain of custody intact.",
+    realChainBroken: "Verification complete: chain of custody not intact.",
+    custodyLoadFailed: "Could not verify custody. ",
+    auditLoadFailed: "Could not load audit. ",
+    loadingCustody: "Verifying the chain of custody through the local service.",
+    emptyCustody: "No custody entries were recorded for this evidence.",
+    errorCustody: "Custody could not be verified. Try again.",
+    loadingAudit: "Loading audit events from the local database.",
+    emptyAudit: "No audit events were recorded.",
+    errorAudit: "Audit could not be loaded. Try again.",
+    hashAndMetadata: "Hashes and metadata",
+    entryHash: "Entry hash",
+    previousHash: "Previous hash",
+    noPreviousHash: "No previous entry",
+    eventHash: "Event hash",
+    systemActor: "local service",
+    incident: "Incident",
+    auditLimit: (count: number) => `${count} most recent events, limited to 200 per query.`,
   },
 
   /**

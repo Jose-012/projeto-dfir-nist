@@ -2,7 +2,7 @@
 
 ## Estado
 
-Interface definitiva definida pela ADR-0035 e membro do workspace Rust raiz. A shell serve `../dist`, expõe contratos `lume.workbench.v1` e conecta listagem, importação, análise e timeline aos executáveis headless.
+Interface definitiva definida pela ADR-0035 e membro do workspace Rust raiz. A shell serve `../dist`, expõe contratos `lume.workbench.v1` e conecta listagem, importação, análise, timeline, verificação de custódia e auditoria aos executáveis headless.
 
 A integração não reimplementa parsers nem regras forenses em TypeScript. Cada comando inicia `dfir-app` com argumentos separados, ambiente explícito e limites de saída e tempo.
 
@@ -14,6 +14,8 @@ A integração não reimplementa parsers nem regras forenses em TypeScript. Cada
 - `import_evidence`: importa uma fonte por caminho absoluto com proveniência declarada.
 - `analyze_evidence`: executa `EVTX_TIMELINE` ou `JSONL_TIMELINE`.
 - `timeline_page`: retorna uma página validada do job concluído.
+- `custody_verification`: retorna entradas e integridade real da custódia de uma evidência.
+- `audit_events`: retorna eventos persistidos, com filtro opcional de incidente e limite validado.
 
 ## Configuração obrigatória do modo real
 
@@ -37,6 +39,7 @@ Os eventos incluem apenas contrato, modo, operação interna, código público, 
 - Stdout retido até 64 MiB e stderr até 64 KiB, com drenagem limitada e erro explícito ao exceder.
 - `kill_on_drop` e kill após timeout.
 - Páginas de 1 a 200 registros e validação de offset e filtro.
+- Consultas de auditoria entre 1 e 1000 registros, com identificadores limitados e campos desconhecidos rejeitados.
 - Erros IPC sanitizados, sem stdout, stderr ou caminhos sensíveis no retorno ao frontend.
 
 ## Segurança
@@ -66,4 +69,4 @@ O build oficial executa `pnpm build` por `beforeBuildCommand`. O crate usa o `Ca
 
 ## Limites
 
-Não há bundle, assinatura, updater ou integração real das visões fora da vertical slice. A validação nativa anterior cobre os fluxos delimitados, não todos os fluxos DFIR nem uma avaliação completa com tecnologia assistiva. Consulte `../../../docs/evidence/2026-11-28-workbench-native-v6.md` para resultados e limites medidos antes da consolidação.
+Não há bundle, assinatura ou updater. Detecções, Resposta, Relatórios e Visão geral não têm integração real nesta fatia. A validação nativa anterior cobre os fluxos delimitados, não todos os fluxos DFIR nem uma avaliação completa com tecnologia assistiva. Consulte `../../../docs/evidence/2026-11-28-workbench-native-v6.md` para resultados e limites medidos antes da consolidação.

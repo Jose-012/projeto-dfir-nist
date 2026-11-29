@@ -115,7 +115,7 @@ class NativeSmokeGuardTests(unittest.TestCase):
 
     def safe_events(self):
         events = [{"fields": {"message": "workbench starting"}} for _ in range(2)]
-        for operation in ("evidence-list", "import", "analyze", "results"):
+        for operation in ("evidence-list", "import", "analyze", "results", "custody-verify", "audit"):
             events.append(
                 {
                     "fields": {
@@ -151,7 +151,7 @@ class NativeSmokeGuardTests(unittest.TestCase):
             log.chmod(0o600)
             result = smoke.validate_sanitized_log(data, sources, {"job-secret"})
             self.assertTrue(result["sanitized"])
-            self.assertEqual(result["events"], 10)
+            self.assertEqual(result["events"], 14)
             with log.open("a", encoding="utf-8") as output:
                 output.write(json.dumps({"fields": {"message": str(source)}}) + "\n")
             with self.assertRaises(RuntimeError):

@@ -244,6 +244,22 @@ a { text-underline-offset: 3px; }
 .related-event-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .event-ref-link { min-height: 30px; padding: 3px 7px; border: 1px solid var(--line-soft); border-radius: 4px; color: var(--accent-strong); background: transparent; font-size: 12px; text-decoration: none; }
 .event-ref-link:hover { border-color: var(--accent); background: var(--selected); }
+.custody-selector { max-width: 760px; margin: 10px 0 16px; }
+.audit-panel-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.audit-panel-header h2 { margin-bottom: 3px; }
+.audit-panel-header p { margin: 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.audit-panel .notice { margin: 10px 0; }
+.notice-success { color: var(--success); }
+.audit-provenance { margin-top: 14px; padding-left: 14px; list-style: none; }
+.audit-provenance li { padding: 0 0 18px 12px; }
+.audit-provenance p { margin: 6px 0 0; color: var(--text); overflow-wrap: anywhere; }
+.audit-entry-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.audit-entry-heading .tag { margin: 0; color: var(--muted); }
+.audit-object .mono { display: inline; overflow-wrap: anywhere; }
+.audit-details { margin-top: 8px; }
+.audit-details summary { min-height: 34px; display: flex; align-items: center; color: var(--accent-strong); }
+.audit-details .code-block { max-height: 260px; margin: 8px 0 0; }
+.state-block-inline { min-height: 130px; padding: 20px; }
 
 @keyframes workspace-enter {
   from { opacity: .88; filter: blur(1.5px); transform: translateY(4px); }
@@ -271,6 +287,10 @@ a { text-underline-offset: 3px; }
   .saved-view-control { grid-column: 1 / -1; }.saved-view-control .icon-button { flex: 0 0 44px; }.event-ref-link { min-height: 44px; }
   .split-panel, .metric-strip { grid-template-columns: 1fr; }.metric + .metric { border-left: 0; border-top: 1px solid var(--line); }
   .list-row { align-items: flex-start; flex-wrap: wrap; }.list-row .button { min-height: 44px; }.statusbar { gap: 8px; }.statusbar span:nth-child(2) { display: none; }
+  .audit-panel-header { flex-direction: column; }
+  .audit-panel-header .button-row { width: 100%; }
+  .audit-panel-header .button { flex: 1; }
+  .audit-details summary { min-height: 44px; }
   .button, .icon-button, .nav-link, .tab, .preference-grid label { min-height: 44px; }
   .button, .icon-button, .nav-link { min-width: 44px; }
   .nav ul { padding: 1px; }

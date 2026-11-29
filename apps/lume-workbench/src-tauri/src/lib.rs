@@ -4,13 +4,14 @@ mod logging;
 
 use backend::WorkbenchState;
 use contracts::{
-    AnalyzeEvidenceRequest, AnalyzeResponseDto, EvidenceDto, ImportEvidenceRequest,
-    TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
+    AnalyzeEvidenceRequest, AnalyzeResponseDto, AuditEventDto, AuditRequest, CustodyRequest,
+    CustodyVerificationDto, EvidenceDto, ImportEvidenceRequest, TimelinePageDto,
+    TimelinePageRequest, WorkbenchStatusDto,
 };
 use tauri::State;
 
-/// Stable contract version probe. Real import, analysis and timeline commands
-/// stay behind the bounded headless adapter and explicit environment configuration.
+/// Stable contract version probe. Real import, analysis, timeline, custody and
+/// audit commands stay behind the bounded headless adapter and explicit configuration.
 #[tauri::command]
 fn workbench_contract_version() -> &'static str {
     contracts::CONTRACT_VERSION
@@ -52,6 +53,22 @@ async fn timeline_page(
     backend::timeline_page(&state, request).await
 }
 
+#[tauri::command]
+async fn custody_verification(
+    state: State<'_, WorkbenchState>,
+    request: CustodyRequest,
+) -> Result<CustodyVerificationDto, contracts::CommandError> {
+    backend::custody_verification(&state, request).await
+}
+
+#[tauri::command]
+async fn audit_events(
+    state: State<'_, WorkbenchState>,
+    request: AuditRequest,
+) -> Result<Vec<AuditEventDto>, contracts::CommandError> {
+    backend::audit_events(&state, request).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let log_file = logging::init_from_env();
@@ -71,7 +88,9 @@ pub fn run() {
             list_evidence,
             import_evidence,
             analyze_evidence,
-            timeline_page
+            timeline_page,
+            custody_verification,
+            audit_events
         ])
         .run(tauri::generate_context!())
         .expect("failed to run the Lume workbench shell");

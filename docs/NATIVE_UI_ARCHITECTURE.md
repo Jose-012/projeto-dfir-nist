@@ -26,14 +26,14 @@ apps/lume-workbench/src-tauri/src/backend.rs
 
 - O frontend usa `@tauri-apps/api/core` com `withGlobalTauri: false`.
 - `lib.rs` registra os comandos estáveis `lume.workbench.v1` e gerencia `WorkbenchState`.
-- `contracts.rs` valida identificadores, filtros, paginação, proveniência e limites dos DTOs.
+- `contracts.rs` valida identificadores, filtros, paginação, proveniência, custódia, auditoria e limites dos DTOs.
 - `backend.rs` executa `dfir-app` com argumentos separados, ambiente explícito e pipes limitados.
 - `src/main.rs` do workspace é exclusivamente headless. Sem subcomando, ele informa o uso da CLI e não inicia interface.
 - `src/service/` e `src/persistence/` permanecem compartilhados com a CLI e não dependem da WebView.
 
 ## Escopo real e escopo DEMO
 
-A integração real cobre listagem e importação de evidências, análise `EVTX_TIMELINE` ou `JSONL_TIMELINE`, e leitura paginada e filtrada da timeline. As demais visões continuam marcadas como DEMO até receberem comandos reais e validação própria.
+A integração real cobre listagem e importação de evidências, análise `EVTX_TIMELINE` ou `JSONL_TIMELINE`, leitura paginada e filtrada da timeline, verificação de custódia por evidência e leitura da auditoria persistida. Detecções, Resposta, Relatórios e Visão geral continuam marcadas como DEMO até receberem comandos reais e validação própria. A verificação de custódia comprova hashes, sequência e âncora da cadeia registrada, não a veracidade dos eventos.
 
 O browser sem Tauri usa fixtures DEMO. O teste Playwright que injeta `__TAURI_INTERNALS__` valida somente o contrato frontend com IPC simulado. Nenhum desses modos é apresentado como execução do engine. O smoke nativo com `dfir-app` e `dfir-engine` reais é uma camada separada de evidência.
 
@@ -49,6 +49,7 @@ O frontend persiste somente identificadores de sessão do job e da evidência pa
 - Stdout retido até 64 MiB e stderr até 64 KiB.
 - Drenagem dos pipes durante a execução e encerramento do filho após timeout.
 - Páginas entre 1 e 200 registros, com offset e filtro validados.
+- Auditoria entre 1 e 1000 registros por consulta IPC; a visão solicita os 200 eventos mais recentes.
 - Erros IPC sanitizados, sem devolver stdout, stderr, caminhos ou conteúdo sensível ao frontend.
 - Nenhum plugin de filesystem, shell, HTTP, updater ou telemetria.
 

@@ -5,10 +5,10 @@ Interface definitiva do Lume em React, TypeScript e Tauri 2, integrada ao worksp
 ## Estado funcional
 
 - No browser, os dados são sintéticos e identificados como DEMO.
-- Na shell Tauri configurada, listagem, importação, análise e timeline usam os serviços reais `dfir-app` e `dfir-engine`.
+- Na shell Tauri configurada, listagem, importação, análise, timeline, verificação de custódia e auditoria usam os serviços reais `dfir-app` e `dfir-engine`.
 - A timeline real é paginada em blocos de até 200 registros e identificada como `TIMELINE REAL · MODO MISTO`.
-- As demais visões continuam DEMO até receberem integração e validação próprias.
-- Custódia importada é registrada, não apresentada como verificação forense concluída.
+- Detecções, Resposta, Relatórios e Visão geral continuam DEMO até receberem integração e validação próprias.
+- A visão Auditoria verifica hashes, sequência e âncora por evidência e lista os eventos persistidos. Isso comprova integridade da cadeia registrada, não a veracidade dos eventos.
 - Somente identificadores de sessão do job e da evidência são persistidos no frontend. Eventos e proveniência não são copiados para `localStorage`.
 - Português (Brasil) é o idioma padrão; English é opcional e persistente. A troca traduz a interface e `html lang`, preservando dados forenses, fixtures DEMO e enums técnicos.
 - Não há packaging, updater, telemetria ou aceitação final com leitor de tela.

@@ -1,6 +1,7 @@
 use crate::contracts::{
-    AnalyzeEvidenceRequest, AnalyzeResponseDto, CONTRACT_VERSION, CommandError, ErrorCode,
-    EvidenceDto, ImportEvidenceRequest, TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
+    AnalyzeEvidenceRequest, AnalyzeResponseDto, AuditEventDto, AuditRequest, CONTRACT_VERSION,
+    CommandError, CustodyRequest, CustodyVerificationDto, ErrorCode, EvidenceDto,
+    ImportEvidenceRequest, TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
 };
 use serde::de::DeserializeOwned;
 use std::{
@@ -348,6 +349,36 @@ pub async fn timeline_page(
     run_json(state.config()?, timeline_arguments(&request)).await
 }
 
+fn custody_verification_arguments(request: &CustodyRequest) -> Vec<OsString> {
+    vec!["custody-verify".into(), request.evidence_id.clone().into()]
+}
+
+pub async fn custody_verification(
+    state: &WorkbenchState,
+    request: CustodyRequest,
+) -> Result<CustodyVerificationDto, CommandError> {
+    request.validate()?;
+    run_json(state.config()?, custody_verification_arguments(&request)).await
+}
+
+fn audit_arguments(request: &AuditRequest) -> Vec<OsString> {
+    let mut arguments = vec![
+        "audit".into(),
+        "--limit".into(),
+        request.limit.to_string().into(),
+    ];
+    push_optional(&mut arguments, "--incident", request.incident_id.as_ref());
+    arguments
+}
+
+pub async fn audit_events(
+    state: &WorkbenchState,
+    request: AuditRequest,
+) -> Result<Vec<AuditEventDto>, CommandError> {
+    request.validate()?;
+    run_json(state.config()?, audit_arguments(&request)).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -399,6 +430,27 @@ mod tests {
                 .windows(2)
                 .any(|pair| pair == ["--filter", "event:4624 user:alice"])
         );
+    }
+
+    #[test]
+    fn custody_and_audit_arguments_preserve_identifiers_and_limits() {
+        let custody = CustodyRequest {
+            evidence_id: "evidence --help".into(),
+        };
+        let arguments = custody_verification_arguments(&custody);
+        assert_eq!(arguments[0], "custody-verify");
+        assert_eq!(arguments[1], "evidence --help");
+
+        let audit = AuditRequest {
+            incident_id: Some("incident --limit".into()),
+            limit: 200,
+        };
+        let arguments = audit_arguments(&audit);
+        assert_eq!(arguments[0], "audit");
+        assert_eq!(arguments[1], "--limit");
+        assert_eq!(arguments[2], "200");
+        assert_eq!(arguments[3], "--incident");
+        assert_eq!(arguments[4], "incident --limit");
     }
 
     #[tokio::test]

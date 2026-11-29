@@ -54,6 +54,7 @@ Sem subcomando, `dfir-app` informa que é um serviço headless e mostra como obt
 | `link-evidence` | `link-evidence <ID> --incident <INCIDENTE>` | vincula evidência ao incidente de forma idempotente |
 | `incident-evidence` | `incident-evidence <INCIDENTE>` | lista evidências vigentes do incidente |
 | `custody` | `custody <ID>` | mostra a cadeia de custódia |
+| `custody-verify` | `custody-verify <ID>` | retorna entradas e verifica hashes, sequência e âncora da custódia |
 | `audit` | `audit [--limit N]` | mostra eventos da trilha de auditoria |
 | `destroy` | `destroy <ID> --confirm-filename <NOME>` | descarta evidência após confirmação exata |
 | `deliverables` | `deliverables <INCIDENTE> [--out PASTA] [--no-redaction] [--sign-with CHAVE]` | gera documentos/manifest, mascarados por padrão; opcionalmente assina o digest do manifest |
@@ -108,7 +109,7 @@ O parser usa `evtx 0.15.1` com `default-features = false`. BinXML não é reimpl
 
 ## Interface
 
-A interface definitiva usa Tauri 2, React e TypeScript em `apps/lume-workbench/`. O adapter Rust valida contratos, limita subprocessos e sanitiza erros IPC. A integração real atual cobre listagem, importação, análise e timeline; as demais visões continuam DEMO. Detalhes e limites: `docs/NATIVE_UI_ARCHITECTURE.md`.
+A interface definitiva usa Tauri 2, React e TypeScript em `apps/lume-workbench/`. O adapter Rust valida contratos, limita subprocessos e sanitiza erros IPC. A integração real atual cobre listagem, importação, análise, timeline, verificação de custódia e auditoria; as demais visões continuam DEMO. Detalhes e limites: `docs/NATIVE_UI_ARCHITECTURE.md`.
 
 ## Configuração
 

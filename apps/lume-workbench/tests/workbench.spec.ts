@@ -947,7 +947,7 @@ test.describe("modo Tauri com IPC simulado", () => {
     await expect(page.getByRole("heading", { name: "Event ID 4624 · página 0" })).toBeVisible();
     await expect(page.getByText("1 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true })).toBeVisible();
     await expect(page.getByText("TIMELINE REAL · MODO MISTO", { exact: true })).toBeVisible();
-    await expect(page.getByText("Custódia registrada, não verificada", { exact: true })).toBeVisible();
+    await expect(page.getByText("Custódia registrada · verificação na Auditoria", { exact: true })).toBeVisible();
     await page.getByLabel("Filtrar eventos").fill("event_id:9999");
     await page.getByRole("button", { name: "Aplicar filtro" }).click();
     await expect(page.getByText("0 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true })).toBeVisible();
@@ -978,6 +978,114 @@ test.describe("modo Tauri com IPC simulado", () => {
     );
     expect(nativeCallsAfterLanguage).toBe(nativeCallsBeforeLanguage);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+
+  test("verifica custódia, preserva refresh e apresenta auditoria real simulada", async ({ page }) => {
+    await page.addInitScript(() => {
+      const evidence = {
+        id: "ev-custody-test", original_filename: "custody.evtx", storage_reference: "evidence/ev-custody-test.evtx",
+        format: "evtx", size_bytes: 69632, blake3: "blake3-test", sha256: "a".repeat(64),
+        imported_at: "2026-11-29T12:00:00Z", status: "FORENSIC", source: "Native custody test",
+        provided_by: "Playwright", collection_method: "Synthetic IPC test", collection_tool: "Lume Workbench Tauri",
+        collection_tool_version: "0.1.0", collected_at: null, authorization_reference: "test",
+        contains_personal_data: false, incident_id: null,
+      };
+      const custody = {
+        evidence_id: evidence.id,
+        intact: true,
+        entries: [{
+          sequence: 1, entry_id: "custody-entry-1", evidence_id: evidence.id, action: "IMPORTED",
+          actor: "local-analyst", timestamp: evidence.imported_at, reason: "Synthetic custody verification",
+          metadata: { schema: "dfir-custody-entry-v1" }, previous_entry_hash: null, entry_hash: "c".repeat(64),
+        }],
+      };
+      const audit = [{
+        sequence: 1, id: "audit-1", timestamp: evidence.imported_at, actor_id: "local-analyst",
+        action: "EVIDENCE_IMPORTED", object_type: "evidence", object_id: evidence.id, incident_id: null,
+        metadata: { synthetic: true }, event_hash: "d".repeat(64),
+      }];
+      localStorage.removeItem("lume-native-session-v1");
+      Object.assign(window, { __nativeCalls: [], __custodyCalls: 0, __auditCalls: 0 });
+      Object.assign(window, {
+        __TAURI_INTERNALS__: {
+          invoke: async (command: string, args: unknown) => {
+            (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.push([command, args]);
+            if (command === "workbench_status") return { contract: "lume.workbench.v1", backend_available: true, mode: "real" };
+            if (command === "list_evidence") return [evidence];
+            if (command === "custody_verification") {
+              const current = window as unknown as { __custodyCalls: number };
+              current.__custodyCalls += 1;
+              if (current.__custodyCalls > 1) await new Promise((resolve) => setTimeout(resolve, 150));
+              return custody;
+            }
+            if (command === "audit_events") {
+              const current = window as unknown as { __auditCalls: number };
+              current.__auditCalls += 1;
+              if (current.__auditCalls > 1) await new Promise((resolve) => setTimeout(resolve, 150));
+              return audit;
+            }
+            throw new Error(`unexpected command: ${command}`);
+          },
+        },
+      });
+    });
+    await page.reload();
+    await page.getByRole("link", { name: "Auditoria", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Custódia e auditoria reais", exact: true })).toBeVisible();
+    await expect(page.getByText("Cadeia íntegra: 1 registros e âncora verificados.", { exact: true })).toBeVisible();
+    await expect(page.getByText("EVIDENCE_IMPORTED", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Verificar hashes", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Verificando...", exact: true })).toBeVisible();
+    await expect(page.getByText("IMPORTED", { exact: true })).toBeVisible();
+    await expect(page.getByText("Verificação concluída: cadeia de custódia íntegra.", { exact: true })).toBeVisible();
+    const custodyCalls = await page.evaluate(() => (window as unknown as { __custodyCalls: number }).__custodyCalls);
+    expect(custodyCalls).toBe(2);
+
+    const pendingDownload = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Exportar custódia", exact: true }).click();
+    expect((await pendingDownload).suggestedFilename()).toBe("lume-custody-ev-custody-test.json");
+    await page.locator(".audit-panel").first().getByText("Hashes e metadados", { exact: true }).click();
+    await expect(page.getByText("c".repeat(64), { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Atualizar auditoria", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Atualizando...", exact: true })).toBeVisible();
+    await expect(page.getByText("EVIDENCE_IMPORTED", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Atualizar auditoria", exact: true })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { __auditCalls: number }).__auditCalls)).toBe(2);
+    const pendingAuditDownload = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Exportar trilha", exact: true }).click();
+    expect((await pendingAuditDownload).suggestedFilename()).toBe("lume-audit-real.json");
+    await page.locator(".audit-panel").nth(1).getByText("Hashes e metadados", { exact: true }).first().click();
+    await expect(page.getByText("d".repeat(64), { exact: true })).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    for (const width of [720, 390]) {
+      await page.setViewportSize({ width, height: width === 720 ? 900 : 844 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+      const internalOverflow = await page.locator(".native-audit-view, .native-audit-view .panel").evaluateAll((nodes) =>
+        nodes.flatMap((node) => node.scrollWidth - node.clientWidth > 1 ? [{ className: node.className, overflow: node.scrollWidth - node.clientWidth }] : []),
+      );
+      expect(internalOverflow).toEqual([]);
+    }
+    const undersized = await page.locator(".native-audit-view button, .native-audit-view select, .native-audit-view summary").evaluateAll((nodes) =>
+      nodes.flatMap((node) => {
+        const rect = node.getBoundingClientRect();
+        return rect.width >= 43.99 && rect.height >= 43.99 ? [] : [{ name: node.textContent?.trim(), width: rect.width, height: rect.height }];
+      }),
+    );
+    expect(undersized).toEqual([]);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    const nativeCallsBeforeLanguage = await page.evaluate(() =>
+      (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
+    );
+    await page.getByRole("button", { name: "Preferências", exact: true }).click();
+    await page.getByRole("radio", { name: "English (United States)" }).check();
+    await page.getByRole("button", { name: "Apply and close" }).click();
+    await expect(page.getByRole("heading", { name: "Real custody and audit", exact: true })).toBeVisible();
+    const nativeCallsAfterLanguage = await page.evaluate(() =>
+      (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
+    );
+    expect(nativeCallsAfterLanguage).toBe(nativeCallsBeforeLanguage);
   });
 });
 

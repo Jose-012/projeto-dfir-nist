@@ -90,11 +90,11 @@ A cronologia é a estrutura principal. Nós e uma linha vertical discreta conect
 
 Dials: **ENERGY 1 / RHYTHM 1 / MOTION 1**. O trabalho analítico longo exige calma, previsibilidade e poucos movimentos. A identidade vem da route spine, dos dados alinhados e do contraste entre observação e decisão.
 
-Escopo: interface Tauri definitiva em `apps/lume-workbench/`, com vertical slice real de importação, análise e timeline e demais visões DEMO. O browser usa dados sintéticos; o adapter nativo usa serviços headless locais. Não há telemetria ou recurso externo. localStorage é restrito a preferências e identificadores de sessão, nunca a conteúdo de evidências.
+Escopo: interface Tauri definitiva em `apps/lume-workbench/`, com integração real de importação, análise, timeline, verificação de custódia e auditoria. Detecções, Resposta, Relatórios e Visão geral permanecem DEMO. O browser usa dados sintéticos; o adapter nativo usa serviços headless locais. Não há telemetria ou recurso externo. localStorage é restrito a preferências e identificadores de sessão, nunca a conteúdo de evidências.
 
 ## Colors
 
-O accent sinaliza seleção, rota e ação primária em cada tema. Amber e vermelho indicam severidade. Verde marca somente o estado local DEMO da custódia. Todos os status usam também texto, nunca apenas cor.
+O accent sinaliza seleção, rota e ação primária em cada tema. Amber e vermelho indicam severidade. Verde marca integridade confirmada, acompanhada do resultado textual e do escopo da verificação. Todos os status usam também texto, nunca apenas cor.
 
 - **Sinal** (`dark`): base `#131a1f`, rail `#18242c`, painel `#18232b`, texto `#edf2f3`, accent `#93bdeb`.
 - **Porcelana** (`light`): base `#f3efe7`, rail `#e6e2d9`, painel `#fcfaf5`, texto `#25312d`, accent `#1f7770`.

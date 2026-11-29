@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 pub const CONTRACT_VERSION: &str = "lume.workbench.v1";
 pub const MAX_PAGE_SIZE: u16 = 200;
+pub const MAX_AUDIT_LIMIT: u16 = 1000;
 pub const MAX_FILTER_BYTES: usize = 4096;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -191,6 +192,87 @@ pub struct EvidenceDto {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct CustodyRequest {
+    pub evidence_id: String,
+}
+
+impl CustodyRequest {
+    pub fn validate(&self) -> Result<(), CommandError> {
+        if self.evidence_id.trim().is_empty()
+            || self.evidence_id.len() > 128
+            || self.evidence_id.contains('\0')
+        {
+            return Err(CommandError::invalid(
+                "evidence_id must contain 1 to 128 bytes and no null byte",
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AuditRequest {
+    pub incident_id: Option<String>,
+    pub limit: u16,
+}
+
+impl AuditRequest {
+    pub fn validate(&self) -> Result<(), CommandError> {
+        if self.limit == 0 || self.limit > MAX_AUDIT_LIMIT {
+            return Err(CommandError::invalid("limit must be between 1 and 1000"));
+        }
+        if self.incident_id.as_ref().is_some_and(|value| {
+            value.trim().is_empty() || value.len() > 128 || value.contains('\0')
+        }) {
+            return Err(CommandError::invalid(
+                "incident_id must contain 1 to 128 bytes and no null byte",
+            ));
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CustodyEntryDto {
+    pub sequence: i64,
+    pub entry_id: String,
+    pub evidence_id: String,
+    pub action: String,
+    pub actor: String,
+    pub timestamp: String,
+    pub reason: String,
+    pub metadata: serde_json::Value,
+    pub previous_entry_hash: Option<String>,
+    pub entry_hash: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CustodyVerificationDto {
+    pub evidence_id: String,
+    pub intact: bool,
+    pub entries: Vec<CustodyEntryDto>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AuditEventDto {
+    pub sequence: i64,
+    pub id: String,
+    pub timestamp: String,
+    pub actor_id: Option<String>,
+    pub action: String,
+    pub object_type: String,
+    pub object_id: String,
+    pub incident_id: Option<String>,
+    pub metadata: serde_json::Value,
+    pub event_hash: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct JobWarningDto {
     pub code: String,
     pub count: u64,
@@ -370,6 +452,57 @@ mod tests {
         assert!(decision.validate().is_err());
         decision.reason = "Reviewed against the incident scope".into();
         assert!(decision.validate().is_ok());
+    }
+
+    #[test]
+    fn custody_and_audit_requests_enforce_bounds_and_reject_unknown_fields() {
+        let custody = CustodyRequest {
+            evidence_id: "ev-demo".into(),
+        };
+        assert!(custody.validate().is_ok());
+        let invalid = CustodyRequest {
+            evidence_id: " ".into(),
+        };
+        assert_eq!(
+            invalid.validate().unwrap_err().code,
+            ErrorCode::InvalidRequest
+        );
+        assert!(
+            serde_json::from_str::<CustodyRequest>(
+                r#"{"evidence_id":"ev-demo","path":"/private"}"#
+            )
+            .is_err()
+        );
+
+        let audit = AuditRequest {
+            incident_id: Some("incident-demo".into()),
+            limit: 200,
+        };
+        assert!(audit.validate().is_ok());
+        assert!(
+            AuditRequest {
+                incident_id: None,
+                limit: 0,
+            }
+            .validate()
+            .is_err()
+        );
+        assert!(
+            AuditRequest {
+                incident_id: Some(" ".into()),
+                limit: 200,
+            }
+            .validate()
+            .is_err()
+        );
+        assert!(
+            AuditRequest {
+                incident_id: None,
+                limit: MAX_AUDIT_LIMIT + 1,
+            }
+            .validate()
+            .is_err()
+        );
     }
 
     #[test]
