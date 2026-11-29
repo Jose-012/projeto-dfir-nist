@@ -961,6 +961,22 @@ test.describe("modo Tauri com IPC simulado", () => {
       return calls.filter(([command]) => command === "timeline_page").map(([, args]) => args.request.offset);
     });
     expect(offsets.at(-1)).toBe(200);
+    const nativeCallsBeforeLanguage = await page.evaluate(() =>
+      (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
+    );
+    await page.getByRole("button", { name: "Preferências", exact: true }).click();
+    await page.getByRole("radio", { name: "English (United States)" }).check();
+    await page.getByRole("button", { name: "Apply and close" }).click();
+    await expect(page.getByText("Records 201–201 of 20000", { exact: true })).toBeVisible();
+    await expect(page.getByText("1 real events on this page of 20000 in the job · filters on this page.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Event ID 4624 · página 200" })).toBeVisible();
+    await page.getByRole("tab", { name: "Fields", exact: true }).click();
+    await expect(page.getByText("Evidence reference", { exact: true })).toBeVisible();
+    await expect(page.getByText("Referência da evidência", { exact: true })).toHaveCount(0);
+    const nativeCallsAfterLanguage = await page.evaluate(() =>
+      (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
+    );
+    expect(nativeCallsAfterLanguage).toBe(nativeCallsBeforeLanguage);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 });
