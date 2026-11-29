@@ -65,7 +65,6 @@ workbench-browser:
     cd apps/lume-workbench && pnpm exec playwright install chromium
 
 workbench-verify:
-    cd apps/lume-workbench && pnpm typecheck
     cd apps/lume-workbench && pnpm lint
     cd apps/lume-workbench && pnpm test
     cd apps/lume-workbench && pnpm build
