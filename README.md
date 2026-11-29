@@ -3,7 +3,7 @@
 
 Aplicação pessoal, local e offline para preservar e analisar evidências, reconstruir timelines e produzir entregáveis alinhados ao NIST CSF 2.0. O MVP e a origem escolar são fases históricas; a evolução vigente segue a ADR-0032 e `docs/LUME_ROADMAP.md`.
 
-Repositório remoto privado, com nome técnico legado preservado: [Jose-012/projeto-dfir-nist](https://github.com/Jose-012/projeto-dfir-nist). Os identificadores `dfir-app`, `dfir-engine`, `dfir-protocol` e os caminhos de dados existentes são compatibilidade técnica, não marca vigente (ADR-0032).
+Repositório público, com nome técnico legado preservado: [Jose-012/projeto-dfir-nist](https://github.com/Jose-012/projeto-dfir-nist). Os identificadores `dfir-app`, `dfir-engine`, `dfir-protocol` e os caminhos de dados existentes são compatibilidade técnica, não marca vigente (ADR-0032).
 
 ## Arquitetura
 
@@ -33,7 +33,7 @@ mkdir -p "$LUME_WORKBENCH_DATA_ROOT"
 just run
 ```
 
-Sem essas variáveis, a interface informa modo DEMO e não finge que o backend está disponível. O equivalente manual e os pré-requisitos WebKitGTK estão em `apps/lume-workbench/README.md`. Para validar somente o processo de análise sem abrir a interface, use `just engine-smoke`.
+Sem essas variáveis, a interface informa modo DEMO e não finge que o backend está disponível. O equivalente manual e os pré-requisitos WebKitGTK estão em `apps/lume-workbench/README.md`. Se o host não expuser GTK ao `pkg-config`, consulte o sysroot externo em `docs/TOOLCHAINS.md`. Para validar somente o processo de análise sem abrir a interface, use `just engine-smoke`.
 
 ## Linha de comando (headless)
 
@@ -136,13 +136,14 @@ Valores, padrões e fallback de instalação: `docs/OPERATION.md` e `src/config.
 just doctor
 just watch       # opcional: Bacon; check --all-targets ao salvar Rust
 just doc-gate
-just workbench-verify
+just workbench-check  # loop rápido: lint, typecheck e Vitest
+just workbench-verify # fechamento: build, Tauri, guardas e Playwright
 just verify
 just supply-chain
 just e2e tests/fixtures/senai-demo.evtx
 ```
 
-`just verify` executa nextest e doc-tests, sem rodar unitários/integração duas vezes. `just test` permanece disponível para o runner padrão completo. O loop opcional do Bacon e seus jobs estão descritos em `docs/TOOLCHAINS.md`; ele não substitui os gates abaixo.
+`just verify` executa nextest e doc-tests, sem rodar unitários/integração duas vezes. `just test` permanece disponível para o runner padrão completo. `just workbench-check` acelera a iteração, mas não substitui o `just workbench-verify` no fechamento. O loop opcional do Bacon e seus jobs estão descritos em `docs/TOOLCHAINS.md`; ele não substitui os gates abaixo.
 
 O workflow `.github/workflows/ci.yml` executa esses gates no GitHub Actions, em `ubuntu-24.04`, com Rust 1.100.0 e CPython 3.14.6. A execução [44582760249](https://github.com/Jose-012/projeto-dfir-nist/actions/runs/44582760249) terminou com nextest 536 passed/1 skipped, supply chain e doc-gate verdes e E2E 110/110 (`EVD-054`/`EVD-055`). Esse resultado cobre Linux x86_64 e não substitui as verificações externas ou nativas pendentes.
 
@@ -173,7 +174,7 @@ A evidência original é preservada. A cadeia de auditoria é tamper-evident e s
 
 ### Preferências da interface
 
-A shell oferece os temas Sinal, Porcelana, Vento Áureo e Alto contraste, densidades compacta e confortável e respeito a movimento reduzido. As preferências ficam no armazenamento local do frontend; eventos, proveniência e conteúdo de evidências não são persistidos ali.
+A shell oferece os temas Sinal, Porcelana, Vento Áureo e Alto contraste, densidades compacta e confortável, idiomas Português (Brasil) e English e respeito a movimento reduzido. O seletor de idioma traduz chrome, controles, diálogos e nomes acessíveis, sincroniza `html lang` e preserva IDs, timestamps, hashes, enums técnicos e conteúdo de evidências na língua de origem. As preferências ficam no armazenamento local do frontend; eventos, proveniência e conteúdo de evidências não são persistidos ali.
 
 ### Entrada de arquivos
 
