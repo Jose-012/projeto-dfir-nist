@@ -845,11 +845,13 @@ test.describe("click-through complementar", () => {
 
   test("todos os controles mobile têm alvo mínimo de 44px sem overflow de página", async ({ page }) => {
     await page.setViewportSize({ width: 720, height: 900 });
+    // Chromium builds can round a 44px CSS target down by less than 0.001px.
+    // Tolerate only 0.01px; any visible size regression still fails.
     const tooSmall = await page.locator("button, a[href], select, input:not([type='radio']):not([type='checkbox'])").evaluateAll((nodes) =>
       nodes.flatMap((node) => {
         const rect = node.getBoundingClientRect();
         if (rect.width === 0 || rect.height === 0) return [];
-        return rect.width >= 44 && rect.height >= 44 ? [] : [{
+        return rect.width >= 43.99 && rect.height >= 43.99 ? [] : [{
           name: node.getAttribute("aria-label") || node.textContent?.trim() || node.tagName,
           width: rect.width,
           height: rect.height,
@@ -861,7 +863,7 @@ test.describe("click-through complementar", () => {
     const dialogTooSmall = await page.getByRole("dialog").locator("button, select, input:not([type='radio']):not([type='checkbox']), label").evaluateAll((nodes) =>
       nodes.flatMap((node) => {
         const rect = node.getBoundingClientRect();
-        return rect.width >= 44 && rect.height >= 44 ? [] : [{ name: node.textContent?.trim(), width: rect.width, height: rect.height }];
+        return rect.width >= 43.99 && rect.height >= 43.99 ? [] : [{ name: node.textContent?.trim(), width: rect.width, height: rect.height }];
       }),
     );
     expect(dialogTooSmall).toEqual([]);
