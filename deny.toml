@@ -12,6 +12,9 @@ ignore = [
   # 8 MiB/256 níveis antes do parse. Migração para jiff fica como backlog; rever
   # a cada upgrade do chrono.
   { id = "RUSTSEC-2026-0543", reason = "chrono 0.4.45 marked 'unmaintained' (informational advisory, no CVE, no known vulnerability). The project uses chrono for local timestamps and RFC 3339 parsing of database rows and JSONL evidence. Evidence lines are bounded to 8 MiB and depth-checked before timestamp parsing; diagnostics never echo event contents. No fix release exists; evaluate migrating to jiff in a future round. Review by 2026-12-31." },
+  # Tauri 2.12/GTK 0.18: informational unmaintained advisory, build-time proc-macro
+  # only. No safe 1.x upgrade exists; review on every Tauri/GTK upgrade.
+  { id = "RUSTSEC-2024-0370", reason = "proc-macro-error 1.0.4 is an informational unmaintained advisory, not a vulnerability. It enters only through glib-macros/gtk3-macros 0.18 at build time via Tauri 2.12.7; the product does not call it at runtime and no safe 1.x upgrade exists. Re-evaluate on every Tauri/GTK upgrade." },
 ]
 
 [bans]
@@ -44,6 +47,13 @@ exceptions = [
   # Somente QA: o runtime libFuzzer exige NCSA em conjunto com MIT/Apache-2.0.
   # NCSA é OSI-approved e permissiva; não liberada para outras crates.
   { allow = ["NCSA"], crate = "libfuzzer-sys" },
+  # MPL-2.0, copyleft fraco por arquivo, restrito à árvore Tauri atual. Antes de
+  # packaging, revisar textos, notices e disponibilidade do código desses arquivos.
+  { allow = ["MPL-2.0"], crate = "cssparser" },
+  { allow = ["MPL-2.0"], crate = "cssparser-macros" },
+  { allow = ["MPL-2.0"], crate = "dtoa-short" },
+  { allow = ["MPL-2.0"], crate = "option-ext" },
+  { allow = ["MPL-2.0"], crate = "selectors" },
 ]
 
 [sources]

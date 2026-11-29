@@ -70,7 +70,11 @@ workbench-verify:
     cd apps/lume-workbench && pnpm test
     cd apps/lume-workbench && pnpm build
     cd apps/lume-workbench && node src-tauri/scripts/validate-config.mjs
+    just test-native-smoke
     cd apps/lume-workbench && pnpm test:e2e
+
+test-native-smoke:
+    {{python}} -m unittest scripts/test_tauri_native_smoke.py -v
 
 # Engineering/QA only. The fuzz workspace and nightly toolchain are not part of production.
 fuzz-protocol target="protocol_items" seconds="60":

@@ -205,9 +205,32 @@ A lista de **Incidentes** começa sem consulta automática: **Carregar lista** i
 
 Todo item novo do plano exige pré-condição, pós-condição e verificação manual, além de **Fonte** e **Confiança**. O formulário começa deliberadamente em `NOT_VERIFIED`/`LOW`; o analista deve elevar esses estados somente com base no que registrou. Registros antigos sem `source`/`confidence` continuam legíveis e aparecem como "não informado (registro legado)". Esses campos organizam recomendações e o Entregável 4; **nenhum hardening é executado automaticamente** nem há eficácia declarada sem verificação manual.
 
-## 3J. Smoke Egui/X11 histórico (superseded)
+## 3J. Smoke nativo Tauri e registro Egui/X11 histórico
 
-> **Histórico, não instrução vigente.** A ADR-0035 removeu `scripts/native_x11_smoke.py`, `scripts/ui_automation.py`, `scripts/test_ui_automation.py` e o runtime Egui. Os comandos abaixo descrevem somente como `EVD-060`/`EVD-061` foram obtidos e não devem ser executados nesta árvore. O smoke da interface Tauri exige harness e evidência próprios, sem reutilizar esse aceite.
+`scripts/tauri_native_smoke.py` é o harness Engineering/QA vigente para a vertical slice Tauri. Ele exige X11, `pyatspi`, `bwrap`, `xdotool`, `scrot`, binários já compilados e ambiente nativo já configurado; não instala dependências, não usa mock de IPC e não relaxa o sandbox. As raízes de dados e saída precisam ser absolutas, separadas e vazias. As fontes permanecem fora da raiz de dados.
+
+```bash
+cargo build --locked -p dfir-app -p dfir-engine
+cd apps/lume-workbench
+pnpm exec tauri build --debug --no-bundle --ci
+cd ../..
+python3 scripts/tauri_native_smoke.py \
+  --app /caminho/absoluto/lume/target/debug/lume-workbench-shell \
+  --dfir-app /caminho/absoluto/lume/target/debug/dfir-app \
+  --dfir-engine /caminho/absoluto/lume/target/debug/dfir-engine \
+  --small-evtx /caminho/absoluto/lume/tests/fixtures/senai-demo.evtx \
+  --large-jsonl /caminho/absoluto/large-timeline.jsonl \
+  --data-root /caminho/absoluto/data-vazio \
+  --output-dir /caminho/absoluto/saida-vazia
+```
+
+O harness executa a shell com assets locais em `bwrap --unshare-net` e `DFIR_ENGINE_SANDBOX=required`, usa foco/ações AT-SPI e confere a entrada de texto. Exige 12 eventos EVTX, 20.000 eventos JSONL, 100 resultados no filtro delimitado, paginação `record:1`/`record:201`, reinício real com restauração, cópias com os mesmos SHA-256/tamanho das fontes e zero sockets TCP/UDP no namespace. Também exige duas partidas no `workbench.log`, eventos reais de importação/análise/timeline, modo `0600` e ausência de paths, IDs, proveniência e stderr sensível no log. Capturas e `result.json` ficam somente na saída scratch e nunca são sobrescritos. O cleanup afeta apenas os grupos de processo iniciados pelo harness.
+
+As guardas isoladas rodam com `just test-native-smoke`, também incluído em `just workbench-verify`; esse teste unitário não abre janela e não substitui o smoke real. Um PASS nativo cobre somente essa vertical slice, não packaging, release, paridade com todas as visões DEMO, leitor de tela completo ou desempenho de instalação normal.
+
+### Registro Egui/X11 histórico (superseded)
+
+> **Histórico, não instrução vigente.** A ADR-0035 removeu `scripts/native_x11_smoke.py`, `scripts/ui_automation.py`, `scripts/test_ui_automation.py` e o runtime Egui. Os comandos abaixo descrevem somente como `EVD-060`/`EVD-061` foram obtidos e não devem ser executados nesta árvore. Eles não são evidência da interface Tauri.
 
 `scripts/native_x11_smoke.py` é ferramenta de Engineering/QA para uma sessão X11 disponível. Ele exige Python com `Xlib`, `xclip`, `zenity`, o binário debug e a fixture sanitizada já presentes; não instala dependências e não usa AT-SPI. `scrot` é necessário somente quando se pede captura. Use uma raiz de dados nova e caminhos de resultado/captura fora do repositório:
 
