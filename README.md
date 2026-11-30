@@ -137,8 +137,8 @@ Valores, padrões e fallback de instalação: `docs/OPERATION.md` e `src/config.
 just doctor
 just watch       # opcional: Bacon; check --all-targets ao salvar Rust
 just doc-gate
-just workbench-check  # loop rápido: lint, typecheck e Vitest
-just workbench-verify # fechamento: build, Tauri, guardas e Playwright
+just workbench-check  # loop rápido: Biome, ESLint, typecheck e Vitest
+just workbench-verify # fechamento: Biome, Vitest, build, Tauri, guardas e Playwright
 just verify
 just supply-chain
 just e2e tests/fixtures/senai-demo.evtx

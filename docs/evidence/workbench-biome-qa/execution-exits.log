@@ -1,0 +1,57 @@
+Execution record for Biome, Node and Vitest QA. Values were printed by commands or read from preserved outputs.
+Final HEAD=3854fa377457ee50a4a1de826cf71a0eff532b52
+Final TREE=ec2f194c6bf29b64ea7e8cead89a93d4de70252c
+
+Formatting and working-tree controls
+biome_format_slice_1_exit=0
+biome_format_slice_2_exit=0
+biome_format_slice_3_exit=0
+biome_format_slice_4_exit=0
+biome_format_check_after_slices_exit=1 (generated src-tauri/gen schema found; no generated file written)
+biome_format_check_final_exit=0
+biome_format_workbench_check_exit=0 (54/54)
+biome_format_workbench_verify_exit=0 (54/54 and 79/79)
+biome_specta_drift_exit=0
+biome_bindings_hash_after_slice_3_exit=0
+biome_format_commit_exit=0 (acae7e9)
+
+Node engine correction
+node_engine_pnpm_install_exit=0 (offline, frozen lock, lock hash unchanged)
+node_engine_workbench_check_exit=0 (54/54)
+node_engine_commit_exit=0 (3854fa3)
+
+First archive and offline cache diagnostics
+biome_clean_pnpm_install_exit=1 (global pnpm 12.6.0; missing @biomejs/biome 2.6.9 tarball)
+biome_clean_pnpm10_offline_retry_exit=1 (pinned pnpm 10.24.0; same missing tarball)
+clean_biome_binary_after_pnpm10_exit=1
+clean_vitest_binary_after_pnpm10_exit=1
+biome_clean_pnpm10_online_cache_warm_exit=0 (13 locked tarballs fetched; no manifest/lock edit)
+pnpm_cache_warm_lock_check_exit=0
+biome_final_pnpm_install_exit=0 (first successful archive, acae7e9)
+biome_final_required_binaries_exit=0
+
+Final archive 3854fa3
+node_final_archive_extract_exit=0
+node_final_archive_identity_exit=0 (31 changeset files cmp; root manifest and bindings cmp)
+node_final_pnpm_install_exit=0 (316 reused, 0 downloaded, pnpm 10.24.0)
+node_final_required_binaries_exit=0
+node_final_workbench_verify_exit=0 (Biome 48 files, Vitest 54/54, six Python guards, Playwright 79/79)
+node_final_doc_gate_exit=0 (81 tests)
+node_final_pnpm_audit_prod_exit=0 (zero vulnerabilities, 54 dependencies reported)
+node_final_pnpm_audit_dev_exit=0 (zero vulnerabilities, 258 dependencies reported)
+node_final_pnpm_licenses_exit=0
+node_final_rust_verify_exit=0 (532 passed, 1 skipped; doctests and Clippy green; value read from /tmp/jcode-bg-tasks/447806xv0o.output)
+node_final_rust_wrapper_metadata=failed (server reload made the detached exit unreadable; output and completed Clippy log preserved)
+
+Node installation verification
+node_tarball_sha256_exit=0
+node_installed_binary_cmp_exit=0
+node_version=v26.13.1
+mise_latest_node=26.13.1
+
+Method diagnostics preserved
+pnpm_licenses_without_subcommand_exit=1
+pnpm_licenses_list_exit=0
+previous_acae7e9_rust_verify_exit=0 (superseded for final evidence by the Node engine commit; not reused as final HEAD proof)
+
+No push, packaging, native AT-SPI smoke, headless engine E2E, CI, Windows, aarch64 or human acceptance was performed for this evidence.

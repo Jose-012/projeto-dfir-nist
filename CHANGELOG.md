@@ -1,6 +1,13 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-30 - Biome, Node e Vitest 5 (`EVD-077`)
+
+- Biome 2.6.9 formata o Workbench sem substituir ESLint React/hooks. `format:check` antecede os loops, e bindings Specta, schemas Tauri e artefatos de revisão ficam fora do formatter (`49f94df`, `acae7e9`).
+- Vitest 5.1.2 e Node 26.13.1 foram verificados com pnpm 10.24.0. O manifesto passou a exigir `^22.12.0 || ^24.0.0 || >=26.0.0`, alinhado ao runner instalado (`3854fa3`).
+- A clean archive final passou verify 532 passed/1 skipped, Vitest 54/54, seis guardas, Playwright 79/79 e doc-gate 81 testes. A instalação offline reutilizou 316 pacotes sem downloads, audits npm prod/dev ficaram zero e o bundle permaneceu em 477,83 kB.
+- Falhas de schema gerado, tarballs offline, pnpm global, piso Node e wrapper pós-reload foram preservadas. Não houve novo cargo audit/deny, AT-SPI, E2E, CI, packaging, release ou aceite humano.
+
 ## Unreleased - 2026-11-30 - Router, Query e Specta (`EVD-076`)
 
 - TanStack Router 1.170.46 adiciona oito rotas hash tipadas, fallback e parâmetro `event` validado, preservando deep links e histórico (`64447c3`). TanStack Query 5.108.4 coordena status/evidências sem refetch automático, com cache nativo e atualização explícita após importação (`4b1821c`).

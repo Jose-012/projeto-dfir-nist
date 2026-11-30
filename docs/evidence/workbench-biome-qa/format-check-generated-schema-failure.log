@@ -1,0 +1,422 @@
+
+> lume-workbench@0.1.0 format:check /mnt/hd/projetos/lume/apps/lume-workbench
+> biome format .
+
+src-tauri/gen/schemas/acl-manifests.json format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+    1      │ - ...e.","commands":{"allow":["version"],"deny":[]}},"deny-app-hide":{"identifier":"deny-app-hide","descr...
+         1 │ + {
+         2 │ + ··"core":·{
+         3 │ + ····"default_permission":·{
+         4 │ + ······"identifier":·"default",
+         5 │ + ······"description":·"Default·core·plugins·set.",
+         6 │ + ······"permissions":·[
+         7 │ + ········"core:path:default",
+         8 │ + ········"core:event:default",
+         9 │ + ········"core:window:default",
+        10 │ + ········"core:webview:default",
+        11 │ + ········"core:app:default",
+        12 │ + ········"core:image:default",
+        13 │ + ········"core:resources:default",
+        14 │ + ········"core:menu:default",
+        15 │ + ········"core:tray:default"
+        16 │ + ······]
+        17 │ + ····},
+        18 │ + ····"permissions":·{},
+        19 │ + ····"permission_sets":·{},
+        20 │ + ····"global_scope_schema":·null
+        21 │ + ··},
+        22 │ + ··"core:app":·{
+        23 │ + ····"default_permission":·{
+        24 │ + ······"identifier":·"default",
+        25 │ + ······"description":·"Default·permissions·for·the·plugin.",
+        26 │ + ······"permissions":·[
+        27 │ + ········"allow-version",
+        28 │ + ········"allow-name",
+        29 │ + ········"allow-tauri-version",
+        30 │ + ········"allow-identifier",
+        31 │ + ········"allow-bundle-type",
+        32 │ + ········"allow-register-listener",
+        33 │ + ········"allow-remove-listener",
+        34 │ + ········"allow-supports-multiple-windows"
+        35 │ + ······]
+        36 │ + ····},
+        37 │ + ····"permissions":·{
+        38 │ + ······"allow-app-hide":·{
+        39 │ + ········"identifier":·"allow-app-hide",
+        40 │ + ········"description":·"Enables·the·app_hide·command·without·any·pre-configured·scope.",
+        41 │ + ········"commands":·{·"allow":·["app_hide"],·"deny":·[]·}
+        42 │ + ······},
+        43 │ + ······"allow-app-show":·{
+        44 │ + ········"identifier":·"allow-app-show",
+        45 │ + ········"description":·"Enables·the·app_show·command·without·any·pre-configured·scope.",
+        46 │ + ········"commands":·{·"allow":·["app_show"],·"deny":·[]·}
+        47 │ + ······},
+        48 │ + ······"allow-bundle-type":·{
+        49 │ + ········"identifier":·"allow-bundle-type",
+        50 │ + ········"description":·"Enables·the·bundle_type·command·without·any·pre-configured·scope.",
+        51 │ + ········"commands":·{·"allow":·["bundle_type"],·"deny":·[]·}
+        52 │ + ······},
+        53 │ + ······"allow-default-window-icon":·{
+        54 │ + ········"identifier":·"allow-default-window-icon",
+        55 │ + ········"description":·"Enables·the·default_window_icon·command·without·any·pre-configured·scope.",
+        56 │ + ········"commands":·{·"allow":·["default_window_icon"],·"deny":·[]·}
+        57 │ + ······},
+        58 │ + ······"allow-exit":·{
+        59 │ + ········"identifier":·"allow-exit",
+        60 │ + ········"description":·"Enables·the·exit·command·without·any·pre-configured·scope.",
+        61 │ + ········"commands":·{·"allow":·["exit"],·"deny":·[]·}
+        62 │ + ······},
+        63 │ + ······"allow-fetch-data-store-identifiers":·{
+        64 │ + ········"identifier":·"allow-fetch-data-store-identifiers",
+        65 │ + ········"description":·"Enables·the·fetch_data_store_identifiers·command·without·any·pre-configured·scope.",
+        66 │ + ········"commands":·{·"allow":·["fetch_data_store_identifiers"],·"deny":·[]·}
+        67 │ + ······},
+        68 │ + ······"allow-identifier":·{
+        69 │ + ········"identifier":·"allow-identifier",
+        70 │ + ········"description":·"Enables·the·identifier·command·without·any·pre-configured·scope.",
+        71 │ + ········"commands":·{·"allow":·["identifier"],·"deny":·[]·}
+        72 │ + ······},
+        73 │ + ······"allow-name":·{
+        74 │ + ········"identifier":·"allow-name",
+        75 │ + ········"description":·"Enables·the·name·command·without·any·pre-configured·scope.",
+        76 │ + ········"commands":·{·"allow":·["name"],·"deny":·[]·}
+        77 │ + ······},
+        78 │ + ······"allow-register-listener":·{
+        79 │ + ········"identifier":·"allow-register-listener",
+        80 │ + ········"description":·"Enables·the·register_listener·command·without·any·pre-configured·scope.",
+        81 │ + ········"commands":·{·"allow":·["register_listener"],·"deny":·[]·}
+        82 │ + ······},
+        83 │ + ······"allow-remove-data-store":·{
+        84 │ + ········"identifier":·"allow-remove-data-store",
+        85 │ + ········"description":·"Enables·the·remove_data_store·command·without·any·pre-configured·scope.",
+        86 │ + ········"commands":·{·"allow":·["remove_data_store"],·"deny":·[]·}
+        87 │ + ······},
+        88 │ + ······"allow-remove-listener":·{
+        89 │ + ········"identifier":·"allow-remove-listener",
+        90 │ + ········"description":·"Enables·the·remove_listener·command·without·any·pre-configured·scope.",
+        91 │ + ········"commands":·{·"allow":·["remove_listener"],·"deny":·[]·}
+        92 │ + ······},
+        93 │ + ······"allow-set-app-theme":·{
+        94 │ + ········"identifier":·"allow-set-app-theme",
+        95 │ + ········"description":·"Enables·the·set_app_theme·command·without·any·pre-configured·scope.",
+        96 │ + ········"commands":·{·"allow":·["set_app_theme"],·"deny":·[]·}
+        97 │ + ······},
+        98 │ + ······"allow-set-dock-visibility":·{
+        99 │ + ········"identifier":·"allow-set-dock-visibility",
+       100 │ + ········"description":·"Enables·the·set_dock_visibility·command·without·any·pre-configured·scope.",
+       101 │ + ········"commands":·{·"allow":·["set_dock_visibility"],·"deny":·[]·}
+       102 │ + ······},
+       103 │ + ······"allow-supports-multiple-windows":·{
+       104 │ + ········"identifier":·"allow-supports-multiple-windows",
+       105 │ + ········"description":·"Enables·the·supports_multiple_windows·command·without·any·pre-configured·scope.",
+       106 │ + ········"commands":·{·"allow":·["supports_multiple_windows"],·"deny":·[]·}
+       107 │ + ······},
+       108 │ + ······"allow-tauri-version":·{
+       109 │ + ········"identifier":·"allow-tauri-version",
+       110 │ + ········"description":·"Enables·the·tauri_version·command·without·any·pre-configured·scope.",
+       111 │ + ········"commands":·{·"allow":·["tauri_version"],·"deny":·[]·}
+       112 │ + ······},
+       113 │ + ······"allow-version":·{
+       114 │ + ········"identifier":·"allow-version",
+       115 │ + ········"description":·"Enables·the·version·command·without·any·pre-configured·scope.",
+       116 │ + ········"commands":·{·"allow":·["version"],·"deny":·[]·}
+       117 │ + ······},
+       118 │ + ······"deny-app-hide":·{
+       119 │ + ········"identifier":·"deny-app-hide",
+       120 │ + ········"description":·"Denies·the·app_hide·command·without·any·pre-configured·scope.",
+       121 │ + ········"commands":·{·"allow":·[],·"deny":·["app_hide"]·}
+       122 │ + ······},
+       123 │ + ······"deny-app-show":·{
+       124 │ + ········"identifier":·"deny-app-show",
+       125 │ + ········"description":·"Denies·the·app_show·command·without·any·pre-configured·scope.",
+       126 │ + ········"commands":·{·"allow":·[],·"deny":·["app_show"]·}
+       127 │ + ······},
+       128 │ + ······"deny-bundle-type":·{
+       129 │ + ········"identifier":·"deny-bundle-type",
+       130 │ + ········"description":·"Denies·the·bundle_type·command·without·any·pre-configured·scope.",
+       131 │ + ········"commands":·{·"allow":·[],·"deny":·["bundle_type"]·}
+       132 │ + ······},
+       133 │ + ······"deny-default-window-icon":·{
+       134 │ + ········"identifier":·"deny-default-window-icon",
+       135 │ + ········"description":·"Denies·the·default_window_icon·command·without·any·pre-configured·scope.",
+       136 │ + ········"commands":·{·"allow":·[],·"deny":·["default_window_icon"]·}
+       137 │ + ······},
+       138 │ + ······"deny-exit":·{
+       139 │ + ········"identifier":·"deny-exit",
+       140 │ + ········"description":·"Denies·the·exit·command·without·any·pre-configured·scope.",
+       141 │ + ········"commands":·{·"allow":·[],·"deny":·["exit"]·}
+       142 │ + ······},
+       143 │ + ······"deny-fetch-data-store-identifiers":·{
+       144 │ + ········"identifier":·"deny-fetch-data-store-identifiers",
+       145 │ + ········"description":·"Denies·the·fetch_data_store_identifiers·command·without·any·pre-configured·scope.",
+       146 │ + ········"commands":·{·"allow":·[],·"deny":·["fetch_data_store_identifiers"]·}
+       147 │ + ······},
+       148 │ + ······"deny-identifier":·{
+       149 │ + ········"identifier":·"deny-identifier",
+  1711 more lines truncated
+  
+
+src-tauri/gen/schemas/capabilities.json format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+    1    │ - {"default":{"identifier":"default","description":"Minimal·core·APIs·for·the·local·workbench·window.·No·filesystem,·shell,·dialog,·HTTP·or·updater·permissions.","local":true,"windows":["main"],"permissions":["core:default"]}}
+       1 │ + {
+       2 │ + ··"default":·{
+       3 │ + ····"identifier":·"default",
+       4 │ + ····"description":·"Minimal·core·APIs·for·the·local·workbench·window.·No·filesystem,·shell,·dialog,·HTTP·or·updater·permissions.",
+       5 │ + ····"local":·true,
+       6 │ + ····"windows":·["main"],
+       7 │ + ····"permissions":·["core:default"]
+       8 │ + ··}
+       9 │ + }
+      10 │ + 
+  
+
+src-tauri/gen/schemas/desktop-schema.json format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+      22   22 │         "description": "A list of capabilities.",
+      23   23 │         "type": "object",
+      24      │ - ······"required":·[
+      25      │ - ········"capabilities"
+      26      │ - ······],
+           24 │ + ······"required":·["capabilities"],
+      27   25 │         "properties": {
+      28   26 │           "capabilities": {
+    ········· │ 
+      40   38 │   ... ], \"platforms\": [\"macOS\",\"windows\"] } ```",
+      41   39 │         "type": "object",
+      42      │ - ······"required":·[
+      43      │ - ········"identifier",
+      44      │ - ········"permissions"
+      45      │ - ······],
+           40 │ + ······"required":·["identifier",·"permissions"],
+      46   41 │         "properties": {
+      47   42 │           "identifier": {
+    ········· │ 
+      94   89 │           "platforms": {
+      95   90 │             "description": "Limit which target platforms this capability applies to.\n\nBy default all platforms are targeted.\n\n## Example\n\n`[\"macOS\",\"windows\"]`",
+      96      │ - ··········"type":·[
+      97      │ - ············"array",
+      98      │ - ············"null"
+      99      │ - ··········],
+           91 │ + ··········"type":·["array",·"null"],
+     100   92 │             "items": {
+     101   93 │               "$ref": "#/definitions/Target"
+    ········· │ 
+     107   99 │         "description": "Configuration for remote URLs that are associated with the capability.",
+     108  100 │         "type": "object",
+     109      │ - ······"required":·[
+     110      │ - ········"urls"
+     111      │ - ······],
+          101 │ + ······"required":·["urls"],
+     112  102 │         "properties": {
+     113  103 │           "urls": {
+    ········· │ 
+     147  137 │                   "allow": {
+     148  138 │                     "description": "Data that defines what is allowed by the scope.",
+     149      │ - ··················"type":·[
+     150      │ - ····················"array",
+     151      │ - ····················"null"
+     152      │ - ··················],
+          139 │ + ··················"type":·["array",·"null"],
+     153  140 │                     "items": {
+     154  141 │                       "$ref": "#/definitions/Value"
+    ········· │ 
+     157  144 │                   "deny": {
+     158  145 │                     "description": "Data that defines what is denied by the scope. This should be prioritized by validation logic.",
+     159      │ - ··················"type":·[
+     160      │ - ····················"array",
+     161      │ - ····················"null"
+     162      │ - ··················],
+          146 │ + ··················"type":·["array",·"null"],
+     163  147 │                     "items": {
+     164  148 │                       "$ref": "#/definitions/Value"
+    ········· │ 
+     168  152 │               }
+     169  153 │             ],
+     170      │ - ··········"required":·[
+     171      │ - ············"identifier"
+     172      │ - ··········]
+          154 │ + ··········"required":·["identifier"]
+     173  155 │           }
+     174  156 │         ]
+    ········· │ 
+    2279 2261 │             "description": "MacOS.",
+    2280 2262 │             "type": "string",
+    2281      │ - ··········"enum":·[
+    2282      │ - ············"macOS"
+    2283      │ - ··········]
+         2263 │ + ··········"enum":·["macOS"]
+    2284 2264 │           },
+    2285 2265 │           {
+    2286 2266 │             "description": "Windows.",
+    2287 2267 │             "type": "string",
+    2288      │ - ··········"enum":·[
+    2289      │ - ············"windows"
+    2290      │ - ··········]
+         2268 │ + ··········"enum":·["windows"]
+    2291 2269 │           },
+    2292 2270 │           {
+    2293 2271 │             "description": "Linux.",
+    2294 2272 │             "type": "string",
+    2295      │ - ··········"enum":·[
+    2296      │ - ············"linux"
+    2297      │ - ··········]
+         2273 │ + ··········"enum":·["linux"]
+    2298 2274 │           },
+    2299 2275 │           {
+    2300 2276 │             "description": "Android.",
+    2301 2277 │             "type": "string",
+    2302      │ - ··········"enum":·[
+    2303      │ - ············"android"
+    2304      │ - ··········]
+         2278 │ + ··········"enum":·["android"]
+    2305 2279 │           },
+    2306 2280 │           {
+    2307 2281 │             "description": "iOS.",
+    2308 2282 │             "type": "string",
+    2309      │ - ··········"enum":·[
+    2310      │ - ············"iOS"
+    2311      │ - ··········]
+         2283 │ + ··········"enum":·["iOS"]
+    2312 2284 │           }
+    2313 2285 │         ]
+    2314 2286 │       }
+    2315 2287 │     }
+    2316      │ - }
+         2288 │ + }
+         2289 │ + 
+  
+
+src-tauri/gen/schemas/linux-schema.json format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+      22   22 │         "description": "A list of capabilities.",
+      23   23 │         "type": "object",
+      24      │ - ······"required":·[
+      25      │ - ········"capabilities"
+      26      │ - ······],
+           24 │ + ······"required":·["capabilities"],
+      27   25 │         "properties": {
+      28   26 │           "capabilities": {
+    ········· │ 
+      40   38 │   ... ], \"platforms\": [\"macOS\",\"windows\"] } ```",
+      41   39 │         "type": "object",
+      42      │ - ······"required":·[
+      43      │ - ········"identifier",
+      44      │ - ········"permissions"
+      45      │ - ······],
+           40 │ + ······"required":·["identifier",·"permissions"],
+      46   41 │         "properties": {
+      47   42 │           "identifier": {
+    ········· │ 
+      94   89 │           "platforms": {
+      95   90 │             "description": "Limit which target platforms this capability applies to.\n\nBy default all platforms are targeted.\n\n## Example\n\n`[\"macOS\",\"windows\"]`",
+      96      │ - ··········"type":·[
+      97      │ - ············"array",
+      98      │ - ············"null"
+      99      │ - ··········],
+           91 │ + ··········"type":·["array",·"null"],
+     100   92 │             "items": {
+     101   93 │               "$ref": "#/definitions/Target"
+    ········· │ 
+     107   99 │         "description": "Configuration for remote URLs that are associated with the capability.",
+     108  100 │         "type": "object",
+     109      │ - ······"required":·[
+     110      │ - ········"urls"
+     111      │ - ······],
+          101 │ + ······"required":·["urls"],
+     112  102 │         "properties": {
+     113  103 │           "urls": {
+    ········· │ 
+     147  137 │                   "allow": {
+     148  138 │                     "description": "Data that defines what is allowed by the scope.",
+     149      │ - ··················"type":·[
+     150      │ - ····················"array",
+     151      │ - ····················"null"
+     152      │ - ··················],
+          139 │ + ··················"type":·["array",·"null"],
+     153  140 │                     "items": {
+     154  141 │                       "$ref": "#/definitions/Value"
+    ········· │ 
+     157  144 │                   "deny": {
+     158  145 │                     "description": "Data that defines what is denied by the scope. This should be prioritized by validation logic.",
+     159      │ - ··················"type":·[
+     160      │ - ····················"array",
+     161      │ - ····················"null"
+     162      │ - ··················],
+          146 │ + ··················"type":·["array",·"null"],
+     163  147 │                     "items": {
+     164  148 │                       "$ref": "#/definitions/Value"
+    ········· │ 
+     168  152 │               }
+     169  153 │             ],
+     170      │ - ··········"required":·[
+     171      │ - ············"identifier"
+     172      │ - ··········]
+          154 │ + ··········"required":·["identifier"]
+     173  155 │           }
+     174  156 │         ]
+    ········· │ 
+    2279 2261 │             "description": "MacOS.",
+    2280 2262 │             "type": "string",
+    2281      │ - ··········"enum":·[
+    2282      │ - ············"macOS"
+    2283      │ - ··········]
+         2263 │ + ··········"enum":·["macOS"]
+    2284 2264 │           },
+    2285 2265 │           {
+    2286 2266 │             "description": "Windows.",
+    2287 2267 │             "type": "string",
+    2288      │ - ··········"enum":·[
+    2289      │ - ············"windows"
+    2290      │ - ··········]
+         2268 │ + ··········"enum":·["windows"]
+    2291 2269 │           },
+    2292 2270 │           {
+    2293 2271 │             "description": "Linux.",
+    2294 2272 │             "type": "string",
+    2295      │ - ··········"enum":·[
+    2296      │ - ············"linux"
+    2297      │ - ··········]
+         2273 │ + ··········"enum":·["linux"]
+    2298 2274 │           },
+    2299 2275 │           {
+    2300 2276 │             "description": "Android.",
+    2301 2277 │             "type": "string",
+    2302      │ - ··········"enum":·[
+    2303      │ - ············"android"
+    2304      │ - ··········]
+         2278 │ + ··········"enum":·["android"]
+    2305 2279 │           },
+    2306 2280 │           {
+    2307 2281 │             "description": "iOS.",
+    2308 2282 │             "type": "string",
+    2309      │ - ··········"enum":·[
+    2310      │ - ············"iOS"
+    2311      │ - ··········]
+         2283 │ + ··········"enum":·["iOS"]
+    2312 2284 │           }
+    2313 2285 │         ]
+    2314 2286 │       }
+    2315 2287 │     }
+    2316      │ - }
+         2288 │ + }
+         2289 │ + 
+  
+
+Checked 52 files in 189ms. No fixes applied.
+Found 4 errors.
+format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+  
+
+ ELIFECYCLE  Command failed with exit code 1.

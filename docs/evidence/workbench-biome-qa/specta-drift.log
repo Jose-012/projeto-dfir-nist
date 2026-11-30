@@ -1,0 +1,9 @@
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 05s
+     Running tests/bindings_drift.rs (target/debug/build/lume-workbench-shell/bead696449e16e2c/out/bindings_drift-bead696449e16e2c)
+
+running 1 test
+test generated_bindings_match_the_checked_in_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

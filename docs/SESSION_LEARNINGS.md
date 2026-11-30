@@ -28,8 +28,8 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Classe:** erro de método evitado no resultado final.
 - **Fato:** cliques X11 tiveram exit 0 enquanto a tela permaneceu `Screen::Evidence`. O smoke final de resize também teve exit 0 e emitiu `Xlib.error.BadMatch`.
 - **Risco:** transformar envio de evento em falsa prova de navegação ou resize limpo.
-- **Prevenção:** toda ação exige pós-condição independente e inspeção de diagnósticos; `EVD-050` registra janela/resize apenas como resultado parcial e bloqueado.
-- **Confirmação:** confirmada em 2026-11-19: `gh run watch` foi seguido de confirmação MCP do run e das 27 etapas; o diagnóstico do doc-gate foi lido e uma divergência de ticket foi corrigida antes do PASS. Confirmada novamente em 2026-11-23 por `EVD-061`: geometria exata e navegação nova foram exigidas após resize, o handler X11 e o console foram inspecionados, e uma cópia com divergência de 1 px retornou exit 1 sem `resize_compact=PASS`. Confirmada também em 2026-11-24 no toggle do rail: o teste que só observava o estado não detectou `183 -> 183`; a asserção do retângulo real falhou no Before e passou após `exact_size`, com captura e gravação X11 como pós-condições independentes. Recorrente em 2026-11-29: o wrapper de background apresentou status `exit: 0` enquanto o comando havia impresso `workbench_check_custody_exit=1` e `doc_gate_custody_exit=1` para falhas reais de ESLint/documentação. O controle executável passou a imprimir `rc=$?` e exigir leitura das pós-condições/logs; após as correções, os mesmos comandos imprimiram exit 0 e produziram 50/50 testes e doc-gate PASS.
+- **Prevenção:** toda ação exige pós-condição independente e inspeção de diagnósticos; `EVD-050` registra janela/resize apenas como resultado parcial e bloqueado. Instalação de dependências exige ler o `rc` impresso e testar os binários necessários, não apenas o status do wrapper.
+- **Confirmação:** confirmada em 2026-11-19: `gh run watch` foi seguido de confirmação MCP do run e das 27 etapas; o diagnóstico do doc-gate foi lido e uma divergência de ticket foi corrigida antes do PASS. Confirmada novamente em 2026-11-23 por `EVD-061`: geometria exata e navegação nova foram exigidas após resize, o handler X11 e o console foram inspecionados, e uma cópia com divergência de 1 px retornou exit 1 sem `resize_compact=PASS`. Confirmada também em 2026-11-24 no toggle do rail: o teste que só observava o estado não detectou `183 -> 183`; a asserção do retângulo real falhou no Before e passou após `exact_size`, com captura e gravação X11 como pós-condições independentes. Recorrente em 2026-11-29: o wrapper de background apresentou status `exit: 0` enquanto o comando havia impresso `workbench_check_custody_exit=1` e `doc_gate_custody_exit=1` para falhas reais de ESLint/documentação. O controle executável passou a imprimir `rc=$?` e exigir leitura das pós-condições/logs; após as correções, os mesmos comandos imprimiram exit 0 e produziram 50/50 testes e doc-gate PASS. Recorrente em 2026-11-30: a instalação offline falhou com `biome_clean_pnpm_install_exit=1` apesar do status agregado zero; `test -x` confirmou a ausência dos binários. A archive final repetiu a instalação e exigiu `biome`, `vitest` e `playwright` executáveis antes dos gates.
 
 ### 4. Evidência vigente sensível a advisories e premissas antigas
 
@@ -367,6 +367,32 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Fato:** `wait_for("EVIDENCE_IMPORTED")` com igualdade exata falhou após a verificação de custódia, embora o IPC e o banco contivessem o evento. A inspeção independente da árvore encontrou o texto com quebra de linha antes e depois da rolagem.
 - **Prevenção:** não alterar produto nem declarar dado ausente antes de inspecionar a árvore e a persistência. Para conteúdo semântico que pode incluir whitespace renderizado, usar `contains=True`; manter igualdade exata para nomes de controles quando ela for o contrato. A alteração do harness fica coberta pela repetição nativa completa.
 - **Confirmação:** em 2026-11-29, a inspeção `find_EVIDENCE_IMPORTED False` coexistiu com o evento visível na árvore e seis ações persistidas. Após a correção da asserção, o smoke repetido passou `custodyAuditVerified=true`, duas chamadas `custody-verify`, auditoria, restauração e 32 logs sanitizados.
+
+## 2026-11-30 - Biome, toolchain e coordenação
+
+### 46. Sub-lane substituiu o roadmap inteiro no todo
+
+- **Classe:** erro de coordenação detectado pelo operador e corrigido na sessão.
+- **Fato:** uma chamada `todo phases` destinada a reorganizar Biome reduziu a lista visível de 39 itens em sete fases para quatro. O backup automático permitiu restaurar os 39 itens, incluindo 12 concluídos e 27 abertos no snapshot.
+- **Risco:** ocultar pendências de produto, distribuição, plataformas e aceite, ou aparentar que o plano amplo havia sido deliberadamente encurtado.
+- **Prevenção:** `docs/SESSION_IMPROVEMENT.md` exige `update`/`add` para mudanças de lane. `phases` fica restrito a substituição deliberada, com contagem, backup e leitura do retorno; a restauração usou o backup automático, não memória.
+- **Confirmação:** pendente.
+
+### 47. Formatter alcançou schema Tauri gerado
+
+- **Classe:** erro de escopo mecânico detectado pelo primeiro `format:check`.
+- **Fato:** após quatro fatias controladas, o check completo apontou `src-tauri/gen/schemas/acl-manifests.json`, arquivo ignorado pelo Git e gerado pelo Tauri. Ele não foi escrito pelo formatter. `src/lib/bindings.ts` permaneceu byte-idêntico por SHA-256 e pelo drift Specta.
+- **Risco:** reformatar artefatos derivados, criar churn ou divergência na próxima geração e confundir formatação com alteração de contrato.
+- **Prevenção:** `biome.json` exclui `src-tauri/gen` e `src/lib/bindings.ts`, além de `.impeccable`, dependências e relatórios. `format:check` está nos dois recipes, e a verificação final compara bindings e executa `bindings_drift`.
+- **Confirmação:** pendente.
+
+### 48. Upgrade do runner deixou o piso Node permissivo demais
+
+- **Classe:** erro de revisão de dependência detectado pela leitura do pacote instalado.
+- **Fato:** Vitest 5.1.2 declara `^22.12.0 || ^24.0.0 || >=26.0.0`, enquanto o manifesto do Workbench permaneceu em `>=20.19.0` após o upgrade. Os gates já eram verdes com Node 26.13.1 e, portanto, não exercitavam uma versão não suportada.
+- **Risco:** um ambiente Node 20/21 ou 22 anterior a 22.12 seria aceito pelo manifesto apesar de não atender o runner, produzindo falha tardia de instalação ou execução.
+- **Prevenção:** o commit `3854fa3` alinha `engines.node` ao requisito mais restritivo efetivamente instalado, sem alterar o lock. `docs/TOOLCHAINS.md` registra o piso e a versão executada; upgrades de QA devem ler os `engines` dos pacotes, não somente advisories e testes no host atual.
+- **Confirmação:** pendente.
 
 ## Próxima revisão
 

@@ -5,6 +5,8 @@
 
 > Resumo do estado atual; o histórico cronológico segue abaixo, sem alteração.
 
+- Atualização em 2026-11-30 (`EVD-077`, commits `49f94df`, `acae7e9` e `3854fa3`): Biome 2.6.9 (`MIT OR Apache-2.0`) e Vitest 5.1.2 (MIT) foram pinados, com jest-dom 8/MIT e Node 26.13.1 verificado por SHA-256/cmp. `pnpm-lock.yaml` tem SHA-256 `dc2ba682feaadd1655c6170405e1eeab54337a97d765dba742d4e51db219eff7`. A archive final reutilizou 316 pacotes offline sem downloads após fetch congelado dos tarballs ausentes; `pnpm audit --prod` e `--dev` reportaram zero vulnerabilidades. O manifesto passou a exigir o piso Node do Vitest instalado. Não houve novo cargo audit/deny nesta evidência.
+
 - Atualização em 2026-11-30 (`EVD-076`, commit `f9372b9`): Specta rc.28/rc.29 e oito pacotes novos elevaram o lock a **653 dependências**, SHA-256 `c972a488500ad9e5d01850d58e2ecb82565cd2bb6ce50b2b9198a9500130ca60`. Metadata/trees offline e clean verify passaram. O deny inicial identificou o advisory informativo `RUSTSEC-2024-0436` em `paste`, proc-macro build-time do Specta; após exceção nominal documentada, audit/deny passaram com 1.590 advisories, quatro warnings informativos no audit e `advisories/bans/licenses/sources ok`. Não há waiver de vulnerabilidade.
 
 - Atualização em 2026-11-30 (`EVD-074`, commit `f51c2ad`): a baseline de 1.590 advisories/645 pacotes reproduziu `RUSTSEC-2026-0620` em `curve25519-dalek 5.0.0`. O lock foi atualizado isoladamente para **5.1.0**, sem waiver nem mudança de `ed25519-dalek 3.0.0`. Assinatura 5/5, clean verify 531 passed/1 skipped, audit/deny sem vulnerabilidade e E2E 141/141. Lock SHA-256 `bf9af0fc73dfec3436eeaaee011d453f2e037547a129877aea6ee5fdaff10add`; permanecem três warnings informativos permitidos.

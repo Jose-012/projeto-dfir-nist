@@ -7,9 +7,9 @@ Nenhum runtime Node, Bun, Deno ou Python é necessário na imagem final.
 
 ## Interface nativa Tauri
 
-A interface definitiva fica em `apps/lume-workbench/` e usa Tauri 2, React, TypeScript, Vite e Tailwind. O crate `lume-workbench-shell` participa do workspace Rust único. Node.js 22 ou superior e pnpm 10.24.0 pertencem somente ao build e QA dos assets locais; não há runtime Node nem servidor na aplicação final. Vitest, Playwright e axe são dependências de desenvolvimento fixadas no `pnpm-lock.yaml` (ADR-0035).
+A interface definitiva fica em `apps/lume-workbench/` e usa Tauri 2, React, TypeScript, Vite e Tailwind. O crate `lume-workbench-shell` participa do workspace Rust único. Node.js **26.13.1** foi a versão executada nesta rodada; o manifesto restringe o piso a `^22.12.0 || ^24.0.0 || >=26.0.0` pelo Vitest 5.1.2. O pnpm **10.24.0** permanece pinado em `packageManager` e deve ser selecionado pelo Corepack quando outro pnpm global existir. Node e pnpm pertencem somente ao build e QA dos assets locais; não há runtime Node nem servidor na aplicação final. Biome 2.6.9, Vitest 5.1.2, Playwright e axe são dependências de desenvolvimento fixadas no `pnpm-lock.yaml` (ADR-0035/ADR-0036).
 
-A ADR-0036 define a evolução por etapas: TypeScript estrito adicional, Motion/Radix/shadcn local, TanStack Router/Query, Specta e Biome, com Storybook/WebDriver e bibliotecas Rust condicionados a prova própria. Os manifests e lockfiles identificam o que já está integrado; a ADR, sozinha, não comprova instalação ou verificação. Zustand, oxlint, redb e fjall não são adotados nesta etapa.
+Dentro da ADR-0036, TypeScript estrito adicional, Motion/Radix/shadcn local, TanStack Router/Query, Specta e Biome já estão integrados. Storybook/WebDriver e bibliotecas Rust continuam condicionados a prova própria. Os manifests e lockfiles identificam o que está instalado; a ADR, sozinha, não comprova verificação. Zustand, oxlint, redb e fjall não são adotados nesta etapa.
 
 ## Python
 
@@ -146,7 +146,7 @@ O parser EVTX do MVP é `evtx 0.15.1` com `default-features = false` (primeira v
 
 ## Ferramentas de teste e verificação (2026-10-11)
 
-- **Vitest, Playwright e `@axe-core/playwright`**: unitários do frontend, fluxos Chromium e auditorias de acessibilidade nos estados declarados. `just workbench-check` executa lint, typecheck e Vitest durante a iteração; `just workbench-verify` executa todos, além de typecheck, lint, build e validação da configuração Tauri.
+- **Biome, Vitest, Playwright e `@axe-core/playwright`**: Biome 2.6.9 executa somente formatação mecânica, com lint e assist desativados; ESLint conserva as regras React/hooks. `just workbench-check` executa `format:check`, ESLint, typecheck e Vitest durante a iteração. `just workbench-verify` repete formatação, ESLint e Vitest, além de build com typecheck, validação da configuração Tauri, guardas e Playwright/axe. O formatter exclui `src/lib/bindings.ts`, `src-tauri/gen`, `.impeccable`, dependências e relatórios, para não reescrever bindings Specta, schemas Tauri ou artefatos de revisão.
 - **Testes Rust do `lume-workbench-shell`**: contratos, argumentos e limites do adapter, incluídos em `just nextest` e `just test`.
 - **`cargo-deny` 0.20.2** (binário oficial, fora do `Cargo.lock`): `cargo deny --workspace check`; o banco RustSec é baixado a cada execução.
 - **GitHub Actions:** o workflow usa actions fixadas por SHA completo e ferramentas com versões exatas, checksum e `fallback: none`. Antes de trocar uma action ou versão de ferramenta, confira na tag exata da `install-action` que o manifesto contém a versão e o hash da plataforma; pin de SHA, sozinho, não prova essa disponibilidade (`EVD-054`). O cache contém somente downloads do registry Cargo, sem `target/`; `df -h` e `cargo clean` antecedem o E2E no runner efêmero para preservar a guarda de disco sem reduzi-la (`EVD-055`). O supply-chain executa `cargo audit` (incluindo yanked) e `just licenses`; não repete o `cargo audit --no-yanked` do agregador `just supply-chain`, que continua disponível localmente.

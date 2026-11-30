@@ -1,0 +1,9 @@
+HEAD=3854fa377457ee50a4a1de826cf71a0eff532b52
+TREE=ec2f194c6bf29b64ea7e8cead89a93d4de70252c
+BASE=2690363
+no_git_dir=PASS
+no_internal_target=PASS
+root_manifest_matches_HEAD=PASS
+changeset_cmp=PASS count=31
+bindings_cmp=PASS
+working_scope_matches_HEAD=PASS

@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "ERR_PNPM_LICENCES_NO_SUBCOMMAND",
+    "message": "Please specify the subcommand"
+  }
+}

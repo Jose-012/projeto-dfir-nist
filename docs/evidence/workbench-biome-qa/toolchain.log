@@ -1,0 +1,12 @@
+node=v26.13.1
+pnpm=10.24.0
+rustc=rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo=cargo 1.100.0 (3acc79c0c 2026-11-05)
+nextest=cargo-nextest 0.9.151 (6b3f99457 2026-11-02)
+release: 0.9.151
+commit-hash: 6b3f994577a98874a2e0ea5bef77fbbab3434044
+commit-date: 2026-11-02
+host: x86_64-unknown-linux-gnu
+python=Python 3.13.5
+platform=Linux 6.12.118+deb13-amd64 x86_64 GNU/Linux
+gtk=3.24.49

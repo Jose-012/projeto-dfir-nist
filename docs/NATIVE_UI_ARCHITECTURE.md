@@ -77,6 +77,7 @@ A direção visual permanece em `docs/LUME_WORKBENCH_DESIGN.md`, e o propósito 
 
 ## Testes e acessibilidade
 
+- Biome 2.6.9 executa somente formatação mecânica; `format:check` antecede ESLint nos dois loops. Bindings Specta e `src-tauri/gen` ficam fora do formatter, e ESLint mantém as regras React/hooks.
 - Vitest cobre filtros, contratos do adapter frontend e persistência permitida.
 - Playwright cobre navegação, formulários, estados, paginação, temas, viewports e restauração de foco dos diálogos no browser.
 - axe cobre os estados automatizados declarados na suíte, sem substituir avaliação humana com leitor de tela.
