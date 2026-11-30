@@ -17,7 +17,7 @@ Ordem de precedência:
 
 Não transforme hipótese, exemplo, inferência ou sugestão em requisito.
 
-Pedidos do operador do projeto que mudam tecnologia ou escopo (ex.: ADR-0017, interface nativa; ADR-0018, poda de escopo; ADR-0019 a ADR-0022, CLI headless, sem limite de saída, timeline no banco/guarda de disco e observabilidade; ADR-0023, tipos analíticos novos e plano de conclusão do protótipo; ADR-0024, contenção do engine e terminologia de sandbox; ADR-0025, evento normalizado, detecção por regras com confirmação e escopo EVTX; ADR-0026, cópia verificada do banco antes de migration; ADR-0027, harness de agente de desenvolvimento; ADR-0028, SBOM fora do escopo; ADR-0029, reavaliação histórica de Egui superseded pela ADR-0035; ADR-0030, reintrodução delimitada de melhorias de inspeção, integridade e operação; ADR-0031, propriedade de jobs por lock exclusivo e recuperação multiinstância; ADR-0032, identidade Lume, projeto pessoal e fim do MVP como teto; ADR-0033, importação JSONL delimitada para a timeline; ADR-0034, shell Tauri inicialmente isolada; ADR-0035, Tauri como interface definitiva e consolidação do Lume) são **decisões de arquitetura/escopo** (nível 3), registradas por ADR com atualização da especificação. Não são "requisitos explícitos da demanda histórica". **Exceção delimitada:** ADR-0032 transfere a autoridade de negócio vigente aos requisitos explícitos do operador para Lume; a demanda escolar original permanece histórica e rastreável.
+Pedidos do operador do projeto que mudam tecnologia ou escopo (ex.: ADR-0017, interface nativa; ADR-0018, poda de escopo; ADR-0019 a ADR-0022, CLI headless, sem limite de saída, timeline no banco/guarda de disco e observabilidade; ADR-0023, tipos analíticos novos e plano de conclusão do protótipo; ADR-0024, contenção do engine e terminologia de sandbox; ADR-0025, evento normalizado, detecção por regras com confirmação e escopo EVTX; ADR-0026, cópia verificada do banco antes de migration; ADR-0027, harness de agente de desenvolvimento; ADR-0028, SBOM fora do escopo; ADR-0029, reavaliação histórica de Egui superseded pela ADR-0035; ADR-0030, reintrodução delimitada de melhorias de inspeção, integridade e operação; ADR-0031, propriedade de jobs por lock exclusivo e recuperação multiinstância; ADR-0032, identidade Lume, projeto pessoal e fim do MVP como teto; ADR-0033, importação JSONL delimitada para a timeline; ADR-0034, shell Tauri inicialmente isolada; ADR-0035, Tauri como interface definitiva e consolidação do Lume; ADR-0036, stack tipada, componentes acessíveis e QA delimitado) são **decisões de arquitetura/escopo** (nível 3), registradas por ADR com atualização da especificação. Não são "requisitos explícitos da demanda histórica". **Exceção delimitada:** ADR-0032 transfere a autoridade de negócio vigente aos requisitos explícitos do operador para Lume; a demanda escolar original permanece histórica e rastreável.
 
 ## 2. Classes de runtime
 
@@ -40,11 +40,12 @@ Node.js e pnpm pertencem somente ao build e QA do frontend; não são serviços 
 
 ## 3. Interface
 
-A interface definitiva usa Tauri 2, React e TypeScript em `apps/lume-workbench/` (ADR-0035). Não há contas, servidor HTTP, porta de rede ou telemetria.
+A interface definitiva usa Tauri 2, React e TypeScript em `apps/lume-workbench/` (ADR-0035; evolução tipada e QA na ADR-0036). Não há contas, servidor HTTP, porta de rede ou telemetria.
 
 - O frontend chama comandos Tauri versionados; `src-tauri/src/backend.rs` invoca `dfir-app` como subprocesso headless com argumentos, saída e tempo limitados.
 - `dfir-app` mantém domínio, persistência e serviços; `dfir-engine` permanece separado. A WebView não contém parsers nem regras forenses.
 - Novas dependências Rust ou frontend exigem necessidade demonstrada, lockfile e validação de supply chain e operação offline.
+- A evolução segue ADR-0036 por etapas: strict adicional, Motion/Radix/shadcn local, Router/Query/Specta e Biome. MCPs e catálogos são tooling/revisão, não fonte automática de requisitos ou código.
 - Caminhos de evidências são entradas não confiáveis, canonicalizados e validados antes da importação. Erros IPC não devolvem paths, stdout ou stderr sensíveis.
 - Playwright, axe e testes Rust cobrem camadas distintas. IPC simulado não é smoke nativo, e browser DEMO não é execução real do engine.
 - Durante edição do frontend, use `just workbench-check` para lint, typecheck e Vitest. Antes de fechar a mudança, execute `just workbench-verify`; o loop rápido não inclui build, configuração Tauri, guardas Python nem browser.

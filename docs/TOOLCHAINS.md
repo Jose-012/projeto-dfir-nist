@@ -9,6 +9,8 @@ Nenhum runtime Node, Bun, Deno ou Python é necessário na imagem final.
 
 A interface definitiva fica em `apps/lume-workbench/` e usa Tauri 2, React, TypeScript, Vite e Tailwind. O crate `lume-workbench-shell` participa do workspace Rust único. Node.js 22 ou superior e pnpm 10.24.0 pertencem somente ao build e QA dos assets locais; não há runtime Node nem servidor na aplicação final. Vitest, Playwright e axe são dependências de desenvolvimento fixadas no `pnpm-lock.yaml` (ADR-0035).
 
+A ADR-0036 define a evolução por etapas: TypeScript estrito adicional, Motion/Radix/shadcn local, TanStack Router/Query, Specta e Biome, com Storybook/WebDriver e bibliotecas Rust condicionados a prova própria. Os manifests e lockfiles identificam o que já está integrado; a ADR, sozinha, não comprova instalação ou verificação. Zustand, oxlint, redb e fjall não são adotados nesta etapa.
+
 ## Python
 
 CPython 3.14.6 é a referência do tooling Python deste ciclo. A variante free-threaded não é exigida nem adotada por padrão; só pode ser introduzida mediante benchmark/necessidade demonstrada.

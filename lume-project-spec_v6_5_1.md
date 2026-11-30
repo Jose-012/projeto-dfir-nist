@@ -34,12 +34,14 @@
 
 > **Nota de interface vigente — 2026-11-28 (15):** **ADR-0034** registra a shell Tauri inicialmente isolada e **ADR-0035** a promove a interface definitiva, superseding a escolha Egui da ADR-0017, a manutenção da ADR-0029 e o caráter isolado da ADR-0034. A aplicação fica em `apps/lume-workbench/`, com Tauri 2, React e TypeScript; o crate `lume-workbench-shell` integra o workspace Rust. `dfir-app` é exclusivamente headless e `dfir-engine` permanece separado. Egui, Eframe, `egui_extras`, `rfd`, `egui_kittest`, `src/gui/` e seus harnesses foram removidos. Node.js/pnpm são somente build e QA dos assets locais. Playwright, axe e testes Rust substituem os testes Egui; IPC simulado, E2E headless e smoke nativo permanecem evidências distintas. A integração real da interface cobre listagem, importação, análise, timeline, verificação de custódia e auditoria; as demais visões continuam DEMO até integração própria. Referências anteriores a Egui neste documento são históricas e estão superseded por `D48`.
 
+> **Nota de stack vigente — 2026-11-30 (16):** **ADR-0036/D49** complementa a interface Tauri: TypeScript estrito adicional, Motion/Radix/shadcn local, TanStack Router/Query, bindings Specta e Biome são adotados por etapas. Storybook 8, WebDriver, `pulldown-cmark`, Tantivy e Rayon dependem de cobertura ou benchmark próprios. Zustand, oxlint, `redb` e `fjall` não são adotados nesta etapa; SQLite permanece o único banco do caso. MCPs e catálogos são somente tooling/revisão, sem geração externa implícita. Esta nota não comprova integração ou aceite.
+
 ```xml
 <documento-projeto>
   <identificacao>
     <versao>6.5.1</versao>
     <status>PROJETO PESSOAL LUME — EVOLUÇÃO REAL APÓS A FASE HISTÓRICA DE MVP</status>
-    <data>2026-11-28</data>
+    <data>2026-11-30</data>
     <programa>Lume — projeto pessoal de análise forense local</programa>
     <origem>Projeto pessoal; origem escolar preservada somente como histórico</origem>
     <titulo>Lume — Preservação, análise e resposta a incidentes com rastreabilidade NIST CSF 2.0</titulo>
@@ -4463,6 +4465,7 @@ Se o índice divergir do corpo, o corpo prevalece e o índice deve ser regenerad
   <decisao id="D46" secao="5/6/30" supersedes="D45" status="SUPERSEDED">Node.js + npm é a toolchain de build/test do frontend (`esbuild` para bundling, `vitest` para testes); o runtime distribuído continua contendo somente assets estáticos e não exige Node, Bun ou Deno. Superseded por D47: não há mais frontend nem toolchain de build associado.</decisao>
   <decisao id="D47" secao="5/6/30" supersedes="D26,D40,D41,D42,D46" status="SUPERSEDED">a interface é nativa em Rust (`eframe`/`egui`/`egui_extras`, `src/gui/`), parte do binário `dfir-app`; chama a lógica de negócio (`src/service/`, extraída dos antigos handlers Axum) diretamente no mesmo processo, sem servidor HTTP, rota, porta de rede (nem em loopback) ou toolchain de frontend. Requisito explícito do operador do projeto; decisão completa em ADR-0017. Superseded por D48.</decisao>
   <decisao id="D48" secao="5/6/30/37" supersedes="D47">a interface definitiva usa Tauri 2 + React/TypeScript em `apps/lume-workbench/`, integrada ao workspace Rust; `lume-workbench-shell` invoca `dfir-app` headless por subprocesso local com contratos e limites, e `dfir-engine` permanece separado. Não há servidor HTTP, listener de rede, Egui ou telemetria. Node.js/pnpm são somente build/QA; Playwright, axe e testes Rust cobrem camadas distintas. Decisão completa em ADR-0035.</decisao>
+  <decisao id="D49" secao="5/6/30/37">a evolução do Workbench usa TypeScript estrito adicional, Motion/Radix/shadcn local, TanStack Router/Query, bindings Specta e Biome por etapas, com assets locais e locks. Storybook/WebDriver e bibliotecas Rust novas dependem de cobertura ou benchmark; Zustand, oxlint, redb e fjall não são adotados nesta etapa. SQLite continua único banco do caso, e MCPs/catálogos não geram requisitos nem código automaticamente. Decisão completa em ADR-0036.</decisao>
   </decisoes>
   <hipoteses total="1">
     <hipotese id="H01" secao="apx-c">Pode acelerar tempo de linkagem em builds Rust incrementais. HIPÓTESE não validada: consumo adicional estimado de ~200 MB de RAM durante o link — validar antes de assu...</hipotese>

@@ -1,6 +1,12 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-30 - decisão de stack Workbench (ADR-0036/D49)
+
+- O operador autorizou evolução por etapas com TypeScript estrito adicional, Motion/Radix/shadcn local, TanStack Router/Query, bindings Specta e Biome. Tailwind 4, fontes locais, Lucide, SQLite e a arquitetura Tauri/headless permanecem.
+- Storybook 8, WebDriver e bibliotecas Rust novas dependem de cobertura ou benchmark. Zustand, oxlint, redb/fjall e catálogos visuais não entram automaticamente. MCPs são somente tooling/revisão, sem geração externa implícita.
+- A decisão não declara bibliotecas integradas nem promove release, aceite visual ou produção; cada etapa exige locks, testes e evidência próprios.
+
 ## Unreleased - 2026-11-30 - correção Curve25519 (`EVD-074`)
 
 - A baseline de stack encontrou `RUSTSEC-2026-0620` em `curve25519-dalek 5.0.0`, transitivo de `ed25519-dalek 3.0.0`. O lock foi atualizado isoladamente para 5.1.0, sem exceção, mudança de algoritmo ou overlay local no commit.

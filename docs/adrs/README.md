@@ -46,6 +46,7 @@ Este índice lista os 35 ADRs do projeto Lume, seus status, relações de supers
 | **ADR-0033** | Importação JSONL delimitada para a timeline Lume | ACEITA — 2026-11-26 | ADR-0025 D-4 (somente JSONL) | — | [ADR-0033-jsonl-timeline-delimitado.md](ADR-0033-jsonl-timeline-delimitado.md) |
 | **ADR-0034** | Shell Tauri 2 isolada para o workbench | SUPERSEDED BY ADR-0035 — 2026-11-28 | — | ADR-0035 | [ADR-0034-shell-tauri-workbench-isolada.md](ADR-0034-shell-tauri-workbench-isolada.md) |
 | **ADR-0035** | Tauri como interface definitiva e consolidação do Lume | ACEITA — 2026-11-28 | ADR-0017, ADR-0029, ADR-0034; ADR-0022 (somente testes Egui) | — | [ADR-0035-tauri-interface-definitiva-e-consolidacao.md](ADR-0035-tauri-interface-definitiva-e-consolidacao.md) |
+| **ADR-0036** | Stack tipada do Workbench, componentes acessíveis e QA delimitado | ACEITA — 2026-11-30 | — | — | [ADR-0036-stack-workbench-tipada-e-qa.md](ADR-0036-stack-workbench-tipada-e-qa.md) |
 
 ---
 
@@ -89,11 +90,11 @@ Este índice lista os 35 ADRs do projeto Lume, seus status, relações de supers
 
 ## Contagem
 
-- **Total:** 35 ADRs (ADR-0001 a ADR-0035)
-- **Sem metadata de supersessão:** 29
+- **Total:** 36 ADRs (ADR-0001 a ADR-0036)
+- **Sem metadata de supersessão:** 30
 - **Partially Superseded:** 2 (ADR-0005, ADR-0022)
 - **Superseded:** 4 (ADR-0009, ADR-0017, ADR-0029, ADR-0034)
 
 ---
 
-*Atualizado em 2026-11-28 pela ADR-0035; índice anterior gerado pela ADR-0034.*
+*Atualizado em 2026-11-30 pela ADR-0036; índice anterior gerado pela ADR-0035.*

@@ -1,6 +1,6 @@
 # Interface nativa Tauri: arquitetura vigente
 
-> **Status: CURRENT.** ADR-0035 torna Tauri 2 a interface definitiva do Lume e remove Egui. Este documento descreve a fronteira de produção e os limites ainda demonstrados. A evidência anterior da vertical slice está em `docs/evidence/2026-11-28-workbench-native-v6.md`.
+> **Status: CURRENT.** ADR-0035 torna Tauri 2 a interface definitiva do Lume e remove Egui. ADR-0036/D49 define a evolução tipada e o QA por etapas, sem provar instalação ou aceite por si só. Este documento descreve a fronteira de produção e os limites ainda demonstrados. A evidência anterior da vertical slice está em `docs/evidence/2026-11-28-workbench-native-v6.md`.
 
 ## Objetivo
 
@@ -68,7 +68,7 @@ Esses limites reduzem risco operacional, mas não substituem revisão de seguran
 | `apps/lume-workbench/src-tauri/src/backend.rs` | adapter headless com limites |
 | `apps/lume-workbench/src-tauri/src/contracts.rs` | contratos e validações da fronteira |
 
-A direção visual permanece em `docs/LUME_WORKBENCH_DESIGN.md`, e o propósito do produto em `docs/LUME_WORKBENCH_PRODUCT.md`.
+A direção visual permanece em `docs/LUME_WORKBENCH_DESIGN.md`, e o propósito do produto em `docs/LUME_WORKBENCH_PRODUCT.md`. A adoção de Motion/Radix/shadcn local, Router/Query/Specta e Biome segue ADR-0036 e os manifests efetivos. MCPs e catálogos são somente tooling/revisão, sem geração externa implícita.
 
 ## Testes e acessibilidade
 

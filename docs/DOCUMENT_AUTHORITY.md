@@ -9,7 +9,7 @@ Este arquivo define a autoridade por domínio e as fronteiras entre documentaç�
 | Origem histórica | `docs/source/DEMANDA_ORIGINAL_SENAI_12412.md` (transcrição histórica; PDF original: PENDING-HUMAN) | `docs/DEMAND_TRACE.md` |
 | Escopo e prioridade | ADR-0032 + ADR-0018 + seção 39 da especificação | `docs/LUME_ROADMAP.md`, `docs/rtm.md` |
 | Arquitetura | `docs/PROJECT_SPEC_v6_5_1.md` | ADRs, índice XML |
-| UI nativa | ADR-0035 + `apps/lume-workbench/` + evidência de toolchain efetiva | `docs/NATIVE_UI_ARCHITECTURE.md` |
+| UI nativa | ADR-0035 + ADR-0036 + `apps/lume-workbench/` + evidência de toolchain efetiva | `docs/NATIVE_UI_ARCHITECTURE.md` |
 | Python tooling | documentação do ambiente + evidência de `python3 --version` | scripts/tests |
 | Estado | `docs/rtm.md` (única matriz de estado de ticket e requisito) | `CHANGELOG.md`, `docs/EVIDENCE_REGISTER.md` |
 | Rastreabilidade | `docs/rtm.md` | testes, código, ADRs |
