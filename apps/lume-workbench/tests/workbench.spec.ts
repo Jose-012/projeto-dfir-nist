@@ -790,6 +790,24 @@ test.describe("click-through complementar", () => {
     await expect(page.locator(".candidate").nth(1)).toContainText("Falso positivo DEMO documentado");
   });
 
+  test("uma notificação repetida reinicia seu tempo de exibição", async ({ page }) => {
+    await page.clock.install();
+    await page.getByRole("link", { name: "Auditoria", exact: true }).click();
+    const verify = page.getByRole("button", { name: "Verificar cadeia DEMO" });
+    const status = page.getByRole("status");
+
+    await verify.click();
+    await expect(status).toContainText("não é uma verificação criptográfica real");
+    await page.clock.runFor(2000);
+    await verify.press("Enter");
+    await page.clock.runFor(1600);
+
+    await expect(verify).toBeFocused();
+    await expect(status).toContainText("não é uma verificação criptográfica real");
+    await page.clock.runFor(1900);
+    await expect(status).toHaveCount(0);
+  });
+
   test("downloads, resposta e verificação DEMO executam ações reais", async ({ page }) => {
     await page.getByRole("link", { name: "Evidências", exact: true }).click();
     let pendingDownload = page.waitForEvent("download");

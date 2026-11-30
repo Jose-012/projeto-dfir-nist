@@ -110,7 +110,7 @@ export default function App() {
   );
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [commandsOpen, setCommandsOpen] = useState(false);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const [nativeDataState, setNativeDataState] = useState<DataState>("ready");
   const [nativeBusy, setNativeBusy] = useState(false);
   const [nativeError, setNativeError] = useState("");
@@ -122,6 +122,11 @@ export default function App() {
     Record<string, { eventCount: number; warningCount: number }>
   >({});
   const dictionaryRef = useRef(t);
+  const nextToastId = useRef(0);
+  const notify = useCallback((message: string) => {
+    nextToastId.current += 1;
+    setToast({ id: nextToastId.current, message });
+  }, []);
   const evidence = useMemo(() => {
     if (!realMode) return evidenceItems;
     return (nativeEvidenceQuery.data ?? []).map((item) => {
@@ -217,7 +222,10 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => setToast(""), 3500);
+    const id = toast.id;
+    const timer = window.setTimeout(() => {
+      setToast((current) => (current?.id === id ? null : current));
+    }, 3500);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
@@ -253,7 +261,7 @@ export default function App() {
       current.map((candidate) => (candidate.id === id ? { ...candidate, status } : candidate)),
     );
     setDecisionReasons((current) => ({ ...current, [id]: reason.trim() }));
-    setToast(status === "CONFIRMED" ? t.toast.candidateConfirmed : t.toast.candidateRejected);
+    notify(status === "CONFIRMED" ? t.toast.candidateConfirmed : t.toast.candidateRejected);
   }
 
   function download(filename: string, content: string) {
@@ -264,7 +272,7 @@ export default function App() {
     anchor.download = filename;
     anchor.click();
     URL.revokeObjectURL(url);
-    setToast(t.toast.fileGenerated(filename));
+    notify(t.toast.fileGenerated(filename));
   }
 
   async function runNativeImport(input: NativeImportInput): Promise<boolean> {
@@ -295,7 +303,7 @@ export default function App() {
         setNativeError(t.evidence.analysisDoneNoTimeline);
         return false;
       }
-      setToast(t.evidence.importAndAnalysisDone(analysis.item_count));
+      notify(t.evidence.importAndAnalysisDone(analysis.item_count));
       navigate("timeline");
       return true;
     } catch (error) {
@@ -339,7 +347,7 @@ export default function App() {
       setResponsePlan((current) => current.map((item) => (item.id === id ? { ...item, state } : item)));
     },
     onDownload: download,
-    onNotify: setToast,
+    onNotify: notify,
     ...(nativeRuntime
       ? { native: { available: realMode, busy: nativeBusy, error: visibleNativeError, onImport: runNativeImport } }
       : {}),
@@ -480,7 +488,7 @@ export default function App() {
               onNavigate={(next) =>
                 next === "detections" && displaySelectedEvent ? reviewCandidates(displaySelectedEvent) : navigate(next)
               }
-              onNotify={setToast}
+              onNotify={notify}
             />
           ) : (
             <SecondaryView {...secondaryProps} view={view} />
@@ -499,7 +507,7 @@ export default function App() {
       </footer>
       {toast && (
         <div className="toast" role="status">
-          {toast}
+          {toast.message}
         </div>
       )}
 
