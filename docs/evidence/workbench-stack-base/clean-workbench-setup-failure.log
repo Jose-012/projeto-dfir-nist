@@ -1,0 +1,8 @@
+cd apps/lume-workbench && pnpm lint
+
+> lume-workbench@0.1.0 lint /home/jose/.jcode/scratch/lume-clean-638f7c9.rACvzF/apps/lume-workbench
+> eslint .
+
+sh: 1: eslint: not found
+ ELIFECYCLE  Command failed.
+error: recipe `workbench-verify` failed on line 73 with exit code 1

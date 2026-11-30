@@ -62,7 +62,7 @@ Esses limites reduzem risco operacional, mas não substituem revisão de seguran
 | `apps/lume-workbench/src/App.tsx` | navegação, estado da sessão e coordenação das visões |
 | `apps/lume-workbench/src/lib/native.ts` | detecção de IPC e chamadas aos comandos Tauri |
 | `apps/lume-workbench/src/views/` | timeline, inspetor e visões de trabalho |
-| `apps/lume-workbench/src/components/` | diálogos e componentes compartilhados |
+| `apps/lume-workbench/src/components/` | wrapper shadcn/Radix local, Motion com reduced motion e componentes compartilhados |
 | `apps/lume-workbench/tests/workbench.spec.ts` | fluxos browser, acessibilidade e IPC explicitamente simulado |
 | `apps/lume-workbench/src-tauri/src/lib.rs` | entrypoint e registro dos comandos |
 | `apps/lume-workbench/src-tauri/src/backend.rs` | adapter headless com limites |
@@ -73,7 +73,7 @@ A direção visual permanece em `docs/LUME_WORKBENCH_DESIGN.md`, e o propósito 
 ## Testes e acessibilidade
 
 - Vitest cobre filtros, contratos do adapter frontend e persistência permitida.
-- Playwright cobre navegação, formulários, estados, paginação, temas e viewports no browser.
+- Playwright cobre navegação, formulários, estados, paginação, temas, viewports e restauração de foco dos diálogos no browser.
 - axe cobre os estados automatizados declarados na suíte, sem substituir avaliação humana com leitor de tela.
 - Testes Rust do crate Tauri cobrem validação, montagem de argumentos e limites do adapter.
 - O smoke nativo exercita WebView, IPC, serviços e engine reais. AT-SPI é uma evidência delimitada, não certificação completa de acessibilidade.

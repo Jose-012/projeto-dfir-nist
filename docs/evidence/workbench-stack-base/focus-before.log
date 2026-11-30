@@ -1,0 +1,36 @@
+[WebServer]   ➜  Local:   http://127.0.0.1:4173/
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium-workbench] › tests/workbench.spec.ts:337:3 › preferências de interface › Escape fecha Preferências e restaura foco ao gatilho (11.1s)
+
+
+  1) [chromium-workbench] › tests/workbench.spec.ts:337:3 › preferências de interface › Escape fecha Preferências e restaura foco ao gatilho 
+
+    Error: expect(locator).toBeFocused() failed
+
+    Locator:  getByRole('button', { name: 'Preferências' })
+    Expected: focused
+    Received: inactive
+    Timeout:  10000ms
+
+    Call log:
+      - Expect "toBeFocused" getByRole('button', { name: 'Preferências' }) with timeout 10000ms
+      - waiting for getByRole('button', { name: 'Preferências' })
+        24 × locator resolved to <button class="icon-button" aria-label="Preferências">…</button>
+           - unexpected value "inactive"
+
+
+      346 |     await page.keyboard.press("Escape");
+      347 |     await expect(dialog).toHaveCount(0);
+    > 348 |     await expect(trigger).toBeFocused();
+          |                           ^
+      349 |   });
+      350 |
+      351 |   test("tema Claro e Escuro alteram o fundo da aplicação", async ({ page }) => {
+        at /mnt/hd/projetos/lume/apps/lume-workbench/tests/workbench.spec.ts:348:27
+
+    Error Context: test-results/workbench-preferências-de--79699--e-restaura-foco-ao-gatilho-chromium-workbench/error-context.md
+
+  1 failed
+    [chromium-workbench] › tests/workbench.spec.ts:337:3 › preferências de interface › Escape fecha Preferências e restaura foco ao gatilho 

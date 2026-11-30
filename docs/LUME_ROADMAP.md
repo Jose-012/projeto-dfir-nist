@@ -13,7 +13,7 @@ Este roadmap orienta o produto pessoal Lume após a fase histórica de MVP. Ele 
 4. **Fechamento da importação JSONL.** A fatia delimitada da ADR-0033 está implementada e com E2E; restam aceite humano e validações externas. CSV, PCAP, rede e detecção automática sobre JSONL não são implicados e exigem decisão própria.
 5. **Operação diária.** Melhorar busca, filtragem, salvamento, comparação e revisão de análises com base em problemas reproduzidos e testes de workflow.
 6. **Identidade e distribuição.** O checkout já está em `/mnt/hd/projetos/lume`, com Git/Cargo/just e CI exercitados. Restam verificar Bacon/cache nesse caminho, concluir o rebrand residual de apresentação e fechar licenças, packaging e instalação normal. Renomeações técnicas adicionais exigem migração própria.
-7. **Stack tipada e QA.** Executar ADR-0036 por etapas: strict adicional, Motion/Radix/shadcn, Router/Query/Specta e Biome. Storybook/WebDriver e bibliotecas Rust dependem de cobertura ou benchmark; Zustand, oxlint, redb/fjall e catálogos visuais não são requisitos automáticos.
+7. **Stack tipada e QA.** Strict adicional e Motion/Radix/shadcn local estão integrados e verificados por `EVD-075`. Router está integrado em `64447c3` com gates da working tree, ainda sem clean archive própria. Query, Specta e Biome seguem pendentes. Storybook/WebDriver e bibliotecas Rust dependem de cobertura ou benchmark; Zustand, oxlint, redb/fjall e catálogos visuais não são requisitos automáticos.
 
 ## Decisões de prioridade de 2026-11-26
 

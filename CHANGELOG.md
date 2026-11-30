@@ -1,6 +1,13 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-30 - strict e diálogos acessíveis (`EVD-075`)
+
+- TypeScript ganha verificações adicionais de índices, propriedades opcionais, overrides e retornos. Os ajustes preservam contratos e narrowings sem supressão ampla (`fd23cdb`).
+- O Modal nativo foi substituído por wrapper shadcn/Radix local com Motion, `AnimatePresence` e reduced motion. Escape fecha Preferências e restaura foco ao gatilho; a regressão browser falhou antes da correção e passou depois (`638f7c9`).
+- Radix Dialog 1.3.1, Motion 14.14.0, clsx 2.1.1 e tailwind-merge 3.7.1 estão pinados, com inventário MIT, audit npm zero e instalação offline repetida. `LazyMotion` deixou o chunk em 485,83 kB.
+- A clean archive passou verify 531 passed/1 skipped, Vitest 50/50, seis guardas, Playwright 79/79 e doc-gate 81 testes. ENOSPC e falha de tarball offline foram preservados e corrigidos. Não houve novo AT-SPI, E2E, CI, packaging, release ou aceite humano.
+
 ## Unreleased - 2026-11-30 - decisão de stack Workbench (ADR-0036/D49)
 
 - O operador autorizou evolução por etapas com TypeScript estrito adicional, Motion/Radix/shadcn local, TanStack Router/Query, bindings Specta e Biome. Tailwind 4, fontes locais, Lucide, SQLite e a arquitetura Tauri/headless permanecem.
