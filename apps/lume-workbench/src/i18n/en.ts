@@ -11,8 +11,7 @@ import type { Dictionary } from "./pt-BR";
  */
 export const en: Dictionary = {
   documentTitle: "Lume | Analysis workbench",
-  documentDescription:
-    "Isolated mockup of the Lume forensic analysis workbench, with synthetic data.",
+  documentDescription: "Isolated mockup of the Lume forensic analysis workbench, with synthetic data.",
   htmlLang: "en",
   brandTagline: "DFIR WORKBENCH",
 
@@ -92,8 +91,7 @@ export const en: Dictionary = {
     language: "Language",
     languagePtBr: "Português (Brasil)",
     languageEn: "English (United States)",
-    languageHint:
-      "Your preference is saved in this browser and applies to future visits.",
+    languageHint: "Your preference is saved in this browser and applies to future visits.",
     mockupState: "Mockup state",
     exerciseData: "Exercise data",
     stateReady: "Ready",
@@ -103,8 +101,7 @@ export const en: Dictionary = {
     mockupHint: "Demonstration control, does not affect a real source.",
   },
 
-  nativeErrorFallback:
-    "The local service did not complete the operation. No sensitive detail was exposed.",
+  nativeErrorFallback: "The local service did not complete the operation. No sensitive detail was exposed.",
   notInformed: "Not informed",
 
   timeline: {
@@ -143,10 +140,8 @@ export const en: Dictionary = {
     actions: "Actions",
     burstOpen: "Expand",
     burstClose: "Collapse",
-    burstLabel: (action: string, count: number, summary: string) =>
-      `${action} burst of ${count} events, ${summary}`,
-    burstButton: (count: number, summary: string) =>
-      `burst of ${count} events, ${summary}`,
+    burstLabel: (action: string, count: number, summary: string) => `${action} burst of ${count} events, ${summary}`,
+    burstButton: (count: number, summary: string) => `burst of ${count} events, ${summary}`,
     burstRange: (start: string, end: string) => `${start}–${end}`,
     bookmarkEvent: (reference: string) => `Mark event ${reference}`,
     unbookmarkEvent: (reference: string) => `Remove bookmark from ${reference}`,
@@ -233,8 +228,7 @@ export const en: Dictionary = {
       normalized: "Normalized event",
       candidates: "Related candidates",
     },
-    provenanceCandidates: (count: number) =>
-      `${count} hypotheses, no automatic conclusion`,
+    provenanceCandidates: (count: number) => `${count} hypotheses, no automatic conclusion`,
     reviewCandidates: (count: number) => `Review ${count} candidate(s)`,
     bookmark: "Save event",
     unbookmark: "Remove bookmark",
@@ -249,8 +243,7 @@ export const en: Dictionary = {
     reviewFirst: "Review first",
     review: "Review",
     investigationState: "Investigation state",
-    rulesWarning:
-      "Rules produce candidates, not conclusions. Every number and record on this screen is synthetic.",
+    rulesWarning: "Rules produce candidates, not conclusions. Every number and record on this screen is synthetic.",
     missingSource: "Missing source: Sysmon",
     missingSourceNote: "Period not measured. Do not read this as absence of attack.",
     openResponsePlan: "Open response plan",
@@ -275,8 +268,7 @@ export const en: Dictionary = {
     notConnected: "Real import and analysis are not connected in this mockup.",
     backendMissing:
       "Real backend not configured. The interface stays in DEMO until the documented variables are present.",
-    realScope:
-      "REAL scope: import, analysis, timeline and custody verification in Audit. The other views stay DEMO.",
+    realScope: "REAL scope: import, analysis, timeline and custody verification in Audit. The other views stay DEMO.",
     importTitle: "Import and analyze a local file",
     importHint:
       "Use an absolute EVTX or JSONL path. The service preserves the original, computes hashes and runs the corresponding analysis.",
@@ -298,8 +290,7 @@ export const en: Dictionary = {
     analysisFailed: "The evidence was imported, but the analysis failed: ",
     analysisDoneNoTimeline:
       "The analysis finished, but the timeline could not be loaded. The imported evidence was preserved.",
-    importAndAnalysisDone: (count: number) =>
-      `Real import and analysis finished: ${count} events indexed.`,
+    importAndAnalysisDone: (count: number) => `Real import and analysis finished: ${count} events indexed.`,
     action: "Action",
   },
 
@@ -327,8 +318,7 @@ export const en: Dictionary = {
     subtitle: "Actions, owners and explicit verification for the DEMO incident",
     verify: "Verify",
     state: "State",
-    stateChanged: (id: string) =>
-      `DEMO state of ${id} updated and saved in this browser.`,
+    stateChanged: (id: string) => `DEMO state of ${id} updated and saved in this browser.`,
   },
 
   reports: {
@@ -345,12 +335,12 @@ export const en: Dictionary = {
     title: "Incident audit",
     subtitle: "Action sequence and demonstration hashes",
     verifyChain: "Verify DEMO chain",
-    chainVerified:
-      "Synthetic chain intact. This is not a real cryptographic verification.",
+    chainVerified: "Synthetic chain intact. This is not a real cryptographic verification.",
     exportTrail: "Export trail",
     realTitle: "Real custody and audit",
     realSubtitle: "Hashes, sequence and events persisted by the local service",
-    realScope: "Data from the local backend. Verification proves the integrity of the recorded chain, not the truth of its events.",
+    realScope:
+      "Data from the local backend. Verification proves the integrity of the recorded chain, not the truth of its events.",
     evidenceSelector: "Evidence for custody",
     custodyHeading: "Chain of custody",
     auditHeading: "Audit events",

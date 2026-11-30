@@ -15,8 +15,7 @@
  */
 export const ptBR = {
   documentTitle: "Lume | Workbench de análise",
-  documentDescription:
-    "Mockup isolado do workbench de análise forense Lume, com dados sintéticos.",
+  documentDescription: "Mockup isolado do workbench de análise forense Lume, com dados sintéticos.",
   htmlLang: "pt-BR",
   brandTagline: "DFIR WORKBENCH",
 
@@ -96,8 +95,7 @@ export const ptBR = {
     language: "Idioma",
     languagePtBr: "Português (Brasil)",
     languageEn: "English (United States)",
-    languageHint:
-      "Sua preferência fica salva neste navegador e vale para as próximas visitas.",
+    languageHint: "Sua preferência fica salva neste navegador e vale para as próximas visitas.",
     mockupState: "Estado do mockup",
     exerciseData: "Exercitar dados",
     stateReady: "Pronto",
@@ -107,8 +105,7 @@ export const ptBR = {
     mockupHint: "Controle de demonstração, não afeta uma fonte real.",
   },
 
-  nativeErrorFallback:
-    "O serviço local não concluiu a operação. Nenhum detalhe sensível foi exposto.",
+  nativeErrorFallback: "O serviço local não concluiu a operação. Nenhum detalhe sensível foi exposto.",
   notInformed: "Não informado",
 
   timeline: {
@@ -134,8 +131,7 @@ export const ptBR = {
     deleteSavedView: (name: string) => `Excluir vista ${name || "selecionada"}`,
     filterErrorSuffix: "Os resultados do último filtro válido foram preservados.",
     emptyHeading: "Nenhum evento encontrado",
-    emptyReal:
-      "Não há eventos nesta página ou no filtro atual. Navegue entre páginas ou importe uma fonte real.",
+    emptyReal: "Não há eventos nesta página ou no filtro atual. Navegue entre páginas ou importe uma fonte real.",
     emptyDemo: "Ajuste ou limpe o filtro para rever os eventos DEMO.",
     clearFilter: "Limpar filtro",
     timeUtc: "Horário UTC",
@@ -147,10 +143,8 @@ export const ptBR = {
     actions: "Ações",
     burstOpen: "Expandir",
     burstClose: "Recolher",
-    burstLabel: (action: string, count: number, summary: string) =>
-      `${action} rajada de ${count} eventos, ${summary}`,
-    burstButton: (count: number, summary: string) =>
-      `rajada de ${count} eventos, ${summary}`,
+    burstLabel: (action: string, count: number, summary: string) => `${action} rajada de ${count} eventos, ${summary}`,
+    burstButton: (count: number, summary: string) => `rajada de ${count} eventos, ${summary}`,
     burstRange: (start: string, end: string) => `${start}–${end}`,
     bookmarkEvent: (reference: string) => `Marcar evento ${reference}`,
     unbookmarkEvent: (reference: string) => `Remover bookmark de ${reference}`,
@@ -209,8 +203,7 @@ export const ptBR = {
     normalization: "NORMALIZAÇÃO",
     copyIdentifier: "Copiar identificador do evento",
     copied: "Identificador copiado.",
-    copyFailed:
-      "Não foi possível copiar. Selecione o identificador e copie manualmente.",
+    copyFailed: "Não foi possível copiar. Selecione o identificador e copie manualmente.",
     clipboardUnavailable: "Clipboard API indisponível",
     tabsLabel: "Detalhes do evento",
     timestamp: "Timestamp",
@@ -238,8 +231,7 @@ export const ptBR = {
       normalized: "Evento normalizado",
       candidates: "Candidatos relacionados",
     },
-    provenanceCandidates: (count: number) =>
-      `${count} hipóteses, nenhuma conclusão automática`,
+    provenanceCandidates: (count: number) => `${count} hipóteses, nenhuma conclusão automática`,
     reviewCandidates: (count: number) => `Revisar ${count} candidato(s)`,
     bookmark: "Salvar evento",
     unbookmark: "Remover bookmark",
@@ -254,8 +246,7 @@ export const ptBR = {
     reviewFirst: "Revisar primeiro",
     review: "Revisar",
     investigationState: "Estado da investigação",
-    rulesWarning:
-      "Regras produzem candidatos, não conclusões. Todos os números e registros nesta tela são sintéticos.",
+    rulesWarning: "Regras produzem candidatos, não conclusões. Todos os números e registros nesta tela são sintéticos.",
     missingSource: "Fonte ausente: Sysmon",
     missingSourceNote: "Período não medido. Não interpretar como ausência de ataque.",
     openResponsePlan: "Abrir plano de resposta",
@@ -303,8 +294,7 @@ export const ptBR = {
     analysisFailed: "A evidência foi importada, mas a análise falhou: ",
     analysisDoneNoTimeline:
       "A análise foi concluída, mas a timeline não pôde ser carregada. A evidência importada foi preservada.",
-    importAndAnalysisDone: (count: number) =>
-      `Importação e análise reais concluídas: ${count} eventos indexados.`,
+    importAndAnalysisDone: (count: number) => `Importação e análise reais concluídas: ${count} eventos indexados.`,
     action: "Ação",
   },
 
@@ -332,8 +322,7 @@ export const ptBR = {
     subtitle: "Ações, responsáveis e verificação explícita para o incidente DEMO",
     verify: "Verificar",
     state: "Estado",
-    stateChanged: (id: string) =>
-      `Estado DEMO de ${id} atualizado e salvo neste navegador.`,
+    stateChanged: (id: string) => `Estado DEMO de ${id} atualizado e salvo neste navegador.`,
   },
 
   reports: {
@@ -350,12 +339,12 @@ export const ptBR = {
     title: "Auditoria do incidente",
     subtitle: "Sequência de ações e hashes de demonstração",
     verifyChain: "Verificar cadeia DEMO",
-    chainVerified:
-      "Cadeia sintética íntegra. Isso não é uma verificação criptográfica real.",
+    chainVerified: "Cadeia sintética íntegra. Isso não é uma verificação criptográfica real.",
     exportTrail: "Exportar trilha",
     realTitle: "Custódia e auditoria reais",
     realSubtitle: "Hashes, sequência e eventos persistidos pelo serviço local",
-    realScope: "Dados do backend local. A verificação comprova a integridade da cadeia registrada, não a veracidade dos eventos.",
+    realScope:
+      "Dados do backend local. A verificação comprova a integridade da cadeia registrada, não a veracidade dos eventos.",
     evidenceSelector: "Evidência para custódia",
     custodyHeading: "Cadeia de custódia",
     auditHeading: "Eventos de auditoria",

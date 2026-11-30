@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Channel, Severity, TimelineEvent } from "../types";
-import {
-  eventDate,
-  eventTime,
-  filterEvents,
-  formatBytes,
-  groupEventBursts,
-  validateFilter,
-} from "./filter";
+import { eventDate, eventTime, filterEvents, formatBytes, groupEventBursts, validateFilter } from "./filter";
 
 function makeEvent(overrides: Partial<TimelineEvent> = {}): TimelineEvent {
   const base: TimelineEvent = {
@@ -111,65 +104,30 @@ describe("validateFilter", () => {
 
 describe("filterEvents", () => {
   it("devolve todos os eventos com filtros em ALL e consulta vazia", () => {
-    expect(ids(filterEvents(DEMO_EVENTS, "", "ALL", "ALL"))).toEqual([
-      "evt-1",
-      "evt-2",
-      "evt-3",
-    ]);
+    expect(ids(filterEvents(DEMO_EVENTS, "", "ALL", "ALL"))).toEqual(["evt-1", "evt-2", "evt-3"]);
   });
 
   it("filtra por texto livre no resumo, host, conta, processo ou ip", () => {
-    expect(ids(filterEvents(DEMO_EVENTS, "powershell", "ALL", "ALL"))).toEqual([
-      "evt-2",
-    ]);
-    expect(ids(filterEvents(DEMO_EVENTS, "WKSTN-014", "ALL", "ALL"))).toEqual([
-      "evt-1",
-      "evt-3",
-    ]);
-    expect(ids(filterEvents(DEMO_EVENTS, "10.20.4.31", "ALL", "ALL"))).toEqual([
-      "evt-1",
-    ]);
-    expect(ids(filterEvents(DEMO_EVENTS, "svc_backup", "ALL", "ALL"))).toEqual([
-      "evt-2",
-    ]);
+    expect(ids(filterEvents(DEMO_EVENTS, "powershell", "ALL", "ALL"))).toEqual(["evt-2"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "WKSTN-014", "ALL", "ALL"))).toEqual(["evt-1", "evt-3"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "10.20.4.31", "ALL", "ALL"))).toEqual(["evt-1"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "svc_backup", "ALL", "ALL"))).toEqual(["evt-2"]);
   });
 
   it("filtra por texto livre sem diferenciar maiúsculas", () => {
-    expect(ids(filterEvents(DEMO_EVENTS, "POWERSHELL", "ALL", "ALL"))).toEqual([
-      "evt-2",
-    ]);
-    expect(ids(filterEvents(DEMO_EVENTS, "Network", "ALL", "ALL"))).toEqual([
-      "evt-1",
-    ]);
-    expect(ids(filterEvents(DEMO_EVENTS, "TIpO 3", "ALL", "ALL"))).toEqual([
-      "evt-1",
-    ]);
+    expect(ids(filterEvents(DEMO_EVENTS, "POWERSHELL", "ALL", "ALL"))).toEqual(["evt-2"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "Network", "ALL", "ALL"))).toEqual(["evt-1"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "TIpO 3", "ALL", "ALL"))).toEqual(["evt-1"]);
   });
 
   it("compara valor de campo por igualdade, sem diferenciar maiúsculas", () => {
-    expect(ids(filterEvents(DEMO_EVENTS, "host:WKSTN-014", "ALL", "ALL"))).toEqual([
-      "evt-1",
-      "evt-3",
-    ]);
+    expect(ids(filterEvents(DEMO_EVENTS, "host:WKSTN-014", "ALL", "ALL"))).toEqual(["evt-1", "evt-3"]);
     // Termo e valor do campo são normalizados nos dois lados.
-    expect(ids(filterEvents(DEMO_EVENTS, "host:wkstn-014", "ALL", "ALL"))).toEqual([
-      "evt-1",
-      "evt-3",
-    ]);
-    expect(ids(filterEvents(DEMO_EVENTS, "host:WkStN-014", "ALL", "ALL"))).toEqual([
-      "evt-1",
-      "evt-3",
-    ]);
-    expect(ids(filterEvents(DEMO_EVENTS, "channel:security", "ALL", "ALL"))).toEqual([
-      "evt-1",
-      "evt-2",
-    ]);
-    expect(ids(filterEvents(DEMO_EVENTS, "event_id:4688", "ALL", "ALL"))).toEqual([
-      "evt-2",
-    ]);
-    expect(ids(filterEvents(DEMO_EVENTS, "record_id:41004", "ALL", "ALL"))).toEqual([
-      "evt-3",
-    ]);
+    expect(ids(filterEvents(DEMO_EVENTS, "host:wkstn-014", "ALL", "ALL"))).toEqual(["evt-1", "evt-3"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "host:WkStN-014", "ALL", "ALL"))).toEqual(["evt-1", "evt-3"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "channel:security", "ALL", "ALL"))).toEqual(["evt-1", "evt-2"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "event_id:4688", "ALL", "ALL"))).toEqual(["evt-2"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "record_id:41004", "ALL", "ALL"))).toEqual(["evt-3"]);
   });
 
   it("valor de campo é casado por igualdade, não por pedaço", () => {
@@ -179,15 +137,9 @@ describe("filterEvents", () => {
   });
 
   it("combina termos com AND (todos precisam casar)", () => {
-    expect(ids(filterEvents(DEMO_EVENTS, "powershell host:SRV-FS-02", "ALL", "ALL"))).toEqual(
-      ["evt-2"],
-    );
-    expect(
-      ids(filterEvents(DEMO_EVENTS, "powershell host:WKSTN-014", "ALL", "ALL")),
-    ).toEqual([]);
-    expect(
-      ids(filterEvents(DEMO_EVENTS, "channel:Security host:WKSTN-014", "ALL", "ALL")),
-    ).toEqual(["evt-1"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "powershell host:SRV-FS-02", "ALL", "ALL"))).toEqual(["evt-2"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "powershell host:WKSTN-014", "ALL", "ALL"))).toEqual([]);
+    expect(ids(filterEvents(DEMO_EVENTS, "channel:Security host:WKSTN-014", "ALL", "ALL"))).toEqual(["evt-1"]);
   });
 
   it("trata valor vazio em campo como não casado em vez de falso positivo", () => {
@@ -211,22 +163,15 @@ describe("filterEvents", () => {
   });
 
   it("filtra por canal", () => {
-    expect(ids(filterEvents(DEMO_EVENTS, "", "ALL", "Security" as Channel))).toEqual([
-      "evt-1",
-      "evt-2",
-    ]);
-    expect(ids(filterEvents(DEMO_EVENTS, "", "ALL", "System" as Channel))).toEqual([
-      "evt-3",
-    ]);
+    expect(ids(filterEvents(DEMO_EVENTS, "", "ALL", "Security" as Channel))).toEqual(["evt-1", "evt-2"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "", "ALL", "System" as Channel))).toEqual(["evt-3"]);
     expect(filterEvents(DEMO_EVENTS, "", "ALL", "JSONL" as Channel)).toHaveLength(0);
   });
 
   it("combina gravidade e canal com consulta textual", () => {
     const severity: Severity = "MEDIUM";
     const channel: Channel = "Security";
-    expect(
-      ids(filterEvents(DEMO_EVENTS, "powershell", severity, channel)),
-    ).toEqual(["evt-2"]);
+    expect(ids(filterEvents(DEMO_EVENTS, "powershell", severity, channel))).toEqual(["evt-2"]);
     expect(ids(filterEvents(DEMO_EVENTS, "powershell", "HIGH", channel))).toEqual([]);
     expect(ids(filterEvents(DEMO_EVENTS, "powershell", severity, "System"))).toEqual([]);
   });

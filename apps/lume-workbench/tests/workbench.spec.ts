@@ -79,37 +79,25 @@ async function eventRowCount(page: Page): Promise<number> {
  * atributo de acessibilidade com valor não vazio. Cor sozinha não basta.
  */
 async function expectActiveNavItem(page: Page, label: string): Promise<void> {
-  const state = await page.evaluate(
-    (expected) => {
-      const normalize = (value: string | null | undefined) =>
-        (value ?? "").replace(/\s+/g, " ").trim();
-      const nav =
-        document.querySelector('nav') ??
-        document.querySelector('[role="navigation"]') ??
-        document.querySelector('[role="tablist"]');
-      if (!nav) return { found: false, reason: "nav ausente" };
-      const controls = Array.from(
-        nav.querySelectorAll('a, button, [role="link"], [role="button"], [role="tab"]'),
-      );
-      const match = controls.find((control) => normalize(control.textContent) === expected);
-      if (!match) return { found: false, reason: `controle "${expected}" ausente` };
-      const markers = [
-        "aria-current",
-        "aria-selected",
-        "aria-pressed",
-        "data-active",
-        "data-state",
-      ];
-      for (const marker of markers) {
-        const value = normalize(match.getAttribute(marker));
-        if (value !== "" && value !== "false" && value !== "undefined") {
-          return { found: true, marker, value };
-        }
+  const state = await page.evaluate((expected) => {
+    const normalize = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
+    const nav =
+      document.querySelector("nav") ??
+      document.querySelector('[role="navigation"]') ??
+      document.querySelector('[role="tablist"]');
+    if (!nav) return { found: false, reason: "nav ausente" };
+    const controls = Array.from(nav.querySelectorAll('a, button, [role="link"], [role="button"], [role="tab"]'));
+    const match = controls.find((control) => normalize(control.textContent) === expected);
+    if (!match) return { found: false, reason: `controle "${expected}" ausente` };
+    const markers = ["aria-current", "aria-selected", "aria-pressed", "data-active", "data-state"];
+    for (const marker of markers) {
+      const value = normalize(match.getAttribute(marker));
+      if (value !== "" && value !== "false" && value !== "undefined") {
+        return { found: true, marker, value };
       }
-      return { found: false, reason: "nenhum marcador de estado ativo" };
-    },
-    label,
-  );
+    }
+    return { found: false, reason: "nenhum marcador de estado ativo" };
+  }, label);
   expect(state.found, `estado ativo de "${label}": ${JSON.stringify(state)}`).toBe(true);
 }
 
@@ -129,24 +117,16 @@ test.describe("navegação entre os oito destinos", () => {
     const items = nav.getByRole("listitem");
     await expect(items).toHaveCount(NAV_ITEMS.length);
     for (const label of NAV_ITEMS) {
-      await expect(
-        page.getByRole("link", { name: label }).or(page.getByRole("button", { name: label })),
-      ).toBeVisible();
+      await expect(page.getByRole("link", { name: label }).or(page.getByRole("button", { name: label }))).toBeVisible();
     }
   });
 
-  test("cada destino troca o conteúdo principal e mantém a navegação acessível", async ({
-    page,
-  }) => {
+  test("cada destino troca o conteúdo principal e mantém a navegação acessível", async ({ page }) => {
     for (const label of NAV_ITEMS) {
-      const control = page
-        .getByRole("link", { name: label })
-        .or(page.getByRole("button", { name: label }));
+      const control = page.getByRole("link", { name: label }).or(page.getByRole("button", { name: label }));
       await control.click();
       await expect(page.getByRole("heading", { name: DESTINATION_HEADINGS[label], exact: true })).toBeVisible();
-      await expect(
-        page.getByRole("link", { name: label }).or(page.getByRole("button", { name: label })),
-      ).toBeVisible();
+      await expect(page.getByRole("link", { name: label }).or(page.getByRole("button", { name: label }))).toBeVisible();
       // O destino ativo precisa ser distinguível sem depender de cor.
       await expectActiveNavItem(page, label);
     }
@@ -164,9 +144,10 @@ test.describe("navegação entre os oito destinos", () => {
   });
 
   test("Timeline sobrevive ao retorno depois de visitar outros destinos", async ({ page }) => {
-    await page.getByRole("link", { name: "Relatórios" }).or(
-      page.getByRole("button", { name: "Relatórios" }),
-    ).click();
+    await page
+      .getByRole("link", { name: "Relatórios" })
+      .or(page.getByRole("button", { name: "Relatórios" }))
+      .click();
     await page
       .getByRole("link", { name: "Timeline" })
       .or(page.getByRole("button", { name: "Timeline" }))
@@ -179,26 +160,19 @@ test.describe("navegação entre os oito destinos", () => {
     await page.keyboard.press("Tab");
     for (let i = 0; i < 40; i += 1) {
       const isNav = await page.evaluate(
-        () => document.activeElement?.closest('nav') !== null &&
-          document.activeElement?.closest('nav') !== undefined,
+        () => document.activeElement?.closest("nav") !== null && document.activeElement?.closest("nav") !== undefined,
       );
       if (!isNav) {
         await page.keyboard.press("Tab");
         continue;
       }
-      const name = await page.evaluate(() =>
-        (document.activeElement?.textContent ?? "").trim(),
-      );
+      const name = await page.evaluate(() => (document.activeElement?.textContent ?? "").trim());
       if (!NAV_ITEMS.includes(name as (typeof NAV_ITEMS)[number])) {
         await page.keyboard.press("Tab");
         continue;
       }
       await page.keyboard.press("Enter");
-      await expect(
-        page
-          .getByRole("link", { name: name })
-          .or(page.getByRole("button", { name: name })),
-      ).toBeVisible();
+      await expect(page.getByRole("link", { name: name }).or(page.getByRole("button", { name: name }))).toBeVisible();
       return;
     }
     throw new Error("nenhum controle de navegação recebeu foco por Tab");
@@ -280,9 +254,7 @@ test.describe("filtro da timeline", () => {
     expect(await eventRowCount(page)).toBe(validCount);
   });
 
-  test("Exportar JSON está disponível junto do filtro sem sair da timeline", async ({
-    page,
-  }) => {
+  test("Exportar JSON está disponível junto do filtro sem sair da timeline", async ({ page }) => {
     await expect(page.getByRole("button", { name: EXPORT_JSON })).toBeVisible();
     await expect(page.getByRole("button", { name: EXPORT_JSON })).toBeEnabled();
   });
@@ -292,9 +264,7 @@ test.describe("bookmarks", () => {
   test("um evento da timeline pode ser marcado e conferido em Favoritos", async ({ page }) => {
     const firstRow = page.getByRole("row").first();
     await firstRow.click();
-    const bookmarkControl = page
-      .getByRole("button", { name: /bookmark|marcar|salvar evento/i })
-      .first();
+    const bookmarkControl = page.getByRole("button", { name: /bookmark|marcar|salvar evento/i }).first();
     await expect(bookmarkControl).toBeVisible();
     await bookmarkControl.click();
 
@@ -307,9 +277,7 @@ test.describe("bookmarks", () => {
   });
 
   test("o bookmark persiste entre navegações na mesma sessão", async ({ page }) => {
-    const bookmarkControl = page
-      .getByRole("button", { name: /bookmark|marcar|salvar evento/i })
-      .first();
+    const bookmarkControl = page.getByRole("button", { name: /bookmark|marcar|salvar evento/i }).first();
     await bookmarkControl.click();
     await page
       .getByRole("link", { name: "Visão geral" })
@@ -355,18 +323,17 @@ test.describe("preferências de interface", () => {
     await dialog.getByRole("radio", { name: THEME_DARK }).check();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    const dark = await page.evaluate(() =>
-      getComputedStyle(document.body).backgroundColor,
-    );
+    const dark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
     await page.getByRole("button", { name: PREFERENCES }).click();
-    await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", {
-      name: THEME_LIGHT,
-    }).check();
+    await page
+      .getByRole("dialog", { name: PREFERENCES_DIALOG })
+      .getByRole("radio", {
+        name: THEME_LIGHT,
+      })
+      .check();
     await page.keyboard.press("Escape");
-    const light = await page.evaluate(() =>
-      getComputedStyle(document.body).backgroundColor,
-    );
+    const light = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
     expect(light).not.toBe(dark);
   });
@@ -378,16 +345,22 @@ test.describe("preferências de interface", () => {
     };
 
     await page.getByRole("button", { name: PREFERENCES }).click();
-    await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", {
-      name: DENSITY_COMFORTABLE,
-    }).check();
+    await page
+      .getByRole("dialog", { name: PREFERENCES_DIALOG })
+      .getByRole("radio", {
+        name: DENSITY_COMFORTABLE,
+      })
+      .check();
     await page.keyboard.press("Escape");
     const comfortable = await rowHeight();
 
     await page.getByRole("button", { name: PREFERENCES }).click();
-    await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", {
-      name: DENSITY_COMPACT,
-    }).check();
+    await page
+      .getByRole("dialog", { name: PREFERENCES_DIALOG })
+      .getByRole("radio", {
+        name: DENSITY_COMPACT,
+      })
+      .check();
     await page.keyboard.press("Escape");
     const compact = await rowHeight();
 
@@ -395,7 +368,10 @@ test.describe("preferências de interface", () => {
   });
 
   test("Vento Áureo e Alto contraste são aplicáveis e persistem", async ({ page }) => {
-    for (const [name, value] of [["Vento Áureo", "golden"], ["Alto contraste", "contrast"]] as const) {
+    for (const [name, value] of [
+      ["Vento Áureo", "golden"],
+      ["Alto contraste", "contrast"],
+    ] as const) {
       await page.getByRole("button", { name: PREFERENCES }).click();
       await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", { name }).check();
       await page.keyboard.press("Escape");
@@ -404,14 +380,19 @@ test.describe("preferências de interface", () => {
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "contrast");
     await page.getByRole("button", { name: PREFERENCES }).click();
-    await expect(page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", { name: "Alto contraste" })).toBeChecked();
+    await expect(
+      page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", { name: "Alto contraste" }),
+    ).toBeChecked();
   });
 
   test("a escolha de tema persiste ao recarregar a página", async ({ page }) => {
     await page.getByRole("button", { name: PREFERENCES }).click();
-    await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", {
-      name: THEME_LIGHT,
-    }).check();
+    await page
+      .getByRole("dialog", { name: PREFERENCES_DIALOG })
+      .getByRole("radio", {
+        name: THEME_LIGHT,
+      })
+      .check();
     await page.keyboard.press("Escape");
 
     await page.reload();
@@ -478,7 +459,9 @@ test.describe("viewport e reflow", () => {
 
   test("reduced motion elimina a transição de entrada do workspace", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const duration = await page.locator(".work-area").evaluate((element) => parseFloat(getComputedStyle(element).animationDuration));
+    const duration = await page
+      .locator(".work-area")
+      .evaluate((element) => parseFloat(getComputedStyle(element).animationDuration));
     expect(duration).toBeLessThanOrEqual(0.00001);
   });
 
@@ -512,7 +495,9 @@ test.describe("viewport e reflow", () => {
     await dialog.getByRole("button", { name: "Evidências", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Evidências e custódia", exact: true })).toBeVisible();
     await expect(dialog).toHaveCount(0);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
@@ -534,16 +519,22 @@ test.describe("acessibilidade @a11y", () => {
 
   test("Timeline em tema claro passa axe sem violações", async ({ page }) => {
     await page.getByRole("button", { name: PREFERENCES }).click();
-    await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", {
-      name: THEME_LIGHT,
-    }).check();
+    await page
+      .getByRole("dialog", { name: PREFERENCES_DIALOG })
+      .getByRole("radio", {
+        name: THEME_LIGHT,
+      })
+      .check();
     await page.keyboard.press("Escape");
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
   });
 
-  for (const [name, value] of [["Vento Áureo", "golden"], ["Alto contraste", "contrast"]] as const) {
+  for (const [name, value] of [
+    ["Vento Áureo", "golden"],
+    ["Alto contraste", "contrast"],
+  ] as const) {
     test(`${name} passa axe sem violações`, async ({ page }) => {
       await page.getByRole("button", { name: PREFERENCES }).click();
       await page.getByRole("dialog", { name: PREFERENCES_DIALOG }).getByRole("radio", { name }).check();
@@ -567,9 +558,7 @@ test.describe("acessibilidade @a11y", () => {
     const names = await page
       .getByRole("navigation")
       .locator("a, button")
-      .evaluateAll((nodes) =>
-        nodes.map((node) => (node.textContent ?? "").trim()).filter(Boolean),
-      );
+      .evaluateAll((nodes) => nodes.map((node) => (node.textContent ?? "").trim()).filter(Boolean));
     expect(new Set(names).size).toBe(names.length);
   });
 
@@ -610,8 +599,7 @@ test.describe("acessibilidade @a11y", () => {
       };
     });
     expect(indicator).not.toBeNull();
-    const hasOutline =
-      indicator!.outlineStyle !== "none" && parseFloat(indicator!.outlineWidth) > 0;
+    const hasOutline = indicator!.outlineStyle !== "none" && parseFloat(indicator!.outlineWidth) > 0;
     const hasBoxShadow = indicator!.boxShadow !== "none";
     expect(hasOutline || hasBoxShadow).toBe(true);
 
@@ -620,9 +608,14 @@ test.describe("acessibilidade @a11y", () => {
     await page.mouse.move(bounds!.x + bounds!.width / 2, bounds!.y + bounds!.height / 2);
     await page.mouse.down();
     const pressed = await apply.evaluate((node) => getComputedStyle(node).backgroundColor);
-    const selected = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--selected").trim());
+    const selected = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--selected").trim(),
+    );
     const selectedRgb = await page.evaluate((hex) => {
-      const values = hex.replace("#", "").match(/.{2}/g)!.map((part) => parseInt(part, 16));
+      const values = hex
+        .replace("#", "")
+        .match(/.{2}/g)!
+        .map((part) => parseInt(part, 16));
       return `rgb(${values.join(", ")})`;
     }, selected);
     expect(pressed).toBe(selectedRgb);
@@ -665,7 +658,9 @@ test.describe("auditoria ampliada de acessibilidade", () => {
     await page.setViewportSize({ width: 640, height: 800 });
     await expect(page.getByRole("textbox", { name: FILTER_FIELD })).toBeVisible();
     await expect(page.getByRole("button", { name: APPLY_FILTER })).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(overflow).toBeLessThanOrEqual(0);
   });
 });
@@ -699,11 +694,15 @@ test.describe("continuidade investigativa", () => {
 
   test("decisão e motivo do candidato relacionado sobrevivem ao reload", async ({ page }) => {
     await page.goto("/#/detections?event=evt-423");
-    await page.getByRole("textbox", { name: "Motivo da decisão ou rejeição" }).fill("Privilégio incompatível com o chamado DEMO.");
+    await page
+      .getByRole("textbox", { name: "Motivo da decisão ou rejeição" })
+      .fill("Privilégio incompatível com o chamado DEMO.");
     await page.getByRole("button", { name: "Confirmar candidato" }).click();
     await page.reload();
     await expect(page.locator("[data-candidate-id='cand-priv-002']")).toContainText("CONFIRMED");
-    await expect(page.locator("[data-candidate-id='cand-priv-002']")).toContainText("Privilégio incompatível com o chamado DEMO.");
+    await expect(page.locator("[data-candidate-id='cand-priv-002']")).toContainText(
+      "Privilégio incompatível com o chamado DEMO.",
+    );
   });
 });
 
@@ -862,33 +861,50 @@ test.describe("click-through complementar", () => {
     await page.setViewportSize({ width: 720, height: 900 });
     // Chromium builds can round a 44px CSS target down by less than 0.001px.
     // Tolerate only 0.01px; any visible size regression still fails.
-    const tooSmall = await page.locator("button, a[href], select, input:not([type='radio']):not([type='checkbox'])").evaluateAll((nodes) =>
-      nodes.flatMap((node) => {
-        const rect = node.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return [];
-        return rect.width >= 43.99 && rect.height >= 43.99 ? [] : [{
-          name: node.getAttribute("aria-label") || node.textContent?.trim() || node.tagName,
-          width: rect.width,
-          height: rect.height,
-        }];
-      }),
-    );
+    const tooSmall = await page
+      .locator("button, a[href], select, input:not([type='radio']):not([type='checkbox'])")
+      .evaluateAll((nodes) =>
+        nodes.flatMap((node) => {
+          const rect = node.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) return [];
+          return rect.width >= 43.99 && rect.height >= 43.99
+            ? []
+            : [
+                {
+                  name: node.getAttribute("aria-label") || node.textContent?.trim() || node.tagName,
+                  width: rect.width,
+                  height: rect.height,
+                },
+              ];
+        }),
+      );
     expect(tooSmall).toEqual([]);
     await page.getByRole("button", { name: PREFERENCES }).click();
-    const dialogTooSmall = await page.getByRole("dialog").locator("button, select, input:not([type='radio']):not([type='checkbox']), label").evaluateAll((nodes) =>
-      nodes.flatMap((node) => {
-        const rect = node.getBoundingClientRect();
-        return rect.width >= 43.99 && rect.height >= 43.99 ? [] : [{ name: node.textContent?.trim(), width: rect.width, height: rect.height }];
-      }),
-    );
+    const dialogTooSmall = await page
+      .getByRole("dialog")
+      .locator("button, select, input:not([type='radio']):not([type='checkbox']), label")
+      .evaluateAll((nodes) =>
+        nodes.flatMap((node) => {
+          const rect = node.getBoundingClientRect();
+          return rect.width >= 43.99 && rect.height >= 43.99
+            ? []
+            : [{ name: node.textContent?.trim(), width: rect.width, height: rect.height }];
+        }),
+      );
     expect(dialogTooSmall).toEqual([]);
     await page.keyboard.press("Escape");
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(overflow).toBeLessThanOrEqual(0);
   });
 
   test("loading, empty e error têm conteúdo explícito e retry restaura a Timeline", async ({ page }) => {
-    for (const [state, text] of [["loading", "Carregando eventos"], ["empty", "Nenhum dado"], ["error", "Falha ao carregar a fonte DEMO"]] as const) {
+    for (const [state, text] of [
+      ["loading", "Carregando eventos"],
+      ["empty", "Nenhum dado"],
+      ["error", "Falha ao carregar a fonte DEMO"],
+    ] as const) {
       await page.getByRole("button", { name: PREFERENCES }).click();
       const dialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG });
       await dialog.getByLabel("Exercitar dados").selectOption(state);
@@ -906,32 +922,76 @@ test.describe("modo Tauri com IPC simulado", () => {
   test("importa, apresenta timeline real e pagina sem misturar DEMO", async ({ page }) => {
     await page.addInitScript(() => {
       const evidence = {
-        id: "ev-native-test", original_filename: "native.evtx", storage_reference: "evidence/ev-native-test.evtx",
-        format: "evtx", size_bytes: 69632, blake3: "blake3-test", sha256: "a".repeat(64),
-        imported_at: "2026-11-28T12:00:00Z", status: "FORENSIC", source: "Native test",
-        provided_by: "Playwright", collection_method: "Synthetic IPC test", collection_tool: "Lume Workbench Tauri",
-        collection_tool_version: "0.1.0", collected_at: null, authorization_reference: "test",
-        contains_personal_data: false, incident_id: null,
+        id: "ev-native-test",
+        original_filename: "native.evtx",
+        storage_reference: "evidence/ev-native-test.evtx",
+        format: "evtx",
+        size_bytes: 69632,
+        blake3: "blake3-test",
+        sha256: "a".repeat(64),
+        imported_at: "2026-11-28T12:00:00Z",
+        status: "FORENSIC",
+        source: "Native test",
+        provided_by: "Playwright",
+        collection_method: "Synthetic IPC test",
+        collection_tool: "Lume Workbench Tauri",
+        collection_tool_version: "0.1.0",
+        collected_at: null,
+        authorization_reference: "test",
+        contains_personal_data: false,
+        incident_id: null,
       };
       const analysis = {
-        request_id: "request-native", job_id: "job-native", evidence_id: evidence.id, status: "COMPLETED",
-        analysis_kind: "EVTX_TIMELINE", output_reference: null, message_count: 1, item_count: 20000, warnings: [],
+        request_id: "request-native",
+        job_id: "job-native",
+        evidence_id: evidence.id,
+        status: "COMPLETED",
+        analysis_kind: "EVTX_TIMELINE",
+        output_reference: null,
+        message_count: 1,
+        item_count: 20000,
+        warnings: [],
       };
       const job = {
-        ...analysis, kind: "EVTX_TIMELINE", output_reference: null, error_code: null, error_message: null,
-        created_at: "2026-11-28T12:00:00Z", started_at: null, finished_at: null, warning_count: 0,
+        ...analysis,
+        kind: "EVTX_TIMELINE",
+        output_reference: null,
+        error_code: null,
+        error_message: null,
+        created_at: "2026-11-28T12:00:00Z",
+        started_at: null,
+        finished_at: null,
+        warning_count: 0,
         cancellation_requested_at: null,
       };
       const timeline = (offset: number) => ({
-        job, offset, total: 20000,
-        events: [{
-          id: `evidence/ev-native-test.evtx:record:${offset + 1}`, timestamp: "2026-01-01T00:00:00Z",
-          title: `Event ID 4624 · página ${offset}`, description: "Synthetic native IPC event", category: "EVTX",
-          severity: "0", event_id: "4624", provider: "Microsoft-Windows-Security-Auditing", channel: "Security",
-          evidence_id: evidence.storage_reference, raw_reference: `record:${offset + 1}`, record_id: String(offset + 1),
-          host: "WS-NATIVE", user: "analyst", src_ip: null, dst_ip: null, process: null,
-          action: "logon", outcome: "success", source_type: "EVTX",
-        }],
+        job,
+        offset,
+        total: 20000,
+        events: [
+          {
+            id: `evidence/ev-native-test.evtx:record:${offset + 1}`,
+            timestamp: "2026-01-01T00:00:00Z",
+            title: `Event ID 4624 · página ${offset}`,
+            description: "Synthetic native IPC event",
+            category: "EVTX",
+            severity: "0",
+            event_id: "4624",
+            provider: "Microsoft-Windows-Security-Auditing",
+            channel: "Security",
+            evidence_id: evidence.storage_reference,
+            raw_reference: `record:${offset + 1}`,
+            record_id: String(offset + 1),
+            host: "WS-NATIVE",
+            user: "analyst",
+            src_ip: null,
+            dst_ip: null,
+            process: null,
+            action: "logon",
+            outcome: "success",
+            source_type: "EVTX",
+          },
+        ],
       });
       localStorage.removeItem("lume-native-session-v1");
       Object.assign(window, { __nativeCalls: [] });
@@ -939,7 +999,8 @@ test.describe("modo Tauri com IPC simulado", () => {
         __TAURI_INTERNALS__: {
           invoke: async (command: string, args: unknown) => {
             (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.push([command, args]);
-            if (command === "workbench_status") return { contract: "lume.workbench.v1", backend_available: true, mode: "real" };
+            if (command === "workbench_status")
+              return { contract: "lume.workbench.v1", backend_available: true, mode: "real" };
             if (command === "list_evidence") return [];
             if (command === "import_evidence") return evidence;
             if (command === "analyze_evidence") return analysis;
@@ -960,15 +1021,21 @@ test.describe("modo Tauri com IPC simulado", () => {
     await page.getByLabel("Origem declarada").fill("Playwright native fixture");
     await page.getByRole("button", { name: "Importar e analisar" }).click();
     await expect(page.getByRole("heading", { name: "Event ID 4624 · página 0" })).toBeVisible();
-    await expect(page.getByText("1 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("1 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true }),
+    ).toBeVisible();
     await expect(page.getByText("TIMELINE REAL · MODO MISTO", { exact: true })).toBeVisible();
     await expect(page.getByText("Custódia registrada · verificação na Auditoria", { exact: true })).toBeVisible();
     await page.getByLabel("Filtrar eventos").fill("event_id:9999");
     await page.getByRole("button", { name: "Aplicar filtro" }).click();
-    await expect(page.getByText("0 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("0 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true }),
+    ).toBeVisible();
     await page.getByLabel("Filtrar eventos").fill("");
     await page.getByRole("button", { name: "Aplicar filtro" }).click();
-    await expect(page.getByText("1 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("1 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Próxima página" }).click();
     await expect(page.getByText("Registros 201–201 de 20000", { exact: true })).toBeVisible();
     const offsets = await page.evaluate(() => {
@@ -976,20 +1043,22 @@ test.describe("modo Tauri com IPC simulado", () => {
       return calls.filter(([command]) => command === "timeline_page").map(([, args]) => args.request.offset);
     });
     expect(offsets.at(-1)).toBe(200);
-    const nativeCallsBeforeLanguage = await page.evaluate(() =>
-      (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
+    const nativeCallsBeforeLanguage = await page.evaluate(
+      () => (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
     );
     await page.getByRole("button", { name: "Preferências", exact: true }).click();
     await page.getByRole("radio", { name: "English (United States)" }).check();
     await page.getByRole("button", { name: "Apply and close" }).click();
     await expect(page.getByText("Records 201–201 of 20000", { exact: true })).toBeVisible();
-    await expect(page.getByText("1 real events on this page of 20000 in the job · filters on this page.", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText("1 real events on this page of 20000 in the job · filters on this page.", { exact: true }),
+    ).toBeVisible();
     await expect(page.getByRole("heading", { name: "Event ID 4624 · página 200" })).toBeVisible();
     await page.getByRole("tab", { name: "Fields", exact: true }).click();
     await expect(page.getByText("Evidence reference", { exact: true })).toBeVisible();
     await expect(page.getByText("Referência da evidência", { exact: true })).toHaveCount(0);
-    const nativeCallsAfterLanguage = await page.evaluate(() =>
-      (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
+    const nativeCallsAfterLanguage = await page.evaluate(
+      () => (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
     );
     expect(nativeCallsAfterLanguage).toBe(nativeCallsBeforeLanguage);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -998,34 +1067,65 @@ test.describe("modo Tauri com IPC simulado", () => {
   test("verifica custódia, preserva refresh e apresenta auditoria real simulada", async ({ page }) => {
     await page.addInitScript(() => {
       const evidence = {
-        id: "ev-custody-test", original_filename: "custody.evtx", storage_reference: "evidence/ev-custody-test.evtx",
-        format: "evtx", size_bytes: 69632, blake3: "blake3-test", sha256: "a".repeat(64),
-        imported_at: "2026-11-29T12:00:00Z", status: "FORENSIC", source: "Native custody test",
-        provided_by: "Playwright", collection_method: "Synthetic IPC test", collection_tool: "Lume Workbench Tauri",
-        collection_tool_version: "0.1.0", collected_at: null, authorization_reference: "test",
-        contains_personal_data: false, incident_id: null,
+        id: "ev-custody-test",
+        original_filename: "custody.evtx",
+        storage_reference: "evidence/ev-custody-test.evtx",
+        format: "evtx",
+        size_bytes: 69632,
+        blake3: "blake3-test",
+        sha256: "a".repeat(64),
+        imported_at: "2026-11-29T12:00:00Z",
+        status: "FORENSIC",
+        source: "Native custody test",
+        provided_by: "Playwright",
+        collection_method: "Synthetic IPC test",
+        collection_tool: "Lume Workbench Tauri",
+        collection_tool_version: "0.1.0",
+        collected_at: null,
+        authorization_reference: "test",
+        contains_personal_data: false,
+        incident_id: null,
       };
       const custody = {
         evidence_id: evidence.id,
         intact: true,
-        entries: [{
-          sequence: 1, entry_id: "custody-entry-1", evidence_id: evidence.id, action: "IMPORTED",
-          actor: "local-analyst", timestamp: evidence.imported_at, reason: "Synthetic custody verification",
-          metadata: { schema: "dfir-custody-entry-v1" }, previous_entry_hash: null, entry_hash: "c".repeat(64),
-        }],
+        entries: [
+          {
+            sequence: 1,
+            entry_id: "custody-entry-1",
+            evidence_id: evidence.id,
+            action: "IMPORTED",
+            actor: "local-analyst",
+            timestamp: evidence.imported_at,
+            reason: "Synthetic custody verification",
+            metadata: { schema: "dfir-custody-entry-v1" },
+            previous_entry_hash: null,
+            entry_hash: "c".repeat(64),
+          },
+        ],
       };
-      const audit = [{
-        sequence: 1, id: "audit-1", timestamp: evidence.imported_at, actor_id: "local-analyst",
-        action: "EVIDENCE_IMPORTED", object_type: "evidence", object_id: evidence.id, incident_id: null,
-        metadata: { synthetic: true }, event_hash: "d".repeat(64),
-      }];
+      const audit = [
+        {
+          sequence: 1,
+          id: "audit-1",
+          timestamp: evidence.imported_at,
+          actor_id: "local-analyst",
+          action: "EVIDENCE_IMPORTED",
+          object_type: "evidence",
+          object_id: evidence.id,
+          incident_id: null,
+          metadata: { synthetic: true },
+          event_hash: "d".repeat(64),
+        },
+      ];
       localStorage.removeItem("lume-native-session-v1");
       Object.assign(window, { __nativeCalls: [], __custodyCalls: 0, __auditCalls: 0 });
       Object.assign(window, {
         __TAURI_INTERNALS__: {
           invoke: async (command: string, args: unknown) => {
             (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.push([command, args]);
-            if (command === "workbench_status") return { contract: "lume.workbench.v1", backend_available: true, mode: "real" };
+            if (command === "workbench_status")
+              return { contract: "lume.workbench.v1", backend_available: true, mode: "real" };
             if (command === "list_evidence") return [evidence];
             if (command === "custody_verification") {
               const current = window as unknown as { __custodyCalls: number };
@@ -1074,31 +1174,43 @@ test.describe("modo Tauri com IPC simulado", () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     for (const width of [720, 390]) {
       await page.setViewportSize({ width, height: width === 720 ? 900 : 844 });
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(overflow).toBeLessThanOrEqual(0);
-      const internalOverflow = await page.locator(".native-audit-view, .native-audit-view .panel").evaluateAll((nodes) =>
-        nodes.flatMap((node) => node.scrollWidth - node.clientWidth > 1 ? [{ className: node.className, overflow: node.scrollWidth - node.clientWidth }] : []),
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
+      expect(overflow).toBeLessThanOrEqual(0);
+      const internalOverflow = await page
+        .locator(".native-audit-view, .native-audit-view .panel")
+        .evaluateAll((nodes) =>
+          nodes.flatMap((node) =>
+            node.scrollWidth - node.clientWidth > 1
+              ? [{ className: node.className, overflow: node.scrollWidth - node.clientWidth }]
+              : [],
+          ),
+        );
       expect(internalOverflow).toEqual([]);
     }
-    const undersized = await page.locator(".native-audit-view button, .native-audit-view select, .native-audit-view summary").evaluateAll((nodes) =>
-      nodes.flatMap((node) => {
-        const rect = node.getBoundingClientRect();
-        return rect.width >= 43.99 && rect.height >= 43.99 ? [] : [{ name: node.textContent?.trim(), width: rect.width, height: rect.height }];
-      }),
-    );
+    const undersized = await page
+      .locator(".native-audit-view button, .native-audit-view select, .native-audit-view summary")
+      .evaluateAll((nodes) =>
+        nodes.flatMap((node) => {
+          const rect = node.getBoundingClientRect();
+          return rect.width >= 43.99 && rect.height >= 43.99
+            ? []
+            : [{ name: node.textContent?.trim(), width: rect.width, height: rect.height }];
+        }),
+      );
     expect(undersized).toEqual([]);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-    const nativeCallsBeforeLanguage = await page.evaluate(() =>
-      (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
+    const nativeCallsBeforeLanguage = await page.evaluate(
+      () => (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
     );
     await page.getByRole("button", { name: "Preferências", exact: true }).click();
     await page.getByRole("radio", { name: "English (United States)" }).check();
     await page.getByRole("button", { name: "Apply and close" }).click();
     await expect(page.getByRole("heading", { name: "Real custody and audit", exact: true })).toBeVisible();
-    const nativeCallsAfterLanguage = await page.evaluate(() =>
-      (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
+    const nativeCallsAfterLanguage = await page.evaluate(
+      () => (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
     );
     expect(nativeCallsAfterLanguage).toBe(nativeCallsBeforeLanguage);
   });

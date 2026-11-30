@@ -64,28 +64,30 @@ const page: NativeTimelinePage = {
   },
   offset: 0,
   total: 1,
-  events: [{
-    id: "evidence/ev-real.evtx:record:2",
-    timestamp: "2020-03-08T22:11:34.3405849Z",
-    title: "Event ID 4663",
-    description: "Object access",
-    category: "EVTX",
-    severity: "0",
-    event_id: "4663",
-    provider: "Microsoft-Windows-Security-Auditing",
-    channel: "Security",
-    evidence_id: "evidence/ev-real.evtx",
-    raw_reference: "record:2",
-    record_id: "2",
-    host: "MSEDGEWIN10",
-    user: "IEUser",
-    src_ip: null,
-    dst_ip: null,
-    process: null,
-    action: null,
-    outcome: "success",
-    source_type: "EVTX",
-  }],
+  events: [
+    {
+      id: "evidence/ev-real.evtx:record:2",
+      timestamp: "2020-03-08T22:11:34.3405849Z",
+      title: "Event ID 4663",
+      description: "Object access",
+      category: "EVTX",
+      severity: "0",
+      event_id: "4663",
+      provider: "Microsoft-Windows-Security-Auditing",
+      channel: "Security",
+      evidence_id: "evidence/ev-real.evtx",
+      raw_reference: "record:2",
+      record_id: "2",
+      host: "MSEDGEWIN10",
+      user: "IEUser",
+      src_ip: null,
+      dst_ip: null,
+      process: null,
+      action: null,
+      outcome: "success",
+      source_type: "EVTX",
+    },
+  ],
 };
 
 describe("native IPC contracts", () => {
@@ -94,9 +96,13 @@ describe("native IPC contracts", () => {
   it("keeps timeline request fields bounded and snake_case", async () => {
     invokeMock.mockResolvedValue(page);
     await expect(getNativeTimeline("job-real", 400, 200, "event:4624")).resolves.toBe(page);
-    expect(invokeMock).toHaveBeenCalledWith("timeline_page", {
-      request: { job_id: "job-real", offset: 400, limit: 200, filter: "event:4624" },
-    }, undefined);
+    expect(invokeMock).toHaveBeenCalledWith(
+      "timeline_page",
+      {
+        request: { job_id: "job-real", offset: 400, limit: 200, filter: "event:4624" },
+      },
+      undefined,
+    );
   });
 
   it("uses generated status, evidence and analysis commands", async () => {
@@ -121,14 +127,18 @@ describe("native IPC contracts", () => {
     };
     invokeMock.mockResolvedValue(analysis);
     await expect(analyzeNativeEvidence("ev-real", "EVTX_TIMELINE")).resolves.toBe(analysis);
-    expect(invokeMock).toHaveBeenCalledWith("analyze_evidence", {
-      request: {
-        evidence_id: "ev-real",
-        kind: "EVTX_TIMELINE",
-        max_output_bytes: 268_435_456,
-        max_items: 100_000,
+    expect(invokeMock).toHaveBeenCalledWith(
+      "analyze_evidence",
+      {
+        request: {
+          evidence_id: "ev-real",
+          kind: "EVTX_TIMELINE",
+          max_output_bytes: 268_435_456,
+          max_items: 100_000,
+        },
       },
-    }, undefined);
+      undefined,
+    );
   });
 
   it("maps provenance without flattening optional values", async () => {
@@ -138,35 +148,51 @@ describe("native IPC contracts", () => {
       source: "workstation --not-a-flag",
       containsPersonalData: true,
     });
-    expect(invokeMock).toHaveBeenCalledWith("import_evidence", {
-      request: {
-        path: "/tmp/fixture.evtx",
-        source: "workstation --not-a-flag",
-        provided_by: null,
-        collection_method: null,
-        collected_at: null,
-        authorization_reference: null,
-        contains_personal_data: true,
+    expect(invokeMock).toHaveBeenCalledWith(
+      "import_evidence",
+      {
+        request: {
+          path: "/tmp/fixture.evtx",
+          source: "workstation --not-a-flag",
+          provided_by: null,
+          collection_method: null,
+          collected_at: null,
+          authorization_reference: null,
+          contains_personal_data: true,
+        },
       },
-    }, undefined);
+      undefined,
+    );
   });
 
   it("keeps custody and audit requests explicit and bounded", async () => {
     invokeMock.mockResolvedValue({ evidence_id: "ev-real", intact: true, entries: [] });
     await getNativeCustodyVerification("ev-real");
-    expect(invokeMock).toHaveBeenCalledWith("custody_verification", {
-      request: { evidence_id: "ev-real" },
-    }, undefined);
+    expect(invokeMock).toHaveBeenCalledWith(
+      "custody_verification",
+      {
+        request: { evidence_id: "ev-real" },
+      },
+      undefined,
+    );
 
     invokeMock.mockResolvedValue([]);
     await getNativeAuditEvents(undefined, 200);
-    expect(invokeMock).toHaveBeenCalledWith("audit_events", {
-      request: { incident_id: null, limit: 200 },
-    }, undefined);
+    expect(invokeMock).toHaveBeenCalledWith(
+      "audit_events",
+      {
+        request: { incident_id: null, limit: 200 },
+      },
+      undefined,
+    );
     await getNativeAuditEvents("incident-real", 1000);
-    expect(invokeMock).toHaveBeenCalledWith("audit_events", {
-      request: { incident_id: "incident-real", limit: 1000 },
-    }, undefined);
+    expect(invokeMock).toHaveBeenCalledWith(
+      "audit_events",
+      {
+        request: { incident_id: "incident-real", limit: 1000 },
+      },
+      undefined,
+    );
   });
 });
 
@@ -236,7 +262,9 @@ describe("native mappers", () => {
   });
 
   it("uses only sanitized command errors", () => {
-    expect(nativeErrorMessage({ message: "local service exceeded its time limit" })).toBe("local service exceeded its time limit");
+    expect(nativeErrorMessage({ message: "local service exceeded its time limit" })).toBe(
+      "local service exceeded its time limit",
+    );
     expect(nativeErrorMessage({ stderr: "/private/event.evtx" })).not.toContain("/private");
   });
 });

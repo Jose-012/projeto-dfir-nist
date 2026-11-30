@@ -84,9 +84,7 @@ describe("dicionários i18n", () => {
     expect(en.timeline.deleteSavedView("BEC")).toBe("Delete view BEC");
     expect(ptBR.evidence.importAndAnalysisDone(12)).toContain("12");
     expect(ptBR.inspector.reviewCandidates(2)).toBe("Revisar 2 candidato(s)");
-    expect(en.toast.fileGenerated("relatorio-demo.txt")).toBe(
-      "relatorio-demo.txt generated locally.",
-    );
+    expect(en.toast.fileGenerated("relatorio-demo.txt")).toBe("relatorio-demo.txt generated locally.");
   });
 
   it("expõe os labels do inspector achatados, sem subseção fields duplicada", () => {

@@ -33,10 +33,7 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = usePersistentState<Language>(
-    LANGUAGE_STORAGE_KEY,
-    DEFAULT_LANGUAGE,
-  );
+  const [language, setLanguage] = usePersistentState<Language>(LANGUAGE_STORAGE_KEY, DEFAULT_LANGUAGE);
 
   const languageValue = DICTIONARIES[language] ? language : DEFAULT_LANGUAGE;
   const dictionary = DICTIONARIES[languageValue];

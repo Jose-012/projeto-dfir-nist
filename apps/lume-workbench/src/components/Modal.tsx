@@ -23,15 +23,23 @@ export function Modal({ open, title, onClose, children, className }: ModalProps)
   }, [open]);
 
   return (
-    <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onClose();
+      }}
+    >
       <AnimatePresence>
         {open && (
-          <DialogContent className={className} onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            if (restoreFocusTo.current?.isConnected) {
-              restoreFocusTo.current.focus({ preventScroll: true });
-            }
-          }}>
+          <DialogContent
+            className={className}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              if (restoreFocusTo.current?.isConnected) {
+                restoreFocusTo.current.focus({ preventScroll: true });
+              }
+            }}
+          >
             <DialogHeader>
               <DialogTitle>{title}</DialogTitle>
               <DialogClose asChild>

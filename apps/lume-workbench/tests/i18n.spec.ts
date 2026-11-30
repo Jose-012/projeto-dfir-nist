@@ -32,16 +32,7 @@ const NAV_PT = [
   "Auditoria",
 ] as const;
 
-const NAV_EN = [
-  "Overview",
-  "Evidence",
-  "Timeline",
-  "Detections",
-  "Bookmarks",
-  "Response",
-  "Reports",
-  "Audit",
-] as const;
+const NAV_EN = ["Overview", "Evidence", "Timeline", "Detections", "Bookmarks", "Response", "Reports", "Audit"] as const;
 
 const PREFERENCES_DIALOG_PT = "Preferências da interface";
 const PREFERENCES_DIALOG_EN = "Interface preferences";
@@ -64,15 +55,11 @@ async function selectLanguage(page: Page, language: "pt-BR" | "en") {
   await openPreferences(page);
   const english = language === "en";
   const dialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG_PT });
-  await dialog
-    .getByRole("radio", { name: english ? "English (United States)" : "Português (Brasil)" })
-    .check();
+  await dialog.getByRole("radio", { name: english ? "English (United States)" : "Português (Brasil)" }).check();
   const translatedDialog = page.getByRole("dialog", {
     name: english ? PREFERENCES_DIALOG_EN : PREFERENCES_DIALOG_PT,
   });
-  await translatedDialog
-    .getByRole("button", { name: english ? "Apply and close" : "Aplicar e fechar" })
-    .click();
+  await translatedDialog.getByRole("button", { name: english ? "Apply and close" : "Aplicar e fechar" }).click();
   await expect(translatedDialog).toHaveCount(0);
 }
 
@@ -92,7 +79,9 @@ test.describe("idioma padrão", () => {
       "content",
       /Mockup isolado do workbench de análise forense Lume/,
     );
-    expect(await page.evaluate((key) => window.localStorage.getItem(key), LANG_STORAGE_KEY)).toBe(JSON.stringify("pt-BR"));
+    expect(await page.evaluate((key) => window.localStorage.getItem(key), LANG_STORAGE_KEY)).toBe(
+      JSON.stringify("pt-BR"),
+    );
   });
 
   test("a navegação PT-BR usa Favoritos e a Timeline tem o rótulo PT", async ({ page }) => {
@@ -203,7 +192,9 @@ test.describe("troca para English", () => {
     const preferences = page.getByRole("dialog", { name: PREFERENCES_DIALOG_EN });
     await expect(preferences).toBeVisible();
     await expect(preferences.getByRole("group", { name: LANGUAGE_FIELD_EN })).toBeVisible();
-    await expect(preferences.getByText("Your preference is saved in this browser and applies to future visits.")).toBeVisible();
+    await expect(
+      preferences.getByText("Your preference is saved in this browser and applies to future visits."),
+    ).toBeVisible();
     await expect(preferences.getByRole("radio", { name: "English (United States)" })).toBeChecked();
     await expect(preferences.getByRole("button", { name: "Apply and close" })).toBeVisible();
   });
@@ -250,9 +241,7 @@ test.describe("persistência do idioma", () => {
 
     await page.getByRole("button", { name: "Preferences" }).click();
     const dialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG_EN });
-    await dialog
-      .getByRole("radio", { name: "Português (Brasil)" })
-      .check();
+    await dialog.getByRole("radio", { name: "Português (Brasil)" }).check();
     const ptDialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG_PT });
     await ptDialog.getByRole("button", { name: "Aplicar e fechar" }).click();
 

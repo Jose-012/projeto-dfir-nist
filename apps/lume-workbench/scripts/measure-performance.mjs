@@ -12,7 +12,8 @@ try {
   const consoleMessages = [];
   const pageErrors = [];
   page.on("console", (message) => {
-    if (message.type() === "warning" || message.type() === "error") consoleMessages.push({ type: message.type(), text: message.text() });
+    if (message.type() === "warning" || message.type() === "error")
+      consoleMessages.push({ type: message.type(), text: message.text() });
   });
   page.on("pageerror", (error) => pageErrors.push(error.message));
   const client = await context.newCDPSession(page);
@@ -36,7 +37,11 @@ try {
     const resources = performance.getEntriesByType("resource");
     return {
       navigation: navigation.toJSON(),
-      resources: resources.map((entry) => ({ name: entry.name, transferSize: entry.transferSize, encodedBodySize: entry.encodedBodySize })),
+      resources: resources.map((entry) => ({
+        name: entry.name,
+        transferSize: entry.transferSize,
+        encodedBodySize: entry.encodedBodySize,
+      })),
       metrics: window.__lumePerf,
     };
   });
@@ -51,13 +56,18 @@ try {
   }
   const filterTotalMs = performance.now() - filterStart;
 
-  await page.evaluate(() => { window.__lumePerf.rafRequests = 0; });
+  await page.evaluate(() => {
+    window.__lumePerf.rafRequests = 0;
+  });
   await page.waitForTimeout(1000);
   const idleRafRequests = await page.evaluate(() => window.__lumePerf.rafRequests);
   const cdpMetrics = await client.send("Performance.getMetrics");
   const observedLongTasks = await page.evaluate(() => window.__lumePerf.longTasks);
   const metrics = Object.fromEntries(cdpMetrics.metrics.map(({ name, value }) => [name, value]));
-  const remoteRequests = initial.resources.filter((entry) => !entry.name.startsWith("http://127.0.0.1:") && !entry.name.startsWith("data:") && !entry.name.startsWith("blob:"));
+  const remoteRequests = initial.resources.filter(
+    (entry) =>
+      !entry.name.startsWith("http://127.0.0.1:") && !entry.name.startsWith("data:") && !entry.name.startsWith("blob:"),
+  );
   const report = {
     measuredAt: new Date().toISOString(),
     url,
@@ -85,7 +95,14 @@ try {
   await mkdir(dirname(output), { recursive: true });
   await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify(report, null, 2));
-  if (remoteRequests.length > 0 || idleRafRequests > 2 || report.filter.averageMs > 100 || consoleMessages.length > 0 || pageErrors.length > 0) process.exitCode = 1;
+  if (
+    remoteRequests.length > 0 ||
+    idleRafRequests > 2 ||
+    report.filter.averageMs > 100 ||
+    consoleMessages.length > 0 ||
+    pageErrors.length > 0
+  )
+    process.exitCode = 1;
 } finally {
   await browser.close();
 }

@@ -8,6 +8,7 @@
       "!**/playwright-report",
       "!**/test-results",
       "!.impeccable",
+      "!src-tauri/gen",
       "!src/lib/bindings.ts"
     ],
     "ignoreUnknown": true
