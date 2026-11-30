@@ -84,6 +84,7 @@ O teste `modo Tauri com IPC simulado` injeta explicitamente `__TAURI_INTERNALS__
 - [Direção visual](../../docs/LUME_WORKBENCH_DESIGN.md)
 - [Propósito do produto](../../docs/LUME_WORKBENCH_PRODUCT.md)
 - [Validação nativa v6](../../docs/evidence/2026-11-28-workbench-native-v6.md)
+- [Revisão real de candidatos, EVD-079](../../docs/evidence/2026-11-30-workbench-detection-review.md)
 - [Capturas e artefatos](../../docs/evidence/workbench-v6/)
 
 Não copie fixtures DEMO para dados reais e não trate `localStorage` como armazenamento de custódia.

@@ -1,0 +1,9 @@
+# Explicit EVD-079 documentation overlay on clean archive b05a2cd
+overlay_cmp=PASS CHANGELOG.md
+overlay_cmp=PASS apps/lume-workbench/README.md
+overlay_cmp=PASS docs/LUME_ROADMAP.md
+overlay_cmp=PASS docs/RELEASE_GATE.md
+overlay_cmp=PASS docs/EVIDENCE_REGISTER.md
+overlay_cmp=PASS docs/rtm.md
+overlay_cmp=PASS docs/evidence/2026-11-30-workbench-detection-review.md
+artifact_directory_cmp=PASS

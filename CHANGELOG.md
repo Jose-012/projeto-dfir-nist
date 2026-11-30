@@ -1,6 +1,13 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-30 - revisão real de candidatos (`EVD-079`)
+
+- `b05a2cd`: Detecções lista candidatos persistidos e permite confirmar/rejeitar pela shell, com motivo de 3 a 4000 bytes, incidente explícito somente na confirmação e erros IPC sanitizados. O builder Specta passa a onze comandos.
+- A view DEMO não é reutilizada no modo real. Decisões releem candidatos inclusive após erro retomável; confirmação também invalida a evidência cujo vínculo ao incidente mudou. A regressão Before falhou e o After passou 2/2.
+- A clean archive passou Rust 544 passed/1 skipped, Vitest 54/54, Playwright 82/82, doc-gate 81, E2E headless 141/141 e instalação offline 316/316. Os 30 artefatos estão em `docs/evidence/2026-11-30-workbench-detection-review.md`.
+- IPC simulado não é evidência nativa. Não houve AT-SPI específico, aceite humano, CI, packaging, release, plataformas externas ou incidente real. Resposta, Relatórios e Visão geral continuam DEMO.
+
 ## Unreleased - 2026-11-30 - avaliação de preview Markdown real
 
 - `docs/WORKBENCH_MARKDOWN_PREVIEW.md` recomenda `pulldown-cmark` para uma fatia delimitada de preview dos cinco entregáveis reais, usando `service::deliverables::preview` sem gravação nem auditoria de geração.

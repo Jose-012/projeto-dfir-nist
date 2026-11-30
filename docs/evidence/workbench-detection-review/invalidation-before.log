@@ -1,0 +1,27 @@
+[WebServer]   ➜  Local:   http://127.0.0.1:4173/
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium-workbench] › tests/workbench.spec.ts:1236:3 › modo Tauri com IPC simulado › revisa candidatos reais com motivo, incidente explícito e nova leitura (2.2s)
+
+
+  1) [chromium-workbench] › tests/workbench.spec.ts:1236:3 › modo Tauri com IPC simulado › revisa candidatos reais com motivo, incidente explícito e nova leitura 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 5
+    Received:   1
+
+      1396 |       return calls.map(([command]) => command);
+      1397 |     });
+    > 1398 |     expect(commandsAfterConfirmation.lastIndexOf("list_evidence")).toBeGreaterThan(
+           |                                                                    ^
+      1399 |       commandsAfterConfirmation.indexOf("confirm_candidate"),
+      1400 |     );
+      1401 |
+        at /mnt/hd/projetos/lume/apps/lume-workbench/tests/workbench.spec.ts:1398:68
+
+    Error Context: test-results/workbench-modo-Tauri-com-I-e7ccb-te-explícito-e-nova-leitura-chromium-workbench/error-context.md
+
+  1 failed
+    [chromium-workbench] › tests/workbench.spec.ts:1236:3 › modo Tauri com IPC simulado › revisa candidatos reais com motivo, incidente explícito e nova leitura 

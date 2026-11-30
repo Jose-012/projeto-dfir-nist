@@ -1,0 +1,8 @@
+[WebServer]   ➜  Local:   http://127.0.0.1:4173/
+
+Running 2 tests using 1 worker
+
+  ✓  1 [chromium-workbench] › tests/workbench.spec.ts:1236:3 › modo Tauri com IPC simulado › revisa candidatos reais com motivo, incidente explícito e nova leitura (2.9s)
+  ✓  2 [chromium-workbench] › tests/workbench.spec.ts:1424:3 › modo Tauri com IPC simulado › detecções reais expõem loading, erro sanitizado, retry e empty (1.7s)
+
+  2 passed (14.4s)

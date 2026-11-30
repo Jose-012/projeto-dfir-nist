@@ -1,0 +1,21 @@
+cd apps/lume-workbench && pnpm format:check
+
+> lume-workbench@0.1.0 format:check /mnt/hd/projetos/lume/apps/lume-workbench
+> biome format .
+
+Checked 49 files in 475ms. No fixes applied.
+cd apps/lume-workbench && pnpm lint
+
+> lume-workbench@0.1.0 lint /mnt/hd/projetos/lume/apps/lume-workbench
+> eslint .
+
+cd apps/lume-workbench && pnpm typecheck
+
+> lume-workbench@0.1.0 typecheck /mnt/hd/projetos/lume/apps/lume-workbench
+> tsc --noEmit
+
+tests/workbench.spec.ts(1315,17): error TS2322: Type '"attack-partial-synthetic"' is not assignable to type 'null'.
+tests/workbench.spec.ts(1326,30): error TS2322: Type 'string | null' is not assignable to type 'null'.
+  Type 'string' is not assignable to type 'null'.
+ ELIFECYCLE  Command failed with exit code 2.
+error: recipe `workbench-check` failed on line 70 with exit code 2

@@ -1,0 +1,52 @@
+    Checking glib v0.18.5
+   Compiling getrandom v0.4.3
+   Compiling uuid v1.29.2
+   Compiling cfb v0.14.0
+   Compiling schemars v0.8.22
+   Compiling infer v0.22.0
+    Checking gio v0.18.4
+    Checking cairo-rs v0.18.5
+   Compiling tauri-utils v2.10.4
+    Checking gdk-pixbuf v0.18.5
+    Checking pango v0.18.3
+    Checking gdk v0.18.2
+    Checking atk v0.18.2
+    Checking gtk v0.18.2
+    Checking javascriptcore-rs v1.1.2
+    Checking soup3 v0.5.0
+    Checking gdkx11 v0.18.2
+   Compiling tauri v2.12.7
+   Compiling tauri-codegen v2.7.6
+    Checking keyboard-types v0.8.3
+   Compiling tauri-build v2.7.6
+    Checking tokio v1.54.1
+    Checking webkit2gtk v2.0.2
+    Checking tao v0.37.3
+    Checking muda v0.20.0
+   Compiling tauri-macros v2.7.6
+    Checking tauri-runtime v2.12.4
+    Checking wry v0.57.4
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+    Checking tauri-runtime-wry v2.12.5
+    Checking rustix v1.1.6
+    Checking tempfile v3.27.0
+    Checking tauri-specta v2.0.0-rc.29
+error[E0369]: cannot add `&str` to `&std::string::String`
+   --> apps/lume-workbench/src-tauri/src/contracts.rs:720:52
+    |
+720 |                 &json[..json.len() - 1].to_owned() + ",\"raw\":{}}"
+    |                 ---------------------------------- ^ -------------- &str
+    |                 |                                  |
+    |                 |                                  `+` cannot be used to concatenate two `&str` strings
+    |                 &std::string::String
+    |
+    = note: string concatenation requires an owned `String` on the left
+help: remove the borrow to obtain an owned `String`
+    |
+720 -                 &json[..json.len() - 1].to_owned() + ",\"raw\":{}}"
+720 +                 json[..json.len() - 1].to_owned() + ",\"raw\":{}}"
+    |
+
+For more information about this error, try `rustc --explain E0369`.
+error: could not compile `lume-workbench-shell` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...

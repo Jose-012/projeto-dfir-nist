@@ -1,0 +1,47 @@
+Execution record for Workbench detection candidate review.
+Code commit=b05a2cd22b9d3f9a27d04393bac64b068d70799a
+Tree=702588a743e8100c12976783cd0ce5c43715b311
+Scope=headless candidate contracts plus real Workbench view; browser IPC is simulated and native acceptance is pending.
+
+Worker focused controls and gates
+workbench_check_initial_exit=2 (mutation/fixture typing)
+rust_tests_initial_exit=101 (test concatenation)
+rust_tests_after_exit=101 (NUL accepted by incident_for_confirm; validation fixed)
+rust_tests_harness_final_exit=101 (Option/ErrorCode snake_case expectations corrected without weakening required fields or sanitization)
+rust_tests_verified_exit=0 (20 unit + 7 candidate_contract + 1 bindings_drift = 28)
+rust_clippy_initial_exit=101 (same initial compilation failure preserved)
+rust_clippy_final_exit=0 (-D warnings)
+specta_export_exit=0
+workbench_check_after_exit=0 (format 49 files, lint/typecheck, Vitest 54/54)
+frontend_build_exit=0
+detections_playwright_exit=0 (2/2 without retry)
+
+Cache review Before/After
+invalidation_workbench_check_intermediate_exit=2 (null inference in fixture)
+invalidation_before_playwright_exit=1 (expected: last list_evidence index 1, confirm_candidate index 5)
+invalidation_after_playwright_exit=0 (2/2; evidence reread after confirm, candidates reread after retriable error)
+invalidation_workbench_check_after_exit=0 (format 49, lint/typecheck, Vitest 54/54)
+invalidation_build_after_exit=0
+
+Root working tree
+root_rust_precheck_libdir_exit=1 (PKG_CONFIG_LIBDIR hid gobject/glib/harfbuzz; no tests started)
+root_rust_precheck_path_exit=0 (PKG_CONFIG_PATH with system fallback, GDK/GTK 3.24.49)
+root_verify_working_exit=0 (544 passed/1 skipped, doctests and Clippy green)
+root_workbench_verify_working_exit=0 (Vitest 54/54, six Python guards, Playwright 82/82)
+root_doc_gate_working_exit=0 (81 tests)
+implementation_commit_exit=0 (b05a2cd)
+
+Clean archive b05a2cd
+clean_archive_extract_exit=0
+clean_archive_identity_exit=0 (no .git/target; root manifest and 17 changeset files cmp against HEAD)
+clean_pnpm_offline_exit=0 (frozen lock; 316/316 reused, zero downloads)
+clean_verify_exit=0 (544 passed/1 skipped, one slow test, doctests and Clippy green)
+clean_workbench_verify_exit=0 (Vitest 54/54, six Python guards, Playwright 82/82)
+clean_doc_gate_exit=0 (81 tests)
+clean_e2e_build_and_run_exit=0 (explicit archive app/engine binaries; 141/141 steps)
+evidence_docs_overlay_exit=0 (seven documentation files plus artifact directory cmp on clean archive)
+evidence_doc_gate_exit=0 (81 tests on identified archive plus documentation overlay)
+evidence_staged_diff_check_all_exit=2 (raw logs contain trailing whitespace/new blank EOF; bytes were not sanitized)
+evidence_staged_diff_check_source_only_exit=0 (editable Markdown/source files; raw-log directory excluded explicitly)
+
+No new dependency, native AT-SPI detection smoke, human visual/native acceptance, CI, packaging, push, release, Windows, aarch64 or real incident validation was performed. Supply-chain audit/deny was not repeated because this change adds no dependency and does not claim a fresh supply-chain gate.

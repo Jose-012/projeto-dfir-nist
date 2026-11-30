@@ -1,0 +1,41 @@
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 55.92s
+     Running unittests src/lib.rs (target/debug/build/lume-workbench-shell/cedb90ce102e25c7/out/lume_workbench_shell-cedb90ce102e25c7)
+
+running 20 tests
+test backend::tests::candidate_arguments_stay_separate_from_flags_and_idents ... ok
+test backend::tests::analysis_and_timeline_arguments_preserve_bounds ... ok
+test backend::tests::bounded_reader_discards_excess_without_growing_output ... ok
+test backend::tests::custody_and_audit_arguments_preserve_identifiers_and_limits ... ok
+test backend::tests::import_arguments_do_not_flatten_provenance_into_flags ... ok
+test backend::tests::candidate_decisions_fail_closed_before_spawning_the_service ... ok
+test backend::tests::synthetic_config_does_not_expose_paths_in_status ... ok
+test contracts::tests::candidate_decision_requires_explicit_reason ... ok
+test contracts::tests::candidate_decision_rejects_unbounded_or_nul_identifiers ... FAILED
+test contracts::tests::candidate_dto_roundtrip_rejects_unknown_fields ... ok
+test contracts::tests::candidate_list_request_bounds_the_evidence_identifier ... ok
+test contracts::tests::custody_and_audit_requests_enforce_bounds_and_reject_unknown_fields ... ok
+test contracts::tests::event_roundtrip_preserves_provenance_and_analysis_names ... ok
+test contracts::tests::page_request_enforces_bounded_limits ... ok
+test contracts::tests::page_request_rejects_unknown_fields_and_oversized_filters ... ok
+test logging::tests::only_an_absolute_configured_root_enables_file_logging ... ok
+test logging::tests::log_file_is_private_to_the_owner ... ok
+test logging::tests::service_events_contain_no_path_payload_or_child_stderr ... ok
+test backend::tests::service_logs_omit_process_paths_payloads_and_stderr ... ok
+test logging::tests::rotation_is_bounded_and_the_latest_line_survives ... ok
+
+failures:
+
+---- contracts::tests::candidate_decision_rejects_unbounded_or_nul_identifiers stdout ----
+
+thread 'contracts::tests::candidate_decision_rejects_unbounded_or_nul_identifiers' (400512) panicked at apps/lume-workbench/src-tauri/src/contracts.rs:643:9:
+assertion failed: nul.incident_for_confirm().is_err()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    contracts::tests::candidate_decision_rejects_unbounded_or_nul_identifiers
+
+test result: FAILED. 19 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p lume-workbench-shell --lib`

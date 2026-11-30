@@ -1,0 +1,26 @@
+cd apps/lume-workbench && pnpm format:check
+
+> lume-workbench@0.1.0 format:check /mnt/hd/projetos/lume/apps/lume-workbench
+> biome format .
+
+Checked 49 files in 69ms. No fixes applied.
+cd apps/lume-workbench && pnpm lint
+
+> lume-workbench@0.1.0 lint /mnt/hd/projetos/lume/apps/lume-workbench
+> eslint .
+
+cd apps/lume-workbench && pnpm typecheck
+
+> lume-workbench@0.1.0 typecheck /mnt/hd/projetos/lume/apps/lume-workbench
+> tsc --noEmit
+
+src/views/DetectionsView.tsx(59,5): error TS2322: Type '({ candidateId, incidentId: incident, reason, status }: DecisionInput) => Promise<CandidateConfirmOutcomeDto> | Promise<CandidateRejectOutcomeDto>' is not assignable to type 'MutationFunction<CandidateConfirmOutcomeDto, DecisionInput>'.
+  Type 'Promise<CandidateConfirmOutcomeDto> | Promise<CandidateRejectOutcomeDto>' is not assignable to type 'Promise<CandidateConfirmOutcomeDto>'.
+    Type 'Promise<CandidateRejectOutcomeDto>' is not assignable to type 'Promise<CandidateConfirmOutcomeDto>'.
+      Type 'CandidateRejectOutcomeDto' is missing the following properties from type 'CandidateConfirmOutcomeDto': incident_id, attack_mapping_id, finding_id, ioc_ids
+tests/workbench.spec.ts(1311,15): error TS2322: Type 'string' is not assignable to type 'null'.
+tests/workbench.spec.ts(1312,15): error TS2322: Type '"2026-11-30T12:05:00Z"' is not assignable to type 'null'.
+tests/workbench.spec.ts(1313,15): error TS2322: Type 'string | null' is not assignable to type 'null'.
+  Type 'string' is not assignable to type 'null'.
+ ELIFECYCLE  Command failed with exit code 2.
+error: recipe `workbench-check` failed on line 70 with exit code 2

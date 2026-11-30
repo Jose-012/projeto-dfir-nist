@@ -1,0 +1,19 @@
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+error[E0369]: cannot add `&str` to `&std::string::String`
+   --> apps/lume-workbench/src-tauri/src/contracts.rs:720:52
+    |
+720 |                 &json[..json.len() - 1].to_owned() + ",\"raw\":{}}"
+    |                 ---------------------------------- ^ -------------- &str
+    |                 |                                  |
+    |                 |                                  `+` cannot be used to concatenate two `&str` strings
+    |                 &std::string::String
+    |
+    = note: string concatenation requires an owned `String` on the left
+help: remove the borrow to obtain an owned `String`
+    |
+720 -                 &json[..json.len() - 1].to_owned() + ",\"raw\":{}}"
+720 +                 json[..json.len() - 1].to_owned() + ",\"raw\":{}}"
+    |
+
+For more information about this error, try `rustc --explain E0369`.
+error: could not compile `lume-workbench-shell` (lib test) due to 1 previous error

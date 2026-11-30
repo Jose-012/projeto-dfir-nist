@@ -1,0 +1,6 @@
+HEAD=b05a2cd22b9d3f9a27d04393bac64b068d70799a
+TREE=702588a743e8100c12976783cd0ce5c43715b311
+no_git_dir=PASS
+no_internal_target=PASS
+root_manifest_matches_HEAD=PASS
+changeset_cmp=PASS count=17

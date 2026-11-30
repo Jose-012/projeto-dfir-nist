@@ -1,0 +1,215 @@
+   Compiling zerofrom v0.1.8
+   Compiling smallvec v1.16.4
+   Compiling yoke v0.8.4
+   Compiling zerovec v0.11.9
+   Compiling tinystr v0.8.5
+   Compiling wasmtime-internal-core v48.0.9
+   Compiling icu_locale_core v2.4.0
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling icu_collections v2.4.0
+   Compiling icu_provider v2.4.0
+   Compiling cranelift-bitset v0.135.9
+   Compiling pulley-interpreter v48.0.9
+   Compiling cranelift-codegen-meta v0.135.9
+   Compiling cranelift-entity v0.135.9
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling gimli v0.33.0
+   Compiling idna_adapter v1.2.2
+   Compiling cranelift-codegen v0.135.9
+   Compiling cranelift-bforest v0.135.9
+   Compiling serde_json v1.0.154
+   Compiling chrono v0.4.45
+   Compiling idna v1.1.0
+   Compiling regalloc2 v0.15.2
+   Compiling futures-util v0.3.34
+   Compiling tracing v0.1.44
+   Compiling url v2.5.9
+   Compiling parking_lot_core v0.9.12
+   Compiling either v1.19.0
+   Compiling sqlx-core v0.9.1
+   Compiling parking_lot v0.12.5
+   Compiling futures-executor v0.3.34
+   Compiling darling_core v0.24.1
+   Compiling wasmtime-environ v48.0.9
+   Compiling logos-codegen v0.16.1
+   Compiling sqlx-sqlite v0.9.1
+   Compiling futures-intrusive v0.5.0
+   Compiling curve25519-dalek v5.1.0
+   Compiling tokio-stream v0.1.19
+   Compiling sqlx-macros-core v0.9.1
+   Compiling wasmtime-internal-unwinder v48.0.9
+   Compiling logos-derive v0.16.1
+   Compiling cranelift-frontend v0.135.9
+   Compiling cranelift-native v0.135.9
+   Compiling darling_macro v0.24.1
+   Compiling darling v0.24.1
+   Compiling sonic-rs v0.5.10
+   Compiling wasmtime-internal-cranelift v48.0.9
+   Compiling logos v0.16.1
+   Compiling yara-x v1.22.1
+   Compiling sqlx-macros v0.9.1
+   Compiling dfir-protocol v0.1.0 (/home/jose/.jcode/scratch/lume-detections-20261130/clean-b05a2cd.n0OG4h/protocol)
+   Compiling tracing-serde v0.2.0
+   Compiling wasmparser v0.245.1
+   Compiling wasmtime-internal-jit-icache-coherence v48.0.9
+   Compiling winstructs v0.3.2
+   Compiling serde_json_canonicalizer v0.3.2
+   Compiling yara-x-parser v1.22.1
+   Compiling walrus v0.27.3
+   Compiling tracing-subscriber v0.3.23
+   Compiling wasmtime v48.0.9
+   Compiling clap v4.6.7
+   Compiling sqlx v0.9.1
+   Compiling utf16-simd v0.2.0
+   Compiling ed25519-dalek v3.0.0
+   Compiling yara-x-macros v1.22.1
+   Compiling dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-detections-20261130/clean-b05a2cd.n0OG4h)
+   Compiling evtx v0.15.1
+   Compiling dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-detections-20261130/clean-b05a2cd.n0OG4h/engine)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5m 35s
+dados temporários: /home/jose/.jcode/scratch/dfir-e2e-h3ba03zd
+[PASS] import: comando concluiu
+[PASS] import: SHA-256 igual ao do arquivo de origem — 256a655a7e259908
+[PASS] import: tamanho preservado — 69632
+[PASS] import: formato detectado como EVTX — evtx
+[PASS] evidence-list: evidência aparece
+[PASS] analyze EVTX: job COMPLETED
+[PASS] analyze EVTX: produziu eventos — item_count=12
+[PASS] analyze EVTX: arquivo íntegro não gera avisos do parser — []
+[PASS] results: timeline lida por páginas
+[PASS] results: timeline não vazia — 12 eventos
+[PASS] results: ordem cronológica crescente
+[PASS] results: nenhum evento descartado (item_count == total == eventos lidos) — item_count=12 total=12 lidos=12
+[PASS] results: Event ID extraído — 12/12 com event_id
+[PASS] results: filtro no banco
+[PASS] results: filtro devolve só eventos que casam, com total exato — total filtrado=5
+[PASS] estrutura: eventos trazem host, conta e tipo de fonte
+[PASS] estrutura: Event ID em todos os eventos — 12/12
+[PASS] filtro event:<id presente> devolve exatamente os eventos desse id — 5 vs 5
+[PASS] filtro event:A,B é OU — 6 vs 6
+[PASS] filtro com dois termos é E — 1 vs 1
+[PASS] filtro outcome:failure confere com os campos — 5 vs 5
+[PASS] filtro de data futura não devolve nada
+[PASS] filtro com data inválida é erro, não texto livre
+[PASS] cancelamento: CLI recusa pedido sem análise ativa
+[PASS] cancelamento: corrida tardia preserva COMPLETED
+[PASS] sandbox: todas as camadas aplicadas (no_new_privs, Landlock, seccomp) — policy=required;nnp=on;landlock=abi6;seccomp=on(44 denied);core=nodump;job=na
+[PASS] sandbox: lê o arquivo de evidência do job
+[PASS] sandbox: outro arquivo é negado (EACCES)
+[PASS] sandbox: criar arquivo é negado
+[PASS] sandbox: rede e exec são negados (EPERM)
+[PASS] JSONL: importação preserva formato
+[PASS] JSONL: análise conclui com engine real
+[PASS] JSONL: três eventos válidos e uma linha inválida — 3
+[PASS] JSONL: linha inválida contada e categorizada — [{"code": "JSONL_RECORD_INVALID", "count": 1, "sample": "line 3: invalid_json: line is not valid UTF-8 JSON"}]
+[PASS] JSONL: diagnóstico não ecoa conteúdo do evento
+[PASS] JSONL: timeline lida integralmente
+[PASS] JSONL: identidade é a linha física — ['4', '1', '5']
+[PASS] JSONL: ordem cronológica e fonte preservadas
+[PASS] JSONL: registro genérico não é rotulado EVTX
+[PASS] JSONL: job persiste o aviso da linha inválida
+[PASS] JSONL: filtros estruturados funcionam
+[PASS] JSONL: max_items falha fechado antes do fim
+[PASS] JSONL: arquivo inválido pode ser preservado
+[PASS] JSONL: nenhum registro válido falha fechado
+[PASS] JSONL: arquivo vazio pode ser preservado
+[PASS] JSONL: arquivo vazio conclui com zero eventos
+[PASS] JSONL: arquivo vazio tem aviso explícito
+[PASS] JSONL: timeline vazia é legível
+[PASS] analyze YARA: job COMPLETED
+[PASS] findings: resultados YARA legíveis — 0 resultado(s) 
+[PASS] YARA reexecutado não duplica resultados vigentes (F1-19) — antes=0 depois=0
+[PASS] yara fixture yara-ascii.txt: import
+[PASS] yara fixture yara-ascii.txt: scan COMPLETED
+[PASS] yara fixture yara-ascii.txt: regra de Mimikatz casou — 1 resultado(s)
+[PASS] yara fixture yara-ascii.txt: reexecução não duplica o resultado vigente — antes=1 depois=1
+[PASS] yara fixture yara-utf16.txt: import
+[PASS] yara fixture yara-utf16.txt: scan COMPLETED
+[PASS] yara fixture yara-utf16.txt: regra de Mimikatz casou — 1 resultado(s)
+[PASS] yara fixture yara-utf16.txt: reexecução não duplica o resultado vigente — antes=1 depois=1
+[PASS] evtx truncado: import
+[PASS] evtx truncado: job concluiu
+[PASS] evtx truncado: aviso EVTX_TRUNCATED presente — EVTX_RECORDS_MISSING,EVTX_TRUNCATED
+[PASS] evtx truncado: o aviso fica gravado no job — 2
+[PASS] disco: análise recusada quando falta margem de espaço livre
+[PASS] disco: importação recusada quando falta margem de espaço livre
+[PASS] demo: comando concluiu (EVTX e engine reais)
+[PASS] demo: versão do conjunto de dados — bec-demo-1
+[PASS] demo: nome do incidente rotulado [DEMO] — [DEMO] Phishing/BEC — cenário sintético (dados fictícios)
+[PASS] demo: contagens do cenário — {"attack_mappings": 9, "critical_path_stages": 6, "findings": 7, "iocs": 6, "nist_gaps": 10, "plan_items": 13, "recommendations": 6, "root_causes": 3, "source_gaps": 3}
+[PASS] demo: três análises reais (timeline, YARA e detecção) — 3
+[PASS] demo: job c44cbcb2 concluído
+[PASS] demo: job a6ded8c4 concluído
+[PASS] demo: job 6718fd22 concluído
+[PASS] demo: evidência classificada como DEMO — DEMO
+[PASS] demo: SHA-256 da evidência igual ao do arquivo
+[PASS] demo: arquivo inexistente é recusado
+[PASS] detecção: candidatos listados
+[PASS] detecção: o EVTX real gerou candidatos — 5 candidato(s)
+[PASS] detecção: todos nascem PENDENTES
+[PASS] detecção: cada candidato traz regra, técnica, eventos de origem e limite do método
+[PASS] detecção: as referências apontam para eventos do arquivo (record:N)
+[PASS] detecção: a confiança de uma regra automática nunca passa de MEDIUM
+[PASS] detecção: candidatos sozinhos não criam achado — achados da evidência=0
+[PASS] detecção: confirmar cria mapeamento, achado e IOCs
+[PASS] detecção: o achado passa a existir — achados=1
+[PASS] detecção: confirmar de novo é recusado (decisão final)
+[PASS] detecção: rejeitar sem motivo é recusado
+[PASS] detecção: rejeitar com motivo funciona
+[PASS] detecção: contagem final confirmado/rejeitado/pendente — 1/1/3
+[PASS] detecção: rodar as regras de novo conclui
+[PASS] detecção: nova execução não duplica nem desfaz decisões — {"pending": 3, "confirmed": 1, "rejected": 1}
+[PASS] deliverables: geração mascarada concluiu
+[PASS] deliverables: cinco Markdown, SVG e manifest.json — 01-relatorio-forense.md,02-vulnerabilidades-attack.md,03-nist-recomendacoes.md,04-hardening.md,05-criptografia.md,caminho-critico.svg,manifest.json
+[PASS] deliverables: SHA-256 e tamanho do JSON batem com os arquivos
+[PASS] manifest: schema e incidente
+[PASS] manifest: nome do incidente com o rótulo DEMO
+[PASS] manifest: hash de cada documento confere
+[PASS] manifest: declara o mascaramento e o escopo EVTX/JSONL
+[PASS] SVG: XML bem formado, alternativa textual e sem script/recurso externo
+[PASS] documentos: todos rotulados DEMO (título e marca de sintético)
+[PASS] documentos: nenhuma seção vazia no cenário completo
+[PASS] documentos: sem HTML bruto
+[PASS] documentos: tabelas Markdown bem formadas
+[PASS] E1: evidência com SHA-256 completo e arquivo de origem
+[PASS] E1: linha do tempo real do EVTX resumida
+[PASS] E1: seção de detecção automática com confirmados, rejeitados e pendentes
+[PASS] E1: a linha da evidência traz 1 confirmado e 1 rejeitado — | senai-demo.evtx | `2026.11.1` | 1 | 1 | 3 | 5 |
+[PASS] E2: as nove técnicas ATT&CK do cenário
+[PASS] E3: dez lacunas NIST vigentes, com PR.AA-03 e DE.CM-03 — DE.AE-02,DE.CM-03,PR.AA-03,PR.DS-01,DE.CM-01,PR.AA-05,PR.AT-01,PR.DS-02,PR.PS-04,RS.MA-01
+[PASS] E4: cinco grupos de hardening e 9 itens
+[PASS] E5: três dimensões e 4 itens de proteção
+[PASS] E5: a lacuna da matriz de proteção está marcada
+[PASS] máscara: IP, e-mail e nome fictícios não aparecem
+[PASS] máscara: marcadores no lugar dos valores
+[PASS] deliverables: geração sem máscara concluiu
+[PASS] sem máscara: os valores aparecem
+[PASS] sem máscara: o manifest registra a escolha
+[PASS] assinatura: geração assinada concluiu
+[PASS] assinatura: oito arquivos e digest exato do manifest
+[PASS] assinatura: resposta traz só chave pública/fingerprint
+[PASS] assinatura: verificação offline do conjunto
+[PASS] assinatura: chave pública errada é recusada
+[PASS] assinatura: manifest alterado é recusado
+[PASS] assinatura: documento alterado é recusado
+[PASS] assinatura: assinatura alterada é recusada
+[PASS] assinatura: artefato ausente é recusado
+[PASS] assinatura: geração não assinada remove assinatura obsoleta
+[PASS] determinismo: segunda geração concluiu
+[PASS] determinismo: documentos idênticos byte a byte
+[PASS] audit-verify: íntegra com o cenário e as gerações — {"timestamp":"2026-11-30T18:55:07.210846Z","level":"INFO","fields":{"message":"chain of custody verified"},"target":"dfir_app"}
+[PASS] demo: descarte da evidência concluiu — {"timestamp":"2026-11-30T18:55:07.239004Z","level":"INFO","fields":{"message":"evidence destroyed","evidence_id":"ev_151db5d9-f527-4b6b-a9d2-b860bdcebf57"},"target":"dfir_app::service"}
+[PASS] descarte: documentos ainda são gerados
+[PASS] descarte: o relatório não nega a evidência citada
+[PASS] descarte: hash, descarte e custódia permanecem
+[PASS] audit-verify após descarte da demo
+[PASS] audit-verify: cadeia de auditoria e custódia íntegras — {"timestamp":"2026-11-30T18:55:07.471670Z","level":"INFO","fields":{"message":"chain of custody verified"},"target":"dfir_app"}
+[PASS] destroy: recusa nome de arquivo incorreto
+[PASS] destroy: concluiu com o nome correto — {"timestamp":"2026-11-30T18:55:07.512724Z","level":"INFO","fields":{"message":"evidence destroyed","evidence_id":"ev_61d93177-7eaf-4b55-a930-598514ba6513"},"target":"dfir_app::service"}
+[PASS] destroy: arquivo físico removido — ev_61d93177-7eaf-4b55-a930-598514ba6513.evtx
+[PASS] destroy: evidência some do catálogo
+[PASS] audit-verify após descarte
+
+141/141 etapas passaram
