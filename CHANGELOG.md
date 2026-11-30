@@ -1,6 +1,14 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-30 - Router, Query e Specta (`EVD-076`)
+
+- TanStack Router 1.170.46 adiciona oito rotas hash tipadas, fallback e parâmetro `event` validado, preservando deep links e histórico (`64447c3`). TanStack Query 5.108.4 coordena status/evidências sem refetch automático, com cache nativo e atualização explícita após importação (`4b1821c`).
+- Specta rc.28/rc.29 gera os comandos e DTOs TypeScript, com builder compartilhado e drift byte a byte. Overrides locais descrevem JSON Number e metadados Unknown sem alterar tipos Rust ou habilitar casts globais (`f9372b9`).
+- A clean archive passou verify 532 passed/1 skipped, Vitest 54/54, seis guardas, Playwright 79/79 e doc-gate 81 testes. Supply chain cobriu 1.590 advisories/653 crates, npm audit ficou zero e o bundle principal ficou em 477,83 kB.
+- Falhas de loader, exportação de inteiros/Value, drift negativo, advisory informativo de paste e tarball Query offline foram preservadas e corrigidas. Não houve novo AT-SPI, E2E, CI, packaging, release ou aceite humano.
+- Table não foi adotado por ausência de necessidade sobre paginação/filtragem backend; Virtual permanece condicionado a benchmark e provas de foco, scroll e acessibilidade.
+
 ## Unreleased - 2026-11-30 - strict e diálogos acessíveis (`EVD-075`)
 
 - TypeScript ganha verificações adicionais de índices, propriedades opcionais, overrides e retornos. Os ajustes preservam contratos e narrowings sem supressão ampla (`fd23cdb`).

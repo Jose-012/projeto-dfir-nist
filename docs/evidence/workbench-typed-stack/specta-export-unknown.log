@@ -1,0 +1,3 @@
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.52s
+     Running `target/debug/examples/export_bindings`

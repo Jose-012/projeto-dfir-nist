@@ -1,0 +1,1176 @@
+aho-corasick v1.1.5
+└── globset v0.4.21
+    └── ignore v0.4.34
+        └── globwalk v0.9.1
+            [build-dependencies]
+            └── yara-x v1.22.1
+                └── dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/engine)
+
+aho-corasick v1.1.5
+├── regex v1.13.1
+│   ├── tauri-utils v2.10.4
+│   │   ├── tauri-build v2.7.6
+│   │   │   [build-dependencies]
+│   │   │   └── lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/apps/lume-workbench/src-tauri)
+│   │   ├── tauri-codegen v2.7.6
+│   │   │   └── tauri-macros v2.7.6 (proc-macro)
+│   │   │       └── tauri v2.12.7
+│   │   │           ├── lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/apps/lume-workbench/src-tauri)
+│   │   │           └── tauri-specta v2.0.0-rc.29
+│   │   │               └── lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/apps/lume-workbench/src-tauri)
+│   │   └── tauri-macros v2.7.6 (proc-macro) (*)
+│   │   [build-dependencies]
+│   │   └── tauri v2.12.7 (*)
+│   ├── tauri-utils v2.10.4
+│   │   ├── tauri v2.12.7 (*)
+│   │   ├── tauri-runtime v2.12.4
+│   │   │   ├── tauri v2.12.7 (*)
+│   │   │   └── tauri-runtime-wry v2.12.5
+│   │   │       └── tauri v2.12.7 (*)
+│   │   └── tauri-runtime-wry v2.12.5 (*)
+│   ├── urlpattern v0.6.0
+│   │   ├── tauri-utils v2.10.4 (*)
+│   │   └── tauri-utils v2.10.4 (*)
+│   └── yara-x v1.22.1 (*)
+└── regex-automata v0.4.18
+    ├── bstr v1.13.1
+    │   ├── yara-x v1.22.1 (*)
+    │   └── yara-x-parser v1.22.1
+    │       └── yara-x v1.22.1 (*)
+    ├── globset v0.4.21 (*)
+    ├── ignore v0.4.34 (*)
+    ├── logos-codegen v0.16.1
+    │   └── logos-derive v0.16.1 (proc-macro)
+    │       └── logos v0.16.1
+    │           └── yara-x-parser v1.22.1 (*)
+    ├── matchers v0.2.0
+    │   └── tracing-subscriber v0.3.23
+    │       ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+    │       └── lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/apps/lume-workbench/src-tauri)
+    ├── regex v1.13.1 (*)
+    ├── tracing-subscriber v0.3.23 (*)
+    └── yara-x v1.22.1 (*)
+
+base64 v0.22.1
+├── sqlx-core v0.9.1
+│   ├── sqlx-macros v0.9.1 (proc-macro)
+│   │   └── sqlx v0.9.1
+│   │       └── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+│   ├── sqlx-macros-core v0.9.1
+│   │   └── sqlx-macros v0.9.1 (proc-macro) (*)
+│   └── sqlx-sqlite v0.9.1
+│       └── sqlx-macros-core v0.9.1 (*)
+└── sqlx-core v0.9.1
+    ├── sqlx v0.9.1 (*)
+    └── sqlx-sqlite v0.9.1
+        └── sqlx v0.9.1 (*)
+
+base64 v0.23.1
+├── plist v1.10.5
+│   ├── tauri-utils v2.10.4 (*)
+│   └── tauri-utils v2.10.4 (*)
+├── tauri-codegen v2.7.6 (*)
+└── yara-x v1.22.1 (*)
+
+bit-set v0.8.0
+└── dom_query v0.28.0
+    └── tauri-utils v2.10.4 (*)
+
+bit-set v0.11.1
+└── proptest v1.12.0
+    [dev-dependencies]
+    ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+    └── dfir-protocol v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/protocol)
+        ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+        └── dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/engine)
+
+bit-vec v0.8.0
+└── bit-set v0.8.0 (*)
+
+bit-vec v0.10.1
+├── bit-set v0.11.1 (*)
+└── proptest v1.12.0 (*)
+
+bitflags v1.3.2
+├── javascriptcore-rs v1.1.2
+│   ├── webkit2gtk v2.0.2
+│   │   ├── tauri v2.12.7 (*)
+│   │   ├── tauri-runtime v2.12.4 (*)
+│   │   ├── tauri-runtime-wry v2.12.5 (*)
+│   │   └── wry v0.57.4
+│   │       └── tauri-runtime-wry v2.12.5 (*)
+│   └── wry v0.57.4 (*)
+├── webkit2gtk v2.0.2 (*)
+├── webkit2gtk-sys v2.0.2
+│   ├── webkit2gtk v2.0.2 (*)
+│   └── wry v0.57.4 (*)
+└── winstructs v0.3.2
+    └── evtx v0.15.1
+        └── dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/engine)
+
+bitflags v2.13.2
+├── globwalk v0.9.1 (*)
+├── png v0.18.1
+│   ├── ico v0.6.0
+│   │   └── tauri-codegen v2.7.6 (*)
+│   └── tauri-codegen v2.7.6 (*)
+└── selectors v0.38.0
+    └── dom_query v0.28.0 (*)
+
+bitflags v2.13.2
+├── cairo-rs v0.18.5
+│   ├── gdk v0.18.2
+│   │   ├── gdkx11 v0.18.2
+│   │   │   └── wry v0.57.4 (*)
+│   │   ├── gtk v0.18.2
+│   │   │   ├── muda v0.20.0
+│   │   │   │   └── tauri v2.12.7 (*)
+│   │   │   ├── tao v0.37.3
+│   │   │   │   └── tauri-runtime-wry v2.12.5 (*)
+│   │   │   ├── tauri v2.12.7 (*)
+│   │   │   ├── tauri-runtime v2.12.4 (*)
+│   │   │   ├── tauri-runtime-wry v2.12.5 (*)
+│   │   │   ├── webkit2gtk v2.0.2 (*)
+│   │   │   └── wry v0.57.4 (*)
+│   │   └── webkit2gtk v2.0.2 (*)
+│   ├── gtk v0.18.2 (*)
+│   └── webkit2gtk v2.0.2 (*)
+├── evtx v0.15.1 (*)
+├── glib v0.18.5
+│   ├── atk v0.18.2
+│   │   └── gtk v0.18.2 (*)
+│   ├── cairo-rs v0.18.5 (*)
+│   ├── gdk v0.18.2 (*)
+│   ├── gdk-pixbuf v0.18.5
+│   │   ├── gdk v0.18.2 (*)
+│   │   └── gtk v0.18.2 (*)
+│   ├── gdkx11 v0.18.2 (*)
+│   ├── gio v0.18.4
+│   │   ├── gdk v0.18.2 (*)
+│   │   ├── gdk-pixbuf v0.18.5 (*)
+│   │   ├── gdkx11 v0.18.2 (*)
+│   │   ├── gtk v0.18.2 (*)
+│   │   ├── pango v0.18.3
+│   │   │   ├── gdk v0.18.2 (*)
+│   │   │   └── gtk v0.18.2 (*)
+│   │   ├── soup3 v0.5.0
+│   │   │   ├── webkit2gtk v2.0.2 (*)
+│   │   │   └── wry v0.57.4 (*)
+│   │   └── webkit2gtk v2.0.2 (*)
+│   ├── gtk v0.18.2 (*)
+│   ├── javascriptcore-rs v1.1.2 (*)
+│   ├── pango v0.18.3 (*)
+│   ├── soup3 v0.5.0 (*)
+│   └── webkit2gtk v2.0.2 (*)
+├── keyboard-types v0.8.3
+│   └── muda v0.20.0 (*)
+├── proptest v1.12.0 (*)
+├── rustix v1.1.6
+│   ├── memfd v0.6.6
+│   │   └── wasmtime v48.0.9
+│   │       └── yara-x v1.22.1 (*)
+│   ├── tempfile v3.27.0
+│   │   ├── proptest v1.12.0 (*)
+│   │   └── rusty-fork v0.3.1
+│   │       └── proptest v1.12.0 (*)
+│   │   [dev-dependencies]
+│   │   ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+│   │   ├── dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/engine)
+│   │   └── lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/apps/lume-workbench/src-tauri)
+│   └── wasmtime v48.0.9 (*)
+├── tao v0.37.3 (*)
+├── wasmparser v0.245.1
+│   └── walrus v0.27.3
+│       └── yara-x v1.22.1 (*)
+├── wasmparser v0.254.2
+│   ├── wasmprinter v0.254.2
+│   │   └── wasmtime-environ v48.0.9
+│   │       ├── wasmtime v48.0.9 (*)
+│   │       ├── wasmtime-internal-cranelift v48.0.9
+│   │       │   └── wasmtime v48.0.9 (*)
+│   │       └── wasmtime-internal-unwinder v48.0.9
+│   │           ├── wasmtime v48.0.9 (*)
+│   │           └── wasmtime-internal-cranelift v48.0.9 (*)
+│   ├── wasmtime v48.0.9 (*)
+│   ├── wasmtime-environ v48.0.9 (*)
+│   └── wasmtime-internal-cranelift v48.0.9 (*)
+├── wasmtime v48.0.9 (*)
+├── yara-x v1.22.1 (*)
+└── yara-x-parser v1.22.1 (*)
+
+block-buffer v0.10.4
+└── digest v0.10.7
+    └── sha2 v0.10.9
+        ├── cranelift-codegen v0.135.9
+        │   ├── cranelift-frontend v0.135.9
+        │   │   └── wasmtime-internal-cranelift v48.0.9 (*)
+        │   ├── cranelift-native v0.135.9
+        │   │   └── wasmtime-internal-cranelift v48.0.9 (*)
+        │   ├── wasmtime-internal-cranelift v48.0.9 (*)
+        │   └── wasmtime-internal-unwinder v48.0.9 (*)
+        ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+        ├── dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/engine)
+        └── wasmtime-environ v48.0.9 (*)
+
+block-buffer v0.12.1
+├── digest v0.11.3
+│   └── sha2 v0.11.1
+│       ├── sqlx-core v0.9.1 (*)
+│       ├── sqlx-macros-core v0.9.1 (*)
+│       └── tauri-codegen v2.7.6 (*)
+└── digest v0.11.3
+    ├── curve25519-dalek v5.1.0
+    │   └── ed25519-dalek v3.0.0
+    │       └── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+    └── sha2 v0.11.1
+        ├── ed25519-dalek v3.0.0 (*)
+        └── sqlx-core v0.9.1 (*)
+
+bstr v1.13.1 (*)
+
+bstr v1.13.1
+└── globset v0.4.21 (*)
+
+chrono v0.4.45
+├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+├── dfir-protocol v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/protocol) (*)
+├── sqlx-core v0.9.1 (*)
+├── sqlx-sqlite v0.9.1 (*)
+└── winstructs v0.3.2 (*)
+
+chrono v0.4.45
+├── sqlx-core v0.9.1 (*)
+└── sqlx-sqlite v0.9.1 (*)
+
+cpufeatures v0.2.17
+└── sha2 v0.10.9 (*)
+
+cpufeatures v0.3.1
+├── blake3 v1.8.7
+│   └── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+├── chacha20 v0.10.2
+│   └── proptest v1.12.0 (*)
+├── curve25519-dalek v5.1.0 (*)
+├── sha2 v0.11.1 (*)
+└── sha2 v0.11.1 (*)
+
+cranelift-bitset v0.135.9
+└── pulley-interpreter v48.0.9
+    └── cranelift-codegen-meta v0.135.9
+        [build-dependencies]
+        └── cranelift-codegen v0.135.9 (*)
+
+cranelift-bitset v0.135.9
+├── cranelift-codegen v0.135.9 (*)
+├── cranelift-entity v0.135.9
+│   ├── cranelift-bforest v0.135.9
+│   │   ├── cranelift-codegen v0.135.9 (*)
+│   │   └── wasmtime-environ v48.0.9 (*)
+│   ├── cranelift-codegen v0.135.9 (*)
+│   ├── wasmtime-environ v48.0.9 (*)
+│   └── wasmtime-internal-cranelift v48.0.9 (*)
+├── pulley-interpreter v48.0.9
+│   ├── cranelift-codegen v0.135.9 (*)
+│   ├── wasmtime v48.0.9 (*)
+│   └── wasmtime-internal-cranelift v48.0.9 (*)
+└── wasmtime-environ v48.0.9 (*)
+
+crypto-common v0.1.7
+└── digest v0.10.7 (*)
+
+crypto-common v0.2.2
+├── digest v0.11.3 (*)
+└── digest v0.11.3 (*)
+
+digest v0.10.7 (*)
+
+digest v0.11.3 (*)
+
+digest v0.11.3 (*)
+
+either v1.19.0
+├── sqlx-core v0.9.1 (*)
+└── sqlx-macros-core v0.9.1 (*)
+
+either v1.19.0
+├── itertools v0.14.0
+│   └── wasmtime-internal-cranelift v48.0.9 (*)
+├── itertools v0.15.0
+│   ├── yara-x v1.22.1 (*)
+│   └── yara-x-parser v1.22.1 (*)
+└── sqlx-core v0.9.1 (*)
+
+fastrand v2.5.0
+└── phf_generator v0.13.1
+    ├── phf_codegen v0.13.1
+    │   [build-dependencies]
+    │   ├── selectors v0.38.0 (*)
+    │   └── web_atoms v0.2.6
+    │       └── markup5ever v0.39.0
+    │           └── html5ever v0.39.0
+    │               └── dom_query v0.28.0 (*)
+    ├── phf_macros v0.13.1 (proc-macro)
+    │   └── phf v0.13.1
+    │       ├── cssparser v0.37.0
+    │       │   ├── dom_query v0.28.0 (*)
+    │       │   └── selectors v0.38.0 (*)
+    │       ├── selectors v0.38.0 (*)
+    │       ├── tauri-utils v2.10.4 (*)
+    │       ├── tauri-utils v2.10.4 (*)
+    │       └── web_atoms v0.2.6 (*)
+    └── string_cache_codegen v0.6.1
+        [build-dependencies]
+        └── web_atoms v0.2.6 (*)
+
+fastrand v2.5.0
+└── tempfile v3.27.0 (*)
+
+foldhash v0.2.0
+├── hashbrown v0.16.1
+│   ├── gimli v0.33.0
+│   │   ├── cranelift-codegen v0.135.9 (*)
+│   │   ├── wasmtime-environ v48.0.9 (*)
+│   │   └── wasmtime-internal-cranelift v48.0.9 (*)
+│   ├── hashlink v0.11.1
+│   │   ├── sqlx-core v0.9.1 (*)
+│   │   └── sqlx-core v0.9.1 (*)
+│   ├── sqlx-core v0.9.1 (*)
+│   └── wasmparser v0.245.1 (*)
+├── hashbrown v0.17.1
+│   ├── cranelift-codegen v0.135.9 (*)
+│   ├── cranelift-frontend v0.135.9 (*)
+│   ├── indexmap v2.14.2
+│   │   ├── gimli v0.32.3
+│   │   │   └── walrus v0.27.3 (*)
+│   │   ├── gimli v0.33.0 (*)
+│   │   ├── object v0.39.1
+│   │   │   ├── wasmtime v48.0.9 (*)
+│   │   │   ├── wasmtime-environ v48.0.9 (*)
+│   │   │   ├── wasmtime-internal-cranelift v48.0.9 (*)
+│   │   │   └── wasmtime-internal-unwinder v48.0.9 (*)
+│   │   ├── serde_json v1.0.154
+│   │   │   ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+│   │   │   ├── dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/engine)
+│   │   │   ├── dfir-protocol v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/protocol) (*)
+│   │   │   ├── evtx v0.15.1 (*)
+│   │   │   ├── lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/apps/lume-workbench/src-tauri)
+│   │   │   ├── serde_json_canonicalizer v0.3.2
+│   │   │   │   └── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+│   │   │   ├── serialize-to-javascript v0.1.2
+│   │   │   │   └── tauri v2.12.7 (*)
+│   │   │   ├── specta v2.0.0-rc.28
+│   │   │   │   ├── lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/apps/lume-workbench/src-tauri)
+│   │   │   │   ├── specta-serde v0.0.15
+│   │   │   │   │   └── tauri-specta v2.0.0-rc.29 (*)
+│   │   │   │   ├── specta-typescript v0.0.15
+│   │   │   │   │   ├── lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/apps/lume-workbench/src-tauri)
+│   │   │   │   │   └── tauri-specta v2.0.0-rc.29 (*)
+│   │   │   │   ├── specta-util v0.0.15
+│   │   │   │   │   └── tauri-specta v2.0.0-rc.29 (*)
+│   │   │   │   ├── tauri v2.12.7 (*)
+│   │   │   │   └── tauri-specta v2.0.0-rc.29 (*)
+│   │   │   ├── tauri v2.12.7 (*)
+│   │   │   ├── tauri-runtime v2.12.4 (*)
+│   │   │   ├── tauri-specta v2.0.0-rc.29 (*)
+│   │   │   ├── tauri-utils v2.10.4 (*)
+│   │   │   ├── tracing-subscriber v0.3.23 (*)
+│   │   │   ├── winstructs v0.3.2 (*)
+│   │   │   └── yara-x v1.22.1 (*)
+│   │   ├── sqlx-core v0.9.1 (*)
+│   │   ├── wasmparser v0.245.1 (*)
+│   │   ├── wasmtime-environ v48.0.9 (*)
+│   │   ├── yara-x v1.22.1 (*)
+│   │   └── yara-x-parser v1.22.1 (*)
+│   ├── object v0.39.1 (*)
+│   ├── regalloc2 v0.15.2
+│   │   └── cranelift-codegen v0.135.9 (*)
+│   ├── wasmtime-environ v48.0.9 (*)
+│   └── wasmtime-internal-core v48.0.9
+│       ├── cranelift-bforest v0.135.9 (*)
+│       ├── cranelift-bitset v0.135.9 (*)
+│       ├── cranelift-codegen v0.135.9 (*)
+│       ├── cranelift-entity v0.135.9 (*)
+│       ├── pulley-interpreter v48.0.9 (*)
+│       ├── wasmtime v48.0.9 (*)
+│       ├── wasmtime-environ v48.0.9 (*)
+│       ├── wasmtime-internal-cranelift v48.0.9 (*)
+│       └── wasmtime-internal-jit-icache-coherence v48.0.9
+│           └── wasmtime v48.0.9 (*)
+└── serde_json v1.0.154 (*)
+
+foldhash v0.2.0
+├── dom_query v0.28.0 (*)
+├── hashbrown v0.16.1
+│   └── sqlx-core v0.9.1 (*)
+└── hashbrown v0.17.1
+    ├── indexmap v2.14.2
+    │   ├── plist v1.10.5 (*)
+    │   ├── sqlx-core v0.9.1 (*)
+    │   ├── toml_edit v0.19.15
+    │   │   └── proc-macro-crate v1.3.1
+    │   │       └── gtk3-macros v0.18.2 (proc-macro)
+    │   │           └── gtk v0.18.2 (*)
+    │   └── toml_edit v0.20.2
+    │       ├── proc-macro-crate v2.0.2
+    │       │   └── glib-macros v0.18.5 (proc-macro)
+    │       │       └── glib v0.18.5 (*)
+    │       └── toml v0.8.2
+    │           └── system-deps v6.2.2
+    │               [build-dependencies]
+    │               ├── atk-sys v0.18.2
+    │               │   ├── atk v0.18.2 (*)
+    │               │   └── gtk-sys v0.18.2
+    │               │       ├── gtk v0.18.2 (*)
+    │               │       ├── webkit2gtk v2.0.2 (*)
+    │               │       └── webkit2gtk-sys v2.0.2 (*)
+    │               ├── cairo-sys-rs v0.18.2
+    │               │   ├── cairo-rs v0.18.5 (*)
+    │               │   ├── gdk-sys v0.18.2
+    │               │   │   ├── gdk v0.18.2 (*)
+    │               │   │   ├── gdkwayland-sys v0.18.2
+    │               │   │   │   └── tao v0.37.3 (*)
+    │               │   │   ├── gdkx11-sys v0.18.2
+    │               │   │   │   ├── gdkx11 v0.18.2 (*)
+    │               │   │   │   └── tao v0.37.3 (*)
+    │               │   │   ├── gtk-sys v0.18.2 (*)
+    │               │   │   ├── webkit2gtk v2.0.2 (*)
+    │               │   │   └── webkit2gtk-sys v2.0.2 (*)
+    │               │   ├── gtk-sys v0.18.2 (*)
+    │               │   └── webkit2gtk-sys v2.0.2 (*)
+    │               ├── gdk-pixbuf-sys v0.18.0
+    │               │   ├── gdk-pixbuf v0.18.5 (*)
+    │               │   ├── gdk-sys v0.18.2 (*)
+    │               │   └── gtk-sys v0.18.2 (*)
+    │               ├── gdk-sys v0.18.2 (*)
+    │               ├── gdkwayland-sys v0.18.2 (*)
+    │               ├── gdkx11-sys v0.18.2 (*)
+    │               ├── gio-sys v0.18.1
+    │               │   ├── gdk-pixbuf-sys v0.18.0 (*)
+    │               │   ├── gdk-sys v0.18.2 (*)
+    │               │   ├── gio v0.18.4 (*)
+    │               │   ├── glib v0.18.5 (*)
+    │               │   ├── gtk-sys v0.18.2 (*)
+    │               │   ├── soup3-sys v0.5.0
+    │               │   │   ├── soup3 v0.5.0 (*)
+    │               │   │   └── webkit2gtk-sys v2.0.2 (*)
+    │               │   ├── webkit2gtk v2.0.2 (*)
+    │               │   └── webkit2gtk-sys v2.0.2 (*)
+    │               ├── glib-sys v0.18.1
+    │               │   ├── atk-sys v0.18.2 (*)
+    │               │   ├── cairo-sys-rs v0.18.2 (*)
+    │               │   ├── gdk-pixbuf-sys v0.18.0 (*)
+    │               │   ├── gdk-sys v0.18.2 (*)
+    │               │   ├── gdkwayland-sys v0.18.2 (*)
+    │               │   ├── gdkx11-sys v0.18.2 (*)
+    │               │   ├── gio-sys v0.18.1 (*)
+    │               │   ├── glib v0.18.5 (*)
+    │               │   ├── gobject-sys v0.18.0
+    │               │   │   ├── atk-sys v0.18.2 (*)
+    │               │   │   ├── gdk-pixbuf-sys v0.18.0 (*)
+    │               │   │   ├── gdk-sys v0.18.2 (*)
+    │               │   │   ├── gdkwayland-sys v0.18.2 (*)
+    │               │   │   ├── gio-sys v0.18.1 (*)
+    │               │   │   ├── glib v0.18.5 (*)
+    │               │   │   ├── gtk-sys v0.18.2 (*)
+    │               │   │   ├── javascriptcore-rs-sys v1.1.1
+    │               │   │   │   ├── javascriptcore-rs v1.1.2 (*)
+    │               │   │   │   └── webkit2gtk-sys v2.0.2 (*)
+    │               │   │   ├── pango-sys v0.18.0
+    │               │   │   │   ├── gdk-sys v0.18.2 (*)
+    │               │   │   │   ├── gtk-sys v0.18.2 (*)
+    │               │   │   │   └── pango v0.18.3 (*)
+    │               │   │   ├── soup3-sys v0.5.0 (*)
+    │               │   │   ├── webkit2gtk v2.0.2 (*)
+    │               │   │   └── webkit2gtk-sys v2.0.2 (*)
+    │               │   ├── gtk-sys v0.18.2 (*)
+    │               │   ├── javascriptcore-rs-sys v1.1.1 (*)
+    │               │   ├── pango-sys v0.18.0 (*)
+    │               │   ├── soup3-sys v0.5.0 (*)
+    │               │   ├── webkit2gtk v2.0.2 (*)
+    │               │   └── webkit2gtk-sys v2.0.2 (*)
+    │               ├── gobject-sys v0.18.0 (*)
+    │               ├── gtk-sys v0.18.2 (*)
+    │               ├── javascriptcore-rs-sys v1.1.1 (*)
+    │               ├── pango-sys v0.18.0 (*)
+    │               ├── soup3-sys v0.5.0 (*)
+    │               └── webkit2gtk-sys v2.0.2 (*)
+    └── wasmtime-internal-core v48.0.9
+        └── cranelift-bitset v0.135.9 (*)
+
+futures-channel v0.3.34
+├── gio v0.18.4 (*)
+├── glib v0.18.5 (*)
+├── gtk v0.18.2 (*)
+├── soup3 v0.5.0 (*)
+└── sqlx-sqlite v0.9.1 (*)
+
+futures-channel v0.3.34
+└── sqlx-sqlite v0.9.1 (*)
+
+futures-sink v0.3.34
+├── flume v0.12.0
+│   ├── sqlx-sqlite v0.9.1 (*)
+│   └── sqlx-sqlite v0.9.1 (*)
+├── futures-channel v0.3.34 (*)
+└── futures-util v0.3.34
+    ├── futures-executor v0.3.34
+    │   ├── glib v0.18.5 (*)
+    │   ├── sqlx-sqlite v0.9.1 (*)
+    │   └── sqlx-sqlite v0.9.1 (*)
+    ├── sqlx-core v0.9.1 (*)
+    └── sqlx-sqlite v0.9.1 (*)
+
+futures-sink v0.3.34
+├── futures-channel v0.3.34 (*)
+├── futures-util v0.3.34
+│   ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+│   ├── dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/engine)
+│   ├── gio v0.18.4 (*)
+│   ├── glib v0.18.5 (*)
+│   ├── sqlx-core v0.9.1 (*)
+│   └── sqlx-sqlite v0.9.1 (*)
+└── tokio-util v0.7.20
+    ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+    └── dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/engine)
+
+futures-util v0.3.34 (*)
+
+futures-util v0.3.34 (*)
+
+getrandom v0.3.4
+├── ahash v0.8.12
+│   ├── evtx v0.15.1 (*)
+│   └── sonic-rs v0.5.10
+│       ├── evtx v0.15.1 (*)
+│       └── utf16-simd v0.2.0
+│           └── evtx v0.15.1 (*)
+└── tauri v2.12.7 (*)
+
+getrandom v0.4.3
+├── rand v0.10.3
+│   └── proptest v1.12.0 (*)
+├── tempfile v3.27.0 (*)
+└── uuid v1.29.2
+    ├── cfb v0.14.0
+    │   └── infer v0.22.0
+    │       ├── tauri-utils v2.10.4 (*)
+    │       └── tauri-utils v2.10.4 (*)
+    ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+    ├── schemars v0.8.22
+    │   ├── tauri-build v2.7.6 (*)
+    │   └── tauri-utils v2.10.4 (*)
+    ├── tauri-codegen v2.7.6 (*)
+    ├── tauri-utils v2.10.4 (*)
+    └── tauri-utils v2.10.4 (*)
+
+gimli v0.32.3 (*)
+
+gimli v0.33.0 (*)
+
+hashbrown v0.12.3
+└── indexmap v1.9.3
+    └── schemars v0.8.22 (*)
+
+hashbrown v0.14.5
+└── rowan v0.17.0
+    └── yara-x-parser v1.22.1 (*)
+
+hashbrown v0.16.1 (*)
+
+hashbrown v0.16.1 (*)
+
+hashbrown v0.17.1 (*)
+
+hashbrown v0.17.1 (*)
+
+heck v0.4.1
+└── glib-macros v0.18.5 (proc-macro) (*)
+
+heck v0.5.0
+├── clap_derive v4.6.7 (proc-macro)
+│   └── clap v4.6.7
+│       └── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+├── cranelift-codegen-meta v0.135.9 (*)
+├── sqlx-macros-core v0.9.1 (*)
+├── strum_macros v0.28.0 (proc-macro)
+│   └── yara-x v1.22.1 (*)
+├── system-deps v6.2.2 (*)
+├── tauri-build v2.7.6 (*)
+├── tauri-macros v2.7.6 (proc-macro) (*)
+├── tauri-specta v2.0.0-rc.29 (*)
+└── walrus-macro v0.26.0 (proc-macro)
+    └── walrus v0.27.3 (*)
+[build-dependencies]
+└── tauri v2.12.7 (*)
+
+indexmap v1.9.3 (*)
+
+indexmap v2.14.2 (*)
+
+indexmap v2.14.2 (*)
+
+itertools v0.14.0 (*)
+
+itertools v0.15.0 (*)
+
+libsqlite3-sys v0.40.0
+└── sqlx-sqlite v0.9.1 (*)
+
+libsqlite3-sys v0.40.0
+└── sqlx-sqlite v0.9.1 (*)
+
+log v0.4.34
+├── globset v0.4.21 (*)
+├── html5ever v0.39.0 (*)
+├── ignore v0.4.34 (*)
+├── markup5ever v0.39.0 (*)
+├── pulley-interpreter v48.0.9 (*)
+├── selectors v0.38.0 (*)
+├── sqlx-core v0.9.1 (*)
+├── sqlx-sqlite v0.9.1 (*)
+└── tauri-utils v2.10.4 (*)
+
+log v0.4.34
+├── cranelift-codegen v0.135.9 (*)
+├── cranelift-frontend v0.135.9 (*)
+├── evtx v0.15.1 (*)
+├── jiff v0.2.44
+│   └── evtx v0.15.1 (*)
+├── jiff-core v0.1.6
+│   └── jiff v0.2.44 (*)
+├── pulley-interpreter v48.0.9 (*)
+├── regalloc2 v0.15.2 (*)
+├── sqlx-core v0.9.1 (*)
+├── sqlx-sqlite v0.9.1 (*)
+├── tao v0.37.3 (*)
+├── tauri v2.12.7 (*)
+├── tauri-runtime-wry v2.12.5 (*)
+├── tauri-utils v2.10.4 (*)
+├── tracing v0.1.44
+│   ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+│   ├── lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/apps/lume-workbench/src-tauri)
+│   ├── sqlx-core v0.9.1 (*)
+│   ├── sqlx-core v0.9.1 (*)
+│   ├── sqlx-sqlite v0.9.1 (*)
+│   ├── sqlx-sqlite v0.9.1 (*)
+│   └── tracing-subscriber v0.3.23 (*)
+├── tracing-log v0.2.0
+│   └── tracing-subscriber v0.3.23 (*)
+├── walrus v0.27.3 (*)
+├── wasmtime v48.0.9 (*)
+├── wasmtime-environ v48.0.9 (*)
+├── wasmtime-internal-cranelift v48.0.9 (*)
+├── wasmtime-internal-unwinder v48.0.9 (*)
+└── winstructs v0.3.2 (*)
+
+miniz_oxide v0.8.9
+└── png v0.18.1 (*)
+
+miniz_oxide v0.9.1
+└── flate2 v1.1.10
+    └── png v0.18.1 (*)
+
+num-derive v0.3.3 (proc-macro)
+└── winstructs v0.3.2 (*)
+
+num-derive v0.5.1 (proc-macro)
+└── yara-x v1.22.1 (*)
+
+num-traits v0.2.19
+├── chrono v0.4.45 (*)
+├── proptest v1.12.0 (*)
+├── winstructs v0.3.2 (*)
+├── yara-x v1.22.1 (*)
+└── yara-x-parser v1.22.1 (*)
+
+num-traits v0.2.19
+├── atoi v2.0.0
+│   ├── sqlx-sqlite v0.9.1 (*)
+│   └── sqlx-sqlite v0.9.1 (*)
+└── chrono v0.4.45 (*)
+
+proc-macro-crate v1.3.1 (*)
+
+proc-macro-crate v2.0.2 (*)
+
+pulley-interpreter v48.0.9 (*)
+
+pulley-interpreter v48.0.9 (*)
+
+rustc-hash v1.1.0
+└── rowan v0.17.0 (*)
+
+rustc-hash v2.1.3
+├── cranelift-codegen v0.135.9 (*)
+├── regalloc2 v0.15.2 (*)
+├── selectors v0.38.0 (*)
+├── yara-x v1.22.1 (*)
+└── yara-x-parser v1.22.1 (*)
+
+serde_core v1.0.229
+├── camino v1.2.6
+│   └── cargo_metadata v0.19.2
+│       └── tauri-utils v2.10.4 (*)
+├── erased-serde v0.4.11
+│   └── serde-untagged v0.1.9
+│       ├── tauri-utils v2.10.4 (*)
+│       └── tauri-utils v2.10.4 (*)
+├── semver v1.0.28
+│   ├── cargo_metadata v0.19.2 (*)
+│   ├── cargo_toml v1.0.1
+│   │   └── tauri-build v2.7.6 (*)
+│   ├── rustc_version v0.4.1
+│   │   └── embed-resource v3.0.12
+│   │       └── tauri-winres v0.3.7
+│   │           └── tauri-build v2.7.6 (*)
+│   │   [build-dependencies]
+│   │   ├── curve25519-dalek v5.1.0 (*)
+│   │   ├── derive_more-impl v2.1.1 (proc-macro)
+│   │   │   └── derive_more v2.1.1
+│   │   │       └── selectors v0.38.0 (*)
+│   │   ├── field-offset v0.3.6
+│   │   │   └── gtk v0.18.2 (*)
+│   │   └── specta v2.0.0-rc.28 (*)
+│   ├── tauri-build v2.7.6 (*)
+│   ├── tauri-codegen v2.7.6 (*)
+│   ├── tauri-utils v2.10.4 (*)
+│   ├── tauri-utils v2.10.4 (*)
+│   ├── wasmparser v0.245.1 (*)
+│   ├── wasmparser v0.254.2 (*)
+│   └── wasmtime-environ v48.0.9 (*)
+├── serde-untagged v0.1.9 (*)
+├── serde_json v1.0.154
+│   ├── cargo_metadata v0.19.2 (*)
+│   ├── json-patch v4.2.0
+│   │   ├── tauri-build v2.7.6 (*)
+│   │   ├── tauri-codegen v2.7.6 (*)
+│   │   ├── tauri-utils v2.10.4 (*)
+│   │   └── tauri-utils v2.10.4 (*)
+│   ├── jsonptr v0.7.1
+│   │   └── json-patch v4.2.0 (*)
+│   ├── schemars v0.8.22 (*)
+│   ├── sqlx-macros-core v0.9.1 (*)
+│   ├── tauri-build v2.7.6 (*)
+│   ├── tauri-codegen v2.7.6 (*)
+│   └── tauri-utils v2.10.4 (*)
+├── serde_spanned v1.1.2
+│   └── toml v1.2.0+spec-1.1.0
+│       ├── cargo_toml v1.0.1 (*)
+│       ├── embed-resource v3.0.12 (*)
+│       ├── tauri-utils v2.10.4 (*)
+│       ├── tauri-utils v2.10.4 (*)
+│       └── tauri-winres v0.3.7 (*)
+├── serde_with v3.25.0
+│   ├── tauri-utils v2.10.4 (*)
+│   └── tauri-utils v2.10.4 (*)
+├── toml v1.2.0+spec-1.1.0 (*)
+└── toml_datetime v1.1.2+spec-1.1.0
+    └── toml v1.2.0+spec-1.1.0 (*)
+
+serde_core v1.0.229
+├── bitflags v2.13.2 (*)
+├── bstr v1.13.1 (*)
+├── hashbrown v0.16.1 (*)
+├── hashbrown v0.17.1 (*)
+├── indexmap v2.14.2 (*)
+├── jiff v0.2.44 (*)
+├── serde v1.0.229
+│   ├── bincode v2.0.1
+│   │   └── yara-x v1.22.1 (*)
+│   ├── bitvec v1.1.1
+│   │   └── yara-x v1.22.1 (*)
+│   ├── cargo-platform v0.1.9
+│   │   └── cargo_metadata v0.19.2 (*)
+│   ├── cargo_metadata v0.19.2 (*)
+│   ├── cargo_toml v1.0.1 (*)
+│   ├── chrono v0.4.45 (*)
+│   ├── cranelift-bitset v0.135.9 (*)
+│   ├── cranelift-codegen v0.135.9 (*)
+│   ├── cranelift-entity v0.135.9 (*)
+│   ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+│   ├── dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/engine)
+│   ├── dfir-protocol v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/protocol) (*)
+│   ├── dpi v0.1.2
+│   │   ├── muda v0.20.0 (*)
+│   │   ├── tao v0.37.3 (*)
+│   │   ├── tauri-runtime v2.12.4 (*)
+│   │   └── wry v0.57.4 (*)
+│   ├── either v1.19.0 (*)
+│   ├── either v1.19.0 (*)
+│   ├── faststr v0.2.34
+│   │   └── sonic-rs v0.5.10 (*)
+│   ├── indexmap v1.9.3 (*)
+│   ├── json-patch v4.2.0 (*)
+│   ├── jsonptr v0.7.1 (*)
+│   ├── keyboard-types v0.8.3 (*)
+│   ├── lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/apps/lume-workbench/src-tauri)
+│   ├── muda v0.20.0 (*)
+│   ├── plist v1.10.5 (*)
+│   ├── postcard v1.1.3
+│   │   ├── cranelift-codegen v0.135.9 (*)
+│   │   ├── wasmtime v48.0.9 (*)
+│   │   └── wasmtime-environ v48.0.9 (*)
+│   ├── regalloc2 v0.15.2 (*)
+│   ├── schemars v0.8.22 (*)
+│   ├── serde_json_canonicalizer v0.3.2 (*)
+│   ├── serde_spanned v0.6.9
+│   │   ├── toml v0.8.2 (*)
+│   │   └── toml_edit v0.20.2 (*)
+│   ├── serialize-to-javascript v0.1.2 (*)
+│   ├── smallvec v1.16.4
+│   │   ├── cranelift-codegen v0.135.9 (*)
+│   │   ├── cranelift-frontend v0.135.9 (*)
+│   │   ├── gio v0.18.4 (*)
+│   │   ├── glib v0.18.5 (*)
+│   │   ├── icu_normalizer v2.4.0
+│   │   │   └── idna_adapter v1.2.2
+│   │   │       └── idna v1.1.0
+│   │   │           └── url v2.5.9
+│   │   │               ├── schemars v0.8.22 (*)
+│   │   │               ├── sqlx-core v0.9.1 (*)
+│   │   │               ├── sqlx-core v0.9.1 (*)
+│   │   │               ├── sqlx-macros-core v0.9.1 (*)
+│   │   │               ├── sqlx-sqlite v0.9.1 (*)
+│   │   │               ├── sqlx-sqlite v0.9.1 (*)
+│   │   │               ├── tao v0.37.3 (*)
+│   │   │               ├── tauri v2.12.7 (*)
+│   │   │               ├── tauri-codegen v2.7.6 (*)
+│   │   │               ├── tauri-runtime v2.12.4 (*)
+│   │   │               ├── tauri-runtime-wry v2.12.5 (*)
+│   │   │               ├── tauri-utils v2.10.4 (*)
+│   │   │               ├── tauri-utils v2.10.4 (*)
+│   │   │               └── urlpattern v0.6.0 (*)
+│   │   ├── idna v1.1.0 (*)
+│   │   ├── parking_lot_core v0.9.12
+│   │   │   └── parking_lot v0.12.5
+│   │   │       ├── futures-intrusive v0.5.0
+│   │   │       │   ├── sqlx-core v0.9.1 (*)
+│   │   │       │   ├── sqlx-core v0.9.1 (*)
+│   │   │       │   ├── sqlx-sqlite v0.9.1 (*)
+│   │   │       │   └── sqlx-sqlite v0.9.1 (*)
+│   │   │       ├── string_cache v0.9.0
+│   │   │       │   └── web_atoms v0.2.6 (*)
+│   │   │       └── tao v0.37.3 (*)
+│   │   ├── regalloc2 v0.15.2 (*)
+│   │   ├── sqlx-core v0.9.1 (*)
+│   │   ├── tracing-subscriber v0.3.23 (*)
+│   │   ├── wasmtime v48.0.9 (*)
+│   │   ├── wasmtime-environ v48.0.9 (*)
+│   │   ├── wasmtime-internal-cranelift v48.0.9 (*)
+│   │   └── yara-x v1.22.1 (*)
+│   ├── sonic-rs v0.5.10 (*)
+│   ├── sqlx-core v0.9.1 (*)
+│   ├── sqlx-core v0.9.1 (*)
+│   ├── sqlx-macros-core v0.9.1 (*)
+│   ├── sqlx-sqlite v0.9.1 (*)
+│   ├── sqlx-sqlite v0.9.1 (*)
+│   ├── tauri v2.12.7 (*)
+│   ├── tauri-build v2.7.6 (*)
+│   ├── tauri-codegen v2.7.6 (*)
+│   ├── tauri-runtime v2.12.4 (*)
+│   ├── tauri-specta v2.0.0-rc.29 (*)
+│   ├── tauri-utils v2.10.4 (*)
+│   ├── tauri-utils v2.10.4 (*)
+│   ├── toml v0.8.2 (*)
+│   ├── toml_datetime v0.6.3
+│   │   ├── proc-macro-crate v2.0.2 (*)
+│   │   ├── toml v0.8.2 (*)
+│   │   ├── toml_edit v0.19.15 (*)
+│   │   └── toml_edit v0.20.2 (*)
+│   ├── toml_edit v0.20.2 (*)
+│   ├── tracing-serde v0.2.0
+│   │   └── tracing-subscriber v0.3.23 (*)
+│   ├── tracing-subscriber v0.3.23 (*)
+│   ├── url v2.5.9 (*)
+│   ├── urlpattern v0.6.0 (*)
+│   ├── wasmparser v0.245.1 (*)
+│   ├── wasmparser v0.254.2 (*)
+│   ├── wasmtime v48.0.9 (*)
+│   ├── wasmtime-environ v48.0.9 (*)
+│   ├── wasmtime-internal-core v48.0.9 (*)
+│   ├── winstructs v0.3.2 (*)
+│   ├── yara-x v1.22.1 (*)
+│   └── yara-x-parser v1.22.1 (*)
+├── serde_json v1.0.154 (*)
+└── uuid v1.29.2 (*)
+
+serde_json v1.0.154 (*)
+
+serde_json v1.0.154 (*)
+
+serde_spanned v0.6.9 (*)
+
+serde_spanned v1.1.2 (*)
+
+sha2 v0.10.9 (*)
+
+sha2 v0.11.1 (*)
+
+sha2 v0.11.1 (*)
+
+smallvec v1.16.4
+├── cfg-expr v0.15.8
+│   └── system-deps v6.2.2 (*)
+├── cssparser v0.37.0 (*)
+├── selectors v0.38.0 (*)
+└── sqlx-core v0.9.1 (*)
+
+smallvec v1.16.4 (*)
+
+sqlx-core v0.9.1 (*)
+
+sqlx-core v0.9.1 (*)
+
+sqlx-sqlite v0.9.1 (*)
+
+sqlx-sqlite v0.9.1 (*)
+
+stable_deref_trait v1.2.1
+└── servo_arc v0.4.3
+    └── selectors v0.38.0 (*)
+
+stable_deref_trait v1.2.1
+├── gimli v0.32.3 (*)
+└── yoke v0.8.4
+    ├── icu_collections v2.4.0
+    │   ├── icu_normalizer v2.4.0 (*)
+    │   └── icu_properties v2.4.0
+    │       ├── idna_adapter v1.2.2 (*)
+    │       └── urlpattern v0.6.0 (*)
+    ├── icu_provider v2.4.0
+    │   ├── icu_normalizer v2.4.0 (*)
+    │   └── icu_properties v2.4.0 (*)
+    ├── zerotrie v0.2.5
+    │   ├── icu_properties v2.4.0 (*)
+    │   └── icu_provider v2.4.0 (*)
+    └── zerovec v0.11.9
+        ├── icu_collections v2.4.0 (*)
+        ├── icu_locale_core v2.4.0
+        │   ├── icu_properties v2.4.0 (*)
+        │   └── icu_provider v2.4.0 (*)
+        ├── icu_normalizer v2.4.0 (*)
+        ├── icu_properties v2.4.0 (*)
+        ├── icu_provider v2.4.0 (*)
+        ├── potential_utf v0.1.6
+        │   └── icu_collections v2.4.0 (*)
+        └── tinystr v0.8.5
+            └── icu_locale_core v2.4.0 (*)
+
+syn v1.0.109
+├── num-derive v0.3.3 (proc-macro) (*)
+└── proc-macro-error v1.0.4
+    ├── glib-macros v0.18.5 (proc-macro) (*)
+    └── gtk3-macros v0.18.2 (proc-macro) (*)
+
+syn v2.0.119
+├── curve25519-dalek-derive v0.1.1 (proc-macro)
+│   └── curve25519-dalek v5.1.0 (*)
+├── derive_more-impl v2.1.1 (proc-macro) (*)
+├── dlopen2_derive v0.4.3 (proc-macro)
+│   └── dlopen2 v0.8.2
+│       └── tao v0.37.3 (*)
+├── glib-macros v0.18.5 (proc-macro) (*)
+├── gtk3-macros v0.18.2 (proc-macro) (*)
+├── logos-codegen v0.16.1 (*)
+├── phf_macros v0.13.1 (proc-macro) (*)
+├── pulley-macros v48.0.9 (proc-macro)
+│   ├── pulley-interpreter v48.0.9 (*)
+│   └── pulley-interpreter v48.0.9 (*)
+├── schemars_derive v0.8.22 (proc-macro)
+│   └── schemars v0.8.22 (*)
+├── serde_derive_internals v0.29.1
+│   └── schemars_derive v0.8.22 (proc-macro) (*)
+├── serialize-to-javascript-impl v0.1.2 (proc-macro)
+│   └── serialize-to-javascript v0.1.2 (*)
+├── specta-macros v2.0.0-rc.28 (proc-macro)
+│   └── specta v2.0.0-rc.28 (*)
+├── sqlx-macros v0.9.1 (proc-macro) (*)
+├── sqlx-macros-core v0.9.1 (*)
+├── strum_macros v0.28.0 (proc-macro) (*)
+├── tauri-codegen v2.7.6 (*)
+├── tauri-macros v2.7.6 (proc-macro) (*)
+├── thiserror-impl v1.0.69 (proc-macro)
+│   └── thiserror v1.0.69
+│       ├── cairo-rs v0.18.5 (*)
+│       ├── gio v0.18.4 (*)
+│       ├── glib v0.18.5 (*)
+│       ├── protobuf v3.7.2
+│       │   └── yara-x v1.22.1 (*)
+│       │   [build-dependencies]
+│       │   └── yara-x v1.22.1 (*)
+│       ├── protobuf-support v3.7.2
+│       │   └── protobuf v3.7.2 (*)
+│       └── winstructs v0.3.2 (*)
+├── tracing-attributes v0.1.31 (proc-macro)
+│   └── tracing v0.1.44 (*)
+├── walrus-macro v0.26.0 (proc-macro) (*)
+└── wasmtime-internal-versioned-export-macros v48.0.9 (proc-macro)
+    ├── wasmtime v48.0.9 (*)
+    └── wasmtime-internal-cranelift v48.0.9 (*)
+    [build-dependencies]
+    └── wasmtime v48.0.9 (*)
+
+syn v3.0.9
+├── async-trait v0.1.92 (proc-macro)
+│   └── wasmtime v48.0.9 (*)
+├── clap_derive v4.6.7 (proc-macro) (*)
+├── cssparser-macros v0.7.1 (proc-macro)
+│   └── cssparser v0.37.0 (*)
+├── darling_core v0.24.1
+│   ├── darling v0.24.1
+│   │   ├── serde_with_macros v3.25.0 (proc-macro)
+│   │   │   └── serde_with v3.25.0 (*)
+│   │   └── yara-x-macros v1.22.1 (proc-macro)
+│   │       └── yara-x v1.22.1 (*)
+│   └── darling_macro v0.24.1 (proc-macro)
+│       └── darling v0.24.1 (*)
+├── darling_macro v0.24.1 (proc-macro) (*)
+├── displaydoc v0.2.7 (proc-macro)
+│   ├── icu_collections v2.4.0 (*)
+│   ├── icu_locale_core v2.4.0 (*)
+│   ├── icu_properties v2.4.0 (*)
+│   ├── icu_provider v2.4.0 (*)
+│   ├── tinystr v0.8.5 (*)
+│   └── zerotrie v0.2.5 (*)
+├── futures-macro v0.3.34 (proc-macro)
+│   └── futures-util v0.3.34 (*)
+├── num-derive v0.5.1 (proc-macro) (*)
+├── ref-cast-impl v1.0.27 (proc-macro)
+│   └── ref-cast v1.0.27
+│       └── sonic-rs v0.5.10 (*)
+├── serde_derive v1.0.229 (proc-macro)
+│   ├── cranelift-bitset v0.135.9 (*)
+│   ├── cranelift-codegen v0.135.9 (*)
+│   ├── cranelift-entity v0.135.9 (*)
+│   ├── serde v1.0.229 (*)
+│   ├── url v2.5.9 (*)
+│   ├── wasmtime v48.0.9 (*)
+│   └── wasmtime-environ v48.0.9 (*)
+├── serde_repr v0.1.21 (proc-macro)
+│   └── tauri v2.12.7 (*)
+├── serde_with_macros v3.25.0 (proc-macro) (*)
+├── synstructure v0.14.0
+│   ├── yoke-derive v0.8.4 (proc-macro)
+│   │   └── yoke v0.8.4 (*)
+│   └── zerofrom-derive v0.1.8 (proc-macro)
+│       └── zerofrom v0.1.8
+│           ├── icu_collections v2.4.0 (*)
+│           ├── icu_provider v2.4.0 (*)
+│           ├── yoke v0.8.4 (*)
+│           ├── zerotrie v0.2.5 (*)
+│           └── zerovec v0.11.9 (*)
+├── thiserror-impl v2.0.21 (proc-macro)
+│   └── thiserror v2.0.21
+│       ├── cargo_metadata v0.19.2 (*)
+│       ├── cobs v0.3.0
+│       │   └── postcard v1.1.3 (*)
+│       ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+│       ├── evtx v0.15.1 (*)
+│       ├── json-patch v4.2.0 (*)
+│       ├── muda v0.20.0 (*)
+│       ├── sonic-rs v0.5.10 (*)
+│       ├── sqlx-core v0.9.1 (*)
+│       ├── sqlx-core v0.9.1 (*)
+│       ├── sqlx-macros-core v0.9.1 (*)
+│       ├── sqlx-sqlite v0.9.1 (*)
+│       ├── sqlx-sqlite v0.9.1 (*)
+│       ├── tauri v2.12.7 (*)
+│       ├── tauri-codegen v2.7.6 (*)
+│       ├── tauri-runtime v2.12.4 (*)
+│       ├── tauri-specta v2.0.0-rc.29 (*)
+│       ├── tauri-utils v2.10.4 (*)
+│       ├── tauri-utils v2.10.4 (*)
+│       ├── wasmtime-internal-cranelift v48.0.9 (*)
+│       ├── wry v0.57.4 (*)
+│       └── yara-x v1.22.1 (*)
+├── tokio-macros v2.7.2 (proc-macro)
+│   └── tokio v1.54.1
+│       ├── dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076)
+│       ├── dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/engine)
+│       ├── lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/apps/lume-workbench/src-tauri)
+│       ├── sqlx-core v0.9.1 (*)
+│       ├── tauri v2.12.7 (*)
+│       ├── tokio-stream v0.1.19
+│       │   ├── sqlx-core v0.9.1 (*)
+│       │   └── sqlx-core v0.9.1 (*)
+│       └── tokio-util v0.7.20 (*)
+│       [dev-dependencies]
+│       └── lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076/apps/lume-workbench/src-tauri)
+├── yara-x-macros v1.22.1 (proc-macro) (*)
+├── yoke-derive v0.8.4 (proc-macro) (*)
+├── zerofrom-derive v0.1.8 (proc-macro) (*)
+└── zerovec-derive v0.11.7 (proc-macro)
+    └── zerovec v0.11.9 (*)
+
+target-lexicon v0.12.16
+└── cfg-expr v0.15.8 (*)
+
+target-lexicon v0.13.5
+├── cranelift-codegen v0.135.9 (*)
+├── cranelift-frontend v0.135.9 (*)
+├── cranelift-native v0.135.9 (*)
+├── wasmtime v48.0.9 (*)
+├── wasmtime-environ v48.0.9 (*)
+└── wasmtime-internal-cranelift v48.0.9 (*)
+
+tauri-utils v2.10.4 (*)
+
+tauri-utils v2.10.4 (*)
+
+thiserror v1.0.69 (*)
+
+thiserror v2.0.21 (*)
+
+thiserror-impl v1.0.69 (proc-macro) (*)
+
+thiserror-impl v2.0.21 (proc-macro) (*)
+
+time v0.3.55
+└── cookie v0.18.3
+    ├── tauri v2.12.7 (*)
+    ├── tauri-runtime v2.12.4 (*)
+    └── wry v0.57.4 (*)
+
+time v0.3.55
+└── plist v1.10.5 (*)
+
+tokio v1.54.1 (*)
+
+tokio v1.54.1
+├── sqlx-core v0.9.1 (*)
+└── sqlx-macros-core v0.9.1 (*)
+
+toml v0.8.2 (*)
+
+toml v1.2.0+spec-1.1.0 (*)
+
+toml_datetime v0.6.3 (*)
+
+toml_datetime v1.1.2+spec-1.1.0 (*)
+
+toml_edit v0.19.15 (*)
+
+toml_edit v0.20.2 (*)
+
+wasm-encoder v0.245.1
+└── walrus v0.27.3 (*)
+
+wasm-encoder v0.254.2
+└── wasmtime-environ v48.0.9 (*)
+
+wasmparser v0.245.1 (*)
+
+wasmparser v0.254.2 (*)
+
+wasmtime-internal-core v48.0.9 (*)
+
+wasmtime-internal-core v48.0.9 (*)
+
+winnow v0.5.40
+├── toml_edit v0.19.15 (*)
+└── toml_edit v0.20.2 (*)
+
+winnow v1.0.4
+├── toml v1.2.0+spec-1.1.0 (*)
+└── toml_parser v1.1.5+spec-1.1.0
+    └── toml v1.2.0+spec-1.1.0 (*)

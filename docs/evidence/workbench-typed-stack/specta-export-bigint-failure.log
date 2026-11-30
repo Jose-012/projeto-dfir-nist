@@ -1,0 +1,4 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.58s
+     Running `target/debug/examples/export_bindings`
+failed to export bindings: Attempted to export "lume_workbench_shell::contracts::AnalyzeEvidenceRequest_Deserialize.max_output_bytes" but Specta forbids exporting BigInt-style types (usize, isize, i64, u64, i128, u128) to avoid precision loss. See https://docs.rs/specta-typescript/latest/specta_typescript/struct.Error.html#bigint-forbidden for a full explanation.
+Rust type: lume_workbench_shell::contracts::AnalyzeEvidenceRequest_Deserialize at apps/lume-workbench/src-tauri/src/contracts.rs:135:63

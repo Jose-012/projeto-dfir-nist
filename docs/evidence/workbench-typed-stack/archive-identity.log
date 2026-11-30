@@ -1,0 +1,9 @@
+HEAD=f9372b96bdfae595b85c6722eb203506684b4bf6
+TREE=0ad53664641d081993061e39911a2180ce329f40
+BASE=638f7c9
+no_git_dir=PASS
+root_manifest_matches_HEAD=PASS
+router_query_specta_and_docs_cmp=PASS count=41
+checkout_status_begin
+ M Cargo.toml
+checkout_status_end

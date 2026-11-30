@@ -1,0 +1,37 @@
+EVD-076 execution record; values printed by the commands and observed directly.
+HEAD=f9372b96bdfae595b85c6722eb203506684b4bf6
+TREE=0ad53664641d081993061e39911a2180ce329f40
+ARCHIVE=/home/jose/.jcode/scratch/lume-clean-f9372b9-evd076
+
+[working-tree Specta gates]
+specta_workbench_check_exit=0
+specta_crate_tests_exit=0
+specta_drift_negative_exit=101
+specta_restore_identity_exit=0
+specta_just_verify_exit=0
+specta_workbench_verify_exit=0
+specta_doc_gate_final_exit=0
+specta_supply_chain_final_exit=0
+
+[clean archive f9372b9]
+evd076_archive_identity_exit=0
+evd076_archive_identity_final_exit=0
+evd076_pnpm_offline_first_exit=1
+evd076_pnpm_controlled_fetch_exit=0
+evd076_pnpm_offline_after_exit=0
+evd076_pnpm_lock_cmp_exit=0
+evd076_clean_verify_exit=0
+clean_metadata_exit=0
+clean_tree_features_exit=0
+clean_tree_duplicates_exit=0
+clean_supply_chain_exit=0
+evd076_clean_workbench_verify_exit=0
+evd076_clean_doc_gate_exit=0
+evd076_pnpm_audit_exit=0
+evd076_pnpm_licenses_exit=0
+specta_restore_cmp_exit=0
+
+[limits]
+No AT-SPI/native WebDriver run, headless E2E, remote CI, packaging, push, release,
+Windows, Linux aarch64, real incident, or human/visual acceptance was executed
+for EVD-076. Browser IPC is explicitly simulated; six Python tests are harness guards.

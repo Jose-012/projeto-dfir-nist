@@ -1,0 +1,7 @@
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.77s
+     Running `target/debug/examples/export_bindings`
+failed to export bindings: Attempted to export "serde_json::Value.Number.0.i64.0" but Specta forbids exporting BigInt-style types (usize, isize, i64, u64, i128, u128) to avoid precision loss. See https://docs.rs/specta-typescript/latest/specta_typescript/struct.Error.html#bigint-forbidden for a full explanation.
+Rust type: serde_json::Value at /home/jose/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/specta-2.0.0-rc.28/src/type/legacy_impls.rs:115:5
+While inlining:
+  serde_json::Value.Number.0 -> serde_json::Number

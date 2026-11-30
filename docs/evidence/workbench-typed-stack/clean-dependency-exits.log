@@ -1,0 +1,5 @@
+warning: please specify `--format-version` flag explicitly to avoid compatibility problems
+clean_metadata_exit=0
+clean_tree_features_exit=0
+clean_tree_duplicates_exit=0
+clean_supply_chain_exit=0

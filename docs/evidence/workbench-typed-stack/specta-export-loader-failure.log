@@ -1,0 +1,45 @@
+   Compiling heck v0.5.0
+   Compiling system-deps v6.2.2
+   Compiling specta v2.0.0-rc.28
+   Compiling glib-sys v0.18.1
+   Compiling gobject-sys v0.18.0
+   Compiling gio-sys v0.18.1
+   Compiling gdk-sys v0.18.2
+   Compiling cairo-sys-rs v0.18.2
+   Compiling pango-sys v0.18.0
+   Compiling gdk-pixbuf-sys v0.18.0
+   Compiling glib v0.18.5
+   Compiling atk-sys v0.18.2
+   Compiling gtk-sys v0.18.2
+   Compiling gio v0.18.4
+   Compiling cairo-rs v0.18.5
+   Compiling javascriptcore-rs-sys v1.1.1
+   Compiling soup3-sys v0.5.0
+   Compiling atk v0.18.2
+   Compiling gtk v0.18.2
+   Compiling webkit2gtk-sys v2.0.2
+   Compiling gdkx11-sys v0.18.2
+   Compiling javascriptcore-rs v1.1.2
+   Compiling wry v0.57.4
+   Compiling gdkwayland-sys v0.18.2
+   Compiling tauri v2.12.7
+   Compiling gdk-pixbuf v0.18.5
+   Compiling pango v0.18.3
+   Compiling soup3 v0.5.0
+   Compiling gdk v0.18.2
+   Compiling tauri-build v2.7.6
+   Compiling gdkx11 v0.18.2
+   Compiling tauri-macros v2.7.6
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+   Compiling specta-typescript v0.0.15
+   Compiling specta-serde v0.0.15
+   Compiling specta-util v0.0.15
+   Compiling webkit2gtk v2.0.2
+   Compiling tauri-runtime v2.12.4
+   Compiling tao v0.37.3
+   Compiling muda v0.20.0
+   Compiling tauri-runtime-wry v2.12.5
+   Compiling tauri-specta v2.0.0-rc.29
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 52s
+     Running `target/debug/examples/export_bindings`
+target/debug/examples/export_bindings: error while loading shared libraries: libwebkit2gtk-4.1.so.0: cannot open shared object file: No such file or directory
