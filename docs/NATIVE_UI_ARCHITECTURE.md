@@ -85,6 +85,8 @@ A direção visual permanece em `docs/LUME_WORKBENCH_DESIGN.md`, e o propósito 
 - O smoke nativo exercita WebView, IPC, serviços e engine reais. AT-SPI é uma evidência delimitada, não certificação completa de acessibilidade.
 - O E2E headless continua exercitando `dfir-app` e `dfir-engine` sem WebView.
 
+A avaliação condicional de Storybook 8 e `tauri-driver`/WebDriver/Selenium está em [`docs/WORKBENCH_QA_DRIVERS.md`](WORKBENCH_QA_DRIVERS.md). Ambos foram diferidos nesta etapa, com gatilhos objetivos para reavaliação.
+
 Os resultados e as não demonstrações são registrados em `docs/evidence/` e na RTM. Testes simulados, E2E headless e smoke nativo nunca são agregados como se fossem a mesma evidência.
 
 ## Distribuição

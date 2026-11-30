@@ -1,6 +1,11 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-30 - avaliação de Storybook e WebDriver
+
+- `docs/WORKBENCH_QA_DRIVERS.md` registra a decisão de diferir Storybook 8 e `tauri-driver`/WebDriver/Selenium. A cobertura Vitest/Playwright/axe e AT-SPI já atende às necessidades atuais; futuras adoções exigem lacuna nomeada, piloto mínimo, contenção de rede e três repetições limpas.
+- A avaliação foi estática e não instalou dependências nem executou drivers, Cargo ou novo gate. Não cria evidência `EVD-*`, altera ADR/RTM ou promove release.
+
 ## Unreleased - 2026-11-30 - Biome, Node e Vitest 5 (`EVD-077`)
 
 - Biome 2.6.9 formata o Workbench sem substituir ESLint React/hooks. `format:check` antecede os loops, e bindings Specta, schemas Tauri e artefatos de revisão ficam fora do formatter (`49f94df`, `acae7e9`).

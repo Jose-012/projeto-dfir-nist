@@ -9,7 +9,7 @@ Nenhum runtime Node, Bun, Deno ou Python é necessário na imagem final.
 
 A interface definitiva fica em `apps/lume-workbench/` e usa Tauri 2, React, TypeScript, Vite e Tailwind. O crate `lume-workbench-shell` participa do workspace Rust único. Node.js **26.13.1** foi a versão executada nesta rodada; o manifesto restringe o piso a `^22.12.0 || ^24.0.0 || >=26.0.0` pelo Vitest 5.1.2. O pnpm **10.24.0** permanece pinado em `packageManager` e deve ser selecionado pelo Corepack quando outro pnpm global existir. Node e pnpm pertencem somente ao build e QA dos assets locais; não há runtime Node nem servidor na aplicação final. Biome 2.6.9, Vitest 5.1.2, Playwright e axe são dependências de desenvolvimento fixadas no `pnpm-lock.yaml` (ADR-0035/ADR-0036).
 
-Dentro da ADR-0036, TypeScript estrito adicional, Motion/Radix/shadcn local, TanStack Router/Query, Specta e Biome já estão integrados. Storybook/WebDriver e bibliotecas Rust continuam condicionados a prova própria. Os manifests e lockfiles identificam o que está instalado; a ADR, sozinha, não comprova verificação. Zustand, oxlint, redb e fjall não são adotados nesta etapa.
+Dentro da ADR-0036, TypeScript estrito adicional, Motion/Radix/shadcn local, TanStack Router/Query, Specta e Biome já estão integrados. Storybook/WebDriver foram avaliados e diferidos em `docs/WORKBENCH_QA_DRIVERS.md`, com gatilhos objetivos para um piloto futuro. Bibliotecas Rust continuam condicionadas a prova própria. Os manifests e lockfiles identificam o que está instalado; a ADR, sozinha, não comprova verificação. Zustand, oxlint, redb e fjall não são adotados nesta etapa.
 
 ## Python
 
