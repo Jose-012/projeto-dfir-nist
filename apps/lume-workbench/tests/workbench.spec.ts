@@ -53,6 +53,7 @@ const APPLY_FILTER = "Aplicar filtro";
 const SAVE_VIEW = "Salvar vista";
 const EXPORT_JSON = "Exportar JSON";
 const PREFERENCES = "Preferências";
+const CLOSE = "Fechar diálogo";
 const OPEN_COMMANDS = "Abrir comandos";
 const PREFERENCES_DIALOG = "Preferências da interface";
 const SAVE_VIEW_DIALOG = "Salvar vista filtrada";
@@ -331,6 +332,20 @@ test.describe("preferências de interface", () => {
     await expect(dialog.getByRole("radio", { name: THEME_DARK })).toBeVisible();
     await expect(dialog.getByRole("radio", { name: DENSITY_COMPACT })).toBeVisible();
     await expect(dialog.getByRole("radio", { name: DENSITY_COMFORTABLE })).toBeVisible();
+  });
+
+  test("Escape fecha Preferências e restaura foco ao gatilho", async ({ page }) => {
+    const trigger = page.getByRole("button", { name: PREFERENCES });
+    await trigger.focus();
+    await trigger.press("Enter");
+
+    const dialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: CLOSE, exact: true })).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
   });
 
   test("tema Claro e Escuro alteram o fundo da aplicação", async ({ page }) => {

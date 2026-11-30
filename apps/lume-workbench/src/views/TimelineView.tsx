@@ -167,13 +167,13 @@ export function TimelineView(props: TimelineProps) {
       </section>
 
       {!compact && <aside className="inspector" aria-label={t.timeline.inspectorLabel}>{selectedEvent ? <EventInspector event={selectedEvent} bookmarked={bookmarks.has(selectedEvent.id)} onToggleBookmark={props.onToggleBookmark} onNavigate={props.onNavigate} onNotify={props.onNotify} /> : <div className="state-block"><h2>{t.timeline.inspectorEmptyHeading}</h2><p>{t.timeline.inspectorEmpty}</p></div>}</aside>}
-      {compact && inspectorOpen && selectedEvent && <Modal className="modal-inspector" title={t.timeline.inspectorTitle} onClose={() => setInspectorOpen(false)}><EventInspector event={selectedEvent} bookmarked={bookmarks.has(selectedEvent.id)} showHeader={false} onToggleBookmark={props.onToggleBookmark} onNavigate={props.onNavigate} onNotify={props.onNotify} /></Modal>}
-      {saveOpen && <Modal title={t.timeline.saveViewDialogTitle} onClose={() => setSaveOpen(false)}><form className="inline-form" onSubmit={(event) => {
+      {compact && selectedEvent && <Modal open={inspectorOpen} className="modal-inspector" title={t.timeline.inspectorTitle} onClose={() => setInspectorOpen(false)}><EventInspector event={selectedEvent} bookmarked={bookmarks.has(selectedEvent.id)} showHeader={false} onToggleBookmark={props.onToggleBookmark} onNavigate={props.onNavigate} onNotify={props.onNotify} /></Modal>}
+      <Modal open={saveOpen} title={t.timeline.saveViewDialogTitle} onClose={() => setSaveOpen(false)}><form className="inline-form" onSubmit={(event) => {
         event.preventDefault();
         const saved: SavedView = { id: crypto.randomUUID(), name: viewName.trim(), query: appliedQuery, severity: appliedSeverity, channel: appliedChannel };
         setSavedViews((current) => [...current, saved]);
         setViewName(""); setSaveOpen(false); props.onNotify(props.realMode ? t.timeline.savedReal : t.timeline.savedDemo);
-      }}><label className="field"><span className="field-label">{t.timeline.viewName}</span><input className="field-input" required autoFocus value={viewName} onChange={(event) => setViewName(event.target.value)} placeholder={t.timeline.viewNamePlaceholder} /></label><p className="view-subtitle">{t.timeline.scope(appliedQuery, appliedSeverity, appliedChannel)}</p><button className="button button-primary" disabled={!viewName.trim()} type="submit">{t.timeline.saveView}</button></form></Modal>}
+      }}><label className="field"><span className="field-label">{t.timeline.viewName}</span><input className="field-input" required autoFocus value={viewName} onChange={(event) => setViewName(event.target.value)} placeholder={t.timeline.viewNamePlaceholder} /></label><p className="view-subtitle">{t.timeline.scope(appliedQuery, appliedSeverity, appliedChannel)}</p><button className="button button-primary" disabled={!viewName.trim()} type="submit">{t.timeline.saveView}</button></form></Modal>
     </div>
   );
 }

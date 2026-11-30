@@ -1,40 +1,49 @@
-import { useEffect, useId, useRef } from "react";
+import { AnimatePresence } from "motion/react";
 import { X } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
 import { useDictionary } from "../i18n";
+import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 
 interface ModalProps {
+  open: boolean;
   title: string;
   onClose: () => void;
   children: React.ReactNode;
-  className?: string;
+  className?: string | undefined;
 }
 
-export function Modal({ title, onClose, children, className = "" }: ModalProps) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
+export function Modal({ open, title, onClose, children, className }: ModalProps) {
   const t = useDictionary();
+  const restoreFocusTo = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
+  useLayoutEffect(() => {
+    if (open && document.activeElement instanceof HTMLElement) {
+      restoreFocusTo.current = document.activeElement;
+    }
+  }, [open]);
 
   return (
-    <dialog ref={ref} role="dialog" className={`modal ${className}`.trim()} aria-labelledby={titleId} onCancel={(event) => {
-      event.preventDefault();
-      onClose();
-    }} onClick={(event) => {
-      if (event.target === ref.current) onClose();
-    }}>
-      <div className="modal-header">
-        <h2 id={titleId}>{title}</h2>
-        <button className="icon-button" type="button" aria-label={t.common.close} onClick={onClose}>
-          <X size={18} aria-hidden="true" />
-        </button>
-      </div>
-      <div className="modal-body">{children}</div>
-    </dialog>
+    <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
+      <AnimatePresence>
+        {open && (
+          <DialogContent className={className} onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (restoreFocusTo.current?.isConnected) {
+              restoreFocusTo.current.focus({ preventScroll: true });
+            }
+          }}>
+            <DialogHeader>
+              <DialogTitle>{title}</DialogTitle>
+              <DialogClose asChild>
+                <button className="icon-button" type="button" aria-label={t.common.close}>
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </DialogClose>
+            </DialogHeader>
+            <div className="modal-body">{children}</div>
+          </DialogContent>
+        )}
+      </AnimatePresence>
+    </Dialog>
   );
 }
