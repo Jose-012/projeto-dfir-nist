@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Activity, Bookmark, ChevronRight, Command, FileClock, FileText, FolderSearch, LayoutDashboard, Menu, SearchCheck, Settings, ShieldCheck, Wrench } from "lucide-react";
 import { auditEntries, deliverables, detectionCandidates, evidenceItems, responseItems, timelineEvents } from "./data/demo";
 import { usePersistentState } from "./hooks/usePersistentState";
+import { nativeQueryKeys } from "./lib/queryClient";
 import { NAV_IDS, viewFromPathname } from "./navigation";
 import { useI18n, useDictionary } from "./i18n";
 import { TimelineView } from "./views/TimelineView";
@@ -17,14 +19,12 @@ import {
   importNativeEvidence,
   isTauri,
   listNativeEvidence,
-  markEvidenceAnalyzed,
   nativeErrorMessage,
   nativeEvidenceToItem,
   nativeTimelineToEvents,
   type NativeEvidence,
   type NativeImportInput,
   type NativeSession,
-  type NativeStatus,
   type NativeTimelinePage,
 } from "./lib/native";
 
@@ -52,10 +52,15 @@ function eventById(events: TimelineEvent[], id: string | undefined) {
 export default function App() {
   const router = useRouter();
   const navigateWithRouter = useNavigate();
+  const queryClient = useQueryClient();
   const pathname = useLocation({ select: (location) => location.pathname });
   const eventId = useSearch({ strict: false, select: (search) => search.event });
   const view = viewFromPathname(pathname);
   const nativeRuntime = isTauri();
+  const nativeStatusQuery = useQuery({ queryKey: nativeQueryKeys.status, queryFn: getNativeStatus, enabled: nativeRuntime });
+  const nativeStatus = nativeStatusQuery.data ?? null;
+  const realMode = nativeRuntime && nativeStatus?.backend_available === true;
+  const nativeEvidenceQuery = useQuery({ queryKey: nativeQueryKeys.evidence, queryFn: listNativeEvidence, enabled: realMode });
   const { language, setLanguage } = useI18n();
   const t = useDictionary();
   const nav = useMemo(
@@ -74,7 +79,6 @@ export default function App() {
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [commandsOpen, setCommandsOpen] = useState(false);
   const [toast, setToast] = useState("");
-  const [nativeStatus, setNativeStatus] = useState<NativeStatus | null>(null);
   const [nativeDataState, setNativeDataState] = useState<DataState>("ready");
   const [nativeBusy, setNativeBusy] = useState(false);
   const [nativeError, setNativeError] = useState("");
@@ -82,9 +86,16 @@ export default function App() {
   const [nativeSession, setNativeSession] = usePersistentState<NativeSession | null>("lume-native-session-v1", null);
   const initialNativeSession = useRef(nativeSession);
   const [events, setEvents] = useState<TimelineEvent[]>(timelineEvents);
-  const [evidence, setEvidence] = useState(evidenceItems);
-  const realMode = nativeRuntime && nativeStatus?.backend_available === true;
+  const [analysisByEvidence, setAnalysisByEvidence] = useState<Record<string, { eventCount: number; warningCount: number }>>({});
   const dictionaryRef = useRef(t);
+  const evidence = useMemo(() => {
+    if (!realMode) return evidenceItems;
+    return (nativeEvidenceQuery.data ?? []).map((item) => {
+      const base = nativeEvidenceToItem(item, t);
+      const analysis = analysisByEvidence[item.id];
+      return analysis ? { ...base, status: "ANALYZED" as const, ...analysis } : base;
+    });
+  }, [analysisByEvidence, nativeEvidenceQuery.data, realMode, t]);
   const displayEvents = useMemo(
     () => nativePage ? nativeTimelineToEvents(nativePage, t) : events,
     [nativePage, t, events],
@@ -109,12 +120,10 @@ export default function App() {
       const mapped = nativeTimelineToEvents(page, dictionaryRef.current);
       setNativePage(page);
       setEvents(mapped);
-      setEvidence((current) => current.map((item) => item.id === page.job.evidence_id ? {
-        ...item,
-        status: "ANALYZED",
-        eventCount: page.job.item_count,
-        warningCount: page.job.warning_count,
-      } : item));
+      setAnalysisByEvidence((current) => ({
+        ...current,
+        [page.job.evidence_id]: { eventCount: page.job.item_count, warningCount: page.job.warning_count },
+      }));
       setNativeSession({ jobId: page.job.job_id, evidenceId: page.job.evidence_id });
       const linkedEvent = eventById(mapped, router.state.location.search.event);
       setSelectedEvent((current) => linkedEvent ?? mapped.find((event) => event.id === current?.id) ?? mapped[0]);
@@ -137,34 +146,19 @@ export default function App() {
   }, [navigateWithRouter, router, setNativeSession]);
 
   useEffect(() => {
-    if (!nativeRuntime) return;
+    if (!realMode) return;
     let cancelled = false;
     async function bootstrapNative() {
-      try {
-        const status = await getNativeStatus();
-        if (cancelled) return;
-        setNativeStatus(status);
-        if (!status.backend_available) return;
-        setEvents([]);
-        setEvidence([]);
-        setNativePage(null);
-        setSelectedEvent(undefined);
-        setNativeDataState("empty");
-        try {
-          const items = await listNativeEvidence();
-          if (!cancelled) setEvidence(items.map((item) => nativeEvidenceToItem(item, dictionaryRef.current)));
-        } catch (error) {
-          if (!cancelled) setNativeError(nativeErrorMessage(error, dictionaryRef.current));
-        }
-        const session = initialNativeSession.current;
-        if (session && !cancelled) await loadNativeTimeline(session.jobId);
-      } catch (error) {
-        if (!cancelled) setNativeError(nativeErrorMessage(error, dictionaryRef.current));
-      }
+      setEvents([]);
+      setNativePage(null);
+      setSelectedEvent(undefined);
+      setNativeDataState("empty");
+      const session = initialNativeSession.current;
+      if (session && !cancelled) await loadNativeTimeline(session.jobId);
     }
     void bootstrapNative();
     return () => { cancelled = true; };
-  }, [nativeRuntime, loadNativeTimeline]);
+  }, [realMode, loadNativeTimeline]);
 
   useEffect(() => {
     document.documentElement.dataset["theme"] = theme;
@@ -239,7 +233,7 @@ export default function App() {
     let imported: NativeEvidence;
     try {
       imported = await importNativeEvidence(input);
-      setEvidence((current) => [nativeEvidenceToItem(imported, t), ...current.filter((item) => item.id !== imported.id)]);
+      queryClient.setQueryData<NativeEvidence[]>(nativeQueryKeys.evidence, (current) => [imported, ...(current ?? []).filter((item) => item.id !== imported.id)]);
     } catch (error) {
       setNativeError(`${t.evidence.importFailed}${nativeErrorMessage(error, t)}`);
       setNativeBusy(false);
@@ -248,7 +242,10 @@ export default function App() {
     try {
       const kind = imported.format.toLowerCase() === "jsonl" ? "JSONL_TIMELINE" : "EVTX_TIMELINE";
       const analysis = await analyzeNativeEvidence(imported.id, kind);
-      setEvidence((current) => current.map((item) => markEvidenceAnalyzed(item, analysis)));
+      setAnalysisByEvidence((current) => ({
+        ...current,
+        [analysis.evidence_id]: { eventCount: analysis.item_count, warningCount: analysis.warnings.length },
+      }));
       const page = await loadNativeTimeline(analysis.job_id);
       if (!page) {
         setNativeError(t.evidence.analysisDoneNoTimeline);
@@ -266,6 +263,12 @@ export default function App() {
   }
 
   const relatedEvent = view === "detections" && eventById(displayEvents, eventId)?.id === displaySelectedEvent?.id ? displaySelectedEvent : undefined;
+  const visibleNativeError = nativeError
+    || (nativeStatusQuery.error ? nativeErrorMessage(nativeStatusQuery.error, t) : "")
+    || (nativeEvidenceQuery.error ? nativeErrorMessage(nativeEvidenceQuery.error, t) : "");
+  const timelineDataState: DataState = !nativePage && nativeEvidenceQuery.isPending
+    ? "loading"
+    : !nativePage && nativeEvidenceQuery.isError ? "error" : nativeDataState;
 
   const secondaryProps = {
     dataState: realMode ? "ready" as const : dataState,
@@ -286,7 +289,7 @@ export default function App() {
     },
     onDownload: download,
     onNotify: setToast,
-    ...(nativeRuntime ? { native: { available: realMode, busy: nativeBusy, error: nativeError, onImport: runNativeImport } } : {}),
+    ...(nativeRuntime ? { native: { available: realMode, busy: nativeBusy, error: visibleNativeError, onImport: runNativeImport } } : {}),
   };
 
   return (
@@ -309,7 +312,7 @@ export default function App() {
             candidates={realMode ? [] : candidates}
             bookmarks={bookmarkSet}
             selectedEvent={displaySelectedEvent}
-            dataState={realMode ? nativeDataState : dataState}
+            dataState={realMode ? timelineDataState : dataState}
             realMode={realMode}
             pagination={realMode && nativePage ? {
               offset: nativePage.offset,
