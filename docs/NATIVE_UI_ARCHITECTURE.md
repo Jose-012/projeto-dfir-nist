@@ -75,6 +75,8 @@ Esses limites reduzem risco operacional, mas não substituem revisão de seguran
 
 A direção visual permanece em `docs/LUME_WORKBENCH_DESIGN.md`, e o propósito do produto em `docs/LUME_WORKBENCH_PRODUCT.md`. A adoção de Motion/Radix/shadcn local, Router/Query/Specta e Biome segue ADR-0036 e os manifests efetivos. MCPs e catálogos são somente tooling/revisão, sem geração externa implícita.
 
+A avaliação de preview dos entregáveis reais está em [`docs/WORKBENCH_MARKDOWN_PREVIEW.md`](WORKBENCH_MARKDOWN_PREVIEW.md). Ela recomenda `pulldown-cmark` somente na shell, com blocos tipados e sem HTML/URLs na WebView. É uma proposta condicionada a implementação, limites, supply chain, offline e testes próprios: não há dependência ou comando integrado, e Relatórios permanece DEMO.
+
 ## Testes e acessibilidade
 
 - Biome 2.6.9 executa somente formatação mecânica; `format:check` antecede ESLint nos dois loops. Bindings Specta e `src-tauri/gen` ficam fora do formatter, e ESLint mantém as regras React/hooks.

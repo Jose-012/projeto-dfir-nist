@@ -1,6 +1,12 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-30 - avaliação de preview Markdown real
+
+- `docs/WORKBENCH_MARKDOWN_PREVIEW.md` recomenda `pulldown-cmark` para uma fatia delimitada de preview dos cinco entregáveis reais, usando `service::deliverables::preview` sem gravação nem auditoria de geração.
+- A proposta mantém Markdown somente entre processos Rust, converte para blocos tipados na shell e proíbe HTML, SVG, URLs, `dangerouslySetInnerHTML`, iframe e parser na WebView. Limites, equivalência, XSS, offline, supply chain e AT-SPI são critérios de implementação, não resultados executados.
+- Nenhuma dependência ou versão foi instalada, nenhum contrato foi implementado e Relatórios continua DEMO. Não houve Cargo, suítes, benchmark, evidência `EVD-*` ou aceite nesta avaliação.
+
 ## Unreleased - 2026-11-30 - timer de notificações (`EVD-078`)
 
 - `de0a005`: cada toast tem identidade própria; repetição reinicia seu timeout e timers antigos não removem o aviso novo. O Before falhou com o App do commit-pai e o mesmo teste After; o After direcionado passou 1/1 e os relacionados 4/4.
