@@ -1,0 +1,27 @@
+Execution record for repeated toast reliability.
+Code commit=de0a005
+Evidence scope=frontend repeated notification timer; broader visual reliability and human acceptance remain open.
+
+Before control
+before_app_matches_parent=PASS
+before_test_matches_after=PASS
+before_final_playwright_exit=1 (expected; role=status absent at line 806 after 2.0 s, repeated Enter and 1.6 s)
+
+After and working tree
+after_build_exit=0
+after_targeted_playwright_exit=0 (1/1, no retry)
+related_playwright_exit=0 (4/4)
+workbench_check_exit=0 (Biome 48 files, ESLint/typecheck, Vitest 54/54)
+cat_ui_workbench_verify_exit=0 (Vitest 54/54, six Python guards, Playwright 80/80)
+toast_commit_exit=0 (de0a005)
+
+Clean archive de0a005
+toast_clean_archive_extract_exit=0
+toast_clean_archive_identity_exit=0 (two changeset files cmp against git show; root manifest cmp)
+toast_clean_pnpm_install_exit=0 (offline, frozen lock, pnpm 10.24.0)
+toast_clean_required_binaries_exit=0
+toast_clean_workbench_verify_exit=0 (Biome 48 files, Vitest 54/54, six Python guards, Playwright 80/80)
+
+toast_doc_gate_exit=0 (81 documentation tests after writing EVD-078 and its references)
+
+No new dependency, Cargo/Rust gate, native AT-SPI smoke, headless engine E2E, CI, packaging, push, platform validation or human visual acceptance was performed for this evidence.

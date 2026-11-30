@@ -1,0 +1,7 @@
+[WebServer]   ➜  Local:   http://127.0.0.1:4173/
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium-workbench] › tests/workbench.spec.ts:793:3 › click-through complementar › uma notificação repetida reinicia seu tempo de exibição (1.4s)
+
+  1 passed (5.4s)

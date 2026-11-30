@@ -1,6 +1,12 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-30 - timer de notificações (`EVD-078`)
+
+- `de0a005`: cada toast tem identidade própria; repetição reinicia seu timeout e timers antigos não removem o aviso novo. O Before falhou com o App do commit-pai e o mesmo teste After; o After direcionado passou 1/1 e os relacionados 4/4.
+- A clean archive passou Vitest 54/54, seis guardas e Playwright 80/80, com instalação offline e identidade dos dois arquivos conferida. Os 12 artefatos e seus hashes estão em `docs/evidence/2026-11-30-workbench-toast-reliability.md`.
+- A confiabilidade visual ampla e o aceite humano continuam abertos. Não houve novo Rust, AT-SPI, E2E, CI, packaging, release ou plataforma externa.
+
 ## Unreleased - 2026-11-30 - avaliação de Storybook e WebDriver
 
 - `docs/WORKBENCH_QA_DRIVERS.md` registra a decisão de diferir Storybook 8 e `tauri-driver`/WebDriver/Selenium. A cobertura Vitest/Playwright/axe e AT-SPI já atende às necessidades atuais; futuras adoções exigem lacuna nomeada, piloto mínimo, contenção de rede e três repetições limpas.

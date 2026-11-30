@@ -1,0 +1,4 @@
+BEFORE_PARENT=ea083681266b62d83747ce1c7d496787a904ca79
+before_no_git_dir=PASS
+before_app_matches_parent=PASS
+before_test_matches_after=PASS
