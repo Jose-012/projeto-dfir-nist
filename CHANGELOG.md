@@ -1,6 +1,12 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-30 - correção Curve25519 (`EVD-074`)
+
+- A baseline de stack encontrou `RUSTSEC-2026-0620` em `curve25519-dalek 5.0.0`, transitivo de `ed25519-dalek 3.0.0`. O lock foi atualizado isoladamente para 5.1.0, sem exceção, mudança de algoritmo ou overlay local no commit.
+- Assinatura passou 5/5. O primeiro verify falhou por sysroot GTK ausente e foi preservado; com GDK/GTK 3.24.49, o archive limpo `f51c2ad` passou 531/531 testes, doctests/Clippy, audit/deny com 1.590 advisories/645 pacotes e E2E 141/141.
+- Não houve novo CI, frontend, smoke nativo, packaging ou release nesta correção. Os três warnings informativos conhecidos e os limites de plataforma/aceite permanecem.
+
 ## Unreleased - 2026-11-29 - custódia e auditoria no Workbench (`EVD-073`)
 
 - A visão Auditoria passa a usar `custody-verify`, `custody_verification` e `audit_events` reais, com validação de DTOs, erros sanitizados, estados independentes, refresh cancelável, exports dos dados carregados e hashes/metadados acessíveis. Detecções, Resposta, Relatórios e Visão geral continuam DEMO.

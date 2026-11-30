@@ -1,9 +1,11 @@
 <!-- doc-type: reference | status: current -->
 # Supply-chain gates
 
-## Estado vigente (2026-11-29)
+## Estado vigente (2026-11-30)
 
 > Resumo do estado atual; o histórico cronológico segue abaixo, sem alteração.
+
+- Atualização em 2026-11-30 (`EVD-074`, commit `f51c2ad`): a baseline de 1.590 advisories/645 pacotes reproduziu `RUSTSEC-2026-0620` em `curve25519-dalek 5.0.0`. O lock foi atualizado isoladamente para **5.1.0**, sem waiver nem mudança de `ed25519-dalek 3.0.0`. Assinatura 5/5, clean verify 531 passed/1 skipped, audit/deny sem vulnerabilidade e E2E 141/141. Lock SHA-256 `bf9af0fc73dfec3436eeaaee011d453f2e037547a129877aea6ee5fdaff10add`; permanecem três warnings informativos permitidos.
 
 - Reconfirmação em 2026-11-29 (`EVD-072`, CI 46246631628, HEAD `a724f55`): 1.571 advisories e 645 pacotes, três warnings informativos permitidos de bincode/proc-macro-error/glib e `advisories/bans/licenses/sources ok`. Não houve mudança de lock. Packaging e as obrigações de distribuição continuam fora desse PASS.
 
@@ -29,6 +31,7 @@
 
 | Crate | Versão no lock | Estado e evidência registrados | EVD |
 |---|---|---|---|
+| `curve25519-dalek` | 5.1.0 | **`RUSTSEC-2026-0620` resolvido** (`5.0.0` → `5.1.0`), transitivo de `ed25519-dalek 3.0.0`; sem exceção nova, assinatura 5/5, clean verify, audit/deny e E2E verdes | `EVD-074` |
 | `ed25519-dalek` | 3.0.0 | assinatura destacada do digest SHA-256 do manifest e verificação offline com a chave pública esperada; `just supply-chain` verde sem exceção nova | `EVD-056` |
 | `url` | 2.5.9 | **`RUSTSEC-2026-0592` resolvido** (`2.5.8` → `2.5.9`); `form_urlencoded 1.2.3` acompanhou a resolução mínima; grafo, dry-run e gates finais registrados | `EVD-058` |
 | `wasmtime` | 48.0.9 | os oito advisories antigos foram resolvidos por 48.0.8; a revisão de 2026-11-19 encontrou `RUSTSEC-2026-0566`..`RUSTSEC-2026-0573` em 48.0.8 e a atualização mínima para 48.0.9 os removeu, sem trocar `yara-x` | `EVD-051` |

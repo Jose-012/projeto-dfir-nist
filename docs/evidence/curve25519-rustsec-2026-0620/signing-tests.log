@@ -1,0 +1,15 @@
+info: experimental features enabled: setup-scripts
+   Compiling curve25519-dalek v5.1.0
+   Compiling ed25519-dalek v3.0.0
+   Compiling dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 47.74s
+────────────
+ Nextest run ID 622c8945-5805-4912-b304-73b5e31c2a7d with nextest profile: default
+    Starting 5 tests across 2 binaries (359 tests skipped)
+        PASS [   0.015s] (1/5) dfir-app service::deliverables::signing::tests::private_key_must_exist_outside_storage_and_export_and_be_a_regular_leaf
+        PASS [   0.020s] (2/5) dfir-app service::deliverables::signing::tests::roundtrip_is_deterministic_and_signs_exactly_the_manifest_digest
+        PASS [   0.021s] (3/5) dfir-app service::deliverables::signing::tests::unsafe_manifest_paths_and_document_symlinks_are_rejected
+        PASS [   0.028s] (4/5) dfir-app service::deliverables::signing::tests::verification_rejects_missing_invalid_and_wrong_key_artifacts
+        PASS [   0.017s] (5/5) dfir-app service::deliverables::signing::tests::verification_rejects_tampered_manifest_document_and_signature
+────────────
+     Summary [   0.036s] 5 tests run: 5 passed, 359 skipped
