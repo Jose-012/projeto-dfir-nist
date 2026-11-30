@@ -90,7 +90,7 @@ A cronologia é a estrutura principal. Nós e uma linha vertical discreta conect
 
 Dials: **ENERGY 1 / RHYTHM 1 / MOTION 1**. O trabalho analítico longo exige calma, previsibilidade e poucos movimentos. A identidade vem da route spine, dos dados alinhados e do contraste entre observação e decisão.
 
-Escopo: interface Tauri definitiva em `apps/lume-workbench/`, com integração real de importação, análise, timeline, verificação de custódia, auditoria e revisão de candidatos. Resposta, Relatórios e Visão geral permanecem DEMO. O browser usa dados sintéticos; o adapter nativo usa serviços headless locais. Não há telemetria ou recurso externo. localStorage é restrito a preferências e identificadores de sessão, nunca a conteúdo de evidências.
+Escopo: interface Tauri definitiva em `apps/lume-workbench/`, com integração real de importação, análise, timeline, verificação de custódia, auditoria, revisão de candidatos e prévia E1–E5. Resposta e Visão geral permanecem DEMO. O browser usa dados sintéticos; o adapter nativo usa serviços headless locais. Não há telemetria ou recurso externo. localStorage é restrito a preferências e identificadores de sessão, nunca a conteúdo de evidências.
 
 ## Colors
 

@@ -347,6 +347,21 @@ export const en: Dictionary = {
     downloadPreview: "Download preview",
     downloadBody: (title: string, payload: string) =>
       `${title}\n\nSYNTHETIC DATA. This file is a textual preview, not a production deliverable.\n\n${payload}`,
+    realSubtitle: "Current preview of the five real deliverables, rendered by the local service without writing files",
+    realScope:
+      "REAL preview, masked, unwritten and unsigned. It does not generate exports, a manifest or a signature and does not change the incident.",
+    realIncidentId: "Incident ID for the preview",
+    realIncidentPlaceholder: "Existing incident",
+    realIncidentHint: "Required. This screen does not create or infer an incident.",
+    realDocument: "Deliverable",
+    realLoad: "Load preview",
+    realLoading: "Rendering the real deliverable through the local service…",
+    realEmpty: "Enter an existing incident to load the real preview.",
+    realEmptyDocument: "The selected document has no content to preview.",
+    realError: "Could not render the real preview: ",
+    realRetry: "Try again",
+    realPreviewRegion: "Structured preview of the real deliverable",
+    realUnsigned: "Current masked preview. It is not a written file, manifest or signed deliverable.",
   },
 
   audit: {

@@ -5,6 +5,7 @@ import {
   analyzeNativeEvidence,
   getNativeAuditEvents,
   getNativeCustodyVerification,
+  getNativeDeliverablePreview,
   getNativeStatus,
   getNativeTimeline,
   importNativeEvidence,
@@ -137,6 +138,16 @@ describe("native IPC contracts", () => {
           max_items: 100_000,
         },
       },
+      undefined,
+    );
+  });
+
+  it("keeps deliverable preview requests explicit and typed", async () => {
+    invokeMock.mockResolvedValue({ blocks: [] });
+    await getNativeDeliverablePreview("incident-real", "E5");
+    expect(invokeMock).toHaveBeenCalledWith(
+      "deliverable_preview",
+      { request: { incident_id: "incident-real", document: "E5" } },
       undefined,
     );
   });

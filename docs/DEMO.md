@@ -25,6 +25,7 @@ O rótulo **DEMO** (spec §21.3) está na classe da evidência (`status = DEMO`)
 ```bash
 export DFIR_DATA_ROOT=/caminho/para/uma/pasta/nova        # recomendado: dados da demo separados dos reais
 dfir-app demo caminho/security.evtx                        # JSON: incident_id, evidence_id, jobs e contagens
+dfir-app deliverables-preview <incident_id>               # 5 Markdown mascarados em JSON, sem gravar exports
 dfir-app deliverables <incident_id> --out ./saida          # 5 documentos + SVG + manifest.json, dados pessoais mascarados
 dfir-app deliverables <incident_id> --out ./saida-bruta --no-redaction   # os mesmos, sem máscara (compare)
 dfir-app deliverables <incident_id> --out ./saida-assinada --sign-with /caminho/externo/chave.hex
@@ -37,7 +38,7 @@ Ou, com `just`: `just demo caminho/security.evtx`. Cada execução de `demo` cri
 
 Para ver a revisão de candidatos de detecção (o que a demo deixa pendente): `dfir-app candidates <evidence_id>` lista as hipóteses com regra, ATT&CK sugerida e eventos de origem; `candidate-confirm`/`candidate-reject` decidem (ver `docs/OPERATION.md` §3C). Os candidatos da amostra **não** pertencem ao cenário BEC; confirmar um deles o acrescenta ao incidente `[DEMO]` como um achado real do que o arquivo contém.
 
-Na shell Tauri atual, a integração real cobre evidências, análise e timeline. Para consultar esse mesmo data root, configure `LUME_WORKBENCH_DATA_ROOT` com o valor de `DFIR_DATA_ROOT`, além de `LUME_DFIR_APP` e `LUME_DFIR_ENGINE`, e execute `just run`. As visões analíticas fora dessa vertical slice continuam DEMO e não devem ser confundidas com os registros gerados por `dfir-app demo`; a CLI permanece o caminho completo desta demonstração.
+Na shell Tauri atual, a integração real cobre evidências, análise, timeline, custódia, auditoria, revisão de candidatos e prévia E1–E5. Para consultar esse mesmo data root, configure `LUME_WORKBENCH_DATA_ROOT` com o valor de `DFIR_DATA_ROOT`, além de `LUME_DFIR_APP` e `LUME_DFIR_ENGINE`, e execute `just run`. Em Relatórios, informe o incidente e selecione os cinco documentos: a prévia usa os dados atuais com máscara e não grava nem assina. Resposta e Visão geral continuam DEMO e não devem ser confundidas com os registros gerados por `dfir-app demo`.
 
 ## Onde a cadeia do cenário aparece
 

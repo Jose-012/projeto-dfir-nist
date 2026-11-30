@@ -1,11 +1,11 @@
 <!-- doc-type: reference | status: current -->
 # Workbench: preview Markdown de entregáveis reais
 
-## Decisão desta avaliação
+## Decisão e estado da implementação
 
-**ADOTAR `pulldown-cmark` como recomendação para uma fatia delimitada de preview real.** A necessidade é demonstrada: o serviço já produz os cinco entregáveis canônicos e já oferece `service::deliverables::preview`, enquanto a visão Relatórios da shell continua DEMO e baixa arquivos `.txt` sintéticos. Um preview estruturado melhora a leitura das seções e tabelas reais sem criar outro entregável.
+**ADOTADO E IMPLEMENTADO:** `pulldown-cmark =0.13.6`, com `default-features = false`, em uma fatia delimitada de preview real. A necessidade foi demonstrada pela existência dos cinco entregáveis canônicos e de `service::deliverables::preview`; a visão Relatórios deixou a representação DEMO no modo real e passou a apresentar blocos estruturados sem criar outro entregável.
 
-Esta recomendação implementa a possibilidade prevista na ADR-0036 D-5. Não significa dependência integrada, contrato implementado, gate `PASS` ou aceite. A adoção fica condicionada à fronteira e aos testes abaixo, incluindo lockfile, supply chain e operação offline.
+A recomendação inicial implementava a possibilidade prevista na ADR-0036 D-5. A dependência, os contratos e os testes agora existem no working tree de integração. Isso não significa, por si só, gate limpo `PASS`, aceite nativo ou `VERIFIED`; esses estados exigem evidência própria.
 
 ## Fatos do repositório
 
@@ -15,14 +15,14 @@ Esta recomendação implementa a possibilidade prevista na ADR-0036 D-5. Não si
 | Artefatos associados | `caminho-critico.svg` e `manifest.json`, com hashes e IDs de resultados; assinatura destacada é fluxo separado |
 | Fonte dos bytes | `render_all`/`render_with` sobre dados persistidos, com redação ligada por padrão e `generated_at` somente no manifest |
 | Preview já existente | `service::deliverables::preview` coleta e renderiza sem gravar nem registrar geração na auditoria |
-| CLI atual | `deliverables` grava e pode assinar; não há subcomando headless que apenas devolva o preview |
-| Shell atual | Não há comando IPC de entregáveis. O adapter headless tem timeout, stdout de 64 MiB e stderr de 64 KiB |
-| Frontend atual | Relatórios é DEMO e serializa objetos sintéticos em downloads textuais, sem mostrar os Markdown reais |
-| Dependência | `pulldown-cmark` não consta nos manifestos lidos nem na busca literal do lock atual; uma busca positiva por `serde` validou o método. Nenhuma versão foi resolvida nesta lane |
+| CLI atual | `deliverables` grava e pode assinar; `deliverables-preview` devolve os cinco Markdown mascarados em JSON, sem escrita ou auditoria de geração |
+| Shell atual | `deliverable_preview` é o décimo segundo comando Specta. O adapter tem timeout, JSON de 16 MiB para a prévia e stderr de 64 KiB |
+| Frontend atual | Relatórios exige incidente e apresenta E1–E5 como blocos tipados no modo real; DEMO permanece fora dele |
+| Dependência | `pulldown-cmark =0.13.6`, `default-features = false`, somente na shell, com `unicase 2.10.0` no lock |
 
 O formato de entrega continua **Markdown + SVG + `manifest.json`**, conforme especificação, ADR-0023 e ADR-0030. O JSON entre `dfir-app` e a shell e o DTO entre Rust e React são transportes derivados e transitórios. Não serão gravados, assinados, apresentados como manifest ou usados para reconstruir outro formato de entrega.
 
-## Menor fronteira recomendada
+## Fronteira adotada
 
 ### Pipeline
 
@@ -50,7 +50,7 @@ Specta/React: renderiza texto e elementos locais, sem HTML do documento
 
 Não há parser ou regra forense em TypeScript, leitura direta de exports pelo frontend, nova WebView, iframe, servidor HTTP, socket ou chamada ao `dfir-engine`. O preview reutiliza a mesma janela e a IPC versionada existentes.
 
-### Extensões mínimas
+### Extensões implementadas
 
 1. **`dfir-app`:** adicionar `deliverables-preview <incident_id>` e `cli::headless_deliverables_preview`. A função chama o `preview` já existente com `RenderOptions::default()` e serializa somente seus cinco `RenderedDocument`, sem o SVG. Não aceita `--out`, `--sign-with` ou `--no-redaction`.
 2. **Adapter da shell:** adicionar `backend::deliverable_preview`, com validação do incidente e do seletor E1..E5, desserialização estrita e um teto de resposta específico menor que o limite genérico de 64 MiB. O seletor não é um caminho de arquivo.
@@ -82,8 +82,8 @@ PreviewInline
 PreviewBlock
   Heading { level: 1..3, inlines }
   Paragraph { inlines }
-  Quote { inlines }
-  List { ordered, start, items: inlines[][] }
+  Quote { blocks }
+  List { ordered, start, items: PreviewBlock[][] }
   Table { headers: inlines[][], rows: inlines[][][] }
 ```
 
@@ -108,7 +108,7 @@ O escape já aplicado pelo construtor canônico continua obrigatório, mas não 
 
 ## Limites e operação offline
 
-Os valores abaixo são **limites iniciais propostos**, não resultado de benchmark. Devem ser constantes centrais e validados com documentos reais representativos antes do fechamento:
+Os valores abaixo são **limites implementados provisórios**, não resultado de benchmark production-realistic. São constantes centrais e ainda precisam de validação com documentos reais representativos antes de qualquer fechamento amplificado:
 
 | Recurso | Teto inicial por requisição |
 |---|---:|
@@ -123,7 +123,7 @@ O serviço deve verificar os tamanhos antes de serializar, e o adapter deve cons
 
 O parsing deve rodar fora do laço assíncrono de UI. O timeout do subprocesso `dfir-app` não cobre o parser executado na shell, portanto a implementação deve medir esse trecho e não alegar cancelamento eficaz apenas porque usou um timeout Tokio sobre trabalho bloqueante.
 
-Nenhum asset novo é necessário. CSS, fontes e ícones continuam locais, sem imagens remotas, chamadas de rede ou telemetria. A dependência Rust exige versão resolvida, `Cargo.lock`, metadata/tree, licenças, `cargo deny`, `cargo audit`, fetch controlado e build/teste offline repetível. Nada disso foi executado nesta avaliação.
+Nenhum asset novo é necessário. CSS, fontes e ícones continuam locais, sem imagens remotas, chamadas de rede ou telemetria. A dependência Rust foi pinada no manifesto e no `Cargo.lock`; metadata/tree, licenças, `cargo deny`, `cargo audit`, fetch controlado e build/teste offline são registrados nos logs e na evidência da integração, sem confundir execução da lane com clean archive final.
 
 ## Testes exigidos para aceitar a fatia
 
@@ -145,7 +145,7 @@ Nenhum asset novo é necessário. CSS, fontes e ícones continuam locais, sem im
 
 ## Fontes e limites
 
-Autoridade local: especificação v6.5.1, ADR-0023, ADR-0030, ADR-0036, `src/service/deliverables/`, `src/cli.rs`, `src/main.rs`, `apps/lume-workbench/src-tauri/` e `apps/lume-workbench/src/views/SecondaryViews.tsx`.
+Autoridade local: especificação v6.5.1, ADR-0023, ADR-0030, ADR-0036, `src/service/deliverables/`, `src/cli.rs`, `src/main.rs`, `apps/lume-workbench/src-tauri/`, `apps/lume-workbench/src/views/ReportsView.tsx` e `markdown_preview.rs`.
 
 Contexto técnico oficial consultado em 2026-11-30, sem autoridade sobre o projeto e sem fixar versão:
 
@@ -153,4 +153,4 @@ Contexto técnico oficial consultado em 2026-11-30, sem autoridade sobre o proje
 - `pulldown-cmark::Event`: <https://docs.rs/pulldown-cmark/latest/pulldown_cmark/enum.Event.html>
 - `pulldown-cmark::Tag`: <https://docs.rs/pulldown-cmark/latest/pulldown_cmark/enum.Tag.html>
 
-A primeira URL de `Options` tentada usou `enum.Options` e retornou 404; o caminho `struct.Options` foi lido com sucesso. Não houve instalação, execução de Cargo, implementação, suíte ou evidência `EVD-*` nesta lane. A recomendação deve ser revista se os testes demonstrarem que o subconjunto canônico não permanece estável ou se os limites não couberem nos documentos representativos sem truncamento.
+A primeira URL de `Options` tentada usou `enum.Options` e retornou 404; o caminho `struct.Options` foi lido com sucesso. A avaliação inicial não executou instalação nem Cargo. A implementação posterior adotou a versão e os contratos acima, com logs preservados e evidência limpa registrada separadamente. A decisão deve ser revista se o subconjunto canônico mudar sem atualizar o parser ou se os limites não couberem nos documentos representativos sem truncamento.

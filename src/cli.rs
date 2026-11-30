@@ -70,6 +70,57 @@ pub async fn headless_import(
     to_json(&evidence)
 }
 
+const MAX_PREVIEW_DOCUMENT_BYTES: usize = 1024 * 1024;
+const MAX_PREVIEW_TOTAL_BYTES: usize = 5 * 1024 * 1024;
+const MAX_PREVIEW_JSON_BYTES: usize = 16 * 1024 * 1024;
+
+fn preview_json_within_limit(json: String) -> AppResult<String> {
+    if json.len() > MAX_PREVIEW_JSON_BYTES {
+        return Err(AppError::Config(
+            "deliverable preview JSON exceeds its safety limit".into(),
+        ));
+    }
+    Ok(json)
+}
+
+fn serialize_deliverable_preview(
+    documents: &[service::deliverables::RenderedDocument],
+) -> AppResult<String> {
+    let mut total = 0_usize;
+    for document in documents {
+        let bytes = document.content.len();
+        if bytes > MAX_PREVIEW_DOCUMENT_BYTES {
+            return Err(AppError::Config(
+                "deliverable preview document exceeds its safety limit".into(),
+            ));
+        }
+        total = total.saturating_add(bytes);
+    }
+    if total > MAX_PREVIEW_TOTAL_BYTES {
+        return Err(AppError::Config(
+            "deliverable preview documents exceed their combined safety limit".into(),
+        ));
+    }
+    preview_json_within_limit(to_json(&documents)?)
+}
+
+/// Pré-visualização mascarada e transitória: usa o mesmo render canônico, mas
+/// não aceita saída, chave ou desligamento da redação e não grava nem audita.
+pub async fn headless_deliverables_preview(
+    config: &AppConfig,
+    paths: &StoragePaths,
+    incident_id: &str,
+) -> AppResult<String> {
+    let services = build_services(config, paths).await?;
+    let preview = service::deliverables::preview(
+        &services,
+        incident_id,
+        service::deliverables::RenderOptions::default(),
+    )
+    .await?;
+    serialize_deliverable_preview(&preview.documents)
+}
+
 /// Gera os entregáveis de um incidente. Sem `out`, usa a pasta de
 /// exportações da aplicação.
 pub async fn headless_deliverables(
@@ -377,8 +428,10 @@ pub async fn engine_smoke(config: &AppConfig, paths: &StoragePaths) -> AppResult
 #[cfg(test)]
 mod tests {
     use super::{
-        CommandOutput, build_services, headless_custody_verify, headless_deliverables,
-        headless_import, render_output,
+        CommandOutput, MAX_PREVIEW_DOCUMENT_BYTES, MAX_PREVIEW_JSON_BYTES, MAX_PREVIEW_TOTAL_BYTES,
+        build_services, headless_custody_verify, headless_deliverables,
+        headless_deliverables_preview, headless_import, preview_json_within_limit, render_output,
+        serialize_deliverable_preview,
     };
     use crate::service::deliverables::RenderOptions;
     use crate::{config::AppConfig, infrastructure::storage::StoragePaths, service};
@@ -554,6 +607,114 @@ mod tests {
             .await
             .is_err()
         );
+    }
+
+    #[tokio::test]
+    async fn deliverables_preview_matches_export_bytes_without_writing_or_auditing() {
+        let root = tempfile::tempdir().expect("temporary directory");
+        let paths = StoragePaths::from_root(root.path());
+        paths.ensure().expect("storage layout");
+        let config = test_config(root.path());
+        let services = build_services(&config, &paths).await.expect("services");
+        let incident = service::create_incident(&services, "Incidente preview CLI")
+            .await
+            .expect("incident");
+        service::findings::create_finding(
+            &services,
+            &incident.id,
+            &service::findings::FindingInput {
+                kind: "OTHER".into(),
+                title: "Conta comprometida".into(),
+                severity: "HIGH".into(),
+                basis: "logon de joao.silva@empresa.com.br de 198.51.100.4".into(),
+                confidence: "HIGH".into(),
+                ..Default::default()
+            },
+        )
+        .await
+        .expect("finding with synthetic personal data");
+        let audit_before = sqlx::query_scalar::<_, i64>(
+            "SELECT COUNT(*) FROM audit_events WHERE action = 'DELIVERABLES_GENERATED'",
+        )
+        .fetch_one(&services.db)
+        .await
+        .expect("audit count before preview");
+        let exports_before = std::fs::read_dir(&paths.exports)
+            .expect("exports directory")
+            .count();
+
+        let json = headless_deliverables_preview(&config, &paths, &incident.id)
+            .await
+            .expect("deliverables preview");
+        if let Some(path) = std::env::var_os("LUME_PREVIEW_CANONICAL_JSON") {
+            std::fs::write(path, &json).expect("write canonical smoke JSON outside the repository");
+        }
+        #[derive(serde::Deserialize)]
+        struct PreviewDocument {
+            file_name: String,
+            content: String,
+        }
+        let documents: Vec<PreviewDocument> =
+            serde_json::from_str(&json).expect("preview documents");
+        assert_eq!(documents.len(), 5);
+        assert!(json.len() <= MAX_PREVIEW_JSON_BYTES);
+        let text = documents
+            .iter()
+            .map(|document| document.content.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(!text.contains("joao.silva@empresa.com.br"));
+        assert!(!text.contains("198.51.100.4"));
+        assert!(text.contains("{EMAIL-1}") && text.contains("{IP-1}"));
+        let audit_after = sqlx::query_scalar::<_, i64>(
+            "SELECT COUNT(*) FROM audit_events WHERE action = 'DELIVERABLES_GENERATED'",
+        )
+        .fetch_one(&services.db)
+        .await
+        .expect("audit count after preview");
+        assert_eq!(audit_before, audit_after);
+        assert_eq!(
+            std::fs::read_dir(&paths.exports)
+                .expect("exports directory")
+                .count(),
+            exports_before
+        );
+
+        let out = tempfile::tempdir().expect("output directory");
+        let generated = service::deliverables::generate(
+            &services,
+            &incident.id,
+            out.path(),
+            RenderOptions::default(),
+        )
+        .await
+        .expect("canonical generation after preview");
+        for document in documents {
+            let bytes = std::fs::read(generated.output_dir.join(document.file_name))
+                .expect("canonical document bytes");
+            assert_eq!(bytes, document.content.as_bytes());
+        }
+    }
+
+    #[test]
+    fn deliverables_preview_limits_accept_the_ceiling_and_reject_one_byte_more() {
+        fn document(bytes: usize) -> service::deliverables::RenderedDocument {
+            service::deliverables::RenderedDocument {
+                file_name: service::deliverables::FILE_E1,
+                title: "Preview",
+                content: "x".repeat(bytes),
+                source_result_ids: vec![],
+            }
+        }
+
+        assert!(serialize_deliverable_preview(&[document(MAX_PREVIEW_DOCUMENT_BYTES)]).is_ok());
+        assert!(
+            serialize_deliverable_preview(&[document(MAX_PREVIEW_DOCUMENT_BYTES + 1)]).is_err()
+        );
+        let combined = vec![document(MAX_PREVIEW_TOTAL_BYTES / 6 + 1); 6];
+        assert!(serialize_deliverable_preview(&combined).is_err());
+        assert!(preview_json_within_limit("x".repeat(MAX_PREVIEW_JSON_BYTES)).is_ok());
+        assert!(preview_json_within_limit("x".repeat(MAX_PREVIEW_JSON_BYTES + 1)).is_err());
     }
 
     #[test]

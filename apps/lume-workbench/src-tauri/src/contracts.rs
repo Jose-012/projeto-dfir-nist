@@ -531,6 +531,111 @@ impl CandidateListRequest {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum DeliverableDocumentId {
+    E1,
+    E2,
+    E3,
+    E4,
+    E5,
+}
+
+impl DeliverableDocumentId {
+    pub const ALL: [Self; 5] = [Self::E1, Self::E2, Self::E3, Self::E4, Self::E5];
+
+    pub fn file_name(self) -> &'static str {
+        match self {
+            Self::E1 => "01-relatorio-forense.md",
+            Self::E2 => "02-vulnerabilidades-attack.md",
+            Self::E3 => "03-nist-recomendacoes.md",
+            Self::E4 => "04-hardening.md",
+            Self::E5 => "05-criptografia.md",
+        }
+    }
+
+    pub(crate) fn from_file_name(value: &str) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|document| document.file_name() == value)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct DeliverablePreviewRequest {
+    pub incident_id: String,
+    pub document: DeliverableDocumentId,
+}
+
+impl DeliverablePreviewRequest {
+    pub fn validate(&self) -> Result<(), CommandError> {
+        let id = self.incident_id.trim();
+        let safe = !id.is_empty()
+            && id.len() <= 64
+            && id.chars().all(|character| {
+                character.is_ascii_alphanumeric() || character == '-' || character == '_'
+            });
+        if safe {
+            Ok(())
+        } else {
+            Err(CommandError::invalid(
+                "incident_id must contain 1 to 64 safe identifier bytes",
+            ))
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct DeliverablePreviewDocumentDto {
+    pub document: DeliverableDocumentId,
+    pub file_name: String,
+    pub title: String,
+    #[specta(type = Number)]
+    pub source_bytes: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct PreviewInlineDto {
+    pub text: String,
+    pub code: bool,
+    pub emphasis: bool,
+    pub strong: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum PreviewBlockDto {
+    Heading {
+        level: u8,
+        inlines: Vec<PreviewInlineDto>,
+    },
+    Paragraph {
+        inlines: Vec<PreviewInlineDto>,
+    },
+    Quote {
+        blocks: Vec<PreviewBlockDto>,
+    },
+    List {
+        ordered: bool,
+        #[specta(type = Number)]
+        start: u64,
+        items: Vec<Vec<PreviewBlockDto>>,
+    },
+    Table {
+        headers: Vec<Vec<PreviewInlineDto>>,
+        rows: Vec<Vec<Vec<PreviewInlineDto>>>,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct DeliverablePreviewDto {
+    pub incident_id: String,
+    pub redacted: bool,
+    pub documents: Vec<DeliverablePreviewDocumentDto>,
+    pub blocks: Vec<PreviewBlockDto>,
+}
+
 /// Shared bound used by every identifier crossing this boundary: a bounded byte
 /// length and no null byte, reported without ever echoing the rejected value.
 fn validate_bounded_id(value: &str, name: &str) -> Result<(), CommandError> {
@@ -797,6 +902,44 @@ mod tests {
                 limit: MAX_AUDIT_LIMIT + 1,
             }
             .validate()
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn deliverable_preview_request_accepts_only_known_documents_and_safe_incidents() {
+        for document in DeliverableDocumentId::ALL {
+            let request = DeliverablePreviewRequest {
+                incident_id: "incident-01".into(),
+                document,
+            };
+            assert!(request.validate().is_ok());
+            assert_eq!(
+                DeliverableDocumentId::from_file_name(document.file_name()),
+                Some(document)
+            );
+        }
+        assert!(DeliverableDocumentId::from_file_name("../../private.md").is_none());
+        for incident_id in ["", " ", "../../incident", "incident/path", "incident\0"] {
+            assert!(
+                DeliverablePreviewRequest {
+                    incident_id: incident_id.into(),
+                    document: DeliverableDocumentId::E1,
+                }
+                .validate()
+                .is_err()
+            );
+        }
+        assert!(
+            serde_json::from_str::<DeliverablePreviewRequest>(
+                r##"{"incident_id":"incident-01","document":"E1","content":"# raw"}"##
+            )
+            .is_err()
+        );
+        assert!(
+            serde_json::from_str::<DeliverablePreviewRequest>(
+                r#"{"incident_id":"incident-01","document":"E6"}"#
+            )
             .is_err()
         );
     }

@@ -1487,6 +1487,162 @@ test.describe("modo Tauri com IPC simulado", () => {
   });
 });
 
+test.describe("prévia real de entregáveis com IPC simulado @a11y", () => {
+  test("cinco documentos, estados, i18n, teclado, reflow e XSS inerte", async ({ page }) => {
+    const externalRequests: string[] = [];
+    await page.addInitScript(() => {
+      const ids = ["E1", "E2", "E3", "E4", "E5"];
+      localStorage.removeItem("lume-native-session-v1");
+      Object.assign(window, { __previewCalls: [], __previewFail: true });
+      const payload = (document: string, empty = false) => ({
+        incident_id: "incident-real",
+        redacted: true,
+        documents: ids.map((id) => ({
+          document: id,
+          file_name: `${id}.md`,
+          title: `Documento ${id}`,
+          source_bytes: 42,
+        })),
+        blocks: empty
+          ? []
+          : [
+              {
+                kind: "heading",
+                level: 1,
+                inlines: [{ text: `Documento ${document}`, code: false, emphasis: false, strong: false }],
+              },
+              {
+                kind: "paragraph",
+                inlines: [
+                  {
+                    text: "<script>alert(1)</script> [x](javascript:alert(1)) <img src=x onerror=alert(1)>",
+                    code: false,
+                    emphasis: false,
+                    strong: false,
+                  },
+                ],
+              },
+              {
+                kind: "quote",
+                blocks: [
+                  {
+                    kind: "paragraph",
+                    inlines: [{ text: "Citação real", code: false, emphasis: false, strong: false }],
+                  },
+                ],
+              },
+              {
+                kind: "list",
+                ordered: false,
+                start: 1,
+                items: [
+                  [
+                    {
+                      kind: "paragraph",
+                      inlines: [{ text: "Item real", code: false, emphasis: false, strong: false }],
+                    },
+                  ],
+                ],
+              },
+              {
+                kind: "table",
+                headers: [
+                  [{ text: "Coluna", code: false, emphasis: false, strong: false }],
+                  [{ text: "Valor", code: false, emphasis: false, strong: false }],
+                ],
+                rows: [
+                  [
+                    [{ text: "A", code: false, emphasis: false, strong: false }],
+                    [{ text: "`B`", code: true, emphasis: false, strong: false }],
+                  ],
+                ],
+              },
+            ],
+      });
+      Object.assign(window, {
+        __TAURI_INTERNALS__: {
+          invoke: async (command: string, args: { request?: { incident_id?: string; document?: string } }) => {
+            if (command === "workbench_status")
+              return { contract: "lume.workbench.v1", backend_available: true, mode: "real" };
+            if (command === "list_evidence") return [];
+            if (command === "deliverable_preview") {
+              const request = args.request ?? {};
+              const document = request.document ?? "E1";
+              (window as unknown as { __previewCalls: unknown[] }).__previewCalls.push(request);
+              if (request.incident_id === "empty-incident") return payload(document, true);
+              if (request.incident_id === "error-incident") {
+                const state = window as unknown as { __previewFail: boolean };
+                if (state.__previewFail) {
+                  state.__previewFail = false;
+                  throw { code: "unavailable", message: "sanitized preview failure", retryable: false };
+                }
+              }
+              await new Promise((resolve) => setTimeout(resolve, 50));
+              return payload(document);
+            }
+            throw new Error(`unexpected command: ${command}`);
+          },
+        },
+      });
+    });
+    await page.reload();
+    page.on("request", (request) => {
+      if (!request.url().startsWith("http://127.0.0.1:4173")) externalRequests.push(request.url());
+    });
+    await page.getByRole("link", { name: "Relatórios", exact: true }).click();
+    const incident = page.getByLabel("ID do incidente para a prévia");
+    await incident.fill("incident-real");
+    await page.getByRole("button", { name: "Carregar prévia", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("Renderizando o entregável real");
+    await expect(page.getByRole("heading", { name: "Documento E1", exact: true })).toBeVisible();
+    const documentSelector = page.getByRole("combobox", { name: "Entregável", exact: true });
+    for (const id of ["E2", "E3", "E4", "E5"]) {
+      await documentSelector.selectOption(id);
+      await expect(page.getByRole("heading", { name: `Documento ${id}`, exact: true })).toBeVisible();
+    }
+    await documentSelector.focus();
+    await page.keyboard.press("Home");
+    await expect(page.getByRole("heading", { name: "Documento E1", exact: true })).toBeVisible();
+    const article = page.getByRole("article", { name: "Prévia estruturada do entregável real" });
+    await expect(article.getByText(/<script>alert/)).toBeVisible();
+    await expect(article.getByRole("columnheader", { name: "Coluna" })).toBeVisible();
+    await expect(article.getByText("Item real", { exact: true })).toBeVisible();
+    expect(await article.locator("script, img, iframe, a").count()).toBe(0);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    await page.getByRole("button", { name: "Preferências", exact: true }).click();
+    await page.getByRole("radio", { name: "English (United States)" }).check();
+    await page.getByRole("button", { name: "Apply and close", exact: true }).click();
+    await expect(page.getByLabel("Incident ID for the preview")).toBeVisible();
+    await expect(page.getByRole("article", { name: "Structured preview of the real deliverable" })).toBeVisible();
+    const tableScroll = page.locator(".deliverable-preview .table-scroll");
+    await tableScroll.focus();
+    await expect(tableScroll).toBeFocused();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await page.getByLabel("Incident ID for the preview").fill("empty-incident");
+    await page.getByRole("button", { name: "Load preview", exact: true }).click();
+    await expect(page.getByText("The selected document has no content to preview.", { exact: true })).toBeVisible();
+    await page.getByLabel("Incident ID for the preview").fill("error-incident");
+    await page.getByRole("button", { name: "Load preview", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("sanitized preview failure");
+    await page.getByRole("button", { name: "Try again", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Documento E1", exact: true })).toBeVisible();
+    expect(externalRequests).toEqual([]);
+
+    const demoPage = await page.context().newPage();
+    await demoPage.goto("/");
+    await demoPage.getByRole("link", { name: "Reports", exact: true }).click();
+    await expect(demoPage.getByText(/textual representation of the DEMO record/)).toBeVisible();
+    await demoPage.close();
+  });
+});
+
 // ---------------------------------------------------------------------------
 // PENDING (documentados, não enfraquecidos)
 //

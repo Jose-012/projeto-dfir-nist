@@ -2,9 +2,11 @@ use crate::contracts::{
     AnalyzeEvidenceRequest, AnalyzeResponseDto, AuditEventDto, AuditRequest, CONTRACT_VERSION,
     CandidateConfirmOutcomeDto, CandidateDecisionRequest, CandidateListRequest,
     CandidateRejectOutcomeDto, CommandError, CustodyRequest, CustodyVerificationDto,
-    DetectionCandidateDto, ErrorCode, EvidenceDto, ImportEvidenceRequest, TimelinePageDto,
-    TimelinePageRequest, WorkbenchStatusDto,
+    DeliverableDocumentId, DeliverablePreviewDocumentDto, DeliverablePreviewDto,
+    DeliverablePreviewRequest, DetectionCandidateDto, ErrorCode, EvidenceDto,
+    ImportEvidenceRequest, TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
 };
+use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use std::{
     ffi::OsString,
@@ -15,6 +17,8 @@ use std::{
 use tokio::io::AsyncReadExt;
 
 const MAX_STDOUT_BYTES: usize = 64 * 1024 * 1024;
+const MAX_PREVIEW_JSON_BYTES: usize = 16 * 1024 * 1024;
+const MAX_PREVIEW_TOTAL_BYTES: usize = 5 * 1024 * 1024;
 const MAX_STDERR_BYTES: usize = 64 * 1024;
 const DEFAULT_TIMEOUT_SECONDS: u64 = 300;
 const MAX_TIMEOUT_SECONDS: u64 = 3600;
@@ -148,6 +152,7 @@ where
 async fn run_headless(
     config: &HeadlessConfig,
     arguments: Vec<OsString>,
+    max_stdout_bytes: usize,
 ) -> Result<Vec<u8>, CommandError> {
     let mut child = tokio::process::Command::new(&config.dfir_app)
         .args(arguments)
@@ -168,7 +173,7 @@ async fn run_headless(
         .stderr
         .take()
         .ok_or_else(|| internal("local service stderr is unavailable"))?;
-    let stdout_task = tokio::spawn(read_bounded(stdout, MAX_STDOUT_BYTES));
+    let stdout_task = tokio::spawn(read_bounded(stdout, max_stdout_bytes));
     let stderr_task = tokio::spawn(read_bounded(stderr, MAX_STDERR_BYTES));
 
     let status = match tokio::time::timeout(config.timeout, child.wait()).await {
@@ -215,6 +220,14 @@ async fn run_json<T: DeserializeOwned>(
     config: &HeadlessConfig,
     arguments: Vec<OsString>,
 ) -> Result<T, CommandError> {
+    run_json_bounded(config, arguments, MAX_STDOUT_BYTES).await
+}
+
+async fn run_json_bounded<T: DeserializeOwned>(
+    config: &HeadlessConfig,
+    arguments: Vec<OsString>,
+    max_stdout_bytes: usize,
+) -> Result<T, CommandError> {
     let operation = arguments
         .first()
         .and_then(|value| value.to_str())
@@ -223,7 +236,7 @@ async fn run_json<T: DeserializeOwned>(
     let started = Instant::now();
     crate::logging::service_started(&operation);
     let result = async {
-        let output = run_headless(config, arguments).await?;
+        let output = run_headless(config, arguments, max_stdout_bytes).await?;
         serde_json::from_slice(&output)
             .map_err(|_| internal("local service returned an invalid response"))
     }
@@ -443,10 +456,138 @@ pub async fn reject_candidate(
     run_json(state.config()?, candidate_reject_arguments(&request)).await
 }
 
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HeadlessRenderedDocument {
+    file_name: String,
+    title: String,
+    content: String,
+    #[serde(rename = "source_result_ids")]
+    _source_result_ids: Vec<String>,
+}
+
+fn deliverable_preview_arguments(request: &DeliverablePreviewRequest) -> Vec<OsString> {
+    vec![
+        "deliverables-preview".into(),
+        request.incident_id.trim().into(),
+    ]
+}
+
+fn build_deliverable_preview(
+    request: DeliverablePreviewRequest,
+    documents: Vec<HeadlessRenderedDocument>,
+) -> Result<DeliverablePreviewDto, CommandError> {
+    if documents.len() != DeliverableDocumentId::ALL.len() {
+        return Err(internal(
+            "local service returned an invalid deliverable set",
+        ));
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    let mut total = 0_usize;
+    let mut metadata = Vec::with_capacity(documents.len());
+    for document in &documents {
+        let id = DeliverableDocumentId::from_file_name(&document.file_name)
+            .ok_or_else(|| internal("local service returned an unknown deliverable"))?;
+        if !seen.insert(id.file_name()) {
+            return Err(internal("local service returned duplicate deliverables"));
+        }
+        let bytes = document.content.len();
+        if bytes > crate::markdown_preview::MAX_DOCUMENT_BYTES {
+            return Err(unavailable("deliverable preview exceeds its safety limit"));
+        }
+        total = total.saturating_add(bytes);
+        metadata.push(DeliverablePreviewDocumentDto {
+            document: id,
+            file_name: document.file_name.clone(),
+            title: document.title.clone(),
+            source_bytes: bytes as u64,
+        });
+    }
+    if total > MAX_PREVIEW_TOTAL_BYTES {
+        return Err(unavailable(
+            "deliverable preview documents exceed their combined safety limit",
+        ));
+    }
+    let selected = documents
+        .iter()
+        .find(|document| document.file_name == request.document.file_name())
+        .ok_or_else(|| internal("local service omitted the selected deliverable"))?;
+    let blocks = crate::markdown_preview::render_blocks(&selected.content)?;
+    Ok(DeliverablePreviewDto {
+        incident_id: request.incident_id.trim().into(),
+        redacted: true,
+        documents: metadata,
+        blocks,
+    })
+}
+
+pub async fn deliverable_preview(
+    state: &WorkbenchState,
+    request: DeliverablePreviewRequest,
+) -> Result<DeliverablePreviewDto, CommandError> {
+    request.validate()?;
+    let documents = run_json_bounded::<Vec<HeadlessRenderedDocument>>(
+        state.config()?,
+        deliverable_preview_arguments(&request),
+        MAX_PREVIEW_JSON_BYTES,
+    )
+    .await?;
+    tokio::task::spawn_blocking(move || build_deliverable_preview(request, documents))
+        .await
+        .map_err(|_| internal("deliverable preview worker failed"))?
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::contracts::AnalysisKind;
+
+    #[test]
+    fn deliverable_preview_arguments_and_dto_never_expose_raw_documents() {
+        let request = DeliverablePreviewRequest {
+            incident_id: "incident-01".into(),
+            document: DeliverableDocumentId::E3,
+        };
+        let arguments = deliverable_preview_arguments(&request);
+        assert_eq!(arguments[0], "deliverables-preview");
+        assert_eq!(arguments[1], "incident-01");
+        assert_eq!(arguments.len(), 2);
+        assert!(
+            serde_json::from_str::<HeadlessRenderedDocument>(
+                r##"{"file_name":"01-relatorio-forense.md","title":"Relatório","content":"# Título","source_result_ids":[],"path":"/private"}"##
+            )
+            .is_err()
+        );
+
+        let documents = DeliverableDocumentId::ALL
+            .into_iter()
+            .map(|document| HeadlessRenderedDocument {
+                file_name: document.file_name().into(),
+                title: format!("Documento {:?}", document),
+                content: if document == DeliverableDocumentId::E3 {
+                    "# Preview\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n".into()
+                } else {
+                    "# Preview\n".into()
+                },
+                _source_result_ids: vec!["source-private".into()],
+            })
+            .collect();
+        let preview = build_deliverable_preview(request, documents).expect("typed preview");
+        assert_eq!(preview.documents.len(), 5);
+        assert_eq!(preview.blocks.len(), 2);
+        assert!(preview.redacted);
+        let serialized = serde_json::to_string(&preview).expect("serialize preview");
+        for forbidden in [
+            "source-private",
+            "source_result_ids",
+            "| --- |",
+            "generated_at",
+            "dest_url",
+            "svg",
+        ] {
+            assert!(!serialized.contains(forbidden), "leaked {forbidden}");
+        }
+    }
 
     #[test]
     fn import_arguments_do_not_flatten_provenance_into_flags() {

@@ -5,6 +5,7 @@ import type {
   AuditEventDto_Serialize,
   CustodyEntryDto_Serialize,
   CustodyVerificationDto_Serialize,
+  DeliverableDocumentId,
   DetectionCandidateDto_Serialize,
   EvidenceDto_Serialize,
   JobStatusDto_Serialize,
@@ -86,6 +87,10 @@ export async function getNativeCustodyVerification(evidenceId: string) {
 
 export async function getNativeAuditEvents(incidentId?: string, limit = 200) {
   return commands.auditEvents({ incident_id: incidentId || null, limit });
+}
+
+export async function getNativeDeliverablePreview(incidentId: string, document: DeliverableDocumentId) {
+  return commands.deliverablePreview({ incident_id: incidentId, document });
 }
 
 export async function listNativeCandidates(evidenceId: string) {

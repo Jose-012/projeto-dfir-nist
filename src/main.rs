@@ -136,6 +136,11 @@ enum Command {
     Findings {
         evidence_id: String,
     },
+    /// Pré-visualiza os cinco Markdown com redação padrão, sem gravar, assinar
+    /// ou registrar geração na auditoria (headless; JSON).
+    DeliverablesPreview {
+        incident_id: String,
+    },
     /// Gera os cinco documentos dos entregáveis e o manifest.json de um
     /// incidente (headless; JSON). Grava em `<out>/entregaveis-<incidente>/`;
     /// sem `--out`, usa a pasta de exportações da aplicação.
@@ -328,6 +333,9 @@ fn main() -> Result<(), error::AppError> {
         Some(Command::Findings { evidence_id }) => {
             run_json(async { cli::headless_findings(&config, &paths, &evidence_id).await })
         }
+        Some(Command::DeliverablesPreview { incident_id }) => run_json(async {
+            cli::headless_deliverables_preview(&config, &paths, &incident_id).await
+        }),
         Some(Command::Deliverables {
             incident_id,
             out,

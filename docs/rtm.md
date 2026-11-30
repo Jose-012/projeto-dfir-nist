@@ -5,7 +5,7 @@
 >
 > **ADR-0032:** Lume é o produto vigente. MVP, Fase 0 e Fase 1 abaixo são fases históricas de rastreabilidade, não afiliação escolar nem limite de escopo atual. IDs e estados são preservados; novas entregas recebem validação própria.
 >
-> **ADR-0035:** Tauri 2 em `apps/lume-workbench/` é a interface definitiva e Egui foi removido. A integração atual é `IMPLEMENTED / PENDING-HUMAN`: listagem, importação, análise, timeline, verificação de custódia, auditoria e revisão de candidatos têm integração real delimitada; Resposta, Relatórios e Visão geral continuam DEMO. Resultados Egui abaixo são históricos e não validam a nova árvore. `EVD-071` registra a consolidação, `EVD-072` os gates/CI de `a724f55`, `EVD-073` os gates limpos e o smoke de custódia/auditoria em `c4e040b`, e `EVD-079` a revisão de candidatos em `b05a2cd` com gates limpos/E2E e IPC simulado, sem aceite humano ou smoke AT-SPI específico de produção.
+> **ADR-0035:** Tauri 2 em `apps/lume-workbench/` é a interface definitiva e Egui foi removido. A integração atual é `IMPLEMENTED / PENDING-HUMAN`: listagem, importação, análise, timeline, verificação de custódia, auditoria, revisão de candidatos e prévia real E1–E5 têm integração delimitada; Resposta e Visão geral continuam DEMO. Resultados Egui abaixo são históricos e não validam a nova árvore. `EVD-071` registra a consolidação, `EVD-072` os gates/CI de `a724f55`, `EVD-073` os gates limpos e o smoke de custódia/auditoria em `c4e040b`, e `EVD-079` a revisão de candidatos em `b05a2cd` com gates limpos/E2E e IPC simulado, sem aceite humano ou smoke AT-SPI específico de produção.
 
 ## Baseline Fase 0 — capacidades já aceitas
 

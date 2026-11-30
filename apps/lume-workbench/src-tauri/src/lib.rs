@@ -1,21 +1,23 @@
 mod backend;
 pub mod contracts;
 mod logging;
+mod markdown_preview;
 
 use backend::WorkbenchState;
 use contracts::{
     AnalyzeEvidenceRequest, AnalyzeResponseDto, AuditEventDto, AuditRequest,
     CandidateConfirmOutcomeDto, CandidateDecisionRequest, CandidateListRequest,
-    CandidateRejectOutcomeDto, CustodyRequest, CustodyVerificationDto, DetectionCandidateDto,
-    EvidenceDto, ImportEvidenceRequest, TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
+    CandidateRejectOutcomeDto, CustodyRequest, CustodyVerificationDto, DeliverablePreviewDto,
+    DeliverablePreviewRequest, DetectionCandidateDto, EvidenceDto, ImportEvidenceRequest,
+    TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
 };
 use specta_typescript::Typescript;
 use std::path::Path;
 use tauri::State;
 use tauri_specta::{Builder, collect_commands};
 
-/// Stable contract version probe. Real import, analysis, timeline, custody, audit and
-/// detection commands stay behind the bounded headless adapter and explicit configuration.
+/// Stable contract version probe. Real import, analysis, timeline, custody, audit,
+/// detection and deliverable preview commands stay behind the bounded headless adapter and explicit configuration.
 #[tauri::command]
 #[specta::specta]
 fn workbench_contract_version() -> &'static str {
@@ -114,6 +116,16 @@ async fn reject_candidate(
     backend::reject_candidate(&state, request).await
 }
 
+/// Renders one current masked deliverable without writing, signing or returning Markdown/HTML.
+#[tauri::command]
+#[specta::specta]
+async fn deliverable_preview(
+    state: State<'_, WorkbenchState>,
+    request: DeliverablePreviewRequest,
+) -> Result<DeliverablePreviewDto, contracts::CommandError> {
+    backend::deliverable_preview(&state, request).await
+}
+
 fn specta_builder() -> Builder<tauri::Wry> {
     Builder::new().commands(collect_commands![
         workbench_contract_version,
@@ -126,7 +138,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
         audit_events,
         list_candidates,
         confirm_candidate,
-        reject_candidate
+        reject_candidate,
+        deliverable_preview
     ])
 }
 

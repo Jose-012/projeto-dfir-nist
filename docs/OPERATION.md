@@ -166,13 +166,13 @@ export LUME_WORKBENCH_DATA_ROOT=/caminho/absoluto/dados-workbench
 
 Sem essas configurações, a interface informa DEMO e não apresenta operações como reais. O timeout do adapter é 300 segundos por padrão e pode ser ajustado por `LUME_HEADLESS_TIMEOUT_SECONDS` entre 1 e 3600. Stdout e stderr são limitados, e erros IPC não devolvem paths ou saída sensível.
 
-Não há plugin Tauri de filesystem ou diálogo. As integrações reais cobrem importação, timeline, custódia, auditoria e revisão de candidatos conforme `apps/lume-workbench/README.md`; Resposta, Relatórios e Visão geral continuam DEMO até integração própria.
+Não há plugin Tauri de filesystem ou diálogo. As integrações reais cobrem importação, timeline, custódia, auditoria, revisão de candidatos e prévia de entregáveis conforme `apps/lume-workbench/README.md`; Resposta e Visão geral continuam DEMO até integração própria.
 
 ## 3F. Entregáveis e SVG do caminho crítico (F1-39/ADR-0030)
 
 Além dos cinco documentos Markdown, a geração grava `caminho-critico.svg` e o inclui no `manifest.json`: são seis entradas em `documents` e sete arquivos no total, contando o manifest. O SVG ordena os estágios por sequência e ID, valida as arestas, neutraliza caracteres invisíveis e escapa texto para XML 1.0. Não contém JavaScript nem recursos externos; `<title>` e `<desc>` preservam uma alternativa textual integral, inclusive quando não há estágios. Payload inválido, ID duplicado ou aresta sem origem/destino fazem a geração falhar com diagnóstico, em vez de produzir um grafo incompleto.
 
-A pré-visualização dos cinco Markdown não grava nem assina arquivos. Na shell Tauri, a visão de entregáveis permanece DEMO nesta fatia; geração e assinatura reais usam a CLI. O SVG é uma representação exportada dos dados atuais; seu teste headless não comprova renderização em navegador ou tecnologia assistiva.
+A pré-visualização dos cinco Markdown não grava nem assina arquivos. `dfir-app deliverables-preview <INCIDENTE>` devolve os documentos mascarados em JSON, sem exports ou auditoria de geração. Na shell Tauri, Relatórios exige o incidente e converte somente o documento selecionado em blocos tipados, sem Markdown/HTML/SVG/URLs na WebView. Geração, exportação e assinatura continuam fluxos separados pela CLI. O SVG permanece fora da prévia; seu teste headless não comprova renderização em navegador ou tecnologia assistiva.
 
 ## 3G. Cancelamento explícito de análise (F1-38/ADR-0030)
 

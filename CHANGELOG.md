@@ -1,6 +1,12 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-30 - prévia real de entregáveis
+
+- `dfir-app deliverables-preview <incident_id>` usa o serviço canônico com redação e devolve os cinco Markdown em JSON, sem escrever exports, assinar ou auditar geração. `pulldown-cmark =0.13.6`, sem default features, fica restrito à shell e o builder Specta passa a doze comandos.
+- Relatórios apresenta E1–E5 por blocos tipados, com incidente explícito, loading/empty/error/retry, i18n e DEMO preservado fora do modo real. A WebView não recebe Markdown cru, HTML, SVG, URLs ou IDs de origem; retry repete a última tentativa e tabelas roláveis são focalizáveis.
+- Os limites implementados são 1 MiB por documento, 5 MiB no total, 16 MiB no JSON, 20.000 eventos e profundidade 32, ainda sem benchmark production-realistic. A evidência limpa do root, AT-SPI e aceite humano permanecem separados; Resposta e Visão geral continuam DEMO.
+
 ## Unreleased - 2026-11-30 - revisão real de candidatos (`EVD-079`)
 
 - `b05a2cd`: Detecções lista candidatos persistidos e permite confirmar/rejeitar pela shell, com motivo de 3 a 4000 bytes, incidente explícito somente na confirmação e erros IPC sanitizados. O builder Specta passa a onze comandos.

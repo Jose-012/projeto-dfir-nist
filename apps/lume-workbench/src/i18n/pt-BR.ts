@@ -351,6 +351,21 @@ export const ptBR = {
     downloadPreview: "Baixar prévia",
     downloadBody: (title: string, payload: string) =>
       `${title}\n\nDADOS SINTÉTICOS. Este arquivo é uma prévia textual, não um entregável de produção.\n\n${payload}`,
+    realSubtitle: "Prévia atual dos cinco entregáveis reais, gerada pelo serviço local sem gravar arquivos",
+    realScope:
+      "Prévia REAL, mascarada, não gravada e não assinada. Não gera exports, manifest ou assinatura e não altera o incidente.",
+    realIncidentId: "ID do incidente para a prévia",
+    realIncidentPlaceholder: "Incidente existente",
+    realIncidentHint: "Obrigatório. Nenhum incidente é criado ou inferido por esta tela.",
+    realDocument: "Entregável",
+    realLoad: "Carregar prévia",
+    realLoading: "Renderizando o entregável real pelo serviço local…",
+    realEmpty: "Informe um incidente existente para carregar a prévia real.",
+    realEmptyDocument: "O documento selecionado não possui conteúdo para prévia.",
+    realError: "Não foi possível renderizar a prévia real: ",
+    realRetry: "Tentar novamente",
+    realPreviewRegion: "Prévia estruturada do entregável real",
+    realUnsigned: "Prévia atual e mascarada. Não é um arquivo gravado, manifest ou entregável assinado.",
   },
 
   audit: {

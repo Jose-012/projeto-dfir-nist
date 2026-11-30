@@ -6,8 +6,8 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 /** Commands */
 export const commands = {
 	/**
-	 *  Stable contract version probe. Real import, analysis, timeline, custody, audit and
-	 *  detection commands stay behind the bounded headless adapter and explicit configuration.
+	 *  Stable contract version probe. Real import, analysis, timeline, custody, audit,
+	 *  detection and deliverable preview commands stay behind the bounded headless adapter and explicit configuration.
 	 */
 	workbenchContractVersion: (options?: InvokeOptions) => __TAURI_INVOKE<string>("workbench_contract_version", undefined, options),
 	workbenchStatus: (options?: InvokeOptions) => __TAURI_INVOKE<WorkbenchStatusDto>("workbench_status", undefined, options),
@@ -32,6 +32,8 @@ export const commands = {
 	 *  not need an incident.
 	 */
 	rejectCandidate: (request: CandidateDecisionRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<CandidateRejectOutcomeDto>("reject_candidate", { request }, options),
+	/**  Renders one current masked deliverable without writing, signing or returning Markdown/HTML. */
+	deliverablePreview: (request: DeliverablePreviewRequest, options?: InvokeOptions) => __TAURI_INVOKE<DeliverablePreviewDto>("deliverable_preview", { request }, options),
 };
 
 /* Types */
@@ -223,6 +225,27 @@ export type CustodyVerificationDto_Serialize = {
 	evidence_id: string,
 	intact: boolean,
 	entries: CustodyEntryDto_Serialize[],
+};
+
+export type DeliverableDocumentId = "E1" | "E2" | "E3" | "E4" | "E5";
+
+export type DeliverablePreviewDocumentDto = {
+	document: DeliverableDocumentId,
+	file_name: string,
+	title: string,
+	source_bytes: number,
+};
+
+export type DeliverablePreviewDto = {
+	incident_id: string,
+	redacted: boolean,
+	documents: DeliverablePreviewDocumentDto[],
+	blocks: PreviewBlockDto[],
+};
+
+export type DeliverablePreviewRequest = {
+	incident_id: string,
+	document: DeliverableDocumentId,
 };
 
 /**
@@ -421,6 +444,15 @@ export type JobWarningDto = {
 	code: string,
 	count: number,
 	sample: string,
+};
+
+export type PreviewBlockDto = { kind: "heading"; level: number; inlines: PreviewInlineDto[] } | { kind: "paragraph"; inlines: PreviewInlineDto[] } | { kind: "quote"; blocks: PreviewBlockDto[] } | { kind: "list"; ordered: boolean; start: number; items: PreviewBlockDto[][] } | { kind: "table"; headers: PreviewInlineDto[][]; rows: PreviewInlineDto[][][] };
+
+export type PreviewInlineDto = {
+	text: string,
+	code: boolean,
+	emphasis: boolean,
+	strong: boolean,
 };
 
 export type TimelineEventDto = TimelineEventDto_Serialize | TimelineEventDto_Deserialize;

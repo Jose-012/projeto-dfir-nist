@@ -31,6 +31,7 @@ import { useI18n, useDictionary } from "./i18n";
 import { TimelineView } from "./views/TimelineView";
 import { SecondaryView } from "./views/SecondaryViews";
 import { DetectionsView } from "./views/DetectionsView";
+import { ReportsView } from "./views/ReportsView";
 import { Modal } from "./components/Modal";
 import type { CandidateStatus, DataState, Density, ResponseItem, Theme, ViewId } from "./types";
 import type { TimelineEvent } from "./types";
@@ -454,7 +455,9 @@ export default function App() {
           </div>
         </nav>
         <main className="main-content">
-          {view === "detections" && realMode ? (
+          {view === "reports" && realMode ? (
+            <ReportsView />
+          ) : view === "detections" && realMode ? (
             <DetectionsView
               evidence={nativeEvidenceQuery.data ?? []}
               evidenceLoading={nativeEvidenceQuery.isPending}

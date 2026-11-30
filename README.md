@@ -58,6 +58,7 @@ Sem subcomando, `dfir-app` informa que é um serviço headless e mostra como obt
 | `audit` | `audit [--limit N]` | mostra eventos da trilha de auditoria |
 | `destroy` | `destroy <ID> --confirm-filename <NOME>` | descarta evidência após confirmação exata |
 | `deliverables` | `deliverables <INCIDENTE> [--out PASTA] [--no-redaction] [--sign-with CHAVE]` | gera documentos/manifest, mascarados por padrão; opcionalmente assina o digest do manifest |
+| `deliverables-preview` | `deliverables-preview <INCIDENTE>` | devolve os cinco Markdown mascarados em JSON, sem gravar exports, assinar ou auditar geração |
 | `verify-deliverables` | `verify-deliverables <PASTA_EXPORTADA> --public-key <HEX>` | verifica offline documentos, hashes e assinatura Ed25519 |
 | `demo` | `demo <ARQUIVO.evtx>` | registra o incidente sintético de demonstração, rotulado DEMO |
 | `diagnostics` | `diagnostics` | emite diagnóstico seguro, sem nomes/conteúdo de evidências |
@@ -103,13 +104,14 @@ A detecção só enxerga o que o log registrou. Ausência de candidato não prov
 - ATT&CK, caminho crítico, impacto, IOCs, achados e recomendações;
 - plano nos oito domínios, lacunas de fonte e redação de dados pessoais;
 - cinco documentos Markdown com `manifest.json` e cenário DEMO;
+- prévia real E1–E5 na shell, convertida em blocos tipados sem Markdown/HTML na WebView e sem gravação;
 - cancelamento explícito de jobs e assinatura destacada Ed25519 opcional dos entregáveis.
 
 O parser usa `evtx 0.15.1` com `default-features = false`. BinXML não é reimplementado.
 
 ## Interface
 
-A interface definitiva usa Tauri 2, React e TypeScript em `apps/lume-workbench/`. O adapter Rust valida contratos, limita subprocessos e sanitiza erros IPC. A integração real atual cobre listagem, importação, análise, timeline, verificação de custódia e auditoria; as demais visões continuam DEMO. Detalhes e limites: `docs/NATIVE_UI_ARCHITECTURE.md`.
+A interface definitiva usa Tauri 2, React e TypeScript em `apps/lume-workbench/`. O adapter Rust valida contratos, limita subprocessos e sanitiza erros IPC. A integração real cobre listagem, importação, análise, timeline, custódia, auditoria, revisão de candidatos e prévia estruturada dos cinco entregáveis. Resposta e Visão geral continuam DEMO. Detalhes e limites: `docs/NATIVE_UI_ARCHITECTURE.md`.
 
 ## Configuração
 
