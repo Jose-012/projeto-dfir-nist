@@ -5,7 +5,7 @@
 >
 > **ADR-0032:** Lume é o produto vigente. MVP, Fase 0 e Fase 1 abaixo são fases históricas de rastreabilidade, não afiliação escolar nem limite de escopo atual. IDs e estados são preservados; novas entregas recebem validação própria.
 >
-> **ADR-0035:** Tauri 2 em `apps/lume-workbench/` é a interface definitiva e Egui foi removido. A integração atual é `IMPLEMENTED / PENDING-HUMAN`: listagem, importação, análise e timeline têm vertical slice real; demais visões continuam DEMO. Resultados Egui abaixo são históricos e não validam a nova árvore. `EVD-071` registra os gates e o smoke da consolidação, sem aceite humano de produção. `EVD-072` registra os gates e o CI do HEAD `a724f55`, sem novo smoke nativo completo.
+> **ADR-0035:** Tauri 2 em `apps/lume-workbench/` é a interface definitiva e Egui foi removido. A integração atual é `IMPLEMENTED / PENDING-HUMAN`: listagem, importação, análise, timeline, verificação de custódia e auditoria têm integração real delimitada; Detecções, Resposta, Relatórios e Visão geral continuam DEMO. Resultados Egui abaixo são históricos e não validam a nova árvore. `EVD-071` registra a consolidação, `EVD-072` os gates/CI de `a724f55`, e `EVD-073` os gates limpos e o smoke de custódia/auditoria em `c4e040b`, sem aceite humano de produção.
 
 ## Baseline Fase 0 — capacidades já aceitas
 
@@ -13,7 +13,7 @@ A implementação abaixo pertence à base já concluída e não redefine os `RF-
 
 | Capacidade | Implementação | Validação | Estado |
 |---|---|---|---|
-| Arquitetura modular | `src/`, `engine/`, `protocol/`, `apps/lume-workbench/` | cargo check do workspace integrado; gates e CI do HEAD `a724f55` em `EVD-072`; aceite de produção pendente | IMPLEMENTED / PENDING-HUMAN |
+| Arquitetura modular | `src/`, `engine/`, `protocol/`, `apps/lume-workbench/` | cargo check do workspace integrado; gates e CI do HEAD `a724f55` em `EVD-072`; gates limpos de custódia/auditoria em `EVD-073`; aceite de produção pendente | IMPLEMENTED / PENDING-HUMAN |
 | SQLite/migrations | `src/persistence/db.rs`, `migrations/` | migração + testes | ACCEPTED |
 | Audit chain | `src/persistence/audit.rs`, `src/persistence/jcs.rs` | testes de integridade/tamper e vetores fixos v1/v2 | ACCEPTED |
 | Storage/staging | `src/infrastructure/storage.rs` | testes adversariais | ACCEPTED |
@@ -21,6 +21,7 @@ A implementação abaixo pertence à base já concluída e não redefine os `RF-
 | JSONL | `protocol/`, `src/application/engine.rs` | protocolo/smoke | ACCEPTED |
 | Evidência + hash + custódia | `src/service/mod.rs` (`import_evidence_with_provenance`), migrations 0004/0005 | `EVD-010`/`EVD-012`: custódia visível, importação, SHA-256 e `audit-verify`; RF-003 com preservação byte a byte | ACCEPTED |
 | EVTX + timeline | `engine/src/main.rs`, `src/service/mod.rs`, `apps/lume-workbench/src-tauri/src/backend.rs` | serviços e E2E headless preservados; vertical slice e smoke em `EVD-071`; gates e CI do HEAD `a724f55` em `EVD-072`; aceite nativo completo e de produção pendentes | IMPLEMENTED / PENDING-HUMAN |
+| Workbench custódia + auditoria | `src/cli.rs`, `apps/lume-workbench/src-tauri/src/{backend,contracts}.rs`, `NativeAuditView.tsx` | `EVD-073`: gates limpos 531 passed/1 skipped, Vitest 50/50, Playwright 78/78 e smoke AT-SPI com dados sintéticos, custódia íntegra, auditoria persistida, zero sockets e logs sanitizados; aceite completo pendente | IMPLEMENTED / PENDING-HUMAN |
 | Descarte governado local | `src/service/mod.rs` (`destroy_evidence`) + audit/custody | `EVD-010`/`EVD-011`/`EVD-012`: ordem registro→arquivo→jobs, retomada, purga e preservação da custódia | ACCEPTED |
 
 > Estas três linhas ficaram `STALE` em 2026-10-02 porque a evidência apontava para código removido ou comportamento reescrito pela ADR-0017. Voltaram a `ACCEPTED` em 2026-11-18 somente após as evidências executadas exigidas por esta regra: F1-14/`EVD-012`, F1-16/`EVD-011` e F1-21/`EVD-010`.

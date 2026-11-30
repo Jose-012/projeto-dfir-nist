@@ -1,6 +1,13 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-29 - custódia e auditoria no Workbench (`EVD-073`)
+
+- A visão Auditoria passa a usar `custody-verify`, `custody_verification` e `audit_events` reais, com validação de DTOs, erros sanitizados, estados independentes, refresh cancelável, exports dos dados carregados e hashes/metadados acessíveis. Detecções, Resposta, Relatórios e Visão geral continuam DEMO.
+- O smoke AT-SPI nativo passou com 12 registros EVTX e 20.000 JSONL, custódia/auditoria, restauração após restart, zero sockets e 32 eventos de log sanitizados. A asserção exata incorreta do harness foi corrigida após controle na árvore e no banco, sem mudar o produto.
+- A árvore limpa `c4e040b`, sem o overlay local, passou `just verify` com 531 passed/1 skipped, `just workbench-verify` com Vitest 50/50, seis guardas e Playwright 78/78, e `just doc-gate` com 81 testes. Logs, JSON e captura estão preservados.
+- Não houve novo E2E, supply-chain ou CI remoto neste commit. Packaging, release, Windows, aarch64, incidente real e aceite completo permanecem não promovidos.
+
 ## Unreleased - 2026-11-29 - pós-consolidação Tauri, i18n e gates (`EVD-072`)
 
 - Após a consolidação e o smoke nativo de `EVD-071`, o Workbench ganha PT-BR e English persistentes, traduzindo controles e rótulos sem alterar dados brutos de evidências nem enums técnicos. A troca de idioma preserva página, registro e conteúdo, sem novas chamadas IPC.

@@ -8,7 +8,7 @@ Este roadmap orienta o produto pessoal Lume após a fase histórica de MVP. Ele 
 ## Prioridades
 
 1. **Confiabilidade da interface.** Corrigir layout compacto, avisos persistentes, flicker, animações, reduced motion e ações assíncronas. Validar geometria e comportamento determinístico antes de qualquer alegação visual.
-2. **Inspeção útil.** Expor verificação de custódia com resultado explícito e manter contexto/ordenação consistentes entre telas.
+2. **Inspeção útil.** A verificação de custódia e a auditoria persistida estão integradas no Workbench e cobertas por `EVD-073`; restam manter contexto/ordenação consistentes entre telas e obter aceite humano.
 3. **Eficácia de QA.** Reduzir mutantes sobreviventes relevantes, medir cobertura real, fuzzing de entradas não confiáveis e benchmarks reproduzíveis.
 4. **Fechamento da importação JSONL.** A fatia delimitada da ADR-0033 está implementada e com E2E; restam aceite humano e validações externas. CSV, PCAP, rede e detecção automática sobre JSONL não são implicados e exigem decisão própria.
 5. **Operação diária.** Melhorar busca, filtragem, salvamento, comparação e revisão de análises com base em problemas reproduzidos e testes de workflow.

@@ -29,7 +29,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Fato:** cliques X11 tiveram exit 0 enquanto a tela permaneceu `Screen::Evidence`. O smoke final de resize também teve exit 0 e emitiu `Xlib.error.BadMatch`.
 - **Risco:** transformar envio de evento em falsa prova de navegação ou resize limpo.
 - **Prevenção:** toda ação exige pós-condição independente e inspeção de diagnósticos; `EVD-050` registra janela/resize apenas como resultado parcial e bloqueado.
-- **Confirmação:** confirmada em 2026-11-19: `gh run watch` foi seguido de confirmação MCP do run e das 27 etapas; o diagnóstico do doc-gate foi lido e uma divergência de ticket foi corrigida antes do PASS. Confirmada novamente em 2026-11-23 por `EVD-061`: geometria exata e navegação nova foram exigidas após resize, o handler X11 e o console foram inspecionados, e uma cópia com divergência de 1 px retornou exit 1 sem `resize_compact=PASS`. Confirmada também em 2026-11-24 no toggle do rail: o teste que só observava o estado não detectou `183 -> 183`; a asserção do retângulo real falhou no Before e passou após `exact_size`, com captura e gravação X11 como pós-condições independentes.
+- **Confirmação:** confirmada em 2026-11-19: `gh run watch` foi seguido de confirmação MCP do run e das 27 etapas; o diagnóstico do doc-gate foi lido e uma divergência de ticket foi corrigida antes do PASS. Confirmada novamente em 2026-11-23 por `EVD-061`: geometria exata e navegação nova foram exigidas após resize, o handler X11 e o console foram inspecionados, e uma cópia com divergência de 1 px retornou exit 1 sem `resize_compact=PASS`. Confirmada também em 2026-11-24 no toggle do rail: o teste que só observava o estado não detectou `183 -> 183`; a asserção do retângulo real falhou no Before e passou após `exact_size`, com captura e gravação X11 como pós-condições independentes. Recorrente em 2026-11-29: o wrapper de background apresentou status `exit: 0` enquanto o comando havia impresso `workbench_check_custody_exit=1` e `doc_gate_custody_exit=1` para falhas reais de ESLint/documentação. O controle executável passou a imprimir `rc=$?` e exigir leitura das pós-condições/logs; após as correções, os mesmos comandos imprimiram exit 0 e produziram 50/50 testes e doc-gate PASS.
 
 ### 4. Evidência vigente sensível a advisories e premissas antigas
 
@@ -360,6 +360,13 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Fato:** um `addInitScript` removia a chave de idioma em cada novo documento, inclusive no reload que deveria comprovar persistência. A troca imediata do diálogo também invalidava seletores que ainda procuravam o idioma anterior.
 - **Prevenção:** limpar storage uma vez antes do cenário, recarregar sem repetir a limpeza e resolver o diálogo pelo idioma atual após cada ação. Preservar nomes acessíveis existentes evita que uma tradução altere contratos não relacionados.
 - **Confirmação:** em 2026-11-29, os quatro fluxos afetados passaram na repetição direcionada e a suíte completa final obteve 77/77, incluindo reload, nova aba, retorno a PT-BR e axe em English.
+
+### 45. Texto AT-SPI precisa de controle positivo antes da asserção
+
+- **Classe:** erro de harness de acessibilidade, confundido inicialmente com ausência de dado.
+- **Fato:** `wait_for("EVIDENCE_IMPORTED")` com igualdade exata falhou após a verificação de custódia, embora o IPC e o banco contivessem o evento. A inspeção independente da árvore encontrou o texto com quebra de linha antes e depois da rolagem.
+- **Prevenção:** não alterar produto nem declarar dado ausente antes de inspecionar a árvore e a persistência. Para conteúdo semântico que pode incluir whitespace renderizado, usar `contains=True`; manter igualdade exata para nomes de controles quando ela for o contrato. A alteração do harness fica coberta pela repetição nativa completa.
+- **Confirmação:** em 2026-11-29, a inspeção `find_EVIDENCE_IMPORTED False` coexistiu com o evento visível na árvore e seis ações persistidas. Após a correção da asserção, o smoke repetido passou `custodyAuditVerified=true`, duas chamadas `custody-verify`, auditoria, restauração e 32 logs sanitizados.
 
 ## Próxima revisão
 
