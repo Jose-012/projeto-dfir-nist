@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Engineering-only AT-SPI smoke for detection review and deliverable preview.
+
+The fixture is synthetic, the engine and services are real, and bwrap disables
+network access. This script never installs dependencies, rewrites sources,
+seeds SQLite directly or reuses a non-empty data root. It starts and stops only
+its own process groups. It does not prove human accessibility acceptance.
+"""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import signal
+import sqlite3
+import subprocess
+import sys
+import time
+
+import tauri_native_smoke as native
+
+REPORT_FILES = [
+    "01-relatorio-forense.md",
+    "02-vulnerabilidades-attack.md",
+    "03-nist-recomendacoes.md",
+    "04-hardening.md",
+    "05-criptografia.md",
+]
+REJECT_REASON = "Synthetic native rejection reviewed by the analyst"
+CONFIRM_REASON = "Synthetic native confirmation reviewed by the analyst"
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--app", required=True)
+    parser.add_argument("--dfir-app", required=True)
+    parser.add_argument("--dfir-engine", required=True)
+    parser.add_argument("--data-root", required=True)
+    parser.add_argument("--output-dir", required=True)
+    parser.add_argument("--source-evtx", required=True)
+    return parser.parse_args(argv)
+
+
+def audit_generated_count(data_root):
+    database = data_root / "db" / "dfir.sqlite"
+    with sqlite3.connect(database) as connection:
+        return connection.execute(
+            "SELECT COUNT(*) FROM audit_events WHERE action = 'DELIVERABLES_GENERATED'"
+        ).fetchone()[0]
+
+
+def export_entries(data_root):
+    exports = data_root / "exports"
+    return sorted(path.name for path in exports.iterdir()) if exports.is_dir() else []
+
+
+def validate_log(data_root, source, expected_operations):
+    path = data_root / "logs" / "workbench.log"
+    text = path.read_text(encoding="utf-8")
+    events = [json.loads(line) for line in text.splitlines() if line.strip()]
+    if len(events) < 8:
+        raise RuntimeError("workflow native log is incomplete")
+    if os.name == "posix" and path.stat().st_mode & 0o777 != 0o600:
+        raise RuntimeError("workflow native log is not private")
+    messages = [event.get("fields", {}).get("message", "") for event in events]
+    if messages.count("workbench starting") != 2:
+        raise RuntimeError("workflow restart did not produce two independent starts")
+    for operation in expected_operations:
+        if not any(
+            event.get("fields", {}).get("operation") == operation
+            and event.get("fields", {}).get("message") == "local service call succeeded"
+            for event in events
+        ):
+            raise RuntimeError(f"missing successful workflow operation: {operation}")
+    forbidden = {
+        str(source),
+        source.name,
+        REJECT_REASON,
+        CONFIRM_REASON,
+        "dangerouslySetInnerHTML",
+    }
+    for value in forbidden:
+        if value and value in text:
+            raise RuntimeError("workflow native log contains source or decision content")
+    return {"events": len(events), "mode0600": os.name == "posix", "sanitized": True}
+
+
+def validate_decisions(data_root, incident_id, evidence_id):
+    database = data_root / "db" / "dfir.sqlite"
+    with sqlite3.connect(database) as connection:
+        rows = connection.execute(
+            "SELECT status,decision_note,incident_id,attack_mapping_id,finding_id "
+            "FROM detection_candidates WHERE evidence_id = ?",
+            (evidence_id,),
+        ).fetchall()
+        linked_incident = connection.execute(
+            "SELECT incident_id FROM evidence WHERE id = ?", (evidence_id,)
+        ).fetchone()[0]
+    confirmed = [row for row in rows if row[0] == "CONFIRMED"]
+    rejected = [row for row in rows if row[0] == "REJECTED"]
+    if len(confirmed) != 1 or len(rejected) != 1:
+        raise RuntimeError("workflow must persist exactly one confirmation and one rejection")
+    if any(row[0] != "PENDING" for row in rows if row not in confirmed + rejected):
+        raise RuntimeError("workflow produced an unexpected candidate decision")
+    if confirmed[0][1] != CONFIRM_REASON or rejected[0][1] != REJECT_REASON:
+        raise RuntimeError("workflow decision reasons were not persisted exactly")
+    if confirmed[0][2] != incident_id or rejected[0][2] is not None:
+        raise RuntimeError("workflow incident linkage is inconsistent with the decision")
+    if not confirmed[0][3] or not confirmed[0][4] or rejected[0][3] or rejected[0][4]:
+        raise RuntimeError("workflow analytical links do not match the decision")
+    if linked_incident != incident_id:
+        raise RuntimeError("confirmation did not link the evidence to the incident")
+    return {"CONFIRMED": 1, "REJECTED": 1, "PENDING": len(rows) - 2}
+
+
+def select_next_report():
+    node = native.wait_for("Entregável")
+    subprocess.run(["xdotool", "windowactivate", "--sync", native.window_id()], check=True)
+    node.queryComponent().grabFocus()
+    time.sleep(0.1)
+    subprocess.run(["xdotool", "key", "Down"], check=True)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    import pyatspi as atspi
+
+    native.pyatspi = atspi
+    app = native.require_file(args.app)
+    dfir_app = native.require_file(args.dfir_app)
+    dfir_engine = native.require_file(args.dfir_engine)
+    source = native.require_file(args.source_evtx)
+    data_root = native.prepare_empty_directory(args.data_root)
+    output_dir = native.prepare_empty_directory(args.output_dir)
+    if data_root == output_dir or data_root in output_dir.parents or output_dir in data_root.parents:
+        raise ValueError("data root and output directory must be separate")
+    if data_root == source or data_root in source.parents:
+        raise ValueError("the source must remain outside the empty data root")
+    (output_dir / "captures").mkdir()
+    source_hash = native.sha256_file(source)
+    source_size = source.stat().st_size
+    env = os.environ.copy()
+    if not env.get("DISPLAY"):
+        raise RuntimeError("workflow smoke requires an existing X11 display")
+    env.update(
+        {
+            "GDK_BACKEND": "x11",
+            "NO_AT_BRIDGE": "0",
+            "GTK_A11Y": "atspi",
+            "XDG_DATA_HOME": str(output_dir / "xdg"),
+            "LUME_DFIR_APP": str(dfir_app),
+            "LUME_DFIR_ENGINE": str(dfir_engine),
+            "LUME_WORKBENCH_DATA_ROOT": str(data_root),
+            "DFIR_DATA_ROOT": str(data_root),
+            "DFIR_ENGINE_PATH": str(dfir_engine),
+            "DFIR_ENGINE_SANDBOX": "required",
+        }
+    )
+    (output_dir / "xdg").mkdir()
+    seeded = subprocess.run(
+        [
+            "bwrap",
+            "--unshare-net",
+            "--dev-bind",
+            "/",
+            "/",
+            "--",
+            str(dfir_app),
+            "demo",
+            str(source),
+        ],
+        env=env,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=True,
+    )
+    seed = json.loads(seeded.stdout)
+    incident_id = seed["incident_id"]
+    evidence_id = seed["evidence_id"]
+    if not incident_id or not evidence_id:
+        raise RuntimeError("synthetic seed omitted its persisted identifiers")
+    audit_before = audit_generated_count(data_root)
+    exports_before = export_entries(data_root)
+    process = None
+
+    def launch(stderr_name):
+        stderr_path = output_dir / stderr_name
+        descriptor = os.open(stderr_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        stderr = os.fdopen(descriptor, "wb")
+        child = subprocess.Popen(
+            ["bwrap", "--unshare-net", "--dev-bind", "/", "/", "--", str(app)],
+            cwd=app.parent,
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=stderr,
+            stderr=subprocess.STDOUT,
+            start_new_session=True,
+        )
+        stderr.close()
+        return child
+
+    def stop(child):
+        if child is None or child.poll() is not None:
+            return
+        os.killpg(child.pid, signal.SIGTERM)
+        try:
+            child.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            os.killpg(child.pid, signal.SIGKILL)
+            child.wait(timeout=5)
+
+    try:
+        process = launch("workflow-shell-stderr.log")
+        native.wait_for("Lume | Workbench de análise")
+        native.click("Detecções")
+        native.wait_for("Revisão REAL", contains=True)
+        native.wait_for("PENDING")
+        native.set_text("Motivo da decisão ou rejeição", REJECT_REASON)
+        native.click("Rejeitar com motivo")
+        native.wait_for("Decisão REAL registrada: REJECTED", contains=True)
+        native.set_text("ID do incidente para confirmação", incident_id)
+        native.set_text("Motivo da decisão ou rejeição", CONFIRM_REASON)
+        native.click("Confirmar candidato")
+        native.wait_for("Decisão REAL registrada: CONFIRMED", contains=True)
+        captures = [native.capture(output_dir, "workflow-candidate-decisions")]
+
+        stop(process)
+        process = None
+        process = launch("workflow-shell-restart-stderr.log")
+        native.wait_for("Lume | Workbench de análise")
+        native.click("Detecções")
+        native.wait_for("Decisão REAL registrada: REJECTED", contains=True)
+        native.wait_for("Decisão REAL registrada: CONFIRMED", contains=True)
+
+        native.click("Relatórios")
+        native.wait_for("ID do incidente para a prévia")
+        native.set_text("ID do incidente para a prévia", incident_id)
+        native.click("Carregar prévia")
+        native.wait_for(REPORT_FILES[0], timeout=120)
+        native.wait_for(
+            "Prévia atual e mascarada. Não é um arquivo gravado, manifest ou entregável assinado.",
+            contains=True,
+        )
+        native.wait_for("{EMAIL-1}", contains=True)
+        previews = [REPORT_FILES[0]]
+        captures.append(native.capture(output_dir, "workflow-preview-e1"))
+        for file_name in REPORT_FILES[1:]:
+            select_next_report()
+            native.wait_for(file_name, timeout=120)
+            previews.append(file_name)
+        captures.append(native.capture(output_dir, "workflow-preview-e5"))
+        if previews != REPORT_FILES:
+            raise RuntimeError("not all five real deliverables were previewed")
+        if export_entries(data_root) != exports_before:
+            raise RuntimeError("preview created or changed exported files")
+        if audit_generated_count(data_root) != audit_before:
+            raise RuntimeError("preview audited a deliverable generation")
+        app_pid = native.child_executable_pid(process.pid, app)
+        network_sockets = native.socket_counts(app_pid)
+        if any(network_sockets.values()):
+            raise RuntimeError(
+                f"network namespace contains active sockets at final snapshot: {network_sockets}"
+            )
+
+        stop(process)
+        process = None
+        decision_counts = validate_decisions(data_root, incident_id, evidence_id)
+        log_result = validate_log(
+            data_root,
+            source,
+            (
+                "candidates",
+                "candidate-confirm",
+                "candidate-reject",
+                "deliverables-preview",
+            ),
+        )
+        if native.sha256_file(source) != source_hash or source.stat().st_size != source_size:
+            raise RuntimeError("source bytes changed during workflow smoke")
+        result = {
+            "schema": "lume.native-workflow-smoke.v1",
+            "candidateDecisions": decision_counts,
+            "decisionRestartVerified": True,
+            "previewDocuments": previews,
+            "previewRedacted": True,
+            "previewUnsigned": True,
+            "previewExportsUnchanged": True,
+            "previewGenerationAuditUnchanged": True,
+            "captures": captures,
+            "networkNamespace": "disabled",
+            "networkNamespaceSockets": network_sockets,
+            "driver": "AT-SPI focus/actions with verified xdotool text entry",
+            "source": {"size": source_size, "sha256": source_hash, "preserved": True},
+            "log": log_result,
+            "scope": "synthetic native workflow; not release, packaging or human accessibility acceptance",
+        }
+        native.write_json_new(output_dir / "result.json", result)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    finally:
+        stop(process)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as error:
+        print(f"workflow native smoke: FAIL: {error}", file=sys.stderr)
+        raise SystemExit(1) from error
