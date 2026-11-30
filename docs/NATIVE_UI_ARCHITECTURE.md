@@ -80,6 +80,8 @@ Esses limites reduzem risco operacional, mas não substituem revisão de seguran
 
 A direção visual permanece em `docs/LUME_WORKBENCH_DESIGN.md`, e o propósito do produto em `docs/LUME_WORKBENCH_PRODUCT.md`. A adoção de Motion/Radix/shadcn local, Router/Query/Specta e Biome segue ADR-0036 e os manifests efetivos. MCPs e catálogos são somente tooling/revisão, sem geração externa implícita.
 
+A avaliação [`docs/WORKBENCH_REACT_UTILITY_EVALUATION.md`](WORKBENCH_REACT_UTILITY_EVALUATION.md) mantém `clsx`/`tailwind-merge` no helper `cn` e `@tailwindcss/vite` no build, diferindo `cmdk`, `react-resizable-panels` e Zustand até necessidade reproduzível. [`docs/WORKBENCH_TAURI_FILE_PLUGINS.md`](WORKBENCH_TAURI_FILE_PLUGINS.md) recomenda Dialog somente por comando Rust/capability mínima após testes de paths e UX, e difere Fs para a WebView. Nenhum desses documentos instalou plugin ou mudou a arquitetura vigente.
+
 A prévia dos entregáveis reais segue o contrato de [`docs/WORKBENCH_MARKDOWN_PREVIEW.md`](WORKBENCH_MARKDOWN_PREVIEW.md) e está implementada com `pulldown-cmark =0.13.6` somente na shell. `deliverable_preview` usa o serviço real com redação, sem gravar, exportar, assinar ou auditar geração. Markdown e IDs de origem ficam entre processos Rust; a WebView recebe somente blocos tipados, sem HTML, SVG ou URLs. Os limites são provisórios, e IPC simulado, AT-SPI e aceite humano permanecem evidências distintas.
 
 ## Testes e acessibilidade

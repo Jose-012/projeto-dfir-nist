@@ -11,6 +11,8 @@ A interface definitiva fica em `apps/lume-workbench/` e usa Tauri 2, React, Type
 
 Dentro da ADR-0036, TypeScript estrito adicional, Motion/Radix/shadcn local, TanStack Router/Query, Specta e Biome já estão integrados. Storybook/WebDriver foram avaliados e diferidos em `docs/WORKBENCH_QA_DRIVERS.md`, com gatilhos objetivos para um piloto futuro. `pulldown-cmark =0.13.6`, com `default-features = false`, está resolvido no lock e restrito à shell para a prévia estruturada; não há parser Markdown no frontend. As demais bibliotecas Rust continuam condicionadas a prova própria. Os manifests e lockfiles identificam o que está instalado; a ADR, sozinha, não comprova verificação. Zustand, oxlint, redb e fjall não são adotados nesta etapa.
 
+As decisões sobre utilitários React/Tailwind estão em `docs/WORKBENCH_REACT_UTILITY_EVALUATION.md`, e as de traversal/grafos em `docs/RUST_SEARCH_GRAPH_LIBRARIES.md`. Dialog/Fs são avaliados em `docs/WORKBENCH_TAURI_FILE_PLUGINS.md`, sem plugin instalado. Compressão, arquivos e mmap foram diferidos em `docs/RUST_ARCHIVE_MEMORY_LIBRARIES.md`. `cross` permanece diferido em `docs/RUST_CROSS_TESTING.md`: `cargo check --target` é diagnóstico delimitado, e qualquer piloto em container/emulação exige imagem por digest, offline, target isolado e não substitui runners Windows/aarch64 reais.
+
 ## Python
 
 CPython 3.14.6 é a referência do tooling Python deste ciclo. A variante free-threaded não é exigida nem adotada por padrão; só pode ser introduzida mediante benchmark/necessidade demonstrada.

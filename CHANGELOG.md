@@ -1,6 +1,14 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-11-30 - avaliações de bibliotecas e QA cruzado
+
+- `463e551` mantém `clsx@2.1.1`, `tailwind-merge@3.7.1` e `@tailwindcss/vite@4.3.5` já integrados e difere `cmdk`, `react-resizable-panels` e Zustand (`docs/WORKBENCH_REACT_UTILITY_EVALUATION.md`).
+- `2b43320` difere adoção direta de `walkdir`, `ignore` e `petgraph`; os dois primeiros permanecem transitivos, e filtros padrão de `ignore` não podem omitir evidências (`docs/RUST_SEARCH_GRAPH_LIBRARIES.md`).
+- `66cef7c` recomenda Dialog somente por fronteira Rust/capability mínima após as provas de paths e UX, e difere Fs para a WebView (`docs/WORKBENCH_TAURI_FILE_PLUGINS.md`).
+- `4cef694` difere `flate2`, `zip`, `tar`, adoção direta de `memmap2` e `cross`. Compressão exige contrato vigente e limites; mmap exige safety case/benchmark; cross só poderá ser piloto de um target, sem substituir runners nativos (`docs/RUST_ARCHIVE_MEMORY_LIBRARIES.md`, `docs/RUST_CROSS_TESTING.md`).
+- As avaliações foram documentais, sem instalação, containers, benchmarks ou evidência `EVD-*`. Cada uma passou `just doc-gate` com 81 testes em archive delimitada; nenhuma dependência ou estado de release foi alterado por essas decisões.
+
 ## Unreleased - 2026-11-30 - prévia real de entregáveis
 
 - `dfir-app deliverables-preview <incident_id>` usa o serviço canônico com redação e devolve os cinco Markdown em JSON, sem escrever exports, assinar ou auditar geração. `pulldown-cmark =0.13.6`, sem default features, fica restrito à shell e o builder Specta passa a doze comandos.
