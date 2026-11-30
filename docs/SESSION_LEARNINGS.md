@@ -394,6 +394,16 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** o commit `3854fa3` alinha `engines.node` ao requisito mais restritivo efetivamente instalado, sem alterar o lock. `docs/TOOLCHAINS.md` registra o piso e a versão executada; upgrades de QA devem ler os `engines` dos pacotes, não somente advisories e testes no host atual.
 - **Confirmação:** pendente.
 
+## 2026-11-30 - Verticais reais e confiabilidade
+
+### 49. Mutation invalidou só a entidade principal e deixou o vínculo persistido obsoleto
+
+- **Classe:** cache de leitura incoerente com os efeitos colaterais da mutation.
+- **Fato:** confirmar um candidato também vincula a evidência ao incidente, mas a primeira versão da view invalidava somente candidatos. Com `staleTime: Infinity`, `nativeQueryKeys.evidence` conservava `incident_id` antigo. O Before falhou: a última `list_evidence` ficou no índice 1 e `confirm_candidate` no índice 5. Uma falha retomável também podia deixar progresso parcial sem nova leitura.
+- **Risco:** contexto/ordenamento de outras telas ficam obsoletos e o operador não vê o estado persistido após uma confirmação parcial.
+- **Prevenção:** `DetectionsView` usa `onSettled` para invalidar/reler candidatos inclusive em erro e, somente após confirmação bem-sucedida, invalida evidências antes do toast. O teste `revisa candidatos reais com motivo, incidente explícito e nova leitura` em `apps/lume-workbench/tests/workbench.spec.ts` verifica a ordem das chamadas e a releitura após falha retomável. Toda mutation deve mapear os efeitos persistentes do serviço para as queries afetadas, não apenas para o DTO de retorno.
+- **Confirmação:** em 2026-11-30, o After focado passou 2/2 e a clean archive de `b05a2cd` passou Playwright 82/82, registrado em `EVD-079`.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
