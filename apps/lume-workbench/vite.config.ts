@@ -14,6 +14,7 @@ export default defineConfig({
   build: {
     target: "es2022",
     sourcemap: true,
+    rollupOptions: { output: { manualChunks: { "tanstack-router": ["@tanstack/react-router"] } } },
   },
   test: {
     environment: "jsdom",

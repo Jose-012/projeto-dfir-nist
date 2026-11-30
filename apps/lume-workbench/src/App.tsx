@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { Activity, Bookmark, ChevronRight, Command, FileClock, FileText, FolderSearch, LayoutDashboard, Menu, SearchCheck, Settings, ShieldCheck, Wrench } from "lucide-react";
 import { auditEntries, deliverables, detectionCandidates, evidenceItems, responseItems, timelineEvents } from "./data/demo";
 import { usePersistentState } from "./hooks/usePersistentState";
+import { NAV_IDS, viewFromPathname } from "./navigation";
 import { useI18n, useDictionary } from "./i18n";
 import { TimelineView } from "./views/TimelineView";
 import { SecondaryView } from "./views/SecondaryViews";
@@ -26,8 +28,6 @@ import {
   type NativeTimelinePage,
 } from "./lib/native";
 
-const NAV_IDS: readonly ViewId[] = ["overview", "evidence", "timeline", "detections", "bookmarks", "response", "reports", "audit"];
-
 /**
  * Nome do produto. Não é texto de interface e por isso não entra no
  * dicionário: permanece igual em qualquer idioma.
@@ -45,18 +45,16 @@ const NAV_ICONS = {
   audit: ShieldCheck,
 } as const;
 
-function routeFromHash(): ViewId {
-  const route = window.location.hash.replace(/^#\/?/, "").split("?")[0] as ViewId;
-  return NAV_IDS.some((id) => id === route) ? route : "timeline";
-}
-
-function eventFromHash(events: TimelineEvent[]) {
-  const query = window.location.hash.split("?")[1] ?? "";
-  const id = new URLSearchParams(query).get("event");
+function eventById(events: TimelineEvent[], id: string | undefined) {
   return events.find((event) => event.id === id);
 }
 
 export default function App() {
+  const router = useRouter();
+  const navigateWithRouter = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const eventId = useSearch({ strict: false, select: (search) => search.event });
+  const view = viewFromPathname(pathname);
   const nativeRuntime = isTauri();
   const { language, setLanguage } = useI18n();
   const t = useDictionary();
@@ -64,13 +62,12 @@ export default function App() {
     () => NAV_IDS.map((id) => ({ id, label: t.nav[id], Icon: NAV_ICONS[id] })),
     [t],
   );
-  const [view, setView] = useState<ViewId>(routeFromHash);
   const [theme, setTheme] = usePersistentState<Theme>("lume-demo-theme", "dark");
   const [density, setDensity] = usePersistentState<Density>("lume-demo-density", "compact");
   const [dataState, setDataState] = useState<DataState>("ready");
   const [bookmarks, setBookmarks] = usePersistentState<string[]>("lume-demo-bookmarks", ["evt-420"]);
   const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
-  const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | undefined>(() => eventFromHash(timelineEvents) ?? timelineEvents.find((event) => event.id === "evt-420") ?? timelineEvents[0]);
+  const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | undefined>(() => eventById(timelineEvents, eventId) ?? timelineEvents.find((event) => event.id === "evt-420") ?? timelineEvents[0]);
   const [responsePlan, setResponsePlan] = usePersistentState<ResponseItem[]>("lume-demo-response-plan", responseItems);
   const [candidates, setCandidates] = usePersistentState("lume-demo-candidates", detectionCandidates);
   const [decisionReasons, setDecisionReasons] = usePersistentState<Record<string, string>>("lume-demo-decision-reasons", {});
@@ -93,9 +90,11 @@ export default function App() {
     [nativePage, t, events],
   );
   const displaySelectedEvent = useMemo(() => {
+    const linkedEvent = eventById(displayEvents, eventId);
+    if (linkedEvent) return linkedEvent;
     if (!nativePage || !selectedEvent) return selectedEvent;
     return displayEvents.find((event) => event.id === selectedEvent.id) ?? displayEvents[0];
-  }, [nativePage, selectedEvent, displayEvents]);
+  }, [nativePage, selectedEvent, displayEvents, eventId]);
 
   useEffect(() => {
     dictionaryRef.current = t;
@@ -117,9 +116,14 @@ export default function App() {
         warningCount: page.job.warning_count,
       } : item));
       setNativeSession({ jobId: page.job.job_id, evidenceId: page.job.evidence_id });
-      setSelectedEvent((current) => eventFromHash(mapped) ?? mapped.find((event) => event.id === current?.id) ?? mapped[0]);
-      if (!eventFromHash(mapped)) {
-        window.history.replaceState(null, "", `#/${routeFromHash()}${mapped[0] ? `?event=${encodeURIComponent(mapped[0].id)}` : ""}`);
+      const linkedEvent = eventById(mapped, router.state.location.search.event);
+      setSelectedEvent((current) => linkedEvent ?? mapped.find((event) => event.id === current?.id) ?? mapped[0]);
+      if (!linkedEvent) {
+        void navigateWithRouter({
+          to: `/${viewFromPathname(router.state.location.pathname)}`,
+          search: mapped[0] ? { event: mapped[0].id } : {},
+          replace: true,
+        });
       }
       setNativeDataState("ready");
       return page;
@@ -130,7 +134,7 @@ export default function App() {
     } finally {
       setNativeBusy(false);
     }
-  }, [setNativeSession]);
+  }, [navigateWithRouter, router, setNativeSession]);
 
   useEffect(() => {
     if (!nativeRuntime) return;
@@ -168,18 +172,6 @@ export default function App() {
   }, [theme, density]);
 
   useEffect(() => {
-    if (!window.location.hash) window.history.replaceState(null, "", "#/timeline");
-    const onHashChange = () => {
-      setView(routeFromHash());
-      const linkedEvent = eventFromHash(displayEvents);
-      if (linkedEvent) setSelectedEvent(linkedEvent);
-      setDataState("ready");
-    };
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
-  }, [displayEvents]);
-
-  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -197,28 +189,26 @@ export default function App() {
   }, [toast]);
 
   function navigate(next: ViewId) {
-    setView(next);
     setDataState("ready");
-    const nextHash = `#/${next}`;
-    if (window.location.hash !== nextHash) window.location.assign(nextHash);
+    void navigateWithRouter({ to: `/${next}`, search: {} });
   }
 
   function selectEvent(event: typeof timelineEvents[number], returnToTimeline = false) {
     setSelectedEvent(event);
     if (returnToTimeline) {
-      setView("timeline");
       setDataState("ready");
-      window.location.assign(`#/timeline?event=${event.id}`);
-    } else {
-      window.history.replaceState(null, "", `#/${view}?event=${event.id}`);
     }
+    void navigateWithRouter({
+      to: returnToTimeline ? "/timeline" : `/${view}`,
+      search: { event: event.id },
+      replace: !returnToTimeline,
+    });
   }
 
   function reviewCandidates(event: typeof timelineEvents[number]) {
     setSelectedEvent(event);
-    setView("detections");
     setDataState("ready");
-    window.location.assign(`#/detections?event=${event.id}`);
+    void navigateWithRouter({ to: "/detections", search: { event: event.id } });
   }
 
   function toggleBookmark(id: string) {
@@ -275,7 +265,7 @@ export default function App() {
     }
   }
 
-  const relatedEvent = view === "detections" && eventFromHash(displayEvents)?.id === displaySelectedEvent?.id ? displaySelectedEvent : undefined;
+  const relatedEvent = view === "detections" && eventById(displayEvents, eventId)?.id === displaySelectedEvent?.id ? displaySelectedEvent : undefined;
 
   const secondaryProps = {
     dataState: realMode ? "ready" as const : dataState,
