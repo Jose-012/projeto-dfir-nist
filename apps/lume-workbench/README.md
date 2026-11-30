@@ -5,9 +5,10 @@ Interface definitiva do Lume em React, TypeScript e Tauri 2, integrada ao worksp
 ## Estado funcional
 
 - No browser, os dados são sintéticos e identificados como DEMO.
-- Na shell Tauri configurada, listagem, importação, análise, timeline, verificação de custódia e auditoria usam os serviços reais `dfir-app` e `dfir-engine`.
+- Na shell Tauri configurada, listagem, importação, análise, timeline, verificação de custódia, auditoria e revisão de candidatos usam os serviços reais `dfir-app` e `dfir-engine`.
 - A timeline real é paginada em blocos de até 200 registros e identificada como `TIMELINE REAL · MODO MISTO`.
-- Detecções, Resposta, Relatórios e Visão geral continuam DEMO até receberem integração e validação próprias.
+- Detecções lista os candidatos persistidos da evidência selecionada e permite confirmar ou rejeitar com motivo. Confirmar exige incidente explícito e cria os registros analíticos pela mesma operação da CLI; rejeitar não exige incidente. Nenhuma confirmação é automática.
+- Resposta, Relatórios e Visão geral continuam DEMO até receberem integração e validação próprias.
 - A visão Auditoria verifica hashes, sequência e âncora por evidência e lista os eventos persistidos. Isso comprova integridade da cadeia registrada, não a veracidade dos eventos.
 - Somente identificadores de sessão do job e da evidência são persistidos no frontend. Eventos e proveniência não são copiados para `localStorage`.
 - Português (Brasil) é o idioma padrão; English é opcional e persistente. A troca traduz a interface e `html lang`, preservando dados forenses, fixtures DEMO e enums técnicos.
@@ -76,7 +77,7 @@ cargo test --locked -p lume-workbench-shell
 
 `pnpm test:e2e` constrói o app uma vez e abre preview em `127.0.0.1:4173`. O `just workbench-verify` reutiliza o build de sua própria etapa e chama Playwright diretamente, sem reconstruir no `webServer`. Não inicie outro servidor nessa porta durante a suíte.
 
-O teste `modo Tauri com IPC simulado` injeta explicitamente `__TAURI_INTERNALS__`. Ele valida o contrato frontend, mas não é execução nativa nem evidência de engine. E2E headless, IPC simulado e smoke nativo permanecem separados nos relatórios.
+O teste `modo Tauri com IPC simulado` injeta explicitamente `__TAURI_INTERNALS__`. Ele valida o contrato frontend, inclusive confirmação/rejeição e releitura de candidatos, mas não é execução nativa nem evidência de engine ou persistência SQLite. E2E headless, IPC simulado e smoke nativo permanecem separados nos relatórios.
 
 ## Direção e evidências
 

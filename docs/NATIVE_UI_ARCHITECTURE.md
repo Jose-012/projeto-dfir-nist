@@ -33,7 +33,7 @@ apps/lume-workbench/src-tauri/src/backend.rs
 
 ## Escopo real e escopo DEMO
 
-A integração real cobre listagem e importação de evidências, análise `EVTX_TIMELINE` ou `JSONL_TIMELINE`, leitura paginada e filtrada da timeline, verificação de custódia por evidência e leitura da auditoria persistida. Detecções, Resposta, Relatórios e Visão geral continuam marcadas como DEMO até receberem comandos reais e validação própria. A verificação de custódia comprova hashes, sequência e âncora da cadeia registrada, não a veracidade dos eventos.
+A integração real cobre listagem e importação de evidências, análise `EVTX_TIMELINE` ou `JSONL_TIMELINE`, leitura paginada e filtrada da timeline, verificação de custódia por evidência, leitura da auditoria persistida e revisão dos candidatos de detecção. Detecções lista o estado persistido e permite confirmar/rejeitar com motivo, sem confirmação automática. Resposta, Relatórios e Visão geral continuam marcadas como DEMO até receberem comandos reais e validação própria. A verificação de custódia comprova hashes, sequência e âncora da cadeia registrada, não a veracidade dos eventos.
 
 O browser sem Tauri usa fixtures DEMO. O teste Playwright que injeta `__TAURI_INTERNALS__` valida somente o contrato frontend com IPC simulado. Nenhum desses modos é apresentado como execução do engine. O smoke nativo com `dfir-app` e `dfir-engine` reais é uma camada separada de evidência.
 
@@ -50,6 +50,7 @@ O frontend persiste somente identificadores de sessão do job e da evidência pa
 - Drenagem dos pipes durante a execução e encerramento do filho após timeout.
 - Páginas entre 1 e 200 registros, com offset e filtro validados.
 - Auditoria entre 1 e 1000 registros por consulta IPC; a visão solicita os 200 eventos mais recentes.
+- Candidatos por `evidence_id`; decisões com motivo de 3 a 4000 bytes após trim. Confirmar exige incidente explícito e rejeitar usa `incident_id: null`.
 - Erros IPC sanitizados, sem devolver stdout, stderr, caminhos ou conteúdo sensível ao frontend.
 - Nenhum plugin de filesystem, shell, HTTP, updater ou telemetria.
 
@@ -65,6 +66,7 @@ Esses limites reduzem risco operacional, mas não substituem revisão de seguran
 | `apps/lume-workbench/src/lib/bindings.ts` | bindings TypeScript gerados; não editar manualmente |
 | `apps/lume-workbench/src/lib/queryClient.ts` | Query sem retry/refetch automático; cache de DTOs nativos |
 | `apps/lume-workbench/src/views/` | timeline, inspetor e visões de trabalho |
+| `apps/lume-workbench/src/views/DetectionsView.tsx` | lista real de candidatos, decisões motivadas e invalidação dos caches afetados |
 | `apps/lume-workbench/src/components/` | wrapper shadcn/Radix local, Motion com reduced motion e componentes compartilhados |
 | `apps/lume-workbench/tests/workbench.spec.ts` | fluxos browser, acessibilidade e IPC explicitamente simulado |
 | `apps/lume-workbench/src-tauri/src/lib.rs` | entrypoint, invoke handler e builder compartilhado Specta |
@@ -81,7 +83,7 @@ A avaliação de preview dos entregáveis reais está em [`docs/WORKBENCH_MARKDO
 
 - Biome 2.6.9 executa somente formatação mecânica; `format:check` antecede ESLint nos dois loops. Bindings Specta e `src-tauri/gen` ficam fora do formatter, e ESLint mantém as regras React/hooks.
 - Vitest cobre filtros, contratos do adapter frontend e persistência permitida.
-- Playwright cobre navegação, formulários, estados, paginação, temas, viewports e restauração de foco dos diálogos no browser.
+- Playwright cobre navegação, formulários, estados, paginação, temas, viewports, restauração de foco e a revisão de candidatos com IPC explicitamente simulado.
 - axe cobre os estados automatizados declarados na suíte, sem substituir avaliação humana com leitor de tela.
 - Testes Rust do crate Tauri cobrem validação, montagem de argumentos, limites do adapter e drift dos bindings, incluindo controle negativo com mutação temporária.
 - O smoke nativo exercita WebView, IPC, serviços e engine reais. AT-SPI é uma evidência delimitada, não certificação completa de acessibilidade.

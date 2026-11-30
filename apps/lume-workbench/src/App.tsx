@@ -30,6 +30,7 @@ import { NAV_IDS, viewFromPathname } from "./navigation";
 import { useI18n, useDictionary } from "./i18n";
 import { TimelineView } from "./views/TimelineView";
 import { SecondaryView } from "./views/SecondaryViews";
+import { DetectionsView } from "./views/DetectionsView";
 import { Modal } from "./components/Modal";
 import type { CandidateStatus, DataState, Density, ResponseItem, Theme, ViewId } from "./types";
 import type { TimelineEvent } from "./types";
@@ -410,7 +411,7 @@ export default function App() {
                 >
                   <Icon size={17} aria-hidden="true" />
                   <span>{label}</span>
-                  {id === "detections" && (
+                  {id === "detections" && !realMode && (
                     <span
                       className="nav-count"
                       data-count={candidates.filter((item) => item.status === "PENDING").length}
@@ -453,7 +454,15 @@ export default function App() {
           </div>
         </nav>
         <main className="main-content">
-          {view === "timeline" || view === "bookmarks" ? (
+          {view === "detections" && realMode ? (
+            <DetectionsView
+              evidence={nativeEvidenceQuery.data ?? []}
+              evidenceLoading={nativeEvidenceQuery.isPending}
+              evidenceError={nativeEvidenceQuery.error ? nativeErrorMessage(nativeEvidenceQuery.error, t) : ""}
+              initialEvidenceId={nativeSession?.evidenceId}
+              onNotify={notify}
+            />
+          ) : view === "timeline" || view === "bookmarks" ? (
             <TimelineView
               events={displayEvents}
               candidates={realMode ? [] : candidates}

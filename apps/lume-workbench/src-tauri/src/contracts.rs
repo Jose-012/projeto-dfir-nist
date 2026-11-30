@@ -409,15 +409,23 @@ pub struct TimelinePageDto {
 #[serde(deny_unknown_fields)]
 pub struct CandidateDecisionRequest {
     pub candidate_id: String,
-    pub incident_id: String,
+    /// Required only to confirm; a rejection stays decided by the analyst's
+    /// reason and does not reference an incident.
+    pub incident_id: Option<String>,
+    /// Mandatory for both decisions and preserved by the headless service.
     pub reason: String,
 }
 
 impl CandidateDecisionRequest {
     pub fn validate(&self) -> Result<(), CommandError> {
-        if self.candidate_id.trim().is_empty() || self.incident_id.trim().is_empty() {
+        validate_bounded_id(&self.candidate_id, "candidate_id")?;
+        if self
+            .incident_id
+            .as_ref()
+            .is_some_and(|value| validate_bounded_id(value, "incident_id").is_err())
+        {
             return Err(CommandError::invalid(
-                "candidate_id and incident_id are required",
+                "incident_id must contain 1 to 128 bytes and no null byte",
             ));
         }
         let reason = self.reason.trim();
@@ -426,6 +434,112 @@ impl CandidateDecisionRequest {
         }
         Ok(())
     }
+
+    /// Confirmation is the only decision that creates forensically relevant
+    /// records, so it must name the incident that receives them.
+    pub fn incident_for_confirm(&self) -> Result<&str, CommandError> {
+        let incident = self
+            .incident_id
+            .as_deref()
+            .map(str::trim)
+            .filter(|value| !value.is_empty())
+            .ok_or_else(|| {
+                CommandError::invalid("incident_id is required to confirm a detection candidate")
+            })?;
+        validate_bounded_id(incident, "incident_id")?;
+        Ok(incident)
+    }
+}
+
+/// Candidato de detecção como o painel o recebe. Nenhum campo carrega conteúdo de
+/// evento: só identificadores, referências lógicas e a classificação da regra.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct DetectionCandidateDto {
+    pub id: String,
+    pub evidence_id: String,
+    pub job_id: String,
+    pub candidate_key: String,
+    pub created_at: String,
+    pub rule_id: String,
+    pub rule_version: String,
+    pub rule_set_version: String,
+    pub title: String,
+    pub description: String,
+    pub tactic: String,
+    pub technique_id: String,
+    pub sub_technique_id: Option<String>,
+    pub severity: String,
+    pub confidence: String,
+    pub aggregation: String,
+    #[specta(type = Number)]
+    pub event_count: u64,
+    pub first_seen: String,
+    pub last_seen: String,
+    pub event_refs: Vec<String>,
+    pub refs_truncated: bool,
+    pub host: Option<String>,
+    pub user: Option<String>,
+    pub src_ip: Option<String>,
+    pub iocs: Vec<CandidateIocDto>,
+    pub limitations: String,
+    pub status: String,
+    pub decided_at: Option<String>,
+    pub decision_note: Option<String>,
+    pub incident_id: Option<String>,
+    pub attack_mapping_id: Option<String>,
+    pub finding_id: Option<String>,
+}
+
+/// IOC encontrado por uma regra num evento que disparou o candidato.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct CandidateIocDto {
+    pub ioc_type: String,
+    pub value: String,
+    pub event_ref: String,
+}
+
+/// O que a confirmação criou no incidente.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct CandidateConfirmOutcomeDto {
+    pub candidate_id: String,
+    pub incident_id: String,
+    pub attack_mapping_id: String,
+    pub finding_id: String,
+    pub ioc_ids: Vec<String>,
+}
+
+/// Resultado da rejeição: o candidato fica REJECTED e nada mais é criado.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct CandidateRejectOutcomeDto {
+    pub candidate_id: String,
+    pub status: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct CandidateListRequest {
+    pub evidence_id: String,
+}
+
+impl CandidateListRequest {
+    pub fn validate(&self) -> Result<(), CommandError> {
+        validate_bounded_id(&self.evidence_id, "evidence_id")
+    }
+}
+
+/// Shared bound used by every identifier crossing this boundary: a bounded byte
+/// length and no null byte, reported without ever echoing the rejected value.
+fn validate_bounded_id(value: &str, name: &str) -> Result<(), CommandError> {
+    if value.trim().is_empty() || value.len() > 128 || value.contains('\0') {
+        return Err(CommandError::invalid(format!(
+            "{name} must contain 1 to 128 bytes and no null byte"
+        )));
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -468,12 +582,172 @@ mod tests {
     fn candidate_decision_requires_explicit_reason() {
         let mut decision = CandidateDecisionRequest {
             candidate_id: "cand-demo".into(),
-            incident_id: "incident-demo".into(),
+            incident_id: Some("incident-demo".into()),
             reason: "  ".into(),
         };
         assert!(decision.validate().is_err());
         decision.reason = "Reviewed against the incident scope".into();
         assert!(decision.validate().is_ok());
+
+        // Rejection: reason is mandatory, incident is not.
+        let rejection = CandidateDecisionRequest {
+            candidate_id: "cand-demo".into(),
+            incident_id: None,
+            reason: "Correlated activity already recorded".into(),
+        };
+        assert!(rejection.validate().is_ok());
+        assert!(rejection.incident_for_confirm().is_err());
+
+        // Confirmation: the incident that receives the records must be present.
+        let mut confirmation = CandidateDecisionRequest {
+            candidate_id: "cand-demo".into(),
+            incident_id: None,
+            reason: "Reviewed against the incident scope".into(),
+        };
+        assert!(confirmation.validate().is_ok());
+        assert_eq!(
+            confirmation.incident_for_confirm().unwrap_err().code,
+            ErrorCode::InvalidRequest
+        );
+        confirmation.incident_id = Some("  ".into());
+        assert!(confirmation.incident_for_confirm().is_err());
+        confirmation.incident_id = Some(" incident-demo ".into());
+        assert_eq!(
+            confirmation.incident_for_confirm().unwrap(),
+            "incident-demo"
+        );
+    }
+
+    #[test]
+    fn candidate_decision_rejects_unbounded_or_nul_identifiers() {
+        let oversized = CandidateDecisionRequest {
+            candidate_id: "c".repeat(129),
+            incident_id: Some("incident-demo".into()),
+            reason: "Reviewed against the incident scope".into(),
+        };
+        let decision_error = oversized.validate().unwrap_err();
+        assert_eq!(decision_error.code, ErrorCode::InvalidRequest);
+        assert_eq!(
+            decision_error.message,
+            "candidate_id must contain 1 to 128 bytes and no null byte"
+        );
+        assert!(
+            !decision_error
+                .message
+                .contains(oversized.candidate_id.as_str())
+        );
+
+        let nul = CandidateDecisionRequest {
+            candidate_id: "cand-demo".into(),
+            incident_id: Some("incident\0-demo".into()),
+            reason: "Reviewed against the incident scope".into(),
+        };
+        assert!(nul.validate().is_err());
+        assert!(nul.incident_for_confirm().is_err());
+    }
+
+    #[test]
+    fn candidate_list_request_bounds_the_evidence_identifier() {
+        let request = CandidateListRequest {
+            evidence_id: "ev-demo".into(),
+        };
+        assert!(request.validate().is_ok());
+        let empty = CandidateListRequest {
+            evidence_id: "  ".into(),
+        };
+        assert_eq!(
+            empty.validate().unwrap_err().message,
+            "evidence_id must contain 1 to 128 bytes and no null byte"
+        );
+        let oversized = CandidateListRequest {
+            evidence_id: "e".repeat(129),
+        };
+        assert!(oversized.validate().is_err());
+        assert!(
+            serde_json::from_str::<CandidateListRequest>(
+                r#"{"evidence_id":"ev-demo","path":"/private"}"#
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn candidate_dto_roundtrip_rejects_unknown_fields() {
+        let candidate = DetectionCandidateDto {
+            id: "cand-demo".into(),
+            evidence_id: "evidence/ev-demo.evtx".into(),
+            job_id: "job-demo".into(),
+            candidate_key: "rule:v1:group".into(),
+            created_at: "2026-11-18T10:36:17Z".into(),
+            rule_id: "EVTX_DETECTION".into(),
+            rule_version: "1".into(),
+            rule_set_version: "demo".into(),
+            title: "Suspicious process execution".into(),
+            description: "Synthetic description".into(),
+            tactic: "execution".into(),
+            technique_id: "T1059".into(),
+            sub_technique_id: None,
+            severity: "medium".into(),
+            confidence: "medium".into(),
+            aggregation: "grouped".into(),
+            event_count: 3,
+            first_seen: "2026-11-18T10:36:17Z".into(),
+            last_seen: "2026-11-18T10:41:02Z".into(),
+            event_refs: vec!["record:420".into()],
+            refs_truncated: false,
+            host: Some("WS-DEMO".into()),
+            user: Some("analyst".into()),
+            src_ip: Some("10.0.0.4".into()),
+            iocs: vec![CandidateIocDto {
+                ioc_type: "IP".into(),
+                value: "10.0.0.4".into(),
+                event_ref: "record:420".into(),
+            }],
+            limitations: "no telemetry for process lineage".into(),
+            status: "PENDING".into(),
+            decided_at: None,
+            decision_note: None,
+            incident_id: None,
+            attack_mapping_id: None,
+            finding_id: None,
+        };
+        let json = serde_json::to_string(&candidate).expect("serialize");
+        // The u64 counter stays a JSON number across the IPC boundary.
+        assert!(json.contains("\"event_count\":3"));
+        assert_eq!(
+            serde_json::from_str::<DetectionCandidateDto>(&json).expect("roundtrip"),
+            candidate
+        );
+        assert!(
+            serde_json::from_str::<DetectionCandidateDto>(&format!(
+                "{}{}",
+                &json[..json.len() - 1],
+                ",\"raw\":{}}"
+            ))
+            .is_err()
+        );
+
+        let confirm = CandidateConfirmOutcomeDto {
+            candidate_id: "cand-demo".into(),
+            incident_id: "incident-demo".into(),
+            attack_mapping_id: "map-1".into(),
+            finding_id: "finding-1".into(),
+            ioc_ids: vec!["ioc-1".into()],
+        };
+        let confirm_json = serde_json::to_string(&confirm).expect("serialize");
+        assert_eq!(
+            serde_json::from_str::<CandidateConfirmOutcomeDto>(&confirm_json).expect("roundtrip"),
+            confirm
+        );
+        let reject = CandidateRejectOutcomeDto {
+            candidate_id: "cand-demo".into(),
+            status: "REJECTED".into(),
+        };
+        let reject_json = serde_json::to_string(&reject).expect("serialize");
+        assert_eq!(
+            serde_json::from_str::<CandidateRejectOutcomeDto>(&reject_json).expect("roundtrip"),
+            reject
+        );
     }
 
     #[test]

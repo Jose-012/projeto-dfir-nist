@@ -1,7 +1,9 @@
 use crate::contracts::{
     AnalyzeEvidenceRequest, AnalyzeResponseDto, AuditEventDto, AuditRequest, CONTRACT_VERSION,
-    CommandError, CustodyRequest, CustodyVerificationDto, ErrorCode, EvidenceDto,
-    ImportEvidenceRequest, TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
+    CandidateConfirmOutcomeDto, CandidateDecisionRequest, CandidateListRequest,
+    CandidateRejectOutcomeDto, CommandError, CustodyRequest, CustodyVerificationDto,
+    DetectionCandidateDto, ErrorCode, EvidenceDto, ImportEvidenceRequest, TimelinePageDto,
+    TimelinePageRequest, WorkbenchStatusDto,
 };
 use serde::de::DeserializeOwned;
 use std::{
@@ -379,6 +381,68 @@ pub async fn audit_events(
     run_json(state.config()?, audit_arguments(&request)).await
 }
 
+fn push_pair(arguments: &mut Vec<OsString>, flag: &str, value: &str) {
+    arguments.push(flag.into());
+    arguments.push(value.into());
+}
+
+fn candidate_list_arguments(request: &CandidateListRequest) -> Vec<OsString> {
+    vec!["candidates".into(), request.evidence_id.trim().into()]
+}
+
+fn candidate_confirm_arguments(
+    request: &CandidateDecisionRequest,
+    incident_id: &str,
+) -> Vec<OsString> {
+    let mut arguments = vec![
+        "candidate-confirm".into(),
+        request.candidate_id.trim().into(),
+    ];
+    push_pair(&mut arguments, "--incident", incident_id);
+    push_pair(&mut arguments, "--note", request.reason.trim());
+    arguments
+}
+
+fn candidate_reject_arguments(request: &CandidateDecisionRequest) -> Vec<OsString> {
+    let mut arguments = vec![
+        "candidate-reject".into(),
+        request.candidate_id.trim().into(),
+    ];
+    push_pair(&mut arguments, "--reason", request.reason.trim());
+    arguments
+}
+
+/// Candidate fields arrive from the headless service exactly as it persists them.
+/// The DTO mirrors every `CandidateView` field and the u64 counter as a JSON number.
+pub async fn list_candidates(
+    state: &WorkbenchState,
+    request: CandidateListRequest,
+) -> Result<Vec<DetectionCandidateDto>, CommandError> {
+    request.validate()?;
+    run_json(state.config()?, candidate_list_arguments(&request)).await
+}
+
+pub async fn confirm_candidate(
+    state: &WorkbenchState,
+    request: CandidateDecisionRequest,
+) -> Result<CandidateConfirmOutcomeDto, CommandError> {
+    request.validate()?;
+    let incident_id = request.incident_for_confirm()?;
+    run_json(
+        state.config()?,
+        candidate_confirm_arguments(&request, incident_id),
+    )
+    .await
+}
+
+pub async fn reject_candidate(
+    state: &WorkbenchState,
+    request: CandidateDecisionRequest,
+) -> Result<CandidateRejectOutcomeDto, CommandError> {
+    request.validate()?;
+    run_json(state.config()?, candidate_reject_arguments(&request)).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -451,6 +515,102 @@ mod tests {
         assert_eq!(arguments[2], "200");
         assert_eq!(arguments[3], "--incident");
         assert_eq!(arguments[4], "incident --limit");
+    }
+
+    #[test]
+    fn candidate_arguments_stay_separate_from_flags_and_idents() {
+        let list = CandidateListRequest {
+            evidence_id: " evidence --help ".into(),
+        };
+        let arguments = candidate_list_arguments(&list);
+        assert_eq!(arguments[0], "candidates");
+        assert_eq!(arguments[1], "evidence --help");
+        assert!(!arguments.contains(&"candidates evidence --help".into()));
+
+        // Confirm: incident required, note carries the analyst reason.
+        let confirm = CandidateDecisionRequest {
+            candidate_id: " cand-1 ".into(),
+            incident_id: Some(" incident --delete ".into()),
+            reason: "  Validated against the ticket  ".into(),
+        };
+        let confirm_arguments = candidate_confirm_arguments(&confirm, "incident --delete");
+        assert_eq!(
+            confirm_arguments,
+            vec![
+                OsString::from("candidate-confirm"),
+                OsString::from("cand-1"),
+                OsString::from("--incident"),
+                OsString::from("incident --delete"),
+                OsString::from("--note"),
+                OsString::from("Validated against the ticket"),
+            ]
+        );
+
+        // Reject: no incident flag, reason mandatory.
+        let reject = CandidateDecisionRequest {
+            candidate_id: "cand-1".into(),
+            incident_id: None,
+            reason: "Duplicate of a confirmed candidate".into(),
+        };
+        let reject_arguments = candidate_reject_arguments(&reject);
+        assert_eq!(
+            reject_arguments,
+            vec![
+                OsString::from("candidate-reject"),
+                OsString::from("cand-1"),
+                OsString::from("--reason"),
+                OsString::from("Duplicate of a confirmed candidate"),
+            ]
+        );
+        assert!(!reject_arguments.contains(&"--incident".into()));
+    }
+
+    #[tokio::test]
+    async fn candidate_decisions_fail_closed_before_spawning_the_service() {
+        // No configured backend: validation must reject before any process runs.
+        let state = WorkbenchState { config: None };
+        let missing_incident = CandidateDecisionRequest {
+            candidate_id: "cand-1".into(),
+            incident_id: None,
+            reason: "Reviewed against the incident scope".into(),
+        };
+        let confirm_error = confirm_candidate(&state, missing_incident)
+            .await
+            .expect_err("confirm without incident must be rejected");
+        assert_eq!(confirm_error.code, ErrorCode::InvalidRequest);
+        assert_eq!(
+            confirm_error.message,
+            "incident_id is required to confirm a detection candidate"
+        );
+
+        let no_reason = CandidateDecisionRequest {
+            candidate_id: "cand-1".into(),
+            incident_id: None,
+            reason: "  ".into(),
+        };
+        let reject_error = reject_candidate(&state, no_reason)
+            .await
+            .expect_err("reject without a reason must be rejected");
+        assert_eq!(reject_error.code, ErrorCode::InvalidRequest);
+        assert_eq!(reject_error.message, "reason must contain 3 to 4000 bytes");
+
+        let bad_evidence = CandidateListRequest {
+            evidence_id: "ev\0-1".into(),
+        };
+        let list_error = list_candidates(&state, bad_evidence)
+            .await
+            .expect_err("nul byte must be rejected");
+        assert_eq!(list_error.code, ErrorCode::InvalidRequest);
+        assert!(!list_error.message.contains('\0'));
+
+        let unconfigured = CandidateListRequest {
+            evidence_id: "ev-1".into(),
+        };
+        let unconfigured_error = list_candidates(&state, unconfigured)
+            .await
+            .expect_err("no configured backend must be reported");
+        assert_eq!(unconfigured_error.code, ErrorCode::Unavailable);
+        assert_eq!(unconfigured_error.message, "real backend is not configured");
     }
 
     #[tokio::test]

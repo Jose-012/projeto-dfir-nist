@@ -9,7 +9,7 @@ Convenções: o primeiro parâmetro de quase todas as funções é `services: &A
 
 ### Bindings IPC do Workbench
 
-Os oito comandos Tauri e seus DTOs são exportados pelo Specta para `apps/lume-workbench/src/lib/bindings.ts`. O arquivo é gerado e não deve ser editado manualmente. O frontend consome os aliases `_Serialize`, que correspondem ao JSON efetivamente transportado pelo Serde/Tauri. O builder é compartilhado entre o invoke handler e o exporter, evitando duas listas de comandos divergentes.
+Os onze comandos Tauri e seus DTOs são exportados pelo Specta para `apps/lume-workbench/src/lib/bindings.ts`. O arquivo é gerado e não deve ser editado manualmente. O frontend consome os aliases `_Serialize`, que correspondem ao JSON efetivamente transportado pelo Serde/Tauri. O builder é compartilhado entre o invoke handler e o exporter, evitando duas listas de comandos divergentes.
 
 Para regenerar e verificar drift, na raiz do workspace e com o sysroot GTK configurado conforme `docs/TOOLCHAINS.md`:
 
@@ -19,6 +19,8 @@ cargo test -p lume-workbench-shell --test bindings_drift
 ```
 
 O teste exporta em memória e compara byte a byte com o arquivo versionado. Inteiros continuam `u64`/`i64` e validados no Rust; os overrides de exportação usam `Number`/`Option<Number>` apenas porque o transporte JSON/Tauri usa números JavaScript, sem declarar precisão lossless acima de `2^53-1`. Metadados JSON arbitrários usam `Unknown`, não `any` global nem casts perigosos.
+
+Além do probe de contrato e dos comandos de evidências, análise, timeline, custódia e auditoria, o builder expõe `list_candidates`, `confirm_candidate` e `reject_candidate`. A listagem recebe `evidence_id` limitado e devolve os campos persistidos do candidato. As decisões exigem motivo após trim com 3 a 4000 bytes; confirmar exige `incident_id`, enquanto rejeitar envia `incident_id: null`. O adapter chama respectivamente `candidates`, `candidate-confirm --incident ... --note ...` e `candidate-reject --reason ...`, sem shell intermediário e sem devolver saída sensível.
 
 ## Funções por módulo
 

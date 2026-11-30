@@ -117,7 +117,7 @@ A navegação Tauri usa os oito destinos do workbench, deep links locais e o ins
 
 ## 3C. Detecção por regras e revisão de candidatos
 
-Na CLI, **Detectar** roda as regras (`docs/DETECTION_RULES.md`) e grava candidatos pendentes. As visões Tauri de detecção continuam DEMO nesta fatia e não devem ser apresentadas como resultado do engine. Comandos reais:
+Na CLI, **Detectar** roda as regras (`docs/DETECTION_RULES.md`) e grava candidatos pendentes. Na shell Tauri, **Detecções** lê os candidatos reais da evidência selecionada e usa os mesmos comandos de revisão. Comandos reais:
 
 ```bash
 dfir-app detect <EVIDENCE_ID>                       # roda as regras; grava candidatos PENDENTES
@@ -127,6 +127,8 @@ dfir-app candidate-reject  <CANDIDATE_ID> --reason "motivo"
 ```
 
 **Um candidato é uma hipótese.** Ele traz a regra e a versão, a técnica ATT&CK sugerida, os eventos de origem (`record:N`), os IOCs vistos e o que a regra **não** prova. Conta/agregação, singular/plural e instantes são apresentados em texto legível, sem mudar os valores persistidos; chaves desconhecidas e timestamps inválidos não são convertidos silenciosamente. **Confirmar** cria no incidente o mapeamento ATT&CK, o achado e os IOCs; **rejeitar** exige motivo. A decisão é final. Rodar de novo não duplica nem desfaz decisões. O Entregável 1 (§4.3) diz quantos candidatos ficaram **pendentes**: pendente não é achado.
+
+Na shell, informe o motivo com 3 a 4000 bytes após trim. Confirmar exige o ID explícito do incidente e também vincula a evidência a ele; rejeitar não exige incidente. A view relê candidatos após toda decisão e atualiza o cache de evidências após confirmação. Loading, vazio, erro e retry são explícitos. Os testes Playwright desse fluxo usam IPC simulado e não substituem execução nativa ou prova de persistência SQLite.
 
 **A ausência de candidato não prova ausência de ataque.** A regra só enxerga o que o log registrou. Para as regras de processo (linha de comando), de compartilhamento e de conexão de saída existirem, a auditoria correspondente precisa estar **ligada no Windows** (criação de processo com linha de comando — 4688 —, compartilhamento de arquivos — 5140/5145 —, plataforma de filtragem — 5156 — ou Sysmon). Sem elas o log não tem o sinal: isso é **lacuna de fonte**, registre-a na aba "Lacunas".
 
@@ -164,7 +166,7 @@ export LUME_WORKBENCH_DATA_ROOT=/caminho/absoluto/dados-workbench
 
 Sem essas configurações, a interface informa DEMO e não apresenta operações como reais. O timeout do adapter é 300 segundos por padrão e pode ser ajustado por `LUME_HEADLESS_TIMEOUT_SECONDS` entre 1 e 3600. Stdout e stderr são limitados, e erros IPC não devolvem paths ou saída sensível.
 
-Não há plugin Tauri de filesystem ou diálogo. As integrações reais cobrem importação, timeline, custódia e auditoria conforme `apps/lume-workbench/README.md`; Detecções, Resposta, Relatórios e Visão geral continuam DEMO até integração própria.
+Não há plugin Tauri de filesystem ou diálogo. As integrações reais cobrem importação, timeline, custódia, auditoria e revisão de candidatos conforme `apps/lume-workbench/README.md`; Resposta, Relatórios e Visão geral continuam DEMO até integração própria.
 
 ## 3F. Entregáveis e SVG do caminho crítico (F1-39/ADR-0030)
 

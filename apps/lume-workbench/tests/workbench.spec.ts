@@ -1232,6 +1232,259 @@ test.describe("modo Tauri com IPC simulado", () => {
     );
     expect(nativeCallsAfterLanguage).toBe(nativeCallsBeforeLanguage);
   });
+
+  test("revisa candidatos reais com motivo, incidente explícito e nova leitura", async ({ page }) => {
+    await page.addInitScript(() => {
+      const evidence = {
+        id: "ev-detection-test",
+        original_filename: "detection-fixture.evtx",
+        storage_reference: "evidence/ev-detection-test.evtx",
+        format: "evtx",
+        size_bytes: 1024,
+        blake3: "blake3-test",
+        sha256: "a".repeat(64),
+        imported_at: "2026-11-30T12:00:00Z",
+        status: "FORENSIC",
+        source: "Synthetic IPC test",
+        provided_by: "Playwright",
+        collection_method: "Synthetic IPC test",
+        collection_tool: "Lume Workbench Tauri",
+        collection_tool_version: "0.1.0",
+        collected_at: null,
+        authorization_reference: "test",
+        contains_personal_data: false,
+        incident_id: null as string | null,
+      };
+      const makeCandidate = (id: string, reference: string) => ({
+        id,
+        evidence_id: evidence.id,
+        job_id: "job-detection-test",
+        candidate_key: `key-${id}`,
+        created_at: "2026-11-30T12:00:00Z",
+        rule_id: "R-SYNTHETIC-001",
+        rule_version: "1",
+        rule_set_version: "synthetic-v1",
+        title: `Candidato real ${id}`,
+        description: "Candidato sintético transportado pelo IPC simulado",
+        tactic: "Execution",
+        technique_id: "T1059",
+        sub_technique_id: null,
+        severity: "MEDIUM",
+        confidence: "MEDIUM",
+        aggregation: "Synthetic aggregation",
+        event_count: 1,
+        first_seen: "2026-11-30T12:00:00Z",
+        last_seen: "2026-11-30T12:00:00Z",
+        event_refs: [reference],
+        refs_truncated: false,
+        host: null,
+        user: null,
+        src_ip: null,
+        iocs: [],
+        limitations: "Somente contrato IPC, sem execução do engine",
+        status: "PENDING" as string,
+        decided_at: null as string | null,
+        decision_note: null as string | null,
+        incident_id: null as string | null,
+        attack_mapping_id: null as string | null,
+        finding_id: null as string | null,
+      });
+      const candidates = [
+        makeCandidate("cand-real-1", "record:1"),
+        makeCandidate("cand-real-2", "record:2"),
+        makeCandidate("cand-real-3", "record:3"),
+      ];
+      localStorage.removeItem("lume-native-session-v1");
+      Object.assign(window, { __nativeCalls: [] });
+      Object.assign(window, {
+        __TAURI_INTERNALS__: {
+          invoke: async (command: string, args: unknown) => {
+            (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.push([command, args]);
+            if (command === "workbench_status")
+              return { contract: "lume.workbench.v1", backend_available: true, mode: "real" };
+            if (command === "list_evidence") return [evidence];
+            if (command === "list_candidates") return candidates.map((candidate) => ({ ...candidate }));
+            if (command === "confirm_candidate" || command === "reject_candidate") {
+              const request = (
+                args as { request: { candidate_id: string; incident_id: string | null; reason: string } }
+              ).request;
+              const candidate = candidates.find((item) => item.id === request.candidate_id);
+              if (!candidate) throw { code: "not_found", message: "detection candidate not found", retryable: false };
+              const confirmed = command === "confirm_candidate";
+              if (confirmed && candidate.id === "cand-real-3") {
+                candidate.attack_mapping_id = "attack-partial-synthetic";
+                throw {
+                  code: "unavailable",
+                  message: "local service rejected or could not complete the request",
+                  retryable: true,
+                };
+              }
+              candidate.status = confirmed ? "CONFIRMED" : "REJECTED";
+              candidate.decision_note = request.reason;
+              candidate.decided_at = "2026-11-30T12:05:00Z";
+              candidate.incident_id = confirmed ? request.incident_id : null;
+              if (confirmed) evidence.incident_id = request.incident_id;
+              return confirmed
+                ? {
+                    candidate_id: candidate.id,
+                    incident_id: request.incident_id,
+                    attack_mapping_id: "attack-synthetic",
+                    finding_id: "finding-synthetic",
+                    ioc_ids: [],
+                  }
+                : { candidate_id: candidate.id, status: candidate.status };
+            }
+            throw new Error(`unexpected command: ${command}`);
+          },
+        },
+      });
+    });
+    await page.reload();
+    await page.getByRole("link", { name: "Detecções", exact: true }).click();
+    const view = page.locator(".native-detections-view");
+    await expect(view).toContainText("Revisão REAL");
+    await expect(view).not.toContainText("DEMO");
+    await expect(view.locator(".nav-count")).toHaveCount(0);
+    const first = view.locator('[data-candidate-id="cand-real-1"]');
+    const second = view.locator('[data-candidate-id="cand-real-2"]');
+    await expect(first).toContainText("PENDING");
+    await first.getByLabel("Motivo da decisão ou rejeição").fill("x");
+    await expect(first.getByRole("button", { name: "Rejeitar com motivo" })).toBeDisabled();
+    await first.getByLabel("Motivo da decisão ou rejeição").fill("  Rejeição sintética revisada  ");
+    await expect(first.getByRole("button", { name: "Confirmar candidato" })).toBeDisabled();
+    await expect(first.getByRole("button", { name: "Rejeitar com motivo" })).toBeEnabled();
+    await first.getByRole("button", { name: "Rejeitar com motivo" }).click();
+    await expect(first).toContainText("Decisão REAL registrada: REJECTED");
+    await expect(first).toContainText("Motivo: Rejeição sintética revisada");
+
+    await page.getByLabel("ID do incidente para confirmação").fill("incident-synthetic");
+    await second.getByLabel("Motivo da decisão ou rejeição").fill("  Confirmação sintética revisada  ");
+    await second.getByRole("button", { name: "Confirmar candidato" }).click();
+    await expect(second).toContainText("Decisão REAL registrada: CONFIRMED");
+    await expect(second).toContainText("Motivo: Confirmação sintética revisada");
+
+    const decisionCalls = await page.evaluate(() => {
+      const calls = (
+        window as unknown as {
+          __nativeCalls: [string, { request: Record<string, unknown> }][];
+        }
+      ).__nativeCalls;
+      return calls
+        .filter(([command]) => command === "confirm_candidate" || command === "reject_candidate")
+        .map(([command, args]) => ({ command, request: args.request }));
+    });
+    expect(decisionCalls).toEqual([
+      {
+        command: "reject_candidate",
+        request: {
+          candidate_id: "cand-real-1",
+          incident_id: null,
+          reason: "Rejeição sintética revisada",
+        },
+      },
+      {
+        command: "confirm_candidate",
+        request: {
+          candidate_id: "cand-real-2",
+          incident_id: "incident-synthetic",
+          reason: "Confirmação sintética revisada",
+        },
+      },
+    ]);
+    const commandsAfterConfirmation = await page.evaluate(() => {
+      const calls = (window as unknown as { __nativeCalls: [string, unknown][] }).__nativeCalls;
+      return calls.map(([command]) => command);
+    });
+    expect(commandsAfterConfirmation.lastIndexOf("list_evidence")).toBeGreaterThan(
+      commandsAfterConfirmation.indexOf("confirm_candidate"),
+    );
+
+    const candidateReadsBeforeFailure = commandsAfterConfirmation.filter(
+      (command) => command === "list_candidates",
+    ).length;
+    const third = view.locator('[data-candidate-id="cand-real-3"]');
+    await third.getByLabel("Motivo da decisão ou rejeição").fill("Falha retomável sintética");
+    await third.getByRole("button", { name: "Confirmar candidato" }).click();
+    await expect(page.getByRole("alert")).toContainText("local service rejected or could not complete the request");
+    await expect(third).toContainText("PENDING");
+    const commandsAfterFailure = await page.evaluate(() => {
+      const calls = (window as unknown as { __nativeCalls: [string, unknown][] }).__nativeCalls;
+      return calls.map(([command]) => command);
+    });
+    expect(commandsAfterFailure.filter((command) => command === "list_candidates")).toHaveLength(
+      candidateReadsBeforeFailure + 1,
+    );
+
+    await page.getByRole("link", { name: "Timeline", exact: true }).click();
+    await page.getByRole("link", { name: "Detecções", exact: true }).click();
+    await expect(view.locator('[data-candidate-id="cand-real-1"]')).toContainText("REJECTED");
+    await expect(view.locator('[data-candidate-id="cand-real-2"]')).toContainText("CONFIRMED");
+  });
+
+  test("detecções reais expõem loading, erro sanitizado, retry e empty", async ({ page }) => {
+    await page.addInitScript(() => {
+      const evidence = {
+        id: "ev-detection-empty",
+        original_filename: "detection-empty.evtx",
+        storage_reference: "evidence/ev-detection-empty.evtx",
+        format: "evtx",
+        size_bytes: 1024,
+        blake3: "blake3-test",
+        sha256: "b".repeat(64),
+        imported_at: "2026-11-30T12:00:00Z",
+        status: "FORENSIC",
+        source: "Synthetic IPC test",
+        provided_by: "Playwright",
+        collection_method: "Synthetic IPC test",
+        collection_tool: "Lume Workbench Tauri",
+        collection_tool_version: "0.1.0",
+        collected_at: null,
+        authorization_reference: "test",
+        contains_personal_data: false,
+        incident_id: null,
+      };
+      let listCalls = 0;
+      Object.assign(window, {
+        __TAURI_INTERNALS__: {
+          invoke: async (command: string) => {
+            if (command === "workbench_status")
+              return { contract: "lume.workbench.v1", backend_available: true, mode: "real" };
+            if (command === "list_evidence") return [evidence];
+            if (command === "list_candidates") {
+              listCalls += 1;
+              if (listCalls === 1) {
+                return new Promise((_, reject) => {
+                  Object.assign(window, {
+                    __failCandidates: () =>
+                      reject({
+                        code: "unavailable",
+                        message: "local service rejected or could not complete the request",
+                        retryable: false,
+                        stderr: "/private/evidence.evtx sensitive stdout",
+                      }),
+                  });
+                });
+              }
+              return [];
+            }
+            throw new Error(`unexpected command: ${command}`);
+          },
+        },
+      });
+    });
+    await page.reload();
+    await page.getByRole("link", { name: "Detecções", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("Carregando dados reais de detecção");
+    await page.evaluate(() => (window as unknown as { __failCandidates: () => void }).__failCandidates());
+    const error = page.getByRole("alert");
+    await expect(error).toContainText("local service rejected or could not complete the request");
+    await expect(error).not.toContainText("/private");
+    await expect(error).not.toContainText("sensitive stdout");
+    await page.getByRole("button", { name: "Tentar novamente", exact: true }).click();
+    await expect(
+      page.getByText("Nenhum candidato persistido para a evidência selecionada.", { exact: true }),
+    ).toBeVisible();
+  });
 });
 
 // ---------------------------------------------------------------------------

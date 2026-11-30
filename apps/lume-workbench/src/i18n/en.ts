@@ -268,7 +268,7 @@ export const en: Dictionary = {
     notConnected: "Real import and analysis are not connected in this mockup.",
     backendMissing:
       "Real backend not configured. The interface stays in DEMO until the documented variables are present.",
-    realScope: "REAL scope: import, analysis, timeline and custody verification in Audit. The other views stay DEMO.",
+    realScope: "REAL scope: import, analysis, timeline, custody and detection review. The other views stay DEMO.",
     importTitle: "Import and analyze a local file",
     importHint:
       "Use an absolute EVTX or JSONL path. The service preserves the original, computes hashes and runs the corresponding analysis.",
@@ -311,6 +311,24 @@ export const en: Dictionary = {
     decidedRecorded: (status: string) => `DEMO decision recorded: ${status}.`,
     decisionMissing: "Earlier decision with no reason in this session.",
     decisionReasonStored: (reason: string) => `Reason: ${reason}`,
+    realSubtitle: "Candidates persisted by the local service, with mandatory human review",
+    realScope:
+      "REAL review: PENDING is a hypothesis, not a finding. Confirming or rejecting requires a reason and records the decision in the local service.",
+    realEvidence: "Evidence for real review",
+    realNoEvidence: "No real evidence available for review.",
+    realIncidentId: "Incident ID for confirmation",
+    realIncidentPlaceholder: "Existing incident",
+    realIncidentHint: "Required only to confirm. This screen does not create or infer an incident.",
+    realLoading: "Loading real detection data…",
+    realEmpty: "No persisted candidates for the selected evidence.",
+    realEvidenceError: "Could not load real evidence: ",
+    realListError: "Could not load real candidates: ",
+    realDecisionError: "Could not persist the decision: ",
+    realRetry: "Try again",
+    realConfirmed: "Real candidate confirmed and persisted.",
+    realRejected: "Real candidate rejected and reason persisted.",
+    realDecidedRecorded: (status: string) => `REAL decision recorded: ${status}.`,
+    realDecisionMissing: "Earlier decision without a recorded reason.",
   },
 
   response: {

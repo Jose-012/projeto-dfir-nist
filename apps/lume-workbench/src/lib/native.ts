@@ -5,6 +5,7 @@ import type {
   AuditEventDto_Serialize,
   CustodyEntryDto_Serialize,
   CustodyVerificationDto_Serialize,
+  DetectionCandidateDto_Serialize,
   EvidenceDto_Serialize,
   JobStatusDto_Serialize,
   JobWarningDto,
@@ -25,6 +26,7 @@ export type NativeAnalysis = AnalyzeResponseDto_Serialize;
 export type NativeJob = JobStatusDto_Serialize;
 export type NativeTimelineEvent = TimelineEventDto_Serialize;
 export type NativeTimelinePage = TimelinePageDto_Serialize;
+export type NativeDetectionCandidate = DetectionCandidateDto_Serialize;
 
 export interface NativeImportInput {
   path: string;
@@ -84,6 +86,18 @@ export async function getNativeCustodyVerification(evidenceId: string) {
 
 export async function getNativeAuditEvents(incidentId?: string, limit = 200) {
   return commands.auditEvents({ incident_id: incidentId || null, limit });
+}
+
+export async function listNativeCandidates(evidenceId: string) {
+  return commands.listCandidates({ evidence_id: evidenceId });
+}
+
+export async function confirmNativeCandidate(candidateId: string, incidentId: string, reason: string) {
+  return commands.confirmCandidate({ candidate_id: candidateId, incident_id: incidentId, reason });
+}
+
+export async function rejectNativeCandidate(candidateId: string, reason: string) {
+  return commands.rejectCandidate({ candidate_id: candidateId, incident_id: null, reason });
 }
 
 /**

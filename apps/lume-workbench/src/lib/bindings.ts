@@ -6,8 +6,8 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 /** Commands */
 export const commands = {
 	/**
-	 *  Stable contract version probe. Real import, analysis, timeline, custody and
-	 *  audit commands stay behind the bounded headless adapter and explicit configuration.
+	 *  Stable contract version probe. Real import, analysis, timeline, custody, audit and
+	 *  detection commands stay behind the bounded headless adapter and explicit configuration.
 	 */
 	workbenchContractVersion: (options?: InvokeOptions) => __TAURI_INVOKE<string>("workbench_contract_version", undefined, options),
 	workbenchStatus: (options?: InvokeOptions) => __TAURI_INVOKE<WorkbenchStatusDto>("workbench_status", undefined, options),
@@ -17,6 +17,21 @@ export const commands = {
 	timelinePage: (request: TimelinePageRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<TimelinePageDto_Serialize>("timeline_page", { request }, options),
 	custodyVerification: (request: CustodyRequest, options?: InvokeOptions) => __TAURI_INVOKE<CustodyVerificationDto_Serialize>("custody_verification", { request }, options),
 	auditEvents: (request: AuditRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<AuditEventDto_Serialize[]>("audit_events", { request }, options),
+	/**
+	 *  Detection candidates of an evidence. They stay PENDING until the analyst
+	 *  decides; the headless service remains the only authority on that status.
+	 */
+	listCandidates: (request: CandidateListRequest, options?: InvokeOptions) => __TAURI_INVOKE<DetectionCandidateDto_Serialize[]>("list_candidates", { request }, options),
+	/**
+	 *  Confirms a candidate: creates the ATT&CK mapping, the finding and the IOCs on
+	 *  the informed incident. The reason is mandatory and the incident is required.
+	 */
+	confirmCandidate: (request: CandidateDecisionRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<CandidateConfirmOutcomeDto>("confirm_candidate", { request }, options),
+	/**
+	 *  Rejects a candidate with a mandatory reason. It creates nothing else and does
+	 *  not need an incident.
+	 */
+	rejectCandidate: (request: CandidateDecisionRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<CandidateRejectOutcomeDto>("reject_candidate", { request }, options),
 };
 
 /* Types */
@@ -104,6 +119,56 @@ export type AuditRequest_Serialize = {
 	limit: number,
 };
 
+/**  O que a confirmação criou no incidente. */
+export type CandidateConfirmOutcomeDto = {
+	candidate_id: string,
+	incident_id: string,
+	attack_mapping_id: string,
+	finding_id: string,
+	ioc_ids: string[],
+};
+
+export type CandidateDecisionRequest = CandidateDecisionRequest_Serialize | CandidateDecisionRequest_Deserialize;
+
+export type CandidateDecisionRequest_Deserialize = {
+	candidate_id: string,
+	/**
+	 *  Required only to confirm; a rejection stays decided by the analyst's
+	 *  reason and does not reference an incident.
+	 */
+	incident_id?: string | null,
+	/**  Mandatory for both decisions and preserved by the headless service. */
+	reason: string,
+};
+
+export type CandidateDecisionRequest_Serialize = {
+	candidate_id: string,
+	/**
+	 *  Required only to confirm; a rejection stays decided by the analyst's
+	 *  reason and does not reference an incident.
+	 */
+	incident_id: string | null,
+	/**  Mandatory for both decisions and preserved by the headless service. */
+	reason: string,
+};
+
+/**  IOC encontrado por uma regra num evento que disparou o candidato. */
+export type CandidateIocDto = {
+	ioc_type: string,
+	value: string,
+	event_ref: string,
+};
+
+export type CandidateListRequest = {
+	evidence_id: string,
+};
+
+/**  Resultado da rejeição: o candidato fica REJECTED e nada mais é criado. */
+export type CandidateRejectOutcomeDto = {
+	candidate_id: string,
+	status: string,
+};
+
 /**
  *  Public error contract. Messages must be sanitized and must not contain paths,
  *  event payloads, filenames, SQL or engine stderr.
@@ -158,6 +223,90 @@ export type CustodyVerificationDto_Serialize = {
 	evidence_id: string,
 	intact: boolean,
 	entries: CustodyEntryDto_Serialize[],
+};
+
+/**
+ *  Candidato de detecção como o painel o recebe. Nenhum campo carrega conteúdo de
+ *  evento: só identificadores, referências lógicas e a classificação da regra.
+ */
+export type DetectionCandidateDto = DetectionCandidateDto_Serialize | DetectionCandidateDto_Deserialize;
+
+/**
+ *  Candidato de detecção como o painel o recebe. Nenhum campo carrega conteúdo de
+ *  evento: só identificadores, referências lógicas e a classificação da regra.
+ */
+export type DetectionCandidateDto_Deserialize = {
+	id: string,
+	evidence_id: string,
+	job_id: string,
+	candidate_key: string,
+	created_at: string,
+	rule_id: string,
+	rule_version: string,
+	rule_set_version: string,
+	title: string,
+	description: string,
+	tactic: string,
+	technique_id: string,
+	sub_technique_id?: string | null,
+	severity: string,
+	confidence: string,
+	aggregation: string,
+	event_count: number,
+	first_seen: string,
+	last_seen: string,
+	event_refs: string[],
+	refs_truncated: boolean,
+	host?: string | null,
+	user?: string | null,
+	src_ip?: string | null,
+	iocs: CandidateIocDto[],
+	limitations: string,
+	status: string,
+	decided_at?: string | null,
+	decision_note?: string | null,
+	incident_id?: string | null,
+	attack_mapping_id?: string | null,
+	finding_id?: string | null,
+};
+
+/**
+ *  Candidato de detecção como o painel o recebe. Nenhum campo carrega conteúdo de
+ *  evento: só identificadores, referências lógicas e a classificação da regra.
+ */
+export type DetectionCandidateDto_Serialize = {
+	id: string,
+	evidence_id: string,
+	job_id: string,
+	candidate_key: string,
+	created_at: string,
+	rule_id: string,
+	rule_version: string,
+	rule_set_version: string,
+	title: string,
+	description: string,
+	tactic: string,
+	technique_id: string,
+	sub_technique_id: string | null,
+	severity: string,
+	confidence: string,
+	aggregation: string,
+	event_count: number,
+	first_seen: string,
+	last_seen: string,
+	event_refs: string[],
+	refs_truncated: boolean,
+	host: string | null,
+	user: string | null,
+	src_ip: string | null,
+	iocs: CandidateIocDto[],
+	limitations: string,
+	status: string,
+	decided_at: string | null,
+	decision_note: string | null,
+	incident_id: string | null,
+	attack_mapping_id: string | null,
+	finding_id: string | null,
 };
 
 export type ErrorCode = "invalid_request" | "not_found" | "conflict" | "timeout" | "cancelled" | "unavailable" | "internal";

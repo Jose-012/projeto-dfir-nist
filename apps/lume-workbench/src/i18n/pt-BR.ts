@@ -272,7 +272,7 @@ export const ptBR = {
     backendMissing:
       "Backend real não configurado. A interface permanece em DEMO até que as variáveis documentadas estejam presentes.",
     realScope:
-      "Escopo REAL: importação, análise, timeline e verificação de custódia na Auditoria. Demais visões continuam DEMO.",
+      "Escopo REAL: importação, análise, timeline, custódia e revisão de detecções. Demais visões continuam DEMO.",
     importTitle: "Importar e analisar arquivo local",
     importHint:
       "Use um caminho absoluto EVTX ou JSONL. O serviço preserva o original, calcula hashes e executa a análise correspondente.",
@@ -315,6 +315,24 @@ export const ptBR = {
     decidedRecorded: (status: string) => `Decisão DEMO registrada: ${status}.`,
     decisionMissing: "Decisão anterior sem motivo nesta sessão.",
     decisionReasonStored: (reason: string) => `Motivo: ${reason}`,
+    realSubtitle: "Candidatos persistidos pelo serviço local, com revisão humana obrigatória",
+    realScope:
+      "Revisão REAL: PENDING é hipótese, não achado. Confirmar ou rejeitar exige motivo e grava a decisão no serviço local.",
+    realEvidence: "Evidência da revisão real",
+    realNoEvidence: "Nenhuma evidência real disponível para revisão.",
+    realIncidentId: "ID do incidente para confirmação",
+    realIncidentPlaceholder: "Incidente existente",
+    realIncidentHint: "Obrigatório somente para confirmar. Nenhum incidente é criado ou inferido por esta tela.",
+    realLoading: "Carregando dados reais de detecção…",
+    realEmpty: "Nenhum candidato persistido para a evidência selecionada.",
+    realEvidenceError: "Não foi possível carregar as evidências reais: ",
+    realListError: "Não foi possível carregar os candidatos reais: ",
+    realDecisionError: "Não foi possível persistir a decisão: ",
+    realRetry: "Tentar novamente",
+    realConfirmed: "Candidato real confirmado e persistido.",
+    realRejected: "Candidato real rejeitado e motivo persistido.",
+    realDecidedRecorded: (status: string) => `Decisão REAL registrada: ${status}.`,
+    realDecisionMissing: "Decisão anterior sem motivo registrado.",
   },
 
   response: {

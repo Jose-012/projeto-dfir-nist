@@ -4,17 +4,18 @@ mod logging;
 
 use backend::WorkbenchState;
 use contracts::{
-    AnalyzeEvidenceRequest, AnalyzeResponseDto, AuditEventDto, AuditRequest, CustodyRequest,
-    CustodyVerificationDto, EvidenceDto, ImportEvidenceRequest, TimelinePageDto,
-    TimelinePageRequest, WorkbenchStatusDto,
+    AnalyzeEvidenceRequest, AnalyzeResponseDto, AuditEventDto, AuditRequest,
+    CandidateConfirmOutcomeDto, CandidateDecisionRequest, CandidateListRequest,
+    CandidateRejectOutcomeDto, CustodyRequest, CustodyVerificationDto, DetectionCandidateDto,
+    EvidenceDto, ImportEvidenceRequest, TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
 };
 use specta_typescript::Typescript;
 use std::path::Path;
 use tauri::State;
 use tauri_specta::{Builder, collect_commands};
 
-/// Stable contract version probe. Real import, analysis, timeline, custody and
-/// audit commands stay behind the bounded headless adapter and explicit configuration.
+/// Stable contract version probe. Real import, analysis, timeline, custody, audit and
+/// detection commands stay behind the bounded headless adapter and explicit configuration.
 #[tauri::command]
 #[specta::specta]
 fn workbench_contract_version() -> &'static str {
@@ -80,6 +81,39 @@ async fn audit_events(
     backend::audit_events(&state, request).await
 }
 
+/// Detection candidates of an evidence. They stay PENDING until the analyst
+/// decides; the headless service remains the only authority on that status.
+#[tauri::command]
+#[specta::specta]
+async fn list_candidates(
+    state: State<'_, WorkbenchState>,
+    request: CandidateListRequest,
+) -> Result<Vec<DetectionCandidateDto>, contracts::CommandError> {
+    backend::list_candidates(&state, request).await
+}
+
+/// Confirms a candidate: creates the ATT&CK mapping, the finding and the IOCs on
+/// the informed incident. The reason is mandatory and the incident is required.
+#[tauri::command]
+#[specta::specta]
+async fn confirm_candidate(
+    state: State<'_, WorkbenchState>,
+    request: CandidateDecisionRequest,
+) -> Result<CandidateConfirmOutcomeDto, contracts::CommandError> {
+    backend::confirm_candidate(&state, request).await
+}
+
+/// Rejects a candidate with a mandatory reason. It creates nothing else and does
+/// not need an incident.
+#[tauri::command]
+#[specta::specta]
+async fn reject_candidate(
+    state: State<'_, WorkbenchState>,
+    request: CandidateDecisionRequest,
+) -> Result<CandidateRejectOutcomeDto, contracts::CommandError> {
+    backend::reject_candidate(&state, request).await
+}
+
 fn specta_builder() -> Builder<tauri::Wry> {
     Builder::new().commands(collect_commands![
         workbench_contract_version,
@@ -89,7 +123,10 @@ fn specta_builder() -> Builder<tauri::Wry> {
         analyze_evidence,
         timeline_page,
         custody_verification,
-        audit_events
+        audit_events,
+        list_candidates,
+        confirm_candidate,
+        reject_candidate
     ])
 }
 
