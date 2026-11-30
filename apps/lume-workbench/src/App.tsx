@@ -163,8 +163,8 @@ export default function App() {
   }, [nativeRuntime, loadNativeTimeline]);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.density = density;
+    document.documentElement.dataset["theme"] = theme;
+    document.documentElement.dataset["density"] = density;
   }, [theme, density]);
 
   useEffect(() => {
@@ -350,7 +350,7 @@ export default function App() {
 
       {commandsOpen && <Modal title={t.commands.title} onClose={() => setCommandsOpen(false)}><label className="field"><span className="field-label">{t.commands.search}</span><input className="field-input" autoFocus placeholder={t.commands.searchPlaceholder} onChange={(event) => {
         const value = event.target.value.toLowerCase();
-        document.querySelectorAll<HTMLButtonElement>("[data-command-label]").forEach((button) => { button.hidden = !button.dataset.commandLabel!.includes(value); });
+        document.querySelectorAll<HTMLButtonElement>("[data-command-label]").forEach((button) => { button.hidden = !(button.dataset["commandLabel"]?.includes(value) ?? false); });
       }} /></label><div className="command-list">{nav.map(({ id, label, Icon }) => <button key={id} data-command-label={label.toLowerCase()} className="command-item" onClick={() => { navigate(id); setCommandsOpen(false); }}><Icon size={17} aria-hidden="true" />{label}<ChevronRight size={15} aria-hidden="true" /></button>)}<button data-command-label={t.commands.toggleTheme.toLowerCase()} className="command-item" onClick={() => { setTheme(theme === "dark" ? "light" : theme === "light" ? "golden" : theme === "golden" ? "contrast" : "dark"); setCommandsOpen(false); }}><Settings size={17} aria-hidden="true" />{t.commands.toggleTheme}</button></div><p className="view-subtitle">{t.commands.hint}</p></Modal>}
     </div>
   );

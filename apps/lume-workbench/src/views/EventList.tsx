@@ -39,7 +39,8 @@ export function EventList({ groups, bookmarks, selectedId, onSelect, onToggleBoo
 
   return <ol className="event-list" aria-label={t.eventList.label}>{groups.map((group) => {
     const first = group[0];
-    const last = group.at(-1)!;
+    if (!first) return null;
+    const last = group.at(-1) ?? first;
     if (group.length === 1) return <Fragment key={first.id}>{renderEvent(first)}</Fragment>;
     const isExpanded = expanded.has(first.id);
     const severity = group.some((event) => event.severity === "HIGH") ? "HIGH" : group.some((event) => event.severity === "MEDIUM") ? "MEDIUM" : "INFO";

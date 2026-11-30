@@ -620,7 +620,7 @@ test.describe("acessibilidade @a11y", () => {
     const longTransitions = await page.evaluate(() => {
       const nodes = Array.from(document.querySelectorAll("*"));
       return nodes.filter((node) => {
-        const duration = getComputedStyle(node).transitionDuration.split(",")[0].trim();
+        const duration = getComputedStyle(node).transitionDuration.split(",")[0]?.trim() ?? "";
         return duration !== "" && parseFloat(duration) > 0.2;
       }).length;
     });

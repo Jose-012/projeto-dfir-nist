@@ -49,6 +49,9 @@ const remaining: TimelineEvent[] = [
 ];
 
 export const timelineEvents: TimelineEvent[] = [...failures, ...remaining];
+const firstDemoEvent = timelineEvents[0];
+const lastDemoCandidateEvent = timelineEvents.at(-2);
+if (!firstDemoEvent || !lastDemoCandidateEvent) throw new Error("A timeline DEMO exige eventos suficientes para os candidatos");
 
 export const evidenceItems: EvidenceItem[] = [
   { id: "ev-demo-001", originalFilename: "DEMO_security.evtx", format: "EVTX", sizeBytes: 2_166_784, sha256: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", importedAt: stamp(30, 0), status: "DEMO", custody: "VERIFIED", source: "Workstation DEMO", providedBy: "Operador DEMO", collectionMethod: "Fixture sintética, sem custódia real", eventCount: timelineEvents.filter((item) => item.evidenceId === "ev-demo-001").length, warningCount: 1 },
@@ -56,7 +59,7 @@ export const evidenceItems: EvidenceItem[] = [
 ];
 
 const candidate = (input: Pick<DetectionCandidate, "id" | "ruleId" | "title" | "severity" | "confidence" | "tactic" | "techniqueId" | "eventRefs" | "limitations"> & Partial<DetectionCandidate>): DetectionCandidate => ({
-  ruleVersion: "1", ruleSetVersion: "2026.11.1", description: input.title, status: "PENDING", evidenceId: "ev-demo-001", firstSeen: timelineEvents[0].timestamp, lastSeen: timelineEvents.at(-2)!.timestamp, host: "WS-024", user: "ana.exemplo", ...input,
+  ruleVersion: "1", ruleSetVersion: "2026.11.1", description: input.title, status: "PENDING", evidenceId: "ev-demo-001", firstSeen: firstDemoEvent.timestamp, lastSeen: lastDemoCandidateEvent.timestamp, host: "WS-024", user: "ana.exemplo", ...input,
 });
 
 export const detectionCandidates: DetectionCandidate[] = [

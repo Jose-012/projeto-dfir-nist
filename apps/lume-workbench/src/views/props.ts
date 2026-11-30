@@ -23,12 +23,12 @@ export interface SecondaryViewProps {
   events: TimelineEvent[];
   evidence: EvidenceItem[];
   candidates: DetectionCandidate[];
-  relatedEvent?: TimelineEvent;
+  relatedEvent?: TimelineEvent | undefined;
   decisionReasons: Record<string, string>;
   responseItems: ResponseItem[];
   deliverables: Deliverable[];
   auditEntries: AuditEntry[];
-  native?: NativeEvidenceViewProps;
+  native?: NativeEvidenceViewProps | undefined;
   onRetry: () => void;
   onNavigate: (view: ViewId) => void;
   onSelectEvent: (event: TimelineEvent) => void;

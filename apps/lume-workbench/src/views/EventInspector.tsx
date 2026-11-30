@@ -77,7 +77,9 @@ export function EventInspector({ event, bookmarked, showHeader = true, ...props 
     else if (keyboardEvent.key === "End") next = TABS.length - 1;
     else return;
     keyboardEvent.preventDefault();
-    setActiveTab(TABS[next][0]);
+    const tab = TABS[next];
+    if (!tab) return;
+    setActiveTab(tab[0]);
     tabRefs.current[next]?.focus();
   }
 

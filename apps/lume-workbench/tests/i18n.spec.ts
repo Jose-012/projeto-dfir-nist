@@ -264,7 +264,10 @@ test.describe("persistência do idioma", () => {
 
   test("um valor desconhecido em storage cai em PT-BR sem quebrar o shell", async ({ page }) => {
     await page.addInitScript(
-      ([key]) => window.localStorage.setItem(key, JSON.stringify("fr")),
+      ([key]) => {
+        if (!key) throw new Error("A chave de idioma é obrigatória no teste");
+        window.localStorage.setItem(key, JSON.stringify("fr"));
+      },
       [LANG_STORAGE_KEY],
     );
     await gotoWorkbench(page);

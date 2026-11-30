@@ -13,10 +13,10 @@ interface TimelineProps {
   events: TimelineEvent[];
   candidates: DetectionCandidate[];
   bookmarks: Set<string>;
-  selectedEvent?: TimelineEvent;
+  selectedEvent?: TimelineEvent | undefined;
   dataState: DataState;
-  bookmarksOnly?: boolean;
-  realMode?: boolean;
+  bookmarksOnly?: boolean | undefined;
+  realMode?: boolean | undefined;
   pagination?: {
     offset: number;
     limit: number;
@@ -24,7 +24,7 @@ interface TimelineProps {
     busy: boolean;
     onPrevious: () => void;
     onNext: () => void;
-  };
+  } | undefined;
   onToggleBookmark: (id: string) => void;
   onSelectEvent: (event: TimelineEvent) => void;
   onRetry: () => void;
@@ -137,9 +137,14 @@ export function TimelineView(props: TimelineProps) {
           <div className="table-scroll">
             <table className="data-table event-table">
               <thead><tr><th>{t.timeline.timeUtc}</th><th>{t.timeline.event}</th><th>{t.timeline.channel}</th><th>{t.timeline.origin}</th><th>{t.timeline.description}</th><th>{t.timeline.state}<span className="sr-only">{t.timeline.currentFilter(appliedQuery)}</span></th><th><span className="sr-only">{t.timeline.actions}</span></th></tr></thead>
-              <tbody>{displayGroups.map((group) => <Fragment key={group[0].id}>
-                {group.length > 1 && <tr className="event-burst-row"><td colSpan={7}><button type="button" className="burst-button" aria-expanded={expandedBursts.has(group[0].id)} onClick={() => toggleBurst(group[0].id)}>{expandedBursts.has(group[0].id) ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}{expandedBursts.has(group[0].id) ? t.timeline.burstClose : t.timeline.burstOpen} {t.timeline.burstButton(group.length, group[0].summary)}<span>{t.timeline.burstRange(eventTime(group[0].timestamp), eventTime(group.at(-1)!.timestamp))}</span></button></td></tr>}
-                {(group.length === 1 || expandedBursts.has(group[0].id)) && group.map((event) => (
+              <tbody>{displayGroups.map((group) => {
+                const first = group[0];
+                if (!first) return null;
+                const last = group.at(-1) ?? first;
+                const expanded = expandedBursts.has(first.id);
+                return <Fragment key={first.id}>
+                {group.length > 1 && <tr className="event-burst-row"><td colSpan={7}><button type="button" className="burst-button" aria-expanded={expanded} onClick={() => toggleBurst(first.id)}>{expanded ? <ChevronDown size={15} aria-hidden="true" /> : <ChevronRight size={15} aria-hidden="true" />}{expanded ? t.timeline.burstClose : t.timeline.burstOpen} {t.timeline.burstButton(group.length, first.summary)}<span>{t.timeline.burstRange(eventTime(first.timestamp), eventTime(last.timestamp))}</span></button></td></tr>}
+                {(group.length === 1 || expanded) && group.map((event) => (
                 <tr key={event.id} className={selectedEvent?.id === event.id ? "is-selected" : ""} onClick={() => selectEvent(event)}>
                   <td className="mono route-cell"><span className="route-node" aria-hidden="true" />{eventTime(event.timestamp)}</td>
                   <td className="mono">{event.eventId}<span className="record-id">#{event.recordId}</span></td>
@@ -149,7 +154,8 @@ export function TimelineView(props: TimelineProps) {
                   <td><button className="icon-button" aria-label={bookmarks.has(event.id) ? t.timeline.unbookmarkEvent(event.rawReference) : t.timeline.bookmarkEvent(event.rawReference)} onClick={(click) => { click.stopPropagation(); props.onToggleBookmark(event.id); }}><Bookmark size={16} fill={bookmarks.has(event.id) ? "currentColor" : "none"} aria-hidden="true" /></button></td>
                 </tr>
                 ))}
-              </Fragment>)}</tbody>
+                </Fragment>;
+              })}</tbody>
             </table>
           </div>
         )}
@@ -172,7 +178,7 @@ export function TimelineView(props: TimelineProps) {
   );
 }
 
-function DataPanel({ state, onRetry, realMode = false }: { state: DataState; onRetry: () => void; realMode?: boolean }) {
+function DataPanel({ state, onRetry, realMode = false }: { state: DataState; onRetry: () => void; realMode?: boolean | undefined }) {
   const t = useDictionary();
   const heading = state === "loading" ? t.dataState.loadingHeading : state === "error" && !realMode ? t.dataState.errorDemoHeading : state === "error" ? t.dataState.errorHeading : t.dataState.emptyHeading;
   const description = state === "loading" && !realMode

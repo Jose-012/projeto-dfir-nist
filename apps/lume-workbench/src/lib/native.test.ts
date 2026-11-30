@@ -138,6 +138,8 @@ describe("native IPC contracts", () => {
 describe("native mappers", () => {
   it("preserves raw references and uses the job evidence UUID", () => {
     const [event] = nativeTimelineToEvents(page);
+    expect(event).toBeDefined();
+    if (!event) throw new Error("A página deve conter o evento da fixture");
     expect(event.recordId).toBe(2);
     expect(event.eventId).toBe(4663);
     expect(event.rawReference).toBe("record:2");
@@ -149,11 +151,15 @@ describe("native mappers", () => {
   });
 
   it("maps display labels and fallbacks with the active English dictionary", () => {
+    const [first] = page.events;
+    if (!first) throw new Error("A página deve conter o evento da fixture");
     const englishPage = {
       ...page,
-      events: [{ ...page.events[0], provider: null, host: null, user: null }],
+      events: [{ ...first, provider: null, host: null, user: null }],
     };
     const [event] = nativeTimelineToEvents(englishPage, en);
+    expect(event).toBeDefined();
+    if (!event) throw new Error("O mapper deve preservar o evento da fixture");
     expect(event.provider).toBe(en.inspector.notRecordedProcess);
     expect(event.account).toBe(en.inspector.notRecorded);
     expect(event.parser).toBe("dfir-engine / SQLite index");

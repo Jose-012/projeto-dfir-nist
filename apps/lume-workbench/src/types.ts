@@ -31,10 +31,10 @@ export interface TimelineEvent {
   action: string;
   outcome: "success" | "failure" | "observed";
   summary: string;
-  process?: string;
-  commandLine?: string;
-  sourceIp?: string;
-  destinationIp?: string;
+  process?: string | undefined;
+  commandLine?: string | undefined;
+  sourceIp?: string | undefined;
+  destinationIp?: string | undefined;
   evidenceId: string;
   parser: string;
   normalizationStatus: "NORMALIZED" | "PARTIAL";
@@ -76,7 +76,7 @@ export interface DetectionCandidate {
   lastSeen: string;
   host: string;
   user: string;
-  sourceIp?: string;
+  sourceIp?: string | undefined;
   limitations: string;
 }
 
