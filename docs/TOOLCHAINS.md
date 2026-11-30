@@ -84,11 +84,12 @@ Em um host sem os pacotes de desenvolvimento GTK no `pkg-config` global, reutili
 export LUME_NATIVE_SYSROOT=/caminho/para/o/sysroot
 export PKG_CONFIG_SYSROOT_DIR="$LUME_NATIVE_SYSROOT"
 export PKG_CONFIG_PATH="$LUME_NATIVE_SYSROOT/usr/lib/x86_64-linux-gnu/pkgconfig:$LUME_NATIVE_SYSROOT/usr/share/pkgconfig"
+export LD_LIBRARY_PATH="$LUME_NATIVE_SYSROOT/usr/lib/x86_64-linux-gnu:$LUME_NATIVE_SYSROOT/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 pkg-config --modversion gdk-3.0 gtk+-3.0
 just verify
 ```
 
-O comando `pkg-config` precisa resolver as duas bibliotecas antes de `just verify`; uma falha de `gdk-sys` por `.pc` ausente é ambiente incompleto, não falha de teste do produto. O sysroot e qualquer shim de harness não fazem parte do runtime nem do deployment.
+O comando `pkg-config` precisa resolver as duas bibliotecas antes de `just verify`; uma falha de `gdk-sys` por `.pc` ausente é ambiente incompleto, não falha de teste do produto. `LD_LIBRARY_PATH` também é necessário para executar testes nativos e o exporter Specta (`cargo run -p lume-workbench-shell --example export_bindings`); sem ele, o loader pode falhar com exit 127 por `libwebkit2gtk-4.1.so.0` ausente. O sysroot e qualquer shim de harness não fazem parte do runtime nem do deployment.
 
 ### sccache entre árvores limpas
 

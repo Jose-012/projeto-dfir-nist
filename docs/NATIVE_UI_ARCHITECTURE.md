@@ -24,9 +24,9 @@ apps/lume-workbench/src-tauri/src/backend.rs
         subprocesso local dfir-engine
 ```
 
-- O frontend usa `@tauri-apps/api/core` com `withGlobalTauri: false`.
-- `lib.rs` registra os comandos estáveis `lume.workbench.v1` e gerencia `WorkbenchState`.
-- `contracts.rs` valida identificadores, filtros, paginação, proveniência, custódia, auditoria e limites dos DTOs.
+- O frontend usa os comandos TypeScript gerados pelo Specta sobre `@tauri-apps/api/core`, com `withGlobalTauri: false`.
+- `lib.rs` registra os comandos estáveis `lume.workbench.v1`, gerencia `WorkbenchState` e concentra o `specta_builder` usado pelo invoke handler e pelo exporter.
+- `contracts.rs` valida identificadores, filtros, paginação, proveniência, custódia, auditoria e limites dos DTOs. `src/lib/bindings.ts` é gerado, nunca editado manualmente; o teste `bindings_drift` compara seus bytes com uma exportação em memória. Campos numéricos usam overrides locais de exportação e não prometem precisão JavaScript acima de `2^53-1`; os tipos e limites Rust não mudam.
 - `backend.rs` executa `dfir-app` com argumentos separados, ambiente explícito e pipes limitados.
 - `src/main.rs` do workspace é exclusivamente headless. Sem subcomando, ele informa o uso da CLI e não inicia interface.
 - `src/service/` e `src/persistence/` permanecem compartilhados com a CLI e não dependem da WebView.
@@ -59,12 +59,17 @@ Esses limites reduzem risco operacional, mas não substituem revisão de seguran
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `apps/lume-workbench/src/App.tsx` | navegação, estado da sessão e coordenação das visões |
-| `apps/lume-workbench/src/lib/native.ts` | detecção de IPC e chamadas aos comandos Tauri |
+| `apps/lume-workbench/src/App.tsx` | coordenação das visões, sessão e cache de apresentação |
+| `apps/lume-workbench/src/router.tsx` | rotas hash tipadas, redirect da raiz e validação do parâmetro `event` |
+| `apps/lume-workbench/src/lib/native.ts` | detecção de IPC e DTOs/comandos gerados pelo Specta |
+| `apps/lume-workbench/src/lib/bindings.ts` | bindings TypeScript gerados; não editar manualmente |
+| `apps/lume-workbench/src/lib/queryClient.ts` | Query sem retry/refetch automático; cache de DTOs nativos |
 | `apps/lume-workbench/src/views/` | timeline, inspetor e visões de trabalho |
 | `apps/lume-workbench/src/components/` | wrapper shadcn/Radix local, Motion com reduced motion e componentes compartilhados |
 | `apps/lume-workbench/tests/workbench.spec.ts` | fluxos browser, acessibilidade e IPC explicitamente simulado |
-| `apps/lume-workbench/src-tauri/src/lib.rs` | entrypoint e registro dos comandos |
+| `apps/lume-workbench/src-tauri/src/lib.rs` | entrypoint, invoke handler e builder compartilhado Specta |
+| `apps/lume-workbench/src-tauri/examples/export_bindings.rs` | exportação reproduzível dos bindings |
+| `apps/lume-workbench/src-tauri/tests/bindings_drift.rs` | comparação byte a byte do arquivo gerado |
 | `apps/lume-workbench/src-tauri/src/backend.rs` | adapter headless com limites |
 | `apps/lume-workbench/src-tauri/src/contracts.rs` | contratos e validações da fronteira |
 
@@ -75,7 +80,7 @@ A direção visual permanece em `docs/LUME_WORKBENCH_DESIGN.md`, e o propósito 
 - Vitest cobre filtros, contratos do adapter frontend e persistência permitida.
 - Playwright cobre navegação, formulários, estados, paginação, temas, viewports e restauração de foco dos diálogos no browser.
 - axe cobre os estados automatizados declarados na suíte, sem substituir avaliação humana com leitor de tela.
-- Testes Rust do crate Tauri cobrem validação, montagem de argumentos e limites do adapter.
+- Testes Rust do crate Tauri cobrem validação, montagem de argumentos, limites do adapter e drift dos bindings, incluindo controle negativo com mutação temporária.
 - O smoke nativo exercita WebView, IPC, serviços e engine reais. AT-SPI é uma evidência delimitada, não certificação completa de acessibilidade.
 - O E2E headless continua exercitando `dfir-app` e `dfir-engine` sem WebView.
 

@@ -2,10 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { invoke } from "@tauri-apps/api/core";
 import { en } from "../i18n/en";
 import {
+  analyzeNativeEvidence,
   getNativeAuditEvents,
   getNativeCustodyVerification,
+  getNativeStatus,
   getNativeTimeline,
   importNativeEvidence,
+  listNativeEvidence,
   markEvidenceAnalyzed,
   nativeErrorMessage,
   nativeEvidenceToItem,
@@ -93,7 +96,39 @@ describe("native IPC contracts", () => {
     await expect(getNativeTimeline("job-real", 400, 200, "event:4624")).resolves.toBe(page);
     expect(invokeMock).toHaveBeenCalledWith("timeline_page", {
       request: { job_id: "job-real", offset: 400, limit: 200, filter: "event:4624" },
-    });
+    }, undefined);
+  });
+
+  it("uses generated status, evidence and analysis commands", async () => {
+    invokeMock.mockResolvedValue({ contract: "lume.workbench.v1", backend_available: true, mode: "real" });
+    await getNativeStatus();
+    expect(invokeMock).toHaveBeenCalledWith("workbench_status", undefined, undefined);
+
+    invokeMock.mockResolvedValue([]);
+    await listNativeEvidence();
+    expect(invokeMock).toHaveBeenCalledWith("list_evidence", undefined, undefined);
+
+    const analysis: NativeAnalysis = {
+      request_id: "request-real",
+      job_id: "job-real",
+      evidence_id: "ev-real",
+      status: "COMPLETED",
+      analysis_kind: "EVTX_TIMELINE",
+      output_reference: null,
+      message_count: 4,
+      item_count: 1,
+      warnings: [],
+    };
+    invokeMock.mockResolvedValue(analysis);
+    await expect(analyzeNativeEvidence("ev-real", "EVTX_TIMELINE")).resolves.toBe(analysis);
+    expect(invokeMock).toHaveBeenCalledWith("analyze_evidence", {
+      request: {
+        evidence_id: "ev-real",
+        kind: "EVTX_TIMELINE",
+        max_output_bytes: 268_435_456,
+        max_items: 100_000,
+      },
+    }, undefined);
   });
 
   it("maps provenance without flattening optional values", async () => {
@@ -113,7 +148,7 @@ describe("native IPC contracts", () => {
         authorization_reference: null,
         contains_personal_data: true,
       },
-    });
+    }, undefined);
   });
 
   it("keeps custody and audit requests explicit and bounded", async () => {
@@ -121,17 +156,17 @@ describe("native IPC contracts", () => {
     await getNativeCustodyVerification("ev-real");
     expect(invokeMock).toHaveBeenCalledWith("custody_verification", {
       request: { evidence_id: "ev-real" },
-    });
+    }, undefined);
 
     invokeMock.mockResolvedValue([]);
     await getNativeAuditEvents(undefined, 200);
     expect(invokeMock).toHaveBeenCalledWith("audit_events", {
       request: { incident_id: null, limit: 200 },
-    });
+    }, undefined);
     await getNativeAuditEvents("incident-real", 1000);
     expect(invokeMock).toHaveBeenCalledWith("audit_events", {
       request: { incident_id: "incident-real", limit: 1000 },
-    });
+    }, undefined);
   });
 });
 

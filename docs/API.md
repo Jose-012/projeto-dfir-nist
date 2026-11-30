@@ -7,6 +7,19 @@
 
 Convenções: o primeiro parâmetro de quase todas as funções é `services: &AppServices` (pool SQLite, caminhos do storage e limites do engine) e foi omitido das tabelas; as funções que recebem `db`/`pool` mostram o parâmetro. O tipo de erro é `AppError`, via `AppResult<T>`. Só aparecem funções públicas (`pub`); as `pub(crate)` não fazem parte do contrato.
 
+### Bindings IPC do Workbench
+
+Os oito comandos Tauri e seus DTOs são exportados pelo Specta para `apps/lume-workbench/src/lib/bindings.ts`. O arquivo é gerado e não deve ser editado manualmente. O frontend consome os aliases `_Serialize`, que correspondem ao JSON efetivamente transportado pelo Serde/Tauri. O builder é compartilhado entre o invoke handler e o exporter, evitando duas listas de comandos divergentes.
+
+Para regenerar e verificar drift, na raiz do workspace e com o sysroot GTK configurado conforme `docs/TOOLCHAINS.md`:
+
+```bash
+cargo run -p lume-workbench-shell --example export_bindings
+cargo test -p lume-workbench-shell --test bindings_drift
+```
+
+O teste exporta em memória e compara byte a byte com o arquivo versionado. Inteiros continuam `u64`/`i64` e validados no Rust; os overrides de exportação usam `Number`/`Option<Number>` apenas porque o transporte JSON/Tauri usa números JavaScript, sem declarar precisão lossless acima de `2^53-1`. Metadados JSON arbitrários usam `Unknown`, não `any` global nem casts perigosos.
+
 ## Funções por módulo
 
 ### `src/service/mod.rs` — Evidência, análise, linha do tempo e incidentes

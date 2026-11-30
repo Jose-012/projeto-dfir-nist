@@ -3,7 +3,7 @@
 
 As dependências devem ser inventariadas a partir do `Cargo.lock`, do `pnpm-lock.yaml` e do inventário de componentes do release. Este arquivo é gerado por `scripts/generate_third_party_licenses.py`; a conferência jurídica antes de distribuir continua obrigatória.
 
-> **Atualização 2026-11-28 (ADR-0035):** inventário gerado por `cargo metadata --locked --offline --format-version 1` (cargo 1.100.0 (3acc79c0c 2026-11-05), rustc 1.100.0 (0ef1bc386 2026-11-09)). São 645 pacotes Rust, 4 do workspace e 641 de terceiros. SHA-256 do `Cargo.lock`: `9c161784e2946718bbae28ebc360ae74f30c59e242c7a94e0c67433e46472a5f`. A licença de cada pacote é o campo `license` do manifesto; os textos de licença não foram revisados nesta geração. SBOM permanece fora do escopo (ADR-0028).
+> **Atualização 2026-11-28 (ADR-0035):** inventário gerado por `cargo metadata --locked --offline --format-version 1` (cargo 1.100.0 (3acc79c0c 2026-11-05), rustc 1.100.0 (0ef1bc386 2026-11-09)). São 653 pacotes Rust, 4 do workspace e 649 de terceiros. SHA-256 do `Cargo.lock`: `c972a488500ad9e5d01850d58e2ecb82565cd2bb6ce50b2b9198a9500130ca60`. A licença de cada pacote é o campo `license` do manifesto; os textos de licença não foram revisados nesta geração. SBOM permanece fora do escopo (ADR-0028).
 
 ## Assets tipográficos e frontend fora do `Cargo.lock`
 
@@ -30,9 +30,12 @@ A razão técnica registrada na ADR-0002 é preservar a possibilidade de distrib
 - serde 1.0.229 - MIT OR Apache-2.0.
 - serde_json 1.0.154 - MIT OR Apache-2.0.
 - serde_json_canonicalizer 0.3.2 - MIT.
+- specta 2.0.0-rc.28 - MIT.
+- specta-typescript 0.0.15 - MIT.
 - sqlx 0.9.1 - MIT OR Apache-2.0.
 - tauri 2.12.7 - Apache-2.0 OR MIT.
 - tauri-build 2.7.6 - Apache-2.0 OR MIT.
+- tauri-specta 2.0.0-rc.29 - MIT.
 - tempfile 3.27.0 - MIT OR Apache-2.0.
 - tokio 1.54.1 - MIT.
 - tokio-util 0.7.20 - MIT.
@@ -47,10 +50,16 @@ A razão técnica registrada na ADR-0002 é preservar a possibilidade de distrib
 
 - `@fontsource-variable/source-sans-3` 5.3.1 - OFL-1.1.
 - `@fontsource/ibm-plex-mono` 5.3.0 - OFL-1.1.
+- `@radix-ui/react-dialog` 1.3.1 - MIT.
+- `@tanstack/react-query` 5.108.4 - MIT.
+- `@tanstack/react-router` 1.170.46 - MIT.
 - `@tauri-apps/api` 2.12.5 - Apache-2.0 OR MIT.
+- `clsx` 2.1.1 - MIT.
 - `lucide-react` 1.81.0 - ISC.
+- `motion` 14.14.0 - MIT.
 - `react` 19.3.1 - MIT.
 - `react-dom` 19.3.1 - MIT.
+- `tailwind-merge` 3.7.1 - MIT.
 
 ## Resumo por licença Rust
 
@@ -58,8 +67,8 @@ As expressões abaixo são declarações SPDX dos manifests. Quando há alternat
 
 | Licença (expressão SPDX declarada) | Pacotes |
 | --- | ---: |
-| MIT OR Apache-2.0 | 279 |
-| MIT | 142 |
+| MIT OR Apache-2.0 | 280 |
+| MIT | 148 |
 | Apache-2.0 OR MIT | 46 |
 | Apache-2.0 WITH LLVM-exception | 28 |
 | MIT/Apache-2.0 | 27 |
@@ -86,6 +95,7 @@ As expressões abaixo são declarações SPDX dos manifests. Quando há alternat
 | Apache-2.0 AND MIT | 1 |
 | Apache-2.0 OR BSL-1.0 | 1 |
 | Apache-2.0 OR BSL-1.0 OR MIT | 1 |
+| BSD-2-Clause | 1 |
 | BSD-2-Clause OR MIT OR Apache-2.0 | 1 |
 | BSD-3-Clause AND MIT | 1 |
 | BSD-3-Clause/MIT | 1 |
@@ -93,12 +103,13 @@ As expressões abaixo são declarações SPDX dos manifests. Quando há alternat
 | ISC | 1 |
 | MIT OR Apache-2.0 OR BSD-1-Clause | 1 |
 
-## Inventário do `Cargo.lock` (645 pacotes)
+## Inventário do `Cargo.lock` (653 pacotes)
 
 Crate, versão, licença declarada e origem, ordenados por nome e versão.
 
 | Crate | Versão | Licença | Origem |
 | --- | --- | --- | --- |
+| Inflector | 0.11.4 | BSD-2-Clause | crates.io |
 | addr2line | 0.26.1 | Apache-2.0 OR MIT | crates.io |
 | adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | crates.io |
 | ahash | 0.8.12 | MIT OR Apache-2.0 | crates.io |
@@ -211,7 +222,7 @@ Crate, versão, licença declarada e origem, ordenados por nome e versão.
 | cssparser-macros | 0.7.1 | MPL-2.0 | crates.io |
 | ctor | 1.0.14 | Apache-2.0 OR MIT | crates.io |
 | ctutils | 0.4.7 | Apache-2.0 OR MIT | crates.io |
-| curve25519-dalek | 5.0.0 | BSD-3-Clause | crates.io |
+| curve25519-dalek | 5.1.0 | BSD-3-Clause | crates.io |
 | curve25519-dalek-derive | 0.1.1 | MIT/Apache-2.0 | crates.io |
 | daachorse | 5.1.0 | MIT OR Apache-2.0 | crates.io |
 | darling | 0.24.1 | MIT | crates.io |
@@ -443,6 +454,7 @@ Crate, versão, licença declarada e origem, ordenados por nome e versão.
 | parking | 2.2.1 | Apache-2.0 OR MIT | crates.io |
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 | crates.io |
 | parking_lot_core | 0.9.12 | MIT OR Apache-2.0 | crates.io |
+| paste | 1.0.15 | MIT OR Apache-2.0 | crates.io |
 | percent-encoding | 2.3.2 | MIT OR Apache-2.0 | crates.io |
 | phf | 0.13.1 | MIT | crates.io |
 | phf | 0.14.0 | MIT | crates.io |
@@ -553,6 +565,11 @@ Crate, versão, licença declarada e origem, ordenados por nome e versão.
 | sonic-simd | 0.1.4 | Apache-2.0 | crates.io |
 | soup3 | 0.5.0 | MIT | crates.io |
 | soup3-sys | 0.5.0 | MIT | crates.io |
+| specta | 2.0.0-rc.28 | MIT | crates.io |
+| specta-macros | 2.0.0-rc.28 | MIT | crates.io |
+| specta-serde | 0.0.15 | MIT | crates.io |
+| specta-typescript | 0.0.15 | MIT | crates.io |
+| specta-util | 0.0.15 | MIT | crates.io |
 | spin | 0.9.9 | MIT | crates.io |
 | sqlx | 0.9.1 | MIT OR Apache-2.0 | crates.io |
 | sqlx-core | 0.9.1 | MIT OR Apache-2.0 | crates.io |
@@ -589,6 +606,7 @@ Crate, versão, licença declarada e origem, ordenados por nome e versão.
 | tauri-macros | 2.7.6 | Apache-2.0 OR MIT | crates.io |
 | tauri-runtime | 2.12.4 | Apache-2.0 OR MIT | crates.io |
 | tauri-runtime-wry | 2.12.5 | Apache-2.0 OR MIT | crates.io |
+| tauri-specta | 2.0.0-rc.29 | MIT | crates.io |
 | tauri-utils | 2.10.4 | Apache-2.0 OR MIT | crates.io |
 | tauri-winres | 0.3.7 | MIT | crates.io |
 | tempfile | 3.27.0 | MIT OR Apache-2.0 | crates.io |

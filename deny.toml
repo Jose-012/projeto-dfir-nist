@@ -15,6 +15,10 @@ ignore = [
   # Tauri 2.12/GTK 0.18: informational unmaintained advisory, build-time proc-macro
   # only. No safe 1.x upgrade exists; review on every Tauri/GTK upgrade.
   { id = "RUSTSEC-2024-0370", reason = "proc-macro-error 1.0.4 is an informational unmaintained advisory, not a vulnerability. It enters only through glib-macros/gtk3-macros 0.18 at build time via Tauri 2.12.7; the product does not call it at runtime and no safe 1.x upgrade exists. Re-evaluate on every Tauri/GTK upgrade." },
+  # Specta rc.28: informational unmaintained advisory, build-time proc-macro
+  # used by the Type derive. No runtime parser or evidence data reaches paste;
+  # no safe compatible upgrade exists inside the pinned Specta/Tauri RC stack.
+  { id = "RUSTSEC-2024-0436", reason = "paste 1.0.15 is an informational unmaintained advisory, not a vulnerability. It is activated as a build-time proc-macro by specta 2.0.0-rc.28 Type derive; it is not called by product runtime code and no evidence data reaches it. No safe compatible upgrade exists inside the pinned Specta/Tauri RC stack. Re-evaluate on every Specta upgrade and before its stable release." },
 ]
 
 [bans]

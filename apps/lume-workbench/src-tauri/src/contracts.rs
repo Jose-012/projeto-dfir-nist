@@ -1,11 +1,17 @@
 use serde::{Deserialize, Serialize};
+use specta::Type;
+use specta_typescript::{Number, Unknown};
 
 pub const CONTRACT_VERSION: &str = "lume.workbench.v1";
 pub const MAX_PAGE_SIZE: u16 = 200;
 pub const MAX_AUDIT_LIMIT: u16 = 1000;
 pub const MAX_FILTER_BYTES: usize = 4096;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+// Specta overrides below describe the existing JSON Number IPC representation.
+// They do not claim lossless transport for integers above 2^53-1. Rust keeps its
+// integer types and validation; no global bigint-to-number cast is enabled.
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
 pub enum AnalysisState {
     Idle,
@@ -16,14 +22,14 @@ pub enum AnalysisState {
     Cancelled,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
 pub enum SourceFormat {
     Evtx,
     Jsonl,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
 pub enum Severity {
     Info,
@@ -32,14 +38,14 @@ pub enum Severity {
     High,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
 pub enum NormalizationStatus {
     Normalized,
     Partial,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "snake_case")]
 pub enum ErrorCode {
     InvalidRequest,
@@ -53,7 +59,7 @@ pub enum ErrorCode {
 
 /// Public error contract. Messages must be sanitized and must not contain paths,
 /// event payloads, filenames, SQL or engine stderr.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct CommandError {
     pub code: ErrorCode,
@@ -71,7 +77,7 @@ impl CommandError {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct ImportEvidenceRequest {
     pub path: String,
@@ -115,7 +121,7 @@ impl ImportEvidenceRequest {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum AnalysisKind {
     EvtxTimeline,
@@ -131,12 +137,14 @@ impl AnalysisKind {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct AnalyzeEvidenceRequest {
     pub evidence_id: String,
     pub kind: AnalysisKind,
+    #[specta(type = Option<Number>)]
     pub max_output_bytes: Option<u64>,
+    #[specta(type = Option<Number>)]
     pub max_items: Option<u64>,
 }
 
@@ -167,13 +175,14 @@ impl AnalyzeEvidenceRequest {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct EvidenceDto {
     pub id: String,
     pub original_filename: String,
     pub storage_reference: String,
     pub format: String,
+    #[specta(type = Number)]
     pub size_bytes: u64,
     pub blake3: String,
     pub sha256: String,
@@ -190,7 +199,7 @@ pub struct EvidenceDto {
     pub incident_id: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct CustodyRequest {
     pub evidence_id: String,
@@ -210,7 +219,7 @@ impl CustodyRequest {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct AuditRequest {
     pub incident_id: Option<String>,
@@ -233,9 +242,10 @@ impl AuditRequest {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct CustodyEntryDto {
+    #[specta(type = Number)]
     pub sequence: i64,
     pub entry_id: String,
     pub evidence_id: String,
@@ -243,12 +253,13 @@ pub struct CustodyEntryDto {
     pub actor: String,
     pub timestamp: String,
     pub reason: String,
+    #[specta(type = Unknown)]
     pub metadata: serde_json::Value,
     pub previous_entry_hash: Option<String>,
     pub entry_hash: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct CustodyVerificationDto {
     pub evidence_id: String,
@@ -256,9 +267,10 @@ pub struct CustodyVerificationDto {
     pub entries: Vec<CustodyEntryDto>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct AuditEventDto {
+    #[specta(type = Number)]
     pub sequence: i64,
     pub id: String,
     pub timestamp: String,
@@ -267,19 +279,21 @@ pub struct AuditEventDto {
     pub object_type: String,
     pub object_id: String,
     pub incident_id: Option<String>,
+    #[specta(type = Unknown)]
     pub metadata: serde_json::Value,
     pub event_hash: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct JobWarningDto {
     pub code: String,
+    #[specta(type = Number)]
     pub count: u64,
     pub sample: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct AnalyzeResponseDto {
     pub request_id: String,
@@ -288,12 +302,14 @@ pub struct AnalyzeResponseDto {
     pub status: String,
     pub analysis_kind: String,
     pub output_reference: Option<String>,
+    #[specta(type = Number)]
     pub message_count: u64,
+    #[specta(type = Number)]
     pub item_count: u64,
     pub warnings: Vec<JobWarningDto>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct JobStatusDto {
     pub job_id: String,
@@ -301,7 +317,9 @@ pub struct JobStatusDto {
     pub evidence_id: String,
     pub status: String,
     pub kind: String,
+    #[specta(type = Number)]
     pub message_count: u64,
+    #[specta(type = Number)]
     pub item_count: u64,
     pub output_reference: Option<String>,
     pub error_code: Option<String>,
@@ -309,22 +327,24 @@ pub struct JobStatusDto {
     pub created_at: String,
     pub started_at: Option<String>,
     pub finished_at: Option<String>,
+    #[specta(type = Number)]
     pub warning_count: u64,
     pub warnings: Vec<JobWarningDto>,
     pub cancellation_requested_at: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 pub struct WorkbenchStatusDto {
     pub contract: String,
     pub backend_available: bool,
     pub mode: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct TimelinePageRequest {
     pub job_id: String,
+    #[specta(type = Number)]
     pub offset: u64,
     pub limit: u16,
     pub filter: Option<String>,
@@ -349,7 +369,7 @@ impl TimelinePageRequest {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct TimelineEventDto {
     pub id: String,
@@ -374,16 +394,18 @@ pub struct TimelineEventDto {
     pub source_type: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct TimelinePageDto {
     pub job: JobStatusDto,
+    #[specta(type = Number)]
     pub offset: u64,
+    #[specta(type = Option<Number>)]
     pub total: Option<u64>,
     pub events: Vec<TimelineEventDto>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
 pub struct CandidateDecisionRequest {
     pub candidate_id: String,

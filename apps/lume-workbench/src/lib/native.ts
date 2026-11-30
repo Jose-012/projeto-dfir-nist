@@ -1,132 +1,30 @@
-import { invoke } from "@tauri-apps/api/core";
+import { commands } from "./bindings";
+import type {
+  AnalysisKind,
+  AnalyzeResponseDto_Serialize,
+  AuditEventDto_Serialize,
+  CustodyEntryDto_Serialize,
+  CustodyVerificationDto_Serialize,
+  EvidenceDto_Serialize,
+  JobStatusDto_Serialize,
+  JobWarningDto,
+  TimelineEventDto_Serialize,
+  TimelinePageDto_Serialize,
+  WorkbenchStatusDto,
+} from "./bindings";
 import type { EvidenceItem, EventSeverity, TimelineEvent } from "../types";
 import { ptBR, type Dictionary } from "../i18n/pt-BR";
 
-export interface NativeStatus {
-  contract: string;
-  backend_available: boolean;
-  mode: "real" | "demo";
-}
-
-export interface NativeEvidence {
-  id: string;
-  original_filename: string;
-  storage_reference: string;
-  format: string;
-  size_bytes: number;
-  blake3: string;
-  sha256: string;
-  imported_at: string;
-  status: string;
-  source: string;
-  provided_by: string | null;
-  collection_method: string;
-  collection_tool: string | null;
-  collection_tool_version: string | null;
-  collected_at: string | null;
-  authorization_reference: string | null;
-  contains_personal_data: boolean;
-  incident_id: string | null;
-}
-
-export interface NativeCustodyEntry {
-  sequence: number;
-  entry_id: string;
-  evidence_id: string;
-  action: string;
-  actor: string;
-  timestamp: string;
-  reason: string;
-  metadata: unknown;
-  previous_entry_hash: string | null;
-  entry_hash: string;
-}
-
-export interface NativeCustodyVerification {
-  evidence_id: string;
-  intact: boolean;
-  entries: NativeCustodyEntry[];
-}
-
-export interface NativeAuditEvent {
-  sequence: number;
-  id: string;
-  timestamp: string;
-  actor_id: string | null;
-  action: string;
-  object_type: string;
-  object_id: string;
-  incident_id: string | null;
-  metadata: unknown;
-  event_hash: string;
-}
-
-export interface NativeWarning {
-  code: string;
-  count: number;
-  sample: string;
-}
-
-export interface NativeAnalysis {
-  request_id: string;
-  job_id: string;
-  evidence_id: string;
-  status: string;
-  analysis_kind: "EVTX_TIMELINE" | "JSONL_TIMELINE";
-  output_reference: string | null;
-  message_count: number;
-  item_count: number;
-  warnings: NativeWarning[];
-}
-
-export interface NativeJob {
-  job_id: string;
-  request_id: string;
-  evidence_id: string;
-  status: string;
-  kind: string;
-  message_count: number;
-  item_count: number;
-  output_reference: string | null;
-  error_code: string | null;
-  error_message: string | null;
-  created_at: string;
-  started_at: string | null;
-  finished_at: string | null;
-  warning_count: number;
-  warnings: NativeWarning[];
-  cancellation_requested_at: string | null;
-}
-
-export interface NativeTimelineEvent {
-  id: string;
-  timestamp: string;
-  title: string;
-  description: string;
-  category: string;
-  severity: string;
-  event_id: string | null;
-  provider: string | null;
-  channel: string | null;
-  evidence_id: string | null;
-  raw_reference: string | null;
-  record_id: string | null;
-  host: string | null;
-  user: string | null;
-  src_ip: string | null;
-  dst_ip: string | null;
-  process: string | null;
-  action: string | null;
-  outcome: string | null;
-  source_type: string | null;
-}
-
-export interface NativeTimelinePage {
-  job: NativeJob;
-  offset: number;
-  total: number | null;
-  events: NativeTimelineEvent[];
-}
+export type NativeStatus = WorkbenchStatusDto;
+export type NativeEvidence = EvidenceDto_Serialize;
+export type NativeCustodyEntry = CustodyEntryDto_Serialize;
+export type NativeCustodyVerification = CustodyVerificationDto_Serialize;
+export type NativeAuditEvent = AuditEventDto_Serialize;
+export type NativeWarning = JobWarningDto;
+export type NativeAnalysis = AnalyzeResponseDto_Serialize;
+export type NativeJob = JobStatusDto_Serialize;
+export type NativeTimelineEvent = TimelineEventDto_Serialize;
+export type NativeTimelinePage = TimelinePageDto_Serialize;
 
 export interface NativeImportInput {
   path: string;
@@ -148,54 +46,44 @@ export function isTauri() {
 }
 
 export async function getNativeStatus() {
-  return invoke<NativeStatus>("workbench_status");
+  return commands.workbenchStatus();
 }
 
 export async function listNativeEvidence() {
-  return invoke<NativeEvidence[]>("list_evidence");
+  return commands.listEvidence();
 }
 
 export async function importNativeEvidence(input: NativeImportInput) {
-  return invoke<NativeEvidence>("import_evidence", {
-    request: {
-      path: input.path,
-      source: input.source || null,
-      provided_by: input.providedBy || null,
-      collection_method: input.collectionMethod || null,
-      collected_at: input.collectedAt || null,
-      authorization_reference: input.authorizationReference || null,
-      contains_personal_data: input.containsPersonalData,
-    },
+  return commands.importEvidence({
+    path: input.path,
+    source: input.source || null,
+    provided_by: input.providedBy || null,
+    collection_method: input.collectionMethod || null,
+    collected_at: input.collectedAt || null,
+    authorization_reference: input.authorizationReference || null,
+    contains_personal_data: input.containsPersonalData,
   });
 }
 
-export async function analyzeNativeEvidence(evidenceId: string, kind: NativeAnalysis["analysis_kind"]) {
-  return invoke<NativeAnalysis>("analyze_evidence", {
-    request: {
-      evidence_id: evidenceId,
-      kind,
-      max_output_bytes: 268_435_456,
-      max_items: 100_000,
-    },
+export async function analyzeNativeEvidence(evidenceId: string, kind: AnalysisKind) {
+  return commands.analyzeEvidence({
+    evidence_id: evidenceId,
+    kind,
+    max_output_bytes: 268_435_456,
+    max_items: 100_000,
   });
 }
 
 export async function getNativeTimeline(jobId: string, offset = 0, limit = 200, filter?: string) {
-  return invoke<NativeTimelinePage>("timeline_page", {
-    request: { job_id: jobId, offset, limit, filter: filter || null },
-  });
+  return commands.timelinePage({ job_id: jobId, offset, limit, filter: filter || null });
 }
 
 export async function getNativeCustodyVerification(evidenceId: string) {
-  return invoke<NativeCustodyVerification>("custody_verification", {
-    request: { evidence_id: evidenceId },
-  });
+  return commands.custodyVerification({ evidence_id: evidenceId });
 }
 
 export async function getNativeAuditEvents(incidentId?: string, limit = 200) {
-  return invoke<NativeAuditEvent[]>("audit_events", {
-    request: { incident_id: incidentId || null, limit },
-  });
+  return commands.auditEvents({ incident_id: incidentId || null, limit });
 }
 
 /**
