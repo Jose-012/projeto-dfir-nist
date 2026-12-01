@@ -387,7 +387,7 @@ def main(argv=None):
         native.wait_for("Cobertura por domínio")
         response_before = validate_response_plan(data_root, incident_id)
         require_response_plan_view(response_before)
-        require_operation_counts(data_root, {"response-plan": 1})
+        require_operation_counts(data_root, {"plan-view": 1})
         captures.append(native.capture(output_dir, "workflow-response-plan"))
         print(json.dumps(response_plan_log(response_before, 1), ensure_ascii=False))
 
@@ -413,7 +413,7 @@ def main(argv=None):
         require_response_plan_view(response_after)
         if response_after != response_before:
             raise RuntimeError("response plan changed across restart without a mutation")
-        require_operation_counts(data_root, {"response-plan": 2})
+        require_operation_counts(data_root, {"plan-view": 2})
         captures.append(native.capture(output_dir, "workflow-response-plan-restart"))
         print(json.dumps(response_plan_log(response_after, 2), ensure_ascii=False))
 
@@ -461,10 +461,10 @@ def main(argv=None):
                 "candidates",
                 "candidate-confirm",
                 "candidate-reject",
-                "response-plan",
+                "plan-view",
                 "deliverables-preview",
             ),
-            {"incident-list": 2, "incident-evidence": 1, "analyze": 1, "response-plan": 2},
+            {"incident-list": 2, "incident-evidence": 1, "analyze": 1, "plan-view": 2},
         )
         if native.sha256_file(source) != source_hash or source.stat().st_size != source_size:
             raise RuntimeError("source bytes changed during workflow smoke")

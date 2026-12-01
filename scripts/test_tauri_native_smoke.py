@@ -313,7 +313,7 @@ class WorkflowSmokeGuardTests(unittest.TestCase):
             source.write_bytes(b"fixture")
             log = logs / "workbench.log"
             events = [{"fields": {"message": "workbench starting"}} for _ in range(2)]
-            for operation in ("response-plan", "candidate-reject", "incident-list", "candidates"):
+            for operation in ("plan-view", "candidate-reject", "incident-list", "candidates"):
                 events.extend(
                     {"fields": {"message": message, "operation": operation}}
                     for message in ("local service call started", "local service call succeeded")
@@ -333,19 +333,19 @@ class WorkflowSmokeGuardTests(unittest.TestCase):
                 RuntimeError, "missing successful workflow operation: candidate-reject"
             ):
                 workflow.validate_log(
-                    data, source, ("candidate-reject", "response-plan"), {"response-plan": 1}
+                    data, source, ("candidate-reject", "plan-view"), {"plan-view": 1}
                 )
             log.write_text(
                 "".join(json.dumps(event) + "\n" for event in events), encoding="utf-8"
             )
             workflow.validate_log(
-                data, source, ("candidate-reject", "response-plan"), {"response-plan": 1}
+                data, source, ("candidate-reject", "plan-view"), {"plan-view": 1}
             )
             with log.open("a", encoding="utf-8") as output:
                 output.write(json.dumps({"fields": {"message": source.name}}) + "\n")
             with self.assertRaisesRegex(RuntimeError, "source or decision content"):
                 workflow.validate_log(
-                    data, source, ("candidate-reject", "response-plan"), {"response-plan": 1}
+                    data, source, ("candidate-reject", "plan-view"), {"plan-view": 1}
                 )
 
     def test_operation_counts_require_exact_explicit_starts(self):
