@@ -45,6 +45,36 @@ class NativeSmokeGuardTests(unittest.TestCase):
             child.terminate()
             child.wait(timeout=5)
 
+    def test_bwrap_overlays_sysroot_libraries_after_dev_bind(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            helpers = root / "usr/lib/x86_64-linux-gnu/webkit2gtk-4.1"
+            helpers.mkdir(parents=True)
+            command = smoke.bwrap_command(
+                {"LUME_NATIVE_SYSROOT": str(root)}, "/opt/lume/workbench", "status"
+            )
+            self.assertEqual(command[:5], ["bwrap", "--unshare-net", "--dev-bind", "/", "/"])
+            self.assertEqual(
+                command[5:12],
+                [
+                    "--overlay-src",
+                    "/usr/lib/x86_64-linux-gnu",
+                    "--overlay-src",
+                    str(helpers.parent),
+                    "--ro-overlay",
+                    "/usr/lib/x86_64-linux-gnu",
+                    "--",
+                ],
+            )
+            self.assertEqual(command[12:], ["/opt/lume/workbench", "status"])
+
+    def test_bwrap_rejects_missing_sysroot_helpers(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaises(ValueError):
+                smoke.bwrap_command({"LUME_NATIVE_SYSROOT": temporary}, "/opt/lume/workbench")
+        command = smoke.bwrap_command({}, "/opt/lume/workbench")
+        self.assertNotIn("--ro-overlay", command)
+
     def test_storage_path_accepts_only_a_contained_regular_file(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -64,6 +64,31 @@ def safe_storage_path(root, reference):
     return candidate
 
 
+def bwrap_command(env, executable, *arguments):
+    """Build the isolated command, mapping WebKit helpers from a configured sysroot."""
+    command = ["bwrap", "--unshare-net", "--dev-bind", "/", "/"]
+    sysroot = env.get("LUME_NATIVE_SYSROOT")
+    if sysroot:
+        root = Path(sysroot)
+        libraries = root / "usr/lib/x86_64-linux-gnu"
+        helpers = libraries / "webkit2gtk-4.1"
+        if not root.is_absolute() or not helpers.is_dir():
+            raise ValueError("LUME_NATIVE_SYSROOT must contain the WebKit helper directory")
+        target = "/usr/lib/x86_64-linux-gnu"
+        command.extend(
+            [
+                "--overlay-src",
+                target,
+                "--overlay-src",
+                str(libraries),
+                "--ro-overlay",
+                target,
+            ]
+        )
+    command.extend(["--", str(executable), *arguments])
+    return command
+
+
 def write_json_new(path, payload):
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(descriptor, "w", encoding="utf-8") as output:
@@ -315,7 +340,7 @@ def main(argv=None):
         stderr = os.fdopen(descriptor, "wb")
         started_ns = time.time_ns()
         child = subprocess.Popen(
-            ["bwrap", "--unshare-net", "--dev-bind", "/", "/", "--", str(app)],
+            bwrap_command(env, app),
             cwd=app.parent,
             env=env,
             stdin=subprocess.DEVNULL,

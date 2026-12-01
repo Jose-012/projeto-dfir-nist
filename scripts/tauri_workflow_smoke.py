@@ -294,17 +294,7 @@ def main(argv=None):
     )
     (output_dir / "xdg").mkdir()
     seeded = subprocess.run(
-        [
-            "bwrap",
-            "--unshare-net",
-            "--dev-bind",
-            "/",
-            "/",
-            "--",
-            str(dfir_app),
-            "demo",
-            str(source),
-        ],
+        native.bwrap_command(env, dfir_app, "demo", str(source)),
         env=env,
         stdin=subprocess.DEVNULL,
         capture_output=True,
@@ -326,7 +316,7 @@ def main(argv=None):
         descriptor = os.open(stderr_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         stderr = os.fdopen(descriptor, "wb")
         child = subprocess.Popen(
-            ["bwrap", "--unshare-net", "--dev-bind", "/", "/", "--", str(app)],
+            native.bwrap_command(env, app),
             cwd=app.parent,
             env=env,
             stdin=subprocess.DEVNULL,
