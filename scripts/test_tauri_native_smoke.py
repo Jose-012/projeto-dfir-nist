@@ -15,6 +15,12 @@ SPEC = importlib.util.spec_from_file_location(
 )
 smoke = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(smoke)
+sys.modules["tauri_native_smoke"] = smoke
+WORKFLOW_SPEC = importlib.util.spec_from_file_location(
+    "tauri_workflow_smoke", Path(__file__).with_name("tauri_workflow_smoke.py")
+)
+workflow = importlib.util.module_from_spec(WORKFLOW_SPEC)
+WORKFLOW_SPEC.loader.exec_module(workflow)
 
 
 class NativeSmokeGuardTests(unittest.TestCase):
@@ -156,6 +162,51 @@ class NativeSmokeGuardTests(unittest.TestCase):
                 output.write(json.dumps({"fields": {"message": str(source)}}) + "\n")
             with self.assertRaises(RuntimeError):
                 smoke.validate_sanitized_log(data, sources, {"job-secret"})
+
+
+class WorkflowSmokeGuardTests(unittest.TestCase):
+    def test_operation_counts_require_exact_explicit_starts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            data = Path(temporary)
+            logs = data / "logs"
+            logs.mkdir()
+            events = [
+                {"fields": {"message": "local service call started", "operation": "incident-list"}},
+                {"fields": {"message": "local service call started", "operation": "incident-list"}},
+                {"fields": {"message": "local service call succeeded", "operation": "analyze"}},
+            ]
+            log = logs / "workbench.log"
+            log.write_text("".join(json.dumps(event) + "\n" for event in events), encoding="utf-8")
+            expected = {"incident-list": 2, "analyze": 0}
+            self.assertEqual(workflow.require_operation_counts(data, expected), expected)
+            with log.open("a", encoding="utf-8") as output:
+                output.write(json.dumps({"fields": {"message": "local service call started", "operation": "analyze"}}) + "\n")
+            with self.assertRaises(RuntimeError):
+                workflow.require_operation_counts(data, expected)
+
+    def test_analysis_guard_requires_exactly_one_completed_additional_job(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            data = Path(temporary)
+            database = data / "db"
+            database.mkdir()
+            with sqlite3.connect(database / "dfir.sqlite") as connection:
+                connection.execute(
+                    "CREATE TABLE analysis_jobs (kind TEXT,status TEXT,item_count INTEGER,evidence_id TEXT)"
+                )
+                connection.executemany(
+                    "INSERT INTO analysis_jobs VALUES (?,?,?,?)",
+                    [("EVTX_TIMELINE", "COMPLETED", 12, "ev-1"), ("YARA_SCAN", "COMPLETED", 0, "ev-1"), ("EVTX_DETECTION", "COMPLETED", 5, "ev-1")],
+                )
+                with self.assertRaises(RuntimeError):
+                    workflow.validate_analysis(data, "ev-1")
+                connection.execute("INSERT INTO analysis_jobs VALUES (?,?,?,?)", ("EVTX_TIMELINE", "COMPLETED", 12, "ev-1"))
+            result = workflow.validate_analysis(data, "ev-1")
+            self.assertEqual(result["jobs"], 4)
+            self.assertEqual(result["timelineJobs"], 2)
+            with sqlite3.connect(database / "dfir.sqlite") as connection:
+                connection.execute("UPDATE analysis_jobs SET item_count=11 WHERE kind='EVTX_TIMELINE'")
+            with self.assertRaises(RuntimeError):
+                workflow.validate_analysis(data, "ev-1")
 
 
 if __name__ == "__main__":

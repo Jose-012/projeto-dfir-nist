@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Engineering-only AT-SPI smoke for detection review and deliverable preview.
+"""Engineering-only AT-SPI smoke for real incidents, detection review and deliverable preview.
 
 The fixture is synthetic, the engine and services are real, and bwrap disables
 network access. This script never installs dependencies, rewrites sources,
@@ -54,7 +54,24 @@ def export_entries(data_root):
     return sorted(path.name for path in exports.iterdir()) if exports.is_dir() else []
 
 
-def validate_log(data_root, source, expected_operations):
+def operation_started_count(data_root, operation):
+    path = data_root / "logs" / "workbench.log"
+    events = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return sum(
+        event.get("fields", {}).get("message") == "local service call started"
+        and event.get("fields", {}).get("operation") == operation
+        for event in events
+    )
+
+
+def require_operation_counts(data_root, expected):
+    actual = {operation: operation_started_count(data_root, operation) for operation in expected}
+    if actual != expected:
+        raise RuntimeError(f"workflow operation counts outside explicit actions: {actual}, expected {expected}")
+    return actual
+
+
+def validate_log(data_root, source, expected_operations, expected_operation_counts):
     path = data_root / "logs" / "workbench.log"
     text = path.read_text(encoding="utf-8")
     events = [json.loads(line) for line in text.splitlines() if line.strip()]
@@ -72,6 +89,7 @@ def validate_log(data_root, source, expected_operations):
             for event in events
         ):
             raise RuntimeError(f"missing successful workflow operation: {operation}")
+    require_operation_counts(data_root, expected_operation_counts)
     forbidden = {
         str(source),
         source.name,
@@ -111,6 +129,23 @@ def validate_decisions(data_root, incident_id, evidence_id):
     if linked_incident != incident_id:
         raise RuntimeError("confirmation did not link the evidence to the incident")
     return {"CONFIRMED": 1, "REJECTED": 1, "PENDING": len(rows) - 2}
+
+
+def validate_analysis(data_root, evidence_id):
+    database = data_root / "db" / "dfir.sqlite"
+    with sqlite3.connect(database) as connection:
+        rows = connection.execute(
+            "SELECT kind,status,item_count FROM analysis_jobs WHERE evidence_id = ?",
+            (evidence_id,),
+        ).fetchall()
+    if len(rows) != 4:
+        raise RuntimeError(f"explicit incident analysis must add exactly one job, found {len(rows)}")
+    timeline = [row for row in rows if row[0] == "EVTX_TIMELINE"]
+    if len(timeline) != 2:
+        raise RuntimeError("workflow must contain the seed timeline and the explicit incident analysis")
+    if any(row[1] != "COMPLETED" or row[2] != 12 for row in timeline):
+        raise RuntimeError("explicit incident analysis did not complete with the expected 12 items")
+    return {"jobs": 4, "timelineJobs": 2, "timelineItems": 12, "status": "COMPLETED"}
 
 
 def select_next_report():
@@ -214,6 +249,30 @@ def main(argv=None):
     try:
         process = launch("workflow-shell-stderr.log")
         native.wait_for("Lume | Workbench de análise")
+        incident_button = f"Selecionar incidente: {incident_id}"
+        evidence_button = f"Selecionar evidência: {evidence_id}"
+        native.wait_for(incident_button)
+        require_operation_counts(
+            data_root, {"incident-list": 1, "incident-evidence": 0, "analyze": 0}
+        )
+        native.click(incident_button)
+        native.wait_for(evidence_button)
+        require_operation_counts(
+            data_root, {"incident-list": 1, "incident-evidence": 1, "analyze": 0}
+        )
+        native.click(evidence_button)
+        native.wait_for("Executar análise")
+        require_operation_counts(
+            data_root, {"incident-list": 1, "incident-evidence": 1, "analyze": 0}
+        )
+        native.click("Executar análise")
+        native.wait_for("COMPLETED", contains=True)
+        native.wait_for("EVTX_TIMELINE", contains=True)
+        require_operation_counts(
+            data_root, {"incident-list": 1, "incident-evidence": 1, "analyze": 1}
+        )
+        captures = [native.capture(output_dir, "workflow-incident-analysis")]
+
         native.click("Detecções")
         native.wait_for("Revisão REAL", contains=True)
         native.wait_for("PENDING", contains=True)
@@ -224,12 +283,16 @@ def main(argv=None):
         native.set_text("Motivo da decisão ou rejeição", CONFIRM_REASON)
         native.click("Confirmar candidato")
         native.wait_for("Decisão REAL registrada: CONFIRMED", contains=True)
-        captures = [native.capture(output_dir, "workflow-candidate-decisions")]
+        captures.append(native.capture(output_dir, "workflow-candidate-decisions"))
 
         stop(process)
         process = None
         process = launch("workflow-shell-restart-stderr.log")
         native.wait_for("Lume | Workbench de análise")
+        native.wait_for(incident_button)
+        require_operation_counts(
+            data_root, {"incident-list": 2, "incident-evidence": 1, "analyze": 1}
+        )
         native.click("Detecções")
         native.wait_for("Decisão REAL registrada: REJECTED", contains=True)
         native.wait_for("Decisão REAL registrada: CONFIRMED", contains=True)
@@ -267,20 +330,28 @@ def main(argv=None):
         stop(process)
         process = None
         decision_counts = validate_decisions(data_root, incident_id, evidence_id)
+        analysis_result = validate_analysis(data_root, evidence_id)
         log_result = validate_log(
             data_root,
             source,
             (
+                "incident-list",
+                "incident-evidence",
+                "analyze",
                 "candidates",
                 "candidate-confirm",
                 "candidate-reject",
                 "deliverables-preview",
             ),
+            {"incident-list": 2, "incident-evidence": 1, "analyze": 1},
         )
         if native.sha256_file(source) != source_hash or source.stat().st_size != source_size:
             raise RuntimeError("source bytes changed during workflow smoke")
         result = {
-            "schema": "lume.native-workflow-smoke.v1",
+            "schema": "lume.native-workflow-smoke.v2",
+            "incidentAnalysis": analysis_result,
+            "incidentOperations": {"incident-list": 2, "incident-evidence": 1, "analyze": 1},
+            "incidentSelectionExplicit": True,
             "candidateDecisions": decision_counts,
             "decisionRestartVerified": True,
             "previewDocuments": previews,
