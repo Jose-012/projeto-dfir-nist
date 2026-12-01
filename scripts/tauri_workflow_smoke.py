@@ -249,6 +249,7 @@ def main(argv=None):
     try:
         process = launch("workflow-shell-stderr.log")
         native.wait_for("Lume | Workbench de análise")
+        native.click("Visão geral")
         incident_button = f"Selecionar incidente: {incident_id}"
         evidence_button = f"Selecionar evidência: {evidence_id}"
         native.wait_for(incident_button)
@@ -289,6 +290,7 @@ def main(argv=None):
         process = None
         process = launch("workflow-shell-restart-stderr.log")
         native.wait_for("Lume | Workbench de análise")
+        native.click("Visão geral")
         native.wait_for(incident_button)
         require_operation_counts(
             data_root, {"incident-list": 2, "incident-evidence": 1, "analyze": 1}
