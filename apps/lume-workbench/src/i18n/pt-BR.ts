@@ -366,6 +366,30 @@ export const ptBR = {
     verify: "Verificar",
     state: "Estado",
     stateChanged: (id: string) => `Estado DEMO de ${id} atualizado e salvo neste navegador.`,
+    realSubtitle:
+      "Itens do plano vigente do incidente, por domínio e prioridade, com as referências declaradas pelo serviço local.",
+    realScope:
+      "LEITURA REAL · esta vista não executa nem marca ações: nenhum item sai daqui como executado ou verificado.",
+    incidentId: "ID do incidente",
+    loadPlan: "Carregar plano",
+    loadingPlan: "Carregando o plano de resposta real",
+    emptyPrompt: "Informe um ID de incidente para ler o plano de resposta real.",
+    emptyIncident: "O incidente informado não tem itens de plano vigentes.",
+    loadFailed: "Não foi possível ler o plano de resposta real: ",
+    retry: "Tentar novamente",
+    coverageLabel: "Cobertura por domínio",
+    itemsLabel: "Itens do plano",
+    precondition: "Pré-condição",
+    postcondition: "Pós-condição",
+    verification: "Verificação",
+    references: "Referências",
+    provenance: "Origem e confiança",
+    subcategories: "Subcategorias NIST",
+    dependsOn: "Depende de",
+    coverageItems: (items: number, general: number): string =>
+      `${items} item(ns) no domínio · ${general} recomendação(ões) geral(is).`,
+    support: (kind: string): string =>
+      kind === "FINDING_BACKED" ? "Apoiado em achado real" : "Recomendação geral",
   },
 
   reports: {

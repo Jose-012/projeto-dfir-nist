@@ -362,6 +362,30 @@ export const en: Dictionary = {
     verify: "Verify",
     state: "State",
     stateChanged: (id: string) => `DEMO state of ${id} updated and saved in this browser.`,
+    realSubtitle:
+      "Current plan items of the incident, by domain and priority, with the references declared by the local service.",
+    realScope:
+      "REAL READ · this view neither executes nor checks items: nothing leaves here as executed or verified.",
+    incidentId: "Incident ID",
+    loadPlan: "Load plan",
+    loadingPlan: "Loading the real response plan",
+    emptyPrompt: "Inform an incident ID to read the real response plan.",
+    emptyIncident: "The informed incident has no current plan items.",
+    loadFailed: "The real response plan could not be read: ",
+    retry: "Try again",
+    coverageLabel: "Coverage by domain",
+    itemsLabel: "Plan items",
+    precondition: "Precondition",
+    postcondition: "Postcondition",
+    verification: "Verification",
+    references: "References",
+    provenance: "Source and confidence",
+    subcategories: "NIST subcategories",
+    dependsOn: "Depends on",
+    coverageItems: (items: number, general: number): string =>
+      `${items} item(s) in the domain · ${general} general recommendation(s).`,
+    support: (kind: string): string =>
+      kind === "FINDING_BACKED" ? "Backed by a real finding" : "General recommendation",
   },
 
   reports: {

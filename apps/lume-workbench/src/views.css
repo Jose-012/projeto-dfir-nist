@@ -1,0 +1,76 @@
+/*
+ * Estilos da vista real do plano de resposta (F1-29, RF-052).
+ *
+ * Somente leitura: nada aqui sugere controle de execução, caixa de seleção ou
+ * estado por item. A lista de cobertura fica em linha porque o valor útil é a
+ * contagem por domínio, não a hierarquia.
+ *
+ * Este arquivo é novo e não altera `src/styles.css`, que permanece com o shell
+ * do workbench e com o DEMO do browser.
+ */
+
+.native-response-view .inline-form {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.native-response-view .inline-form label {
+  font-size: 0.8125rem;
+  color: var(--text-muted, #9aa4b2);
+}
+
+.native-response-view .inline-form input {
+  flex: 1 1 16rem;
+  min-width: 12rem;
+}
+
+.native-response-coverage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.native-response-coverage li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-size: 0.8125rem;
+}
+
+.native-response-item {
+  align-items: flex-start;
+}
+
+.native-response-item > div {
+  min-width: 0;
+}
+
+.native-response-item p {
+  margin: 0.25rem 0 0;
+}
+
+.native-response-details {
+  display: grid;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0 0;
+}
+
+.native-response-details > div {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.native-response-details dt {
+  flex: 0 0 10rem;
+  color: var(--text-muted, #9aa4b2);
+}
+
+.native-response-details dd {
+  margin: 0;
+}

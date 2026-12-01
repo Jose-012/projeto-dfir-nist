@@ -30,6 +30,18 @@ export type NativeTimelinePage = TimelinePageDto_Serialize;
 export type NativeDetectionCandidate = DetectionCandidateDto_Serialize;
 export type NativeIncident = Awaited<ReturnType<typeof listNativeIncidents>>[number];
 
+/**
+ * Plano de resposta vigente (F1-29, RF-052).
+ *
+ * O DTO é sanitizado na fronteira Tauri (`contracts.rs`): somente chaves
+ * conhecidas e limitadas, sem payload bruto, proveniência ou achados. A view
+ * recebe itens e cobertura — jamais estado de execução, porque o workbench não
+ * executa ações do plano.
+ */
+export type NativeResponsePlanItem = ResponsePlanItemDto_Serialize;
+export type NativeResponsePlanCoverage = ResponsePlanCoverageDto_Serialize;
+export type NativeResponsePlan = ResponsePlanDto_Serialize;
+
 export interface NativeImportInput {
   path: string;
   source?: string;
@@ -104,6 +116,17 @@ export async function getNativeDeliverablePreview(incidentId: string, document: 
 
 export async function listNativeCandidates(evidenceId: string) {
   return commands.listCandidates({ evidence_id: evidenceId });
+}
+
+/**
+ * Lê o plano de resposta vigente de um incidente.
+ *
+ * Somente leitura: nada é criado, alterado ou executado. O comando Tauri
+ * (`response_plan`) delega ao subprocesso headless `plan-view` e devolve o DTO
+ * sanitizado, então a WebView nunca vê o payload persistido.
+ */
+export async function getNativeResponsePlan(incidentId: string) {
+  return commands.responsePlan({ incident_id: incidentId.trim() });
 }
 
 export async function confirmNativeCandidate(candidateId: string, incidentId: string, reason: string) {

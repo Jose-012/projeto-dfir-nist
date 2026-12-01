@@ -33,6 +33,7 @@ import { SecondaryView } from "./views/SecondaryViews";
 import { DetectionsView } from "./views/DetectionsView";
 import { IncidentsView } from "./views/IncidentsView";
 import { ReportsView } from "./views/ReportsView";
+import { ResponseView } from "./views/ResponseView";
 import { Modal } from "./components/Modal";
 import type { CandidateStatus, DataState, Density, ResponseItem, Theme, ViewId } from "./types";
 import type { TimelineEvent } from "./types";
@@ -468,6 +469,8 @@ export default function App() {
               initialEvidenceId={nativeSession?.evidenceId}
               onNotify={notify}
             />
+          ) : view === "response" && realMode ? (
+            <ResponseView />
           ) : view === "timeline" || view === "bookmarks" ? (
             <TimelineView
               events={displayEvents}
