@@ -57,7 +57,7 @@ Os eventos incluem apenas contrato, modo, operação interna, código público, 
 - Sem plugins de filesystem, shell, diálogos, HTTP, updater ou telemetria.
 - CSP de produção sem script inline e sem origens remotas.
 - `devCsp` permite somente o HMR local em `127.0.0.1:4173`.
-- `bundle.active: true` somente para `deb`, com app/engine em `bin/` e textos em `licenses/` nos recursos locais.
+- `tauri.conf.json` mantém `bundle.active: false` e não declara `resources`. O overlay opt-in `tauri.package.conf.json` ativa somente `deb` e declara app/engine em `bin/` e textos em `licenses/` como recursos locais.
 - O frontend importa `@tauri-apps/api/core` diretamente e detecta IPC sem expor uma API global.
 
 Essas propriedades não substituem revisão de segurança, assinatura, packaging ou teste em instalação normal.
@@ -71,10 +71,11 @@ node src-tauri/scripts/validate-config.mjs
 cd ../..
 cargo fmt --all -- --check
 cargo test --locked -p lume-workbench-shell
+# opt-in, fora dos gates normais:
 just workbench-package
 ```
 
-O build oficial executa `pnpm build` por `beforeBuildCommand`. O crate usa o `Cargo.lock` e o target do workspace raiz. Não mantém um workspace nem um lockfile isolado.
+O build oficial executa `pnpm build` por `beforeBuildCommand`. O crate usa o `Cargo.lock` e o target do workspace raiz. Não mantém um workspace nem um lockfile isolado. Gates normais e `--no-bundle` não exigem binários release. Somente `just workbench-package` aplica `src-tauri/tauri.package.conf.json` por `--config` e continua compilando app/engine em release antes do pacote.
 
 ## Limites
 

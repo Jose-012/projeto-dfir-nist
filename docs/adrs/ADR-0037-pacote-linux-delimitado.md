@@ -9,7 +9,7 @@ EM IMPLEMENTAÇÃO em 2026-12-01, dentro da pendência de packaging já registra
 
 A ADR-0035 tornou Tauri a interface definitiva, mas a configuração herdada manteve `bundle.active: false`. A shell real exigia `LUME_DFIR_APP`, `LUME_DFIR_ENGINE` e `LUME_WORKBENCH_DATA_ROOT` absolutos. Isso é adequado ao desenvolvimento e aos smokes, porém não define como uma instalação encontra os dois processos nem onde grava seus dados e logs.
 
-O projeto precisa validar um pacote Linux sem introduzir launcher shell, serviço HTTP, plugin privilegiado ou mudança no transporte do engine. O inventário de notices e a revisão de distribuição são pré-requisitos separados, e o pacote construído não pode ser apresentado como release aprovado.
+O projeto precisa validar um pacote Linux sem introduzir launcher shell, serviço HTTP, plugin privilegiado ou mudança no transporte do engine. A configuração base precisa continuar adequada a `just verify` e ao build `--no-bundle`, sem exigir binários release. O inventário de notices e a revisão de distribuição são pré-requisitos separados, e o pacote construído não pode ser apresentado como release aprovado.
 
 ## Decisão
 
@@ -20,6 +20,7 @@ O projeto precisa validar um pacote Linux sem introduzir launcher shell, serviç
 3. Sem overrides de backend, a shell usa `resource_dir()/bin` e `app_data_dir()`. O log rotativo usa a mesma raiz de dados resolvida.
 4. `LUME_DFIR_APP`, `LUME_DFIR_ENGINE` e `LUME_WORKBENCH_DATA_ROOT` preservam o modo explícito de desenvolvimento/QA. Se qualquer um estiver definido, a configuração precisa ser completa e válida; uma configuração explícita inválida não pode selecionar recursos instalados silenciosamente.
 5. `LICENSE`, `LICENSES_THIRD_PARTY.md` e `docs/DISTRIBUTION_NOTICES.md` são recursos locais em `licenses/`. A presença dos textos não substitui revisão jurídica humana.
+6. `tauri.conf.json` permanece com `bundle.active: false` e sem `resources`. O overlay opt-in `tauri.package.conf.json` contém `bundle.active: true`, target `deb` e os recursos release, aplicado somente por `just workbench-package` através de `--config`. Gates normais não exigem binários release; a receita de pacote continua compilando `dfir-app` e `dfir-engine` em release antes do Tauri CLI.
 
 ### D-2 - Fronteiras de segurança e escopo
 

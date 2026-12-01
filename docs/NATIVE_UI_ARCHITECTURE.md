@@ -107,6 +107,6 @@ Os resultados e as não demonstrações são registrados em `docs/evidence/` e n
 
 ## Distribuição
 
-A ADR-0037 delimita `bundle.active` a `deb` em Linux x86_64. App/engine ficam em `resource_dir()/bin`, e licença/notices em `resource_dir()/licenses`. `just workbench-package` compila app/engine em release antes do bundle. Não há updater, assinatura ou release autorizado. Os assets de produção são locais, a CSP não admite origens remotas e o `devCsp` permite somente o HMR local de desenvolvimento.
+A ADR-0037 delimita o pacote a `deb` em Linux x86_64. `tauri.conf.json` permanece com `bundle.active: false` e sem `resources`, portanto os gates normais e `--no-bundle` não exigem binários release. O overlay opt-in `tauri.package.conf.json` ativa somente `deb` e declara app/engine em `resource_dir()/bin` e licença/notices em `resource_dir()/licenses`. Somente `just workbench-package` aplica esse overlay com `--config` e continua compilando app/engine em release antes do bundle. Não há updater, assinatura ou release autorizado. Os assets de produção são locais, a CSP não admite origens remotas e o `devCsp` permite somente o HMR local de desenvolvimento.
 
 A configuração e o build do pacote não provam instalação, atualização ou distribuição final. A instalação em scratch, o smoke sem overrides e os gates limpos são verificações separadas; revisão jurídica e aceite humano permanecem pendentes.

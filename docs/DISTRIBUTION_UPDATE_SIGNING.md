@@ -12,7 +12,7 @@ A recomendação decorre de quatro fatos atuais:
 3. a atualização offline assinada (`RF-026`, F1-09) está adiada para a Fase 4 pela ADR-0018 D-2;
 4. ainda não existe uma infraestrutura aprovada de identidade do emissor, distribuição de chaves, revogação, metadata de atualização ou recuperação automática.
 
-`bundle.active: true` para o target `deb` não muda essa conclusão: construir um pacote local, assinar sua procedência e atualizar uma instalação são capacidades distintas.
+`bundle.active: true` somente no overlay opt-in `tauri.package.conf.json`, enquanto a configuração base permanece desativada e sem recursos, não muda essa conclusão: construir um pacote local, assinar sua procedência e atualizar uma instalação são capacidades distintas.
 
 ## Fronteiras que não devem ser confundidas
 

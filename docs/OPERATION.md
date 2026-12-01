@@ -14,7 +14,7 @@ Em desenvolvimento, use `just run` ou `just engine-smoke`: ambos compilam `dfir-
 
 ### 1.0 Pacote Debian local em validação (ADR-0037)
 
-`just workbench-package` compila `dfir-app` e `dfir-engine` em release e executa o build Tauri somente para `deb`. Os dois binários são recursos em `bin/`, e `LICENSE`, `LICENSES_THIRD_PARTY.md` e `DISTRIBUTION_NOTICES.md` ficam em `licenses/` dentro do `resource_dir` instalado. Não há launcher shell, updater ou assinatura.
+A configuração base `tauri.conf.json` mantém `bundle.active: false` e não declara `resources`, assim `just verify` e `pnpm exec tauri build --debug --no-bundle --ci` não exigem binários release. O empacotamento é opt-in: somente `just workbench-package` aplica `src-tauri/tauri.package.conf.json` com `--config`, ativando `bundle.active: true`, target `deb` e os recursos. A receita continua compilando `dfir-app` e `dfir-engine` em release antes do Tauri CLI. Os dois binários são recursos em `bin/`, e `LICENSE`, `LICENSES_THIRD_PARTY.md` e `DISTRIBUTION_NOTICES.md` ficam em `licenses/` dentro do `resource_dir` instalado. Não há launcher shell, updater ou assinatura.
 
 Sem `LUME_DFIR_APP`, `LUME_DFIR_ENGINE` e `LUME_WORKBENCH_DATA_ROOT`, a shell usa `resource_dir()/bin` e `app_data_dir()`. Para desenvolvimento/QA, os três overrides continuam disponíveis e precisam ser completos e válidos quando qualquer um estiver definido. O caminho de log explícito tem precedência; no modo instalado, o log rotativo fica sob a mesma `app_data_dir()`.
 
