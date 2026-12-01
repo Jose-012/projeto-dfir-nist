@@ -432,6 +432,14 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** `scripts/doctor.py` lê `engines.node` e `packageManager`, classifica ausência/incompatibilidade como erro e divergência do pin pnpm como aviso. `just test-doctor` cobre as fronteiras e integra `workbench-verify`; `docs/OPERATION.md` exige doctor antes da QA diária e mostra seleção por invocação com `mise where`/`env PATH`, sem instalação global.
 - **Confirmação:** em 2026-12-01, os 6 unitários passaram, o doctor com o Node padrão falhou exit 1 e, com Node 26.13.1/pnpm 10.24.0 selecionados por invocação, terminou com 0 erros e somente o aviso conhecido de Python.
 
+### 53. Helper WebKit absoluto no sysroot exige overlay do diretório de bibliotecas
+
+- **Classe:** erro de harness de namespace, com risco de falso diagnóstico de WebKit/AT-SPI.
+- **Fato:** `/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess` não existia no namespace quando os helpers estavam apenas no sysroot. O bind simples falhou porque o destino não existia após `--dev-bind / /` e o bwrap não conseguiu criá-lo (`Permission denied`). Uma tentativa de substituir o diretório de bibliotecas pelo sysroot escondeu o loader e a libc do host.
+- **Risco:** criar shims ou alterar o produto para contornar ambiente incompleto, ou substituir bibliotecas do host e ocultar dependências necessárias à WebView.
+- **Prevenção:** `6d49ac0` centraliza `bwrap_command` nos dois harnesses AT-SPI, usando overlay somente leitura das bibliotecas do host seguidas pelas do sysroot e falha fechada quando o diretório de helpers está ausente. Os guards verificam a ordem exata de `--overlay-src`/`--ro-overlay` e a rejeição do sysroot incompleto; `docs/TOOLCHAINS.md` mantém `PYTHONPATH`, `GI_TYPELIB_PATH` e `LD_LIBRARY_PATH` como configuração externa de engenharia/QA.
+- **Confirmação:** em 2026-12-01, o controle real do overlay passou `test -x /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess`; `just test-native-smoke` passou 14/14 e `git diff --check` terminou com exit 0. O workflow nativo completo não é PASS por esse controle e exige verificação própria.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
