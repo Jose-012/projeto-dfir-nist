@@ -188,6 +188,7 @@ for marker in ["pub async fn import_evidence", "pub async fn analyze", "BEGIN IM
 tauri_lib = (ROOT / "apps/lume-workbench/src-tauri/src/lib.rs").read_text(encoding="utf-8")
 tauri_backend = (ROOT / "apps/lume-workbench/src-tauri/src/backend.rs").read_text(encoding="utf-8")
 tauri_config = json.loads((ROOT / "apps/lume-workbench/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
+tauri_package_config = json.loads((ROOT / "apps/lume-workbench/src-tauri/tauri.package.conf.json").read_text(encoding="utf-8"))
 if "tauri::Builder::default()" not in tauri_lib:
     errors.append("Tauri entrypoint must use the explicit application builder")
 if "tokio::process::Command" not in tauri_backend:
@@ -195,10 +196,13 @@ if "tokio::process::Command" not in tauri_backend:
 if tauri_config.get("app", {}).get("withGlobalTauri") is not False:
     errors.append("Tauri must keep withGlobalTauri disabled")
 bundle = tauri_config.get("bundle", {})
-if bundle.get("active") is not True:
-    errors.append("Tauri packaging must be limited to the validated local deb layout")
+if bundle.get("active") is not False:
+    errors.append("Tauri packaging must remain opt-in during normal gates")
 if bundle.get("targets") != ["deb"]:
     errors.append("Tauri packaging must target deb only in ADR-0037")
+package_bundle = tauri_package_config.get("bundle", {})
+if package_bundle.get("active") is not True or package_bundle.get("targets") != ["deb"]:
+    errors.append("Tauri package overlay must enable deb only in ADR-0037")
 expected_resources = {
     "../../../target/release/dfir-app": "bin/dfir-app",
     "../../../target/release/dfir-engine": "bin/dfir-engine",
@@ -206,8 +210,8 @@ expected_resources = {
     "../../../LICENSES_THIRD_PARTY.md": "licenses/LICENSES_THIRD_PARTY.md",
     "../../../docs/DISTRIBUTION_NOTICES.md": "licenses/DISTRIBUTION_NOTICES.md",
 }
-if bundle.get("resources") != expected_resources:
-    errors.append("Tauri packaging must preserve the ADR-0037 binary and notice layout")
+if package_bundle.get("resources") != expected_resources:
+    errors.append("Tauri package overlay must preserve the ADR-0037 binary and notice layout")
 main_source = (ROOT / "src/main.rs").read_text(encoding="utf-8")
 if "mod gui;" in main_source or "gui::launch" in main_source:
     errors.append("dfir-app must remain headless and must not launch Egui")

@@ -42,7 +42,7 @@ build:
 
 workbench-package:
     cargo build --locked --release -p dfir-app -p dfir-engine
-    cd apps/lume-workbench && pnpm exec tauri build --bundles deb --ci -- --locked
+    cd apps/lume-workbench && pnpm exec tauri build --config src-tauri/tauri.package.conf.json --bundles deb --ci -- --locked
 
 run:
     cargo build --locked -p dfir-app -p dfir-engine

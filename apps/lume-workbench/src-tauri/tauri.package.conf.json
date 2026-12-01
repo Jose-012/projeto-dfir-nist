@@ -1,0 +1,13 @@
+{
+  "bundle": {
+    "active": true,
+    "targets": ["deb"],
+    "resources": {
+      "../../../target/release/dfir-app": "bin/dfir-app",
+      "../../../target/release/dfir-engine": "bin/dfir-engine",
+      "../../../LICENSE": "licenses/LICENSE",
+      "../../../LICENSES_THIRD_PARTY.md": "licenses/LICENSES_THIRD_PARTY.md",
+      "../../../docs/DISTRIBUTION_NOTICES.md": "licenses/DISTRIBUTION_NOTICES.md"
+    }
+  }
+}
