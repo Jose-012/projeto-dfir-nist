@@ -15,13 +15,17 @@ assert.equal(config.bundle.resources, undefined, "Normal gates must not require 
 assert.equal(config.bundle.licenseFile, "../../../LICENSE", "The project license must be packaged");
 assert.equal(packageConfig.bundle.active, true, "The package overlay must enable bundling");
 assert.deepEqual(packageConfig.bundle.targets, ["deb"], "The package overlay must target deb only");
-assert.deepEqual(packageConfig.bundle.resources, {
-  "../../../target/release/dfir-app": "bin/dfir-app",
-  "../../../target/release/dfir-engine": "bin/dfir-engine",
-  "../../../LICENSE": "licenses/LICENSE",
-  "../../../LICENSES_THIRD_PARTY.md": "licenses/LICENSES_THIRD_PARTY.md",
-  "../../../docs/DISTRIBUTION_NOTICES.md": "licenses/DISTRIBUTION_NOTICES.md",
-}, "Installed binaries and notices must use the documented package overlay layout");
+assert.deepEqual(
+  packageConfig.bundle.resources,
+  {
+    "../../../target/release/dfir-app": "bin/dfir-app",
+    "../../../target/release/dfir-engine": "bin/dfir-engine",
+    "../../../LICENSE": "licenses/LICENSE",
+    "../../../LICENSES_THIRD_PARTY.md": "licenses/LICENSES_THIRD_PARTY.md",
+    "../../../docs/DISTRIBUTION_NOTICES.md": "licenses/DISTRIBUTION_NOTICES.md",
+  },
+  "Installed binaries and notices must use the documented package overlay layout",
+);
 for (const destination of Object.values(packageConfig.bundle.resources)) {
   assert.equal(isAbsolute(destination), false, "Resource destinations must be relative");
   assert.equal(destination.split("/").includes(".."), false, "Resource destinations cannot traverse");
