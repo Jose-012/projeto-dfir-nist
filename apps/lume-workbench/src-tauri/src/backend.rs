@@ -4,7 +4,8 @@ use crate::contracts::{
     CandidateRejectOutcomeDto, CommandError, CustodyRequest, CustodyVerificationDto,
     DeliverableDocumentId, DeliverablePreviewDocumentDto, DeliverablePreviewDto,
     DeliverablePreviewRequest, DetectionCandidateDto, ErrorCode, EvidenceDto,
-    ImportEvidenceRequest, IncidentDto, IncidentEvidenceRequest, TimelinePageDto,
+    ImportEvidenceRequest, IncidentDto, IncidentEvidenceRequest, ResponsePlanCoverageDto,
+    ResponsePlanDto, ResponsePlanItemDto, ResponsePlanRequest, TimelinePageDto,
     TimelinePageRequest, WorkbenchStatusDto,
 };
 use serde::Deserialize;
@@ -557,6 +558,97 @@ pub async fn deliverable_preview(
         .map_err(|_| internal("deliverable preview worker failed"))?
 }
 
+fn plan_view_arguments(request: &ResponsePlanRequest) -> Vec<OsString> {
+    vec!["plan-view".into(), request.incident_id.trim().into()]
+}
+
+/// The headless `plan-view` keeps the canonical service shape, including the
+/// raw payloads and the linkable findings. Only known, bounded keys cross into
+/// this DTO: the WebView never receives an arbitrary payload, provenance or
+/// finding object.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HeadlessPlanView {
+    items: Vec<HeadlessPlanItem>,
+    coverage: Vec<HeadlessDomainCoverage>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HeadlessPlanItem {
+    id: String,
+    payload: serde_json::Value,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HeadlessDomainCoverage {
+    domain: String,
+    label: String,
+    items: usize,
+    general_items: usize,
+}
+
+/// Domain label of a plan item, taken from the same canonical coverage the
+/// service produces. An unknown domain fails closed instead of inventing a label.
+fn plan_domain_label<'a>(
+    coverage: &'a [HeadlessDomainCoverage],
+    domain: &str,
+) -> Result<&'a str, CommandError> {
+    coverage
+        .iter()
+        .find(|entry| entry.domain == domain)
+        .map(|entry| entry.label.as_str())
+        .ok_or_else(|| internal("local service returned a plan item with an unknown domain"))
+}
+
+fn build_plan_item(
+    item: HeadlessPlanItem,
+    domain_label: &str,
+) -> Result<ResponsePlanItemDto, CommandError> {
+    contracts::response_plan_item_from_payload(item.payload, item.id, domain_label)
+}
+
+fn build_response_plan(
+    request: ResponsePlanRequest,
+    view: HeadlessPlanView,
+) -> Result<ResponsePlanDto, CommandError> {
+    if view.items.len() > contracts::MAX_PLAN_ITEM_COUNT {
+        return Err(unavailable("plan item count exceeds its safety limit"));
+    }
+    let mut items = Vec::with_capacity(view.items.len());
+    for item in view.items {
+        let label = plan_domain_label(&view.coverage, contracts::response_plan_payload_domain(&item.payload)?)?;
+        items.push(build_plan_item(item, label)?);
+    }
+    let coverage = view
+        .coverage
+        .into_iter()
+        .map(|entry| ResponsePlanCoverageDto {
+            domain: entry.domain,
+            label: entry.label,
+            items: entry.items,
+            general_items: entry.general_items,
+        })
+        .collect();
+    Ok(ResponsePlanDto {
+        incident_id: request.incident_id.trim().into(),
+        items,
+        coverage,
+    })
+}
+
+pub async fn response_plan(
+    state: &WorkbenchState,
+    request: ResponsePlanRequest,
+) -> Result<ResponsePlanDto, CommandError> {
+    request.validate()?;
+    let view = run_json::<HeadlessPlanView>(state.config()?, plan_view_arguments(&request)).await?;
+    tokio::task::spawn_blocking(move || build_response_plan(request, view))
+        .await
+        .map_err(|_| internal("response plan worker failed"))?
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -620,6 +712,183 @@ mod tests {
                 OsString::from("incident-evidence"),
                 OsString::from("incident --help")
             ]
+        );
+    }
+
+    #[test]
+    fn response_plan_arguments_are_bounded() {
+        let request = ResponsePlanRequest {
+            incident_id: " incident-demo ".into(),
+        };
+        assert_eq!(
+            plan_view_arguments(&request),
+            vec![OsString::from("plan-view"), OsString::from("incident-demo")]
+        );
+    }
+
+    #[tokio::test]
+    async fn response_plan_rejects_blank_incident_before_spawning() {
+        let state = WorkbenchState { config: None };
+        let error = response_plan(
+            &state,
+            ResponsePlanRequest {
+                incident_id: "  ".into(),
+            },
+        )
+        .await
+        .expect_err("blank incident must fail before spawning");
+        assert_eq!(error.code, ErrorCode::InvalidRequest);
+        assert!(error.message.contains("incident_id"));
+    }
+
+    #[test]
+    fn response_plan_never_exposes_payloads_or_findings_to_the_webview() {
+        let view = HeadlessPlanView {
+            items: vec![
+                HeadlessPlanItem {
+                    id: "pl-00000001".into(),
+                    payload: serde_json::json!({
+                        "domain": "endpoints",
+                        "title": "Isolar estação afetada",
+                        "rationale": "Movimento lateral observado",
+                        "priority": "HIGH",
+                        "effort": "LOW",
+                        "cost_class": "LOW",
+                        "phase": "CONTAINMENT",
+                        "precondition": "Acesso administrativo ao console",
+                        "postcondition": "Estação isolada da rede produtiva",
+                        "verification": "Confirmar que a estação não responde",
+                        "support_kind": "FINDING_BACKED",
+                        "source": "OBSERVED",
+                        "confidence": "MEDIUM",
+                        "finding_ids": ["finding-private"],
+                        "nist_subcategories": ["DE.CM-01"],
+                        "depends_on": [],
+                        "internal_note": "not part of the contract"
+                    }),
+                },
+                HeadlessPlanItem {
+                    id: "pl-00000002".into(),
+                    payload: serde_json::json!({
+                        "domain": "identities",
+                        "title": "Revisar contas privilegiadas",
+                        "rationale": "Conta administrativa compartilhada",
+                        "priority": "MEDIUM",
+                        "effort": "LOW",
+                        "cost_class": "LOW",
+                        "phase": "HARDENING",
+                        "precondition": "Inventário de contas",
+                        "postcondition": "Contas revisadas",
+                        "verification": "Revisar o inventário semanalmente",
+                        "support_kind": "GENERAL_RECOMMENDATION",
+                        "framework_reference": "PR.AA-01",
+                        "regulatory_reference": "Decreto 10.478/2020",
+                        "finding_ids": [],
+                        "depends_on": []
+                    }),
+                },
+            ],
+            coverage: vec![
+                HeadlessDomainCoverage {
+                    domain: "endpoints".into(),
+                    label: "Estações e servidores".into(),
+                    items: 1,
+                    general_items: 0,
+                },
+                HeadlessDomainCoverage {
+                    domain: "identities".into(),
+                    label: "Identidades e credenciais".into(),
+                    items: 1,
+                    general_items: 1,
+                },
+            ],
+        };
+        // A raw finding payload behind a plan item never reaches the DTO.
+        let networked = serde_json::json!({
+            "items": [{
+                "id": "pl-3",
+                "payload": serde_json::json!({ "domain": "endpoints", "findings": [{ "note": "private" }] })
+            }],
+            "coverage": []
+        });
+        assert!(
+            serde_json::from_value::<HeadlessPlanView>(networked).is_err(),
+            "a findings list must not be part of the canonical view"
+        );
+
+        let plan = build_response_plan(
+            ResponsePlanRequest {
+                incident_id: " incident-demo ".into(),
+            },
+            view,
+        )
+        .expect("typed plan");
+        assert_eq!(plan.incident_id, "incident-demo");
+        assert_eq!(plan.items.len(), 2);
+        assert_eq!(plan.items[0].domain_label, "Estações e servidores");
+        assert_eq!(plan.items[1].domain_label, "Identidades e credenciais");
+        assert_eq!(plan.items[1].support_kind, "GENERAL_RECOMMENDATION");
+        assert_eq!(plan.items[0].support_kind, "FINDING_BACKED");
+        assert_eq!(plan.items[0].finding_ids, ["finding-private"]);
+        assert_eq!(plan.coverage.len(), 2);
+        let serialized = serde_json::to_string(&plan).expect("serialize plan");
+        for forbidden in [
+            "internal_note",
+            "finding-private",
+            "payload",
+            "provenance",
+            "metadata",
+        ] {
+            assert!(!serialized.contains(forbidden), "leaked {forbidden}");
+        }
+    }
+
+    #[test]
+    fn response_plan_fails_closed_on_unknown_domain_and_oversized_list() {
+        let view = HeadlessPlanView {
+            items: vec![HeadlessPlanItem {
+                id: "pl-00000001".into(),
+                payload: serde_json::json!({ "domain": "unknown-domain" }),
+            }],
+            coverage: vec![HeadlessDomainCoverage {
+                domain: "endpoints".into(),
+                label: "Estações e servidores".into(),
+                items: 0,
+                general_items: 0,
+            }],
+        };
+        assert!(
+            build_response_plan(
+                ResponsePlanRequest {
+                    incident_id: "incident-demo".into(),
+                },
+                view
+            )
+            .is_err()
+        );
+
+        let oversized = HeadlessPlanView {
+            items: (0..contracts::MAX_PLAN_ITEM_COUNT + 1)
+                .map(|index| HeadlessPlanItem {
+                    id: format!("pl-{index}"),
+                    payload: serde_json::json!({ "domain": "endpoints" }),
+                })
+                .collect(),
+            vec![HeadlessDomainCoverage {
+                domain: "endpoints".into(),
+                label: "Estações e servidores".into(),
+                items: 0,
+                general_items: 0,
+            }],
+        };
+        assert!(
+            build_response_plan(
+                ResponsePlanRequest {
+                    incident_id: "incident-demo".into(),
+                },
+                oversized
+            )
+            .is_err()
         );
     }
 

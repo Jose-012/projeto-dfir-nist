@@ -668,6 +668,188 @@ fn validate_bounded_id(value: &str, name: &str) -> Result<(), CommandError> {
     Ok(())
 }
 
+// ---------------------------------------------------------------------
+// Response plan (F1-29, RF-052)
+// ---------------------------------------------------------------------
+
+/// Bound on every plan text crossing to the WebView. Domain vocabulary is
+/// intentionally shorter, so these ceilings only bound untrusted storage.
+const MAX_PLAN_TEXT_BYTES: usize = 4096;
+pub(crate) const MAX_PLAN_LIST_ITEMS: usize = 256;
+pub(crate) const MAX_PLAN_ITEM_COUNT: usize = 512;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct ResponsePlanRequest {
+    pub incident_id: String,
+}
+
+impl ResponsePlanRequest {
+    pub fn validate(&self) -> Result<(), CommandError> {
+        validate_bounded_id(&self.incident_id, "incident_id")
+    }
+}
+
+/// One current plan item as the response view receives it.
+///
+/// Every field is copied from the stored payload under a known key, in a valid
+/// bound; nothing arbitrary or nested is forwarded. A missing vocabulary key is
+/// an internal failure, never a silent default.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct ResponsePlanItemDto {
+    pub id: String,
+    pub domain: String,
+    pub domain_label: String,
+    pub priority: String,
+    pub phase: String,
+    pub effort: String,
+    pub cost_class: String,
+    pub support_kind: String,
+    pub title: String,
+    pub rationale: String,
+    pub precondition: String,
+    pub postcondition: String,
+    pub verification: String,
+    pub framework_reference: Option<String>,
+    pub regulatory_reference: Option<String>,
+    pub source: Option<String>,
+    pub confidence: Option<String>,
+    pub finding_ids: Vec<String>,
+    pub nist_subcategory_ids: Vec<String>,
+    pub depends_on: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct ResponsePlanCoverageDto {
+    pub domain: String,
+    pub label: String,
+    pub items: usize,
+    pub general_items: usize,
+}
+
+/// The response plan of one incident: items plus per-domain coverage.
+/// There is no decision, state or execution field, because the workbench
+/// neither decides nor executes actions for a plan item.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct ResponsePlanDto {
+    pub incident_id: String,
+    pub items: Vec<ResponsePlanItemDto>,
+    pub coverage: Vec<ResponsePlanCoverageDto>,
+}
+
+fn plan_text<'a>(payload: &'a serde_json::Value, key: &str, what: &'static str) -> Result<&'a str, CommandError> {
+    payload
+        .get(key)
+        .and_then(serde_json::Value::as_str)
+        .filter(|value| !value.is_empty() && value.len() <= MAX_PLAN_TEXT_BYTES)
+        .ok_or_else(|| internal(format!("local service returned a plan item without a valid {what}")))
+}
+
+fn plan_optional_text(
+    payload: &serde_json::Value,
+    key: &str,
+) -> Result<Option<String>, CommandError> {
+    match payload.get(key) {
+        None => Ok(None),
+        Some(serde_json::Value::Null) => Ok(None),
+        Some(value) => {
+            let text = value
+                .as_str()
+                .map(str::trim)
+                .filter(|text| !text.is_empty() && text.len() <= MAX_PLAN_TEXT_BYTES)
+                .ok_or_else(|| {
+                    internal(format!(
+                        "local service returned a plan item with an invalid {key}"
+                    ))
+                })?;
+            Ok(Some(text.to_string()))
+        }
+    }
+}
+
+fn plan_ids(payload: &serde_json::Value, key: &str) -> Result<Vec<String>, CommandError> {
+    let Some(value) = payload.get(key) else {
+        return Ok(Vec::new());
+    };
+    let entries = value.as_array().ok_or_else(|| {
+        internal(format!("local service returned {key} as something other than a list"))
+    })?;
+    if entries.len() > MAX_PLAN_LIST_ITEMS {
+        return Err(unavailable("plan item list exceeds its safety limit"));
+    }
+    entries
+        .iter()
+        .map(|entry| {
+            entry
+                .as_str()
+                .map(str::trim)
+                .filter(|text| !text.is_empty() && text.len() <= 128 && !text.contains('\0'))
+                .map(str::to_string)
+                .ok_or_else(|| internal(format!("local service returned an invalid {key} entry")))
+        })
+        .collect()
+}
+
+/// Domain of a stored plan item. The service already validates the vocabulary
+/// in `service::plan`; a second unknown value here is an internal failure.
+pub(crate) fn response_plan_payload_domain(payload: &serde_json::Value) -> Result<&str, CommandError> {
+    plan_text(payload, "domain", "domain")
+}
+
+/// Copies the known, bounded keys of one stored plan item into the IPC DTO.
+/// A missing required key fails closed: no default value is invented, because
+/// a silently defaulted plan item would read as verified content.
+pub(crate) fn response_plan_item_from_payload(
+    payload: serde_json::Value,
+    id: String,
+    domain_label: &str,
+) -> Result<ResponsePlanItemDto, CommandError> {
+    if id.is_empty() || id.len() > 128 {
+        return Err(internal("local service returned a plan item without a valid id"));
+    }
+    let support_kind = plan_text(&payload, "support_kind", "support kind").map(str::to_string)?;
+    if !matches!(support_kind.as_str(), "FINDING_BACKED" | "GENERAL_RECOMMENDATION") {
+        return Err(internal("local service returned an unknown plan support kind"));
+    }
+    let source = plan_optional_text(&payload, "source")?;
+    if source.as_deref().is_some_and(|value| {
+        !matches!(value, "OBSERVED" | "INFERRED" | "NOT_VERIFIED" | "RECOMMENDED")
+    }) {
+        return Err(internal("local service returned an unknown plan source"));
+    }
+    let confidence = plan_optional_text(&payload, "confidence")?;
+    if confidence.as_deref().is_some_and(|value| {
+        !matches!(value, "LOW" | "MEDIUM" | "HIGH" | "CONFIRMED")
+    }) {
+        return Err(internal("local service returned an unknown plan confidence"));
+    }
+    Ok(ResponsePlanItemDto {
+        id,
+        domain: response_plan_payload_domain(&payload)?.to_string(),
+        domain_label: domain_label.to_string(),
+        priority: plan_text(&payload, "priority", "priority").map(str::to_string)?,
+        phase: plan_text(&payload, "phase", "phase").map(str::to_string)?,
+        effort: plan_text(&payload, "effort", "effort").map(str::to_string)?,
+        cost_class: plan_text(&payload, "cost_class", "cost class").map(str::to_string)?,
+        support_kind,
+        title: plan_text(&payload, "title", "title").map(str::to_string)?,
+        rationale: plan_text(&payload, "rationale", "rationale").map(str::to_string)?,
+        precondition: plan_text(&payload, "precondition", "precondition").map(str::to_string)?,
+        postcondition: plan_text(&payload, "postcondition", "postcondition").map(str::to_string)?,
+        verification: plan_text(&payload, "verification", "verification").map(str::to_string)?,
+        framework_reference: plan_optional_text(&payload, "framework_reference")?,
+        regulatory_reference: plan_optional_text(&payload, "regulatory_reference")?,
+        source,
+        confidence,
+        finding_ids: plan_ids(&payload, "finding_ids")?,
+        nist_subcategory_ids: plan_ids(&payload, "nist_subcategories")?,
+        depends_on: plan_ids(&payload, "depends_on")?,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -795,6 +977,156 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn response_plan_dto_roundtrip_rejects_unknown_fields() {
+        let plan = ResponsePlanDto {
+            incident_id: "incident-demo".into(),
+            items: vec![ResponsePlanItemDto {
+                id: "pl-00000001".into(),
+                domain: "endpoints".into(),
+                domain_label: "Estações e servidores".into(),
+                priority: "HIGH".into(),
+                phase: "CONTAINMENT".into(),
+                effort: "LOW".into(),
+                cost_class: "LOW".into(),
+                support_kind: "FINDING_BACKED".into(),
+                title: "Isolar estação afetada".into(),
+                rationale: "Movimento lateral observado".into(),
+                precondition: "Acesso administrativo ao console".into(),
+                postcondition: "Estação isolada da rede produtiva".into(),
+                verification: "Confirmar que a estação não responde no segmento".into(),
+                framework_reference: None,
+                regulatory_reference: None,
+                source: Some("OBSERVED".into()),
+                confidence: Some("MEDIUM".into()),
+                finding_ids: vec!["finding-demo".into()],
+                nist_subcategory_ids: vec!["DE.CM-01".into()],
+                depends_on: vec![],
+            }],
+            coverage: vec![ResponsePlanCoverageDto {
+                domain: "endpoints".into(),
+                label: "Estações e servidores".into(),
+                items: 1,
+                general_items: 0,
+            }],
+        };
+        let json = serde_json::to_string(&plan).expect("serialize plan");
+        let back: ResponsePlanDto = serde_json::from_str(&json).expect("roundtrip plan");
+        assert_eq!(back, plan);
+        // The DTO never carries arbitrary payloads, decisions or execution state.
+        for forbidden in ["payload", "metadata", "provenance", "status", "executed"] {
+            assert!(!json.contains(forbidden), "leaked {forbidden}");
+        }
+        assert!(
+            serde_json::from_str::<ResponsePlanDto>(
+                r#"{"incident_id":"i","items":[],"coverage":[],"payload":{}}"#
+            )
+            .is_err()
+        );
+        assert!(
+            serde_json::from_str::<ResponsePlanItemDto>(
+                r#"{"id":"pl-1","domain":"endpoints","payload":{}}"#
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn response_plan_request_bounds_the_incident_identifier() {
+        let request = ResponsePlanRequest {
+            incident_id: "incident-demo".into(),
+        };
+        assert!(request.validate().is_ok());
+        let blank = ResponsePlanRequest {
+            incident_id: "   ".into(),
+        };
+        assert_eq!(
+            blank.validate().unwrap_err().message,
+            "incident_id must contain 1 to 128 bytes and no null byte"
+        );
+        assert!(
+            serde_json::from_str::<ResponsePlanRequest>(
+                r#"{"incident_id":"i","extra":true}"#
+            )
+            .is_err()
+        );
+    }
+
+    fn plan_payload() -> serde_json::Value {
+        serde_json::json!({
+            "id": "pl-00000001",
+            "domain": "endpoints",
+            "title": "Isolar estação afetada",
+            "rationale": "Movimento lateral observado",
+            "priority": "HIGH",
+            "effort": "LOW",
+            "cost_class": "LOW",
+            "phase": "CONTAINMENT",
+            "precondition": "Acesso administrativo ao console",
+            "postcondition": "Estação isolada da rede produtiva",
+            "verification": "Confirmar que a estação não responde no segmento",
+            "support_kind": "FINDING_BACKED",
+            "source": "OBSERVED",
+            "confidence": "MEDIUM",
+            "finding_ids": ["finding-demo"],
+            "nist_subcategories": ["DE.CM-01"],
+            "depends_on": []
+        })
+    }
+
+    #[test]
+    fn response_plan_item_copies_only_known_keys() {
+        let payload = plan_payload();
+        let item = response_plan_item_from_payload(payload, "pl-00000001".into(), "Estações e servidores")
+            .expect("known payload");
+        assert_eq!(item.domain_label, "Estações e servidores");
+        assert_eq!(item.finding_ids, ["finding-demo"]);
+        assert_eq!(item.nist_subcategory_ids, ["DE.CM-01"]);
+        assert_eq!(item.source.as_deref(), Some("OBSERVED"));
+        let json = serde_json::to_string(&item).expect("serialize item");
+        // A payload key outside the DTO never crosses the boundary.
+        assert!(!json.contains("payload"), "plan payload leaked");
+    }
+
+    #[test]
+    fn response_plan_item_fails_closed_on_unknown_vocabulary() {
+        let mut payload = plan_payload();
+        payload["priority"] = serde_json::json!("MEGA");
+        // Unknown vocabulary fails closed instead of being defaulted.
+        assert!(response_plan_item_from_payload(payload.clone(), "pl-1".into(), "Label").is_err());
+
+        payload = plan_payload();
+        payload["support_kind"] = serde_json::json!("OPINION");
+        assert!(response_plan_item_from_payload(payload.clone(), "pl-1".into(), "Label").is_err());
+
+        payload = plan_payload();
+        payload["confidence"] = serde_json::json!("CRITICA");
+        assert!(response_plan_item_from_payload(payload.clone(), "pl-1".into(), "Label").is_err());
+
+        payload = plan_payload();
+        payload["source"] = serde_json::json!("GUESSED");
+        assert!(response_plan_item_from_payload(payload.clone(), "pl-1".into(), "Label").is_err());
+
+        // A missing required key is an internal failure, never a default.
+        let mut payload = plan_payload();
+        payload.as_object_mut().unwrap().remove("verification");
+        assert!(response_plan_item_from_payload(payload, "pl-1".into(), "Label").is_err());
+
+        // The payload can hold unknown extra keys; they never reach the DTO.
+        let mut payload = plan_payload();
+        payload["notes"] = serde_json::json!("not part of the contract");
+        let item = response_plan_item_from_payload(payload, "pl-1".into(), "Label")
+            .expect("extra payload keys are dropped");
+        assert_eq!(item.id, "pl-1");
+    }
+
+    #[test]
+    fn response_plan_domain_missing_fails_closed() {
+        let mut payload = plan_payload();
+        payload.as_object_mut().unwrap().remove("domain");
+        assert!(response_plan_payload_domain(&payload).is_err());
     }
 
     #[test]

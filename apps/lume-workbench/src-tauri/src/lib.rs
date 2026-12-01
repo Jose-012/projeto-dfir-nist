@@ -9,7 +9,8 @@ use contracts::{
     CandidateConfirmOutcomeDto, CandidateDecisionRequest, CandidateListRequest,
     CandidateRejectOutcomeDto, CustodyRequest, CustodyVerificationDto, DeliverablePreviewDto,
     DeliverablePreviewRequest, DetectionCandidateDto, EvidenceDto, ImportEvidenceRequest,
-    IncidentDto, IncidentEvidenceRequest, TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
+    IncidentDto, IncidentEvidenceRequest, ResponsePlanDto, ResponsePlanRequest, TimelinePageDto,
+    TimelinePageRequest, WorkbenchStatusDto,
 };
 use specta_typescript::Typescript;
 use std::path::Path;
@@ -17,7 +18,7 @@ use tauri::State;
 use tauri_specta::{Builder, collect_commands};
 
 /// Stable contract version probe. Real import, analysis, timeline, custody, audit,
-/// detection and deliverable preview commands stay behind the bounded headless adapter and explicit configuration.
+/// detection, deliverable preview and response plan commands stay behind the bounded headless adapter and explicit configuration.
 #[tauri::command]
 #[specta::specta]
 fn workbench_contract_version() -> &'static str {
@@ -143,6 +144,18 @@ async fn deliverable_preview(
     backend::deliverable_preview(&state, request).await
 }
 
+/// Current response plan of one incident: items and per-domain coverage, read
+/// through the bounded headless adapter. The DTO carries no decision or state
+/// field, because the workbench neither decides nor executes plan actions.
+#[tauri::command]
+#[specta::specta]
+async fn response_plan(
+    state: State<'_, WorkbenchState>,
+    request: ResponsePlanRequest,
+) -> Result<ResponsePlanDto, contracts::CommandError> {
+    backend::response_plan(&state, request).await
+}
+
 fn specta_builder() -> Builder<tauri::Wry> {
     Builder::new().commands(collect_commands![
         workbench_contract_version,
@@ -158,7 +171,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
         list_candidates,
         confirm_candidate,
         reject_candidate,
-        deliverable_preview
+        deliverable_preview,
+        response_plan
     ])
 }
 
