@@ -139,9 +139,7 @@ export async function installResponsePlanIpc(
 
 /** Leituras de `response_plan` registradas pelo mock, na ordem. */
 export async function planCalls(page: Page) {
-  return page.evaluate(
-    () => (window as unknown as { __planCalls: Array<{ incident_id: string }> }).__planCalls,
-  );
+  return page.evaluate(() => (window as unknown as { __planCalls: Array<{ incident_id: string }> }).__planCalls);
 }
 
 /** Libera uma leitura lenta pendente. */

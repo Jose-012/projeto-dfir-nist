@@ -495,7 +495,8 @@ test.describe("viewport e reflow", () => {
         page
           .locator(".main-content")
           .evaluate(
-            (main) => main.getAnimations({ subtree: true }).filter((animation) => animation.playState === "running").length,
+            (main) =>
+              main.getAnimations({ subtree: true }).filter((animation) => animation.playState === "running").length,
           ),
       )
       .toBe(0);

@@ -122,9 +122,7 @@ export function ResponseView() {
               {plan.coverage.map((entry) => (
                 <li key={entry.domain}>
                   <strong>{entry.label}</strong>
-                  <span className="row-meta">
-                    {t.response.coverageItems(entry.items, entry.general_items)}
-                  </span>
+                  <span className="row-meta">{t.response.coverageItems(entry.items, entry.general_items)}</span>
                 </li>
               ))}
             </ul>

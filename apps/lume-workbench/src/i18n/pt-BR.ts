@@ -388,8 +388,7 @@ export const ptBR = {
     dependsOn: "Depende de",
     coverageItems: (items: number, general: number): string =>
       `${items} item(ns) no domínio · ${general} recomendação(ões) geral(is).`,
-    support: (kind: string): string =>
-      kind === "FINDING_BACKED" ? "Apoiado em achado real" : "Recomendação geral",
+    support: (kind: string): string => (kind === "FINDING_BACKED" ? "Apoiado em achado real" : "Recomendação geral"),
   },
 
   reports: {

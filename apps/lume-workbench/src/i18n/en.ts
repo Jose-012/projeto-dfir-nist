@@ -364,8 +364,7 @@ export const en: Dictionary = {
     stateChanged: (id: string) => `DEMO state of ${id} updated and saved in this browser.`,
     realSubtitle:
       "Current plan items of the incident, by domain and priority, with the references declared by the local service.",
-    realScope:
-      "REAL READ · this view neither executes nor checks items: nothing leaves here as executed or verified.",
+    realScope: "REAL READ · this view neither executes nor checks items: nothing leaves here as executed or verified.",
     incidentId: "Incident ID",
     loadPlan: "Load plan",
     loadingPlan: "Loading the real response plan",
