@@ -440,6 +440,14 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** `6d49ac0` centraliza `bwrap_command` nos dois harnesses AT-SPI, usando overlay somente leitura das bibliotecas do host seguidas pelas do sysroot e falha fechada quando o diretório de helpers está ausente. Os guards verificam a ordem exata de `--overlay-src`/`--ro-overlay` e a rejeição do sysroot incompleto; `docs/TOOLCHAINS.md` mantém `PYTHONPATH`, `GI_TYPELIB_PATH` e `LD_LIBRARY_PATH` como configuração externa de engenharia/QA.
 - **Confirmação:** em 2026-12-01, o controle real do overlay passou `test -x /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess`; `just test-native-smoke` passou 14/14 e `git diff --check` terminou com exit 0. O workflow nativo completo não é PASS por esse controle e exige verificação própria.
 
+### 54. Integração nativa de Resposta exige contrato, acessibilidade e operação reais
+
+- **Classe:** erro de contrato headless e de harness de integração, quando mocks simplificados e seletores exatos não representavam a execução real.
+- **Fato:** os mocks simplificados não exercitavam `deny_unknown_fields` com o envelope headless completo. A regressão Before/After em `eeb6a88` mostrou que o teste deve aceitar os metadados canônicos e descartá-los na conversão, enquanto campos realmente desconhecidos continuam rejeitados. A WebKit também dobra `strong`, contagem e título no nome acessível de `li`/`article`, tornando o seletor exato insuficiente (`85fefcb`). Por fim, o contador usava o nome IPC `response_plan`, mas a operação CLI efetiva registrada é `plan-view` (`f8fab91`).
+- **Risco:** declarar compatibilidade com base em payload irreal, rejeitar conteúdo acessível presente ou ocultar leituras reais por procurar a operação errada no log.
+- **Prevenção:** o teste Rust usa o envelope completo real e cobre aceite/descarte dos metadados canônicos e rejeição de desconhecidos. Os guards Python usam `contains=True` para os nomes dobrados sem remover a exigência de todos os 13 itens e das contagens por domínio, e os contadores consultam `plan-view` no log efetivo da CLI.
+- **Confirmação:** em 2026-12-01, os guards Python passaram 14/14 e o AT-SPI em `f8fab91` passou 13 itens, 8 domínios e 2 leituras, com o mesmo plano após reinício e sem mutation. A regressão do envelope ficou vinculada a `eeb6a88`, e a leitura dos nomes acessíveis dobrados a `85fefcb`.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
