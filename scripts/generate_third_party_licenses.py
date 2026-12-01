@@ -12,10 +12,222 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "apps/lume-workbench"
+MPL_CRATE_NAMES = {"cssparser", "cssparser-macros", "dtoa-short", "option-ext", "selectors"}
+NOTICE_PREFIXES = ("license", "licence", "notice", "copying", "copyright")
+REACT_REMOVE_SCROLL_BAR_MIT = """MIT License
+
+Copyright (c) 2025 Anton Korzunov
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+"""
 
 
 def command(*args: str) -> str:
     return subprocess.run(args, cwd=ROOT, check=True, text=True, capture_output=True).stdout.strip()
+
+
+def notice_files(folder: Path) -> list[Path]:
+    return sorted(
+        (
+            path
+            for path in folder.iterdir()
+            if path.is_file() and path.name.lower().startswith(NOTICE_PREFIXES)
+        ),
+        key=lambda path: path.name,
+    )
+
+
+def fenced(text: str) -> str:
+    normalized = "\n".join(line.rstrip() for line in text.splitlines()).rstrip()
+    longest = max((len(line) - len(line.lstrip("`")) for line in normalized.splitlines()), default=0)
+    fence = "`" * max(3, longest + 1)
+    return f"{fence}text\n{normalized}\n{fence}"
+
+
+def json_text(value: object) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+def frontend_production_packages() -> list[dict]:
+    raw = command("pnpm", "--dir", str(FRONTEND), "list", "--prod", "--json", "--depth", "Infinity")
+    projects = json.loads(raw)
+    packages: dict[tuple[str, str], Path] = {}
+
+    def walk(node: dict) -> None:
+        for name, dependency in node.get("dependencies", {}).items():
+            if dependency.get("path"):
+                packages[(name, dependency["version"])] = Path(dependency["path"])
+            walk(dependency)
+
+    for project in projects if isinstance(projects, list) else [projects]:
+        walk(project)
+    return [
+        {
+            "name": name,
+            "version": version,
+            "path": path,
+            "manifest": json.loads((path / "package.json").read_text(encoding="utf-8")),
+        }
+        for (name, version), path in sorted(packages.items())
+    ]
+
+
+def validate_mpl_packages(packages: list[dict]) -> list[dict]:
+    selected = sorted(
+        (package for package in packages if "MPL-2.0" in (package.get("license") or "")),
+        key=lambda package: (package["name"], package["version"]),
+    )
+    names = {package["name"] for package in selected}
+    if names != MPL_CRATE_NAMES:
+        missing = sorted(MPL_CRATE_NAMES - names)
+        unexpected = sorted(names - MPL_CRATE_NAMES)
+        raise SystemExit(f"MPL inventory mismatch; missing={missing}; unexpected={unexpected}")
+    return selected
+
+
+def missing_frontend_notice(name: str, version: str) -> list[str]:
+    if (name, version) != ("react-remove-scroll-bar", "2.3.8"):
+        raise SystemExit(f"frontend production package without license/notice file: {name} {version}")
+    return [
+        "#### Texto MIT upstream documentado",
+        "",
+        "O tarball instalado não contém arquivo LICENSE/NOTICE autônomo. O manifesto declara MIT e Anton Korzunov como autor. O texto abaixo foi obtido em 2026-12-01 de `https://raw.githubusercontent.com/theKashey/react-remove-scroll-bar/master/LICENSE`; a tag `v2.3.8` não foi encontrada. Essa origem e a revisão do aviso aplicável à versão empacotada permanecem explícitas para a revisão jurídica humana.",
+        "",
+        fenced(REACT_REMOVE_SCROLL_BAR_MIT),
+    ]
+
+
+def append_notice_files(lines: list[str], files: list[Path]) -> None:
+    for path in files:
+        lines.extend([f"#### `{path.name}`", "", fenced(path.read_text(encoding="utf-8")), ""])
+
+
+def render_notices() -> str:
+    metadata = json.loads(command("cargo", "metadata", "--locked", "--offline", "--format-version", "1"))
+    mpl_packages = validate_mpl_packages(metadata["packages"])
+    production = frontend_production_packages()
+    direct = set(json.loads((FRONTEND / "package.json").read_text(encoding="utf-8")).get("dependencies", {}))
+
+    canonical_mpl = None
+    canonical_source = None
+    for package in mpl_packages:
+        folder = Path(package["manifest_path"]).parent
+        for path in notice_files(folder):
+            text = path.read_text(encoding="utf-8")
+            if "Mozilla Public License Version 2.0" in text:
+                canonical_mpl = text
+                canonical_source = f"{package['name']} {package['version']}/{path.name}"
+                break
+        if canonical_mpl:
+            break
+    if canonical_mpl is None:
+        raise SystemExit("no canonical MPL-2.0 text available in the locked MPL packages")
+
+    fonts = [package for package in production if "OFL-1.1" in str(package["manifest"].get("license", ""))]
+    lines = [
+        "<!-- doc-type: reference | status: current -->",
+        "# Distribution notices e textos de terceiros",
+        "",
+        "Inventário reproduzível gerado por `scripts/generate_third_party_licenses.py` a partir de `cargo metadata --locked --offline`, do fechamento `pnpm list --prod --json --depth Infinity` e dos arquivos instalados. Não é SBOM, parecer jurídico, ativação de packaging ou declaração de release. `bundle.active` permanece `false`; a revisão jurídica humana e a composição final do pacote continuam pendentes.",
+        "",
+        "## Cobertura e limites",
+        "",
+        f"- Sete versões dos cinco nomes MPL-2.0 já excepcionados: {', '.join(sorted(MPL_CRATE_NAMES))}. Cada seção registra versão, autores declarados, repositório, notices disponíveis e origem pública do pacote.",
+        f"- {len(production)} pacotes frontend de produção, diretos e transitivos. Dependências somente de desenvolvimento/teste não entram nessa contagem.",
+        f"- {len(fonts)} pacotes de fontes OFL-1.1 em produção, com copyrights e textos integralmente reproduzidos abaixo. A OFL histórica de `assets/fonts/` aparece separada porque esse asset não pertence ao runtime Tauri atual.",
+        "- Um texto MPL-2.0 canônico é reutilizado somente quando o pacote registry não traz arquivo próprio; a ausência e a origem do texto ficam explícitas. O MIT de `react-remove-scroll-bar` tem tratamento equivalente documentado na sua seção.",
+        "- A inclusão de um texto não decide compatibilidade, obrigação de distribuição de código-fonte, seleção entre licenças alternativas ou suficiência do pacote final. Esses pontos exigem revisão jurídica humana antes de packaging.",
+        "",
+        "## Pacotes Rust MPL-2.0",
+        "",
+    ]
+    for package in mpl_packages:
+        folder = Path(package["manifest_path"]).parent
+        files = notice_files(folder)
+        lines.extend(
+            [
+                f"### {package['name']} {package['version']}",
+                "",
+                f"- Licença declarada: `{package['license']}`.",
+                f"- Autores declarados no manifesto, sem reinterpretação como copyright: `{json_text(package.get('authors', []))}`.",
+                f"- Repositório: {package.get('repository') or 'não declarado'}.",
+                f"- Origem da versão: `https://crates.io/crates/{package['name']}/{package['version']}`.",
+                f"- Arquivos LICENSE/NOTICE/COPYING no pacote registry: `{[path.name for path in files]}`.",
+                "",
+            ]
+        )
+        if files:
+            append_notice_files(lines, files)
+        else:
+            lines.extend(
+                [
+                    "O pacote registry não traz arquivo LICENSE/NOTICE autônomo. O manifesto declara MPL-2.0. O texto canônico abaixo é reproduzido de "
+                    f"`{canonical_source}` e não é apresentado como arquivo contido neste pacote.",
+                    "",
+                    fenced(canonical_mpl),
+                    "",
+                ]
+            )
+
+    lines.extend(["## Fontes OFL-1.1 em produção", "", "| Pacote | Versão | Arquivos de notice |", "| --- | --- | --- |"])
+    for package in fonts:
+        files = notice_files(package["path"])
+        lines.append(f"| `{package['name']}` | {package['version']} | {', '.join(path.name for path in files)} |")
+
+    lines.extend(["", "## Fechamento frontend de produção", ""])
+    for package in production:
+        name, version, manifest = package["name"], package["version"], package["manifest"]
+        files = notice_files(package["path"])
+        relation = "direta" if name in direct else "transitiva"
+        lines.extend(
+            [
+                f"### {name} {version}",
+                "",
+                f"- Dependência de produção {relation}; licença declarada: `{json_text(manifest.get('license'))}`.",
+                f"- Autor(es) declarados: `{json_text(manifest.get('author'))}`; contribuidores: `{json_text(manifest.get('contributors'))}`.",
+                f"- Repositório/homepage: `{json_text(manifest.get('repository') or manifest.get('homepage'))}`.",
+                f"- Arquivos LICENSE/NOTICE/COPYING no pacote instalado: `{[path.name for path in files]}`.",
+                "",
+            ]
+        )
+        if files:
+            append_notice_files(lines, files)
+        else:
+            lines.extend(missing_frontend_notice(name, version))
+            lines.append("")
+
+    historical = ROOT / "assets/fonts/OFL-IBM-Plex.txt"
+    lines.extend(
+        [
+            "## Asset tipográfico histórico fora do runtime Tauri",
+            "",
+            "`assets/fonts/IBMPlexSans-Regular.ttf` é um asset histórico, não uma fonte incorporada pelo runtime Tauri atual. Seu aviso é preservado aqui para não perder a distinção entre inventário do repositório e conteúdo de produção.",
+            "",
+            fenced(historical.read_text(encoding="utf-8")),
+            "",
+            "## Revisão humana pendente antes de packaging",
+            "",
+            "Confirmar o conteúdo efetivo do pacote, os notices que precisam acompanhar cada mídia, a disponibilização das formas-fonte cobertas por MPL-2.0, a escolha entre licenças alternativas e os dois casos sem arquivo autônomo no pacote de origem. Este inventário é reproduzível e fecha a coleta prevista, mas não declara conformidade jurídica nem release.",
+            "",
+        ]
+    )
+    return "\n".join(lines)
 
 
 def render() -> str:
@@ -46,6 +258,7 @@ def render() -> str:
                 direct[(candidate["name"], candidate["version"])] = candidate["license"]
 
     frontend_manifest = json.loads((FRONTEND / "package.json").read_text(encoding="utf-8"))
+    production_count = len(frontend_production_packages())
     frontend_dependencies: list[tuple[str, str, str]] = []
     for name in sorted(frontend_manifest.get("dependencies", {})):
         package_path = FRONTEND / "node_modules" / name / "package.json"
@@ -68,6 +281,7 @@ def render() -> str:
         "- **IBM Plex Sans Regular 3.006**, copyright 2017 IBM Corp., **SIL Open Font License 1.1**, Reserved Font Name `Plex`. O asset histórico e sua licença estão em `assets/fonts/`; ele não pertence mais ao runtime Egui.",
         "- **Source Sans 3 Variable** e **IBM Plex Mono**, distribuídos pelos pacotes npm `@fontsource-variable/source-sans-3` e `@fontsource/ibm-plex-mono`, usam **SIL Open Font License 1.1**. Os arquivos e avisos ficam nos pacotes instalados e no lock pnpm.",
         "- Dependências JavaScript diretas são listadas abaixo a partir dos manifestos instalados. O inventário completo de distribuição deve ser revisto quando packaging for ativado; `bundle.active` continua `false`.",
+        f"- `docs/DISTRIBUTION_NOTICES.md`, gerado na mesma execução, contém os textos/notices das cinco famílias MPL-2.0, dos {production_count} pacotes frontend de produção (diretos e transitivos) e das fontes OFL. A coleta é reproduzível; revisão jurídica humana e packaging continuam pendentes. Não é SBOM.",
         "",
         "## Ferramentas explicitamente rejeitadas como componentes do produto",
         "",
@@ -124,10 +338,18 @@ def render() -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, default=ROOT / "LICENSES_THIRD_PARTY.md")
+    parser.add_argument("--notices-output", type=Path, default=ROOT / "docs/DISTRIBUTION_NOTICES.md")
     args = parser.parse_args()
     content = render()
+    notices = render_notices()
     args.output.write_text(content, encoding="utf-8")
-    print(f"wrote {args.output.relative_to(ROOT)} ({len(content.splitlines())} lines)")
+    args.notices_output.write_text(notices, encoding="utf-8")
+    for path, text in ((args.output, content), (args.notices_output, notices)):
+        try:
+            shown = path.relative_to(ROOT)
+        except ValueError:
+            shown = path
+        print(f"wrote {shown} ({len(text.splitlines())} lines)")
 
 
 if __name__ == "__main__":

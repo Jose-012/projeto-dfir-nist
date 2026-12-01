@@ -3,13 +3,14 @@
 
 As dependências devem ser inventariadas a partir do `Cargo.lock`, do `pnpm-lock.yaml` e do inventário de componentes do release. Este arquivo é gerado por `scripts/generate_third_party_licenses.py`; a conferência jurídica antes de distribuir continua obrigatória.
 
-> **Atualização 2026-11-28 (ADR-0035):** inventário gerado por `cargo metadata --locked --offline --format-version 1` (cargo 1.100.0 (3acc79c0c 2026-11-05), rustc 1.100.0 (0ef1bc386 2026-11-09)). São 653 pacotes Rust, 4 do workspace e 649 de terceiros. SHA-256 do `Cargo.lock`: `c972a488500ad9e5d01850d58e2ecb82565cd2bb6ce50b2b9198a9500130ca60`. A licença de cada pacote é o campo `license` do manifesto; os textos de licença não foram revisados nesta geração. SBOM permanece fora do escopo (ADR-0028).
+> **Atualização 2026-11-28 (ADR-0035):** inventário gerado por `cargo metadata --locked --offline --format-version 1` (cargo 1.100.0 (3acc79c0c 2026-11-05), rustc 1.100.0 (0ef1bc386 2026-11-09)). São 655 pacotes Rust, 4 do workspace e 651 de terceiros. SHA-256 do `Cargo.lock`: `bdbcc4e356a7b87a6f552890490c6da800c5812a8f88bc8caeed4a9c2b1ed006`. A licença de cada pacote é o campo `license` do manifesto; os textos de licença não foram revisados nesta geração. SBOM permanece fora do escopo (ADR-0028).
 
 ## Assets tipográficos e frontend fora do `Cargo.lock`
 
 - **IBM Plex Sans Regular 3.006**, copyright 2017 IBM Corp., **SIL Open Font License 1.1**, Reserved Font Name `Plex`. O asset histórico e sua licença estão em `assets/fonts/`; ele não pertence mais ao runtime Egui.
 - **Source Sans 3 Variable** e **IBM Plex Mono**, distribuídos pelos pacotes npm `@fontsource-variable/source-sans-3` e `@fontsource/ibm-plex-mono`, usam **SIL Open Font License 1.1**. Os arquivos e avisos ficam nos pacotes instalados e no lock pnpm.
 - Dependências JavaScript diretas são listadas abaixo a partir dos manifestos instalados. O inventário completo de distribuição deve ser revisto quando packaging for ativado; `bundle.active` continua `false`.
+- `docs/DISTRIBUTION_NOTICES.md`, gerado na mesma execução, contém os textos/notices das cinco famílias MPL-2.0, dos 53 pacotes frontend de produção (diretos e transitivos) e das fontes OFL. A coleta é reproduzível; revisão jurídica humana e packaging continuam pendentes. Não é SBOM.
 
 ## Ferramentas explicitamente rejeitadas como componentes do produto
 
@@ -27,6 +28,7 @@ A razão técnica registrada na ADR-0002 é preservar a possibilidade de distrib
 - futures-util 0.3.34 - MIT OR Apache-2.0.
 - libc 0.2.191 - MIT OR Apache-2.0.
 - proptest 1.12.0 - MIT OR Apache-2.0.
+- pulldown-cmark 0.13.6 - MIT.
 - serde 1.0.229 - MIT OR Apache-2.0.
 - serde_json 1.0.154 - MIT OR Apache-2.0.
 - serde_json_canonicalizer 0.3.2 - MIT.
@@ -67,8 +69,8 @@ As expressões abaixo são declarações SPDX dos manifests. Quando há alternat
 
 | Licença (expressão SPDX declarada) | Pacotes |
 | --- | ---: |
-| MIT OR Apache-2.0 | 280 |
-| MIT | 148 |
+| MIT OR Apache-2.0 | 281 |
+| MIT | 149 |
 | Apache-2.0 OR MIT | 46 |
 | Apache-2.0 WITH LLVM-exception | 28 |
 | MIT/Apache-2.0 | 27 |
@@ -103,7 +105,7 @@ As expressões abaixo são declarações SPDX dos manifests. Quando há alternat
 | ISC | 1 |
 | MIT OR Apache-2.0 OR BSD-1-Clause | 1 |
 
-## Inventário do `Cargo.lock` (653 pacotes)
+## Inventário do `Cargo.lock` (655 pacotes)
 
 Crate, versão, licença declarada e origem, ordenados por nome e versão.
 
@@ -487,6 +489,7 @@ Crate, versão, licença declarada e origem, ordenados por nome e versão.
 | protobuf-support | 3.7.2 | MIT | crates.io |
 | ptr_meta | 0.3.2 | MIT | crates.io |
 | ptr_meta_derive | 0.3.2 | MIT | crates.io |
+| pulldown-cmark | 0.13.6 | MIT | crates.io |
 | pulley-interpreter | 48.0.9 | Apache-2.0 WITH LLVM-exception | crates.io |
 | pulley-macros | 48.0.9 | Apache-2.0 WITH LLVM-exception | crates.io |
 | quick-error | 1.2.3 | MIT/Apache-2.0 | crates.io |
@@ -651,6 +654,7 @@ Crate, versão, licença declarada e origem, ordenados por nome e versão.
 | typeid | 1.0.3 | MIT OR Apache-2.0 | crates.io |
 | typenum | 1.20.1 | MIT OR Apache-2.0 | crates.io |
 | unarray | 0.1.4 | MIT OR Apache-2.0 | crates.io |
+| unicase | 2.10.0 | MIT OR Apache-2.0 | crates.io |
 | unicode-bidi | 0.3.18 | MIT OR Apache-2.0 | crates.io |
 | unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | crates.io |
 | unicode-normalization | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | crates.io |
