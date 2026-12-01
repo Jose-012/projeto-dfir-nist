@@ -233,6 +233,8 @@ O harness executa a shell com assets locais em `bwrap --unshare-net` e `DFIR_ENG
 
 As guardas isoladas rodam com `just test-native-smoke`, também incluído em `just workbench-verify`; esse teste unitário não abre janela e não substitui o smoke real. Um PASS nativo cobre somente essa vertical slice, não packaging, release, paridade com todas as visões DEMO, leitor de tela completo ou desempenho de instalação normal.
 
+O workflow complementar `scripts/tauri_workflow_smoke.py` usa o mesmo build Tauri oficial e ambiente nativo. Na versão v2, percorre Visão geral, Detecções e Relatórios com seed sintético. Exige seleção explícita de incidente e evidência, uma análise `EVTX_TIMELINE`, decisões, reinício e cinco previews. Confere no log as contagens exatas `incident-list=2`, `incident-evidence=1` e `analyze=1`, e no SQLite quatro jobs no total, sendo a timeline do seed mais a análise explícita. Também preserva as pós-condições de redação, exports, auditoria, fonte e rede. As oito guardas unitárias continuam no runner `just test-native-smoke`; o PASS nativo depende da execução real separada.
+
 ### Registro Egui/X11 histórico (superseded)
 
 > **Histórico, não instrução vigente.** A ADR-0035 removeu `scripts/native_x11_smoke.py`, `scripts/ui_automation.py`, `scripts/test_ui_automation.py` e o runtime Egui. Os comandos abaixo descrevem somente como `EVD-060`/`EVD-061` foram obtidos e não devem ser executados nesta árvore. Eles não são evidência da interface Tauri.

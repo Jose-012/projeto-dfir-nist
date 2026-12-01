@@ -33,7 +33,7 @@ apps/lume-workbench/src-tauri/src/backend.rs
 
 ## Escopo real e escopo DEMO
 
-A integração real cobre listagem e importação de evidências, análise `EVTX_TIMELINE` ou `JSONL_TIMELINE`, leitura paginada e filtrada da timeline, verificação de custódia por evidência, leitura da auditoria persistida, revisão dos candidatos de detecção e prévia estruturada E1–E5. Detecções permite confirmar/rejeitar com motivo, sem confirmação automática. Relatórios exige incidente e apresenta o documento atual com redação, sem gravar ou assinar. Resposta e Visão geral continuam DEMO até receberem comandos reais e validação própria. A verificação de custódia comprova hashes, sequência e âncora da cadeia registrada, não a veracidade dos eventos.
+A integração real cobre incidentes e evidências vinculadas, listagem e importação de evidências, análise `EVTX_TIMELINE` ou `JSONL_TIMELINE`, leitura paginada e filtrada da timeline, verificação de custódia por evidência, leitura da auditoria persistida, revisão dos candidatos de detecção e prévia estruturada E1–E5. Visão geral não seleciona incidente ou evidência por padrão e só analisa após ação explícita. Detecções permite confirmar/rejeitar com motivo, sem confirmação automática. Relatórios exige incidente e apresenta o documento atual com redação, sem gravar ou assinar. Resposta continua DEMO até receber comandos reais e validação própria. A verificação de custódia comprova hashes, sequência e âncora da cadeia registrada, não a veracidade dos eventos.
 
 O browser sem Tauri usa fixtures DEMO. O teste Playwright que injeta `__TAURI_INTERNALS__` valida somente o contrato frontend com IPC simulado. Nenhum desses modos é apresentado como execução do engine. O smoke nativo com `dfir-app` e `dfir-engine` reais é uma camada separada de evidência. `EVD-080` registra o workflow AT-SPI de decisões, reinício e cinco previews com dados sintéticos, sem aceite visual/humano.
 
@@ -51,6 +51,7 @@ O frontend persiste somente identificadores de sessão do job e da evidência pa
 - Páginas entre 1 e 200 registros, com offset e filtro validados.
 - Auditoria entre 1 e 1000 registros por consulta IPC; a visão solicita os 200 eventos mais recentes.
 - Candidatos por `evidence_id`; decisões com motivo de 3 a 4000 bytes após trim. Confirmar exige incidente explícito e rejeitar usa `incident_id: null`.
+- Incidentes vigentes sem seleção default; evidências por `incident_id` explícito, limitado e validado antes do subprocesso. A análise reutiliza o comando e o DTO existentes, sem histórico de jobs inferido.
 - Preview E1–E5: 1 MiB por Markdown, 5 MiB no total, 16 MiB no JSON, 20.000 eventos e profundidade 32; somente blocos tipados do documento selecionado atravessam a IPC.
 - Erros IPC sanitizados, sem devolver stdout, stderr, caminhos ou conteúdo sensível ao frontend.
 - Nenhum plugin de filesystem, shell, HTTP, updater ou telemetria.
@@ -68,6 +69,7 @@ Esses limites reduzem risco operacional, mas não substituem revisão de seguran
 | `apps/lume-workbench/src/lib/queryClient.ts` | Query sem retry/refetch automático; cache de DTOs nativos |
 | `apps/lume-workbench/src/views/` | timeline, inspetor e visões de trabalho |
 | `apps/lume-workbench/src/views/DetectionsView.tsx` | lista real de candidatos, decisões motivadas e invalidação dos caches afetados |
+| `apps/lume-workbench/src/views/IncidentsView.tsx` | incidentes vigentes, seleção explícita de incidente/evidência e análise com sequenciadores contra respostas tardias |
 | `apps/lume-workbench/src/views/ReportsView.tsx` | prévia real E1–E5, seleção, estados, retry da última tentativa e blocos locais |
 | `apps/lume-workbench/src/components/` | wrapper shadcn/Radix local, Motion com reduced motion e componentes compartilhados |
 | `apps/lume-workbench/tests/workbench.spec.ts` | fluxos browser, acessibilidade e IPC explicitamente simulado |

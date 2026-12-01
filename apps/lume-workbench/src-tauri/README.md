@@ -11,11 +11,17 @@ A integração não reimplementa parsers nem regras forenses em TypeScript. Cada
 - `workbench_contract_version`: versão estável do contrato.
 - `workbench_status`: informa se o backend real está configurado.
 - `list_evidence`: lista metadados das evidências do data root configurado.
+- `list_incidents`: lista incidentes vigentes, sem criar ou selecionar um implicitamente.
+- `incident_evidence`: lista as evidências vinculadas a um `incident_id` explícito e limitado.
 - `import_evidence`: importa uma fonte por caminho absoluto com proveniência declarada.
 - `analyze_evidence`: executa `EVTX_TIMELINE` ou `JSONL_TIMELINE`.
 - `timeline_page`: retorna uma página validada do job concluído.
 - `custody_verification`: retorna entradas e integridade real da custódia de uma evidência.
 - `audit_events`: retorna eventos persistidos, com filtro opcional de incidente e limite validado.
+- `list_candidates`: lista candidatos persistidos de uma evidência.
+- `confirm_candidate`: confirma um candidato com incidente e motivo explícitos.
+- `reject_candidate`: rejeita um candidato com motivo, sem exigir incidente.
+- `deliverable_preview`: devolve blocos tipados de um documento E1–E5 com redação, sem gravação ou assinatura.
 
 ## Configuração obrigatória do modo real
 

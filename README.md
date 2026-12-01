@@ -43,6 +43,7 @@ Sem subcomando, `dfir-app` informa que é um serviço headless e mostra como obt
 |---|---|---|
 | `import` | `import <ARQUIVO> [--source ..] [--provided-by ..] [--collection-method ..] [--collection-tool ..] [--collection-tool-version ..] [--collected-at AAAA-MM-DD] [--authorization ..] [--personal-data]` | preserva, calcula hash e registra custódia/proveniência declarada |
 | `evidence-list` | `evidence-list` | lista evidências ativas |
+| `incident-list` | `incident-list` | lista incidentes vigentes, sem criar ou selecionar um implicitamente |
 | `analyze` | `analyze <ID> [--kind EVTX_TIMELINE, JSONL_TIMELINE ou YARA_SCAN] [--max-output-bytes N] [--max-items N]` | executa análise; o padrão é `EVTX_TIMELINE` |
 | `cancel-analysis` | `cancel-analysis <ID>` | cancela a análise vigente da evidência, persiste `CANCELLED` e encerra o engine |
 | `results` | `results <JOB_ID> [--offset N] [--limit N] [--filter TEXTO]` | pagina a timeline; aceita texto livre e `campo:valor` |

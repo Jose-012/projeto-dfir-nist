@@ -5,11 +5,12 @@ Interface definitiva do Lume em React, TypeScript e Tauri 2, integrada ao worksp
 ## Estado funcional
 
 - No browser, os dados são sintéticos e identificados como DEMO.
-- Na shell Tauri configurada, listagem, importação, análise, timeline, verificação de custódia, auditoria, revisão de candidatos e prévia dos entregáveis usam os serviços reais `dfir-app` e `dfir-engine`.
+- Na shell Tauri configurada, listagem de incidentes e evidências, importação, análise, timeline, verificação de custódia, auditoria, revisão de candidatos e prévia dos entregáveis usam os serviços reais `dfir-app` e `dfir-engine`.
+- Visão geral lista incidentes vigentes sem seleção default. Selecionar um incidente consulta suas evidências, selecionar uma evidência habilita a análise e somente a ação explícita Executar análise chama o serviço. Não há criação/inferência de incidentes nem histórico inventado de jobs.
 - A timeline real é paginada em blocos de até 200 registros e identificada como `TIMELINE REAL · MODO MISTO`.
 - Detecções lista os candidatos persistidos da evidência selecionada e permite confirmar ou rejeitar com motivo. Confirmar exige incidente explícito e cria os registros analíticos pela mesma operação da CLI; rejeitar não exige incidente. Nenhuma confirmação é automática.
 - Relatórios exige um incidente explícito e apresenta E1–E5 como blocos tipados, com redação, loading/empty/error/retry e i18n. A prévia não grava, exporta, assina nem envia Markdown/HTML à WebView; a representação DEMO permanece somente fora do modo real.
-- Resposta e Visão geral continuam DEMO até receberem integração e validação próprias.
+- Resposta continua DEMO até receber integração e validação próprias.
 - A visão Auditoria verifica hashes, sequência e âncora por evidência e lista os eventos persistidos. Isso comprova integridade da cadeia registrada, não a veracidade dos eventos.
 - Somente identificadores de sessão do job e da evidência são persistidos no frontend. Eventos e proveniência não são copiados para `localStorage`.
 - Português (Brasil) é o idioma padrão; English é opcional e persistente. A troca traduz a interface e `html lang`, preservando dados forenses, fixtures DEMO e enums técnicos.
