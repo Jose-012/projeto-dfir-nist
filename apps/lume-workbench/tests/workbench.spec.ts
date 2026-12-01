@@ -465,6 +465,42 @@ test.describe("viewport e reflow", () => {
     expect(duration).toBeLessThanOrEqual(0.00001);
   });
 
+  test("cada destino tem uma única entrada, que termina e respeita reduced motion dinamicamente", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    for (const label of NAV_ITEMS) {
+      await page.getByRole("link", { name: label, exact: true }).click();
+      await expect(page.getByRole("heading", { name: DESTINATION_HEADINGS[label], exact: true })).toBeVisible();
+      const entrances = await page.locator(".main-content").evaluate((main) =>
+        Array.from(main.querySelectorAll("*"))
+          .filter((element) => getComputedStyle(element).animationName.split(",").includes("workspace-enter"))
+          .map((element) => element.className),
+      );
+      expect(entrances, `entradas simultâneas em ${label}`).toHaveLength(1);
+    }
+
+    const activeView = page.locator(".main-content .view");
+    await expect
+      .poll(() => activeView.evaluate((view) => parseFloat(getComputedStyle(view).animationDuration)))
+      .toBeGreaterThan(0.1);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect
+      .poll(() => activeView.evaluate((view) => parseFloat(getComputedStyle(view).animationDuration)))
+      .toBeLessThanOrEqual(0.00001);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect
+      .poll(() => activeView.evaluate((view) => parseFloat(getComputedStyle(view).animationDuration)))
+      .toBeGreaterThan(0.1);
+    await expect
+      .poll(() =>
+        page
+          .locator(".main-content")
+          .evaluate(
+            (main) => main.getAnimations({ subtree: true }).filter((animation) => animation.playState === "running").length,
+          ),
+      )
+      .toBe(0);
+  });
+
   test("a coleção compacta não tem overflow interno nem inspector fora da tela", async ({ page }) => {
     await page.setViewportSize({ width: 720, height: 900 });
     const collection = page.locator(".table-scroll, .event-list").first();
