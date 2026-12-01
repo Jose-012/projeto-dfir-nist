@@ -33,9 +33,9 @@ apps/lume-workbench/src-tauri/src/backend.rs
 
 ## Escopo real e escopo DEMO
 
-A integração real cobre incidentes e evidências vinculadas, listagem e importação de evidências, análise `EVTX_TIMELINE` ou `JSONL_TIMELINE`, leitura paginada e filtrada da timeline, verificação de custódia por evidência, leitura da auditoria persistida, revisão dos candidatos de detecção e prévia estruturada E1–E5. Visão geral não seleciona incidente ou evidência por padrão e só analisa após ação explícita. Detecções permite confirmar/rejeitar com motivo, sem confirmação automática. Relatórios exige incidente e apresenta o documento atual com redação, sem gravar ou assinar. Resposta continua DEMO até receber comandos reais e validação própria. A verificação de custódia comprova hashes, sequência e âncora da cadeia registrada, não a veracidade dos eventos.
+A integração real cobre incidentes e evidências vinculadas, listagem e importação de evidências, análise `EVTX_TIMELINE` ou `JSONL_TIMELINE`, leitura paginada e filtrada da timeline, verificação de custódia por evidência, leitura da auditoria persistida, revisão dos candidatos de detecção, prévia estruturada E1–E5 e leitura do plano de resposta. Visão geral não seleciona incidente ou evidência por padrão e só analisa após ação explícita. Detecções permite confirmar/rejeitar com motivo, sem confirmação automática. Relatórios exige incidente e apresenta o documento atual com redação, sem gravar ou assinar. Resposta exige um `incident_id` explícito e apresenta itens e cobertura por domínio, sem executar ações ou atribuir estado `VERIFIED`. A verificação de custódia comprova hashes, sequência e âncora da cadeia registrada, não a veracidade dos eventos.
 
-O browser sem Tauri usa fixtures DEMO. O teste Playwright que injeta `__TAURI_INTERNALS__` valida somente o contrato frontend com IPC simulado. Nenhum desses modos é apresentado como execução do engine. O smoke nativo com `dfir-app` e `dfir-engine` reais é uma camada separada de evidência. `EVD-080` registra decisões, reinício e cinco previews com dados sintéticos, sem aceite visual/humano. `EVD-081` acrescenta Incidentes com seleção explícita, contagens exatas de IPC e o quarto job no SQLite.
+O browser sem Tauri usa fixtures DEMO, inclusive em Resposta. O teste Playwright que injeta `__TAURI_INTERNALS__` valida somente o contrato frontend com IPC simulado. Nenhum desses modos é apresentado como execução do engine. O smoke nativo com `dfir-app` e `dfir-engine` reais é uma camada separada de evidência. `EVD-080` registra decisões, reinício e cinco previews com dados sintéticos, sem aceite visual/humano. `EVD-081` acrescenta Incidentes com seleção explícita, contagens exatas de IPC e o quarto job no SQLite.
 
 ## Configuração e persistência
 
@@ -53,6 +53,7 @@ O frontend persiste somente identificadores de sessão do job e da evidência pa
 - Candidatos por `evidence_id`; decisões com motivo de 3 a 4000 bytes após trim. Confirmar exige incidente explícito e rejeitar usa `incident_id: null`.
 - Incidentes vigentes sem seleção default; evidências por `incident_id` explícito, limitado e validado antes do subprocesso. A análise reutiliza o comando e o DTO existentes, sem histórico de jobs inferido.
 - Preview E1–E5: 1 MiB por Markdown, 5 MiB no total, 16 MiB no JSON, 20.000 eventos e profundidade 32; somente blocos tipados do documento selecionado atravessam a IPC.
+- Plano de resposta: `incident_id` explícito e validado, até 512 itens, oito entradas de cobertura, 4096 bytes por texto e 256 IDs por lista. `response_plan` projeta somente campos conhecidos em `items` e `coverage`; o campo canônico `findings` é aceito e descartado, e nenhum `payload` ou objeto de achado arbitrário atravessa a IPC.
 - Erros IPC sanitizados, sem devolver stdout, stderr, caminhos ou conteúdo sensível ao frontend.
 - Nenhum plugin de filesystem, shell, HTTP, updater ou telemetria.
 
@@ -71,6 +72,7 @@ Esses limites reduzem risco operacional, mas não substituem revisão de seguran
 | `apps/lume-workbench/src/views/DetectionsView.tsx` | lista real de candidatos, decisões motivadas e invalidação dos caches afetados |
 | `apps/lume-workbench/src/views/IncidentsView.tsx` | incidentes vigentes, seleção explícita de incidente/evidência e análise com sequenciadores contra respostas tardias |
 | `apps/lume-workbench/src/views/ReportsView.tsx` | prévia real E1–E5, seleção, estados, retry da última tentativa e blocos locais |
+| `apps/lume-workbench/src/views/ResponseView.tsx` | plano real por incidente explícito, cobertura, loading/empty/error/retry e apresentação somente leitura |
 | `apps/lume-workbench/src/components/` | wrapper shadcn/Radix local, Motion com reduced motion e componentes compartilhados |
 | `apps/lume-workbench/tests/workbench.spec.ts` | fluxos browser, acessibilidade e IPC explicitamente simulado |
 | `apps/lume-workbench/src-tauri/src/lib.rs` | entrypoint, invoke handler e builder compartilhado Specta |
@@ -85,6 +87,8 @@ A direção visual permanece em `docs/LUME_WORKBENCH_DESIGN.md`, e o propósito 
 A avaliação [`docs/WORKBENCH_REACT_UTILITY_EVALUATION.md`](WORKBENCH_REACT_UTILITY_EVALUATION.md) mantém `clsx`/`tailwind-merge` no helper `cn` e `@tailwindcss/vite` no build, diferindo `cmdk`, `react-resizable-panels` e Zustand até necessidade reproduzível. [`docs/WORKBENCH_TAURI_FILE_PLUGINS.md`](WORKBENCH_TAURI_FILE_PLUGINS.md) recomenda Dialog somente por comando Rust/capability mínima após testes de paths e UX, e difere Fs para a WebView. Nenhum desses documentos instalou plugin ou mudou a arquitetura vigente.
 
 A prévia dos entregáveis reais segue o contrato de [`docs/WORKBENCH_MARKDOWN_PREVIEW.md`](WORKBENCH_MARKDOWN_PREVIEW.md) e está implementada com `pulldown-cmark =0.13.6` somente na shell. `deliverable_preview` usa o serviço real com redação, sem gravar, exportar, assinar ou auditar geração. Markdown e IDs de origem ficam entre processos Rust; a WebView recebe somente blocos tipados, sem HTML, SVG ou URLs. Os limites são provisórios, e IPC simulado, AT-SPI e aceite humano permanecem evidências distintas.
+
+`response_plan` chama `dfir-app plan-view <incident_id>` e reduz o `PlanView` canônico a `ResponsePlanDto { incident_id, items, coverage }`. A visão diferencia prompt inicial, carregamento, incidente sem itens e erro com retry. Ela não cria nem decide itens, não executa hardening e não possui transição para `VERIFIED`. `verification`, `source` e `confidence` são dados persistidos da recomendação, não evidência de execução ou eficácia.
 
 ## Testes e acessibilidade
 

@@ -54,6 +54,7 @@ Sem subcomando, `dfir-app` informa que é um serviço headless e mostra como obt
 | `candidate-reject` | `candidate-reject <CANDIDATO> --reason ..` | rejeita com motivo auditado |
 | `link-evidence` | `link-evidence <ID> --incident <INCIDENTE>` | vincula evidência ao incidente de forma idempotente |
 | `incident-evidence` | `incident-evidence <INCIDENTE>` | lista evidências vigentes do incidente |
+| `plan-view` | `plan-view <INCIDENTE>` | lê itens vigentes, achados ligáveis e cobertura do plano, sem criar, alterar ou executar ações |
 | `custody` | `custody <ID>` | mostra a cadeia de custódia |
 | `custody-verify` | `custody-verify <ID>` | retorna entradas e verifica hashes, sequência e âncora da custódia |
 | `audit` | `audit [--limit N]` | mostra eventos da trilha de auditoria |
@@ -104,6 +105,7 @@ A detecção só enxerga o que o log registrou. Ausência de candidato não prov
 - NIST Current/Target/Gap e visão por Function;
 - ATT&CK, caminho crítico, impacto, IOCs, achados e recomendações;
 - plano nos oito domínios, lacunas de fonte e redação de dados pessoais;
+- leitura do plano de resposta na shell por `response_plan`, com DTO tipado de itens e cobertura, sem execução ou estado `VERIFIED`;
 - cinco documentos Markdown com `manifest.json` e cenário DEMO;
 - prévia real E1–E5 na shell, convertida em blocos tipados sem Markdown/HTML na WebView e sem gravação;
 - cancelamento explícito de jobs e assinatura destacada Ed25519 opcional dos entregáveis.
@@ -112,7 +114,7 @@ O parser usa `evtx 0.15.1` com `default-features = false`. BinXML não é reimpl
 
 ## Interface
 
-A interface definitiva usa Tauri 2, React e TypeScript em `apps/lume-workbench/`. O adapter Rust valida contratos, limita subprocessos e sanitiza erros IPC. A integração real cobre listagem, importação, análise, timeline, custódia, auditoria, revisão de candidatos e prévia estruturada dos cinco entregáveis. Resposta e Visão geral continuam DEMO. Detalhes e limites: `docs/NATIVE_UI_ARCHITECTURE.md`.
+A interface definitiva usa Tauri 2, React e TypeScript em `apps/lume-workbench/`. O adapter Rust valida contratos, limita subprocessos e sanitiza erros IPC. A integração real cobre listagem, importação, análise, timeline, custódia, auditoria, revisão de candidatos, prévia estruturada dos cinco entregáveis e leitura do plano de resposta. Resposta exige `incident_id` explícito, apresenta loading/empty/error/retry e recebe somente `ResponsePlanDto { incident_id, items, coverage }`, sem `payload` ou objetos `findings` arbitrários. É uma consulta somente leitura, sem execução de hardening ou transição para `VERIFIED`. O browser sem Tauri permanece DEMO. Detalhes e limites: `docs/NATIVE_UI_ARCHITECTURE.md`.
 
 ## Configuração
 

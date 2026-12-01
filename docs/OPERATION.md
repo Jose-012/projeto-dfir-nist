@@ -180,7 +180,7 @@ export LUME_WORKBENCH_DATA_ROOT=/caminho/absoluto/dados-workbench
 
 Sem essas configurações, a interface informa DEMO e não apresenta operações como reais. O timeout do adapter é 300 segundos por padrão e pode ser ajustado por `LUME_HEADLESS_TIMEOUT_SECONDS` entre 1 e 3600. Stdout e stderr são limitados, e erros IPC não devolvem paths ou saída sensível.
 
-Não há plugin Tauri de filesystem ou diálogo. As integrações reais cobrem importação, timeline, custódia, auditoria, revisão de candidatos e prévia de entregáveis conforme `apps/lume-workbench/README.md`; Resposta e Visão geral continuam DEMO até integração própria.
+Não há plugin Tauri de filesystem ou diálogo. As integrações reais cobrem importação, timeline, custódia, auditoria, revisão de candidatos, prévia de entregáveis, seleção de incidentes na Visão geral e leitura do plano de resposta conforme `apps/lume-workbench/README.md`. A operação de Resposta está detalhada na seção 3I.
 
 ## 3F. Entregáveis e SVG do caminho crítico (F1-39/ADR-0030)
 
@@ -221,6 +221,16 @@ Em **Evidências**, abra "Assinaturas YARA (arquivo original)" e use **Inspecion
 A lista de **Incidentes** começa sem consulta automática: **Carregar lista** inicia o carregamento e uma falha oferece **Tentar novamente**. A contagem aparece somente quando os dados estão prontos; `Idle` não afirma que existem zero incidentes.
 
 Todo item novo do plano exige pré-condição, pós-condição e verificação manual, além de **Fonte** e **Confiança**. O formulário começa deliberadamente em `NOT_VERIFIED`/`LOW`; o analista deve elevar esses estados somente com base no que registrou. Registros antigos sem `source`/`confidence` continuam legíveis e aparecem como "não informado (registro legado)". Esses campos organizam recomendações e o Entregável 4; **nenhum hardening é executado automaticamente** nem há eficácia declarada sem verificação manual.
+
+A leitura headless do plano vigente exige o incidente e não cria, altera ou executa registros:
+
+```bash
+dfir-app plan-view <INCIDENT_ID>   # items + findings ligáveis + coverage, em JSON
+```
+
+Na shell Tauri, **Resposta** exige que o operador informe explicitamente o `incident_id` e acione o carregamento. O comando `response_plan` chama `plan-view`, mas devolve à WebView somente `ResponsePlanDto { incident_id, items, coverage }`: os itens contêm apenas campos conhecidos e limitados, e a cobertura contém `domain`, `label`, `items` e `general_items`. O campo canônico `findings` é aceito pelo adapter e descartado, sem transportar `payload` ou objetos de achados arbitrários.
+
+A visão apresenta prompt inicial, loading, estado vazio, erro sanitizado e retry da última leitura. Um incidente sem itens não é confundido com o prompt anterior à consulta. Não há ação de execução, decisão ou mudança de estado para `VERIFIED`. O texto `verification` descreve a verificação manual prevista e não comprova que ela ocorreu. O browser sem Tauri continua sendo um DEMO separado.
 
 ## 3J. Smoke nativo Tauri e registro Egui/X11 histórico
 

@@ -9,7 +9,7 @@ Convenções: o primeiro parâmetro de quase todas as funções é `services: &A
 
 ### Bindings IPC do Workbench
 
-Os catorze comandos Tauri e seus DTOs são exportados pelo Specta para `apps/lume-workbench/src/lib/bindings.ts`. O arquivo é gerado e não deve ser editado manualmente. O frontend consome os aliases `_Serialize`, que correspondem ao JSON efetivamente transportado pelo Serde/Tauri. O builder é compartilhado entre o invoke handler e o exporter, evitando duas listas de comandos divergentes.
+Os quinze comandos Tauri e seus DTOs são exportados pelo Specta para `apps/lume-workbench/src/lib/bindings.ts`. O arquivo é gerado e não deve ser editado manualmente. O frontend consome os aliases `_Serialize`, que correspondem ao JSON efetivamente transportado pelo Serde/Tauri. O builder é compartilhado entre o invoke handler e o exporter, evitando duas listas de comandos divergentes.
 
 Para regenerar e verificar drift, na raiz do workspace e com o sysroot GTK configurado conforme `docs/TOOLCHAINS.md`:
 
@@ -25,6 +25,10 @@ Além do probe de contrato e dos comandos de evidências, análise, timeline, cu
 O builder também expõe `list_candidates`, `confirm_candidate` e `reject_candidate`. A listagem recebe `evidence_id` limitado e devolve os campos persistidos do candidato. As decisões exigem motivo após trim com 3 a 4000 bytes; confirmar exige `incident_id`, enquanto rejeitar envia `incident_id: null`. O adapter chama respectivamente `candidates`, `candidate-confirm --incident ... --note ...` e `candidate-reject --reason ...`, sem shell intermediário e sem devolver saída sensível.
 
 `deliverable_preview` recebe `incident_id` e um enum E1–E5, invoca `dfir-app deliverables-preview <incident_id>` e devolve metadados dos cinco documentos mais blocos tipados somente do selecionado. A CLI usa `service::deliverables::preview(RenderOptions::default())`, com redação e sem escrita, assinatura ou auditoria de geração. Markdown e `source_result_ids` ficam entre processos Rust; a IPC não transporta HTML, SVG, URLs, `generated_at` ou documento cru. Os tetos são 1 MiB por Markdown, 5 MiB no total, 16 MiB no JSON, 20.000 eventos e profundidade 32, provisórios e sem benchmark production-realistic.
+
+`response_plan` recebe `ResponsePlanRequest { incident_id }`, com identificador explícito, validado e limitado, e invoca `dfir-app plan-view <incident_id>` por argumentos separados. O `PlanView` canônico entre os processos Rust contém `items`, `findings` e `coverage`. O adapter aceita o campo `findings` dessa forma canônica e o descarta antes da IPC, sem devolver seus objetos à WebView.
+
+A IPC devolve somente `ResponsePlanDto { incident_id, items, coverage }`. Cada item é uma projeção de chaves conhecidas e limitadas, com vocabulário validado e listas de strings para `finding_ids`, `nist_subcategory_ids` e `depends_on`. Cada cobertura contém `domain`, `label`, `items` e `general_items`. Não atravessam `payload` arbitrário, objetos `findings` ou proveniência arbitrária. A leitura não cria, decide, altera ou executa ações e não contém estado `VERIFIED`: o campo `verification` registra a checagem manual prevista, não sua execução ou eficácia.
 
 ## Funções por módulo
 
@@ -113,7 +117,7 @@ Ao indexar ou reindexar `results.jsonl`, JSON inválido ou profundidade acima de
 | Função | Parâmetros relevantes | Retorno | Descrição |
 |---|---|---|---|
 | `async create_plan_item` | `incident_id: &str, input: &PlanItemInput` | `AppResult<String>` | — |
-| `async plan_view` | `incident_id: &str` | `AppResult<PlanView>` | — |
+| `async plan_view` | `incident_id: &str` | `AppResult<PlanView>` | Lê itens vigentes, achados ligáveis e cobertura por domínio, sem escrita ou execução. |
 
 Ao revisar um item, a checagem de ciclos exige que `depends_on` presente nos itens vigentes seja um array de strings. Campo ausente continua representando a lista legada vazia; tipo errado ou elemento não-string falha antes de criar a revisão (`EVD-028`).
 
