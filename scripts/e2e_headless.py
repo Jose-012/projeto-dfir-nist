@@ -125,6 +125,17 @@ DEMO_COUNTS = {
 # Valores fictícios (faixas reservadas) que o mascaramento precisa esconder.
 DEMO_SENSITIVE = ["203.0.113.45", "cobranca@fornecedor-demo.example", "Ana Exemplo"]
 DEMO_TECHNIQUES = ["T1566", "T1078", "T1114", "T1564", "T1059", "T1098", "T1021", "T1567", "T1657"]
+PLAN_DOMAINS = {
+    "OS_HARDENING": "Hardening de SO e servidores",
+    "REDE_DISPOSITIVOS": "Redes e dispositivos",
+    "AUTENTICACAO_ACESSO": "Autenticação e controle de acesso",
+    "MONITORAMENTO": "Monitoramento de segurança",
+    "CRIPTO_REPOUSO": "Criptografia de dados em repouso",
+    "CRIPTO_TRANSITO": "Criptografia de dados em trânsito",
+    "GESTAO_CHAVES": "Gestão de chaves criptográficas",
+    "POLITICA_IR": "Políticas de resposta a incidentes",
+}
+PLAN_PRIORITIES = {"P1": 0, "P2": 1, "P3": 2}
 _UNESCAPED_PIPE = re.compile(r"(?<!\\)\|")
 _SEPARATOR_ROW = re.compile(r"^\|(\s*:?-+:?\s*\|)+$")
 
@@ -234,6 +245,100 @@ def detection_review(runner: "Runner", incident_id: str, evidence_id: str) -> No
         )
 
 
+def response_plan_checks(runner: "Runner", incident_id: str) -> None:
+    """F1-29/RF-052: a view headless é canônica, ligável e somente leitura."""
+    ok, view, detail = runner.json("plan-view", incident_id)
+    shape_ok = ok and isinstance(view, dict) and set(view) == {"items", "findings", "coverage"}
+    if not record("plan-view: envelope canônico de itens, achados e cobertura", shape_ok, detail):
+        return
+    items, findings, coverage = view["items"], view["findings"], view["coverage"]
+    lists_ok = all(isinstance(rows, list) for rows in (items, findings, coverage))
+    counts_ok = (
+        lists_ok
+        and len(items) == DEMO_COUNTS["plan_items"]
+        and len(findings) == DEMO_COUNTS["findings"]
+        and len(coverage) == len(PLAN_DOMAINS)
+    )
+    if not record(
+        "plan-view: 13 itens, 7 achados e 8 domínios do cenário DEMO",
+        counts_ok,
+        f"items={len(items)} findings={len(findings)} coverage={len(coverage)}",
+    ):
+        return
+
+    item_ids = [item.get("id") for item in items]
+    finding_ids = [finding.get("id") for finding in findings]
+    ids_ok = all(isinstance(value, str) and value for value in item_ids + finding_ids)
+    record(
+        "plan-view: IDs únicos e envelopes ligados ao incidente",
+        ids_ok
+        and len(set(item_ids)) == len(item_ids)
+        and len(set(finding_ids)) == len(finding_ids)
+        and all(item.get("result_type") == "PLAN_ITEM" and item.get("incident_id") == incident_id for item in items)
+        and all(row.get("result_type") == "FINDING" and row.get("incident_id") == incident_id for row in findings),
+    )
+
+    payloads = [item.get("payload") for item in items]
+    payloads_ok = all(isinstance(payload, dict) for payload in payloads)
+    arrays_ok = payloads_ok and all(
+        isinstance(payload.get(key), list) and all(isinstance(value, str) and value for value in payload[key])
+        for payload in payloads
+        for key in ("finding_ids", "nist_subcategories", "depends_on")
+    )
+    linked_findings = {value for payload in payloads if isinstance(payload, dict) for value in payload.get("finding_ids", [])}
+    dependencies = {value for payload in payloads if isinstance(payload, dict) for value in payload.get("depends_on", [])}
+    record(
+        "plan-view: achados e dependências referenciam IDs vigentes",
+        arrays_ok and linked_findings == set(finding_ids) and dependencies <= set(item_ids),
+    )
+    record(
+        "plan-view: suporte e ordenação canônicos por domínio e prioridade",
+        payloads_ok
+        and all(
+            payload.get("domain") in PLAN_DOMAINS
+            and payload.get("priority") in PLAN_PRIORITIES
+            and payload.get("support_kind") == ("FINDING_BACKED" if payload.get("finding_ids") else "GENERAL_RECOMMENDATION")
+            for payload in payloads
+        )
+        and payloads
+        == sorted(
+            payloads,
+            key=lambda payload: (
+                list(PLAN_DOMAINS).index(payload["domain"]),
+                PLAN_PRIORITIES[payload["priority"]],
+            ),
+        ),
+    )
+
+    expected_coverage = []
+    for domain, label in PLAN_DOMAINS.items():
+        rows = [payload for payload in payloads if isinstance(payload, dict) and payload.get("domain") == domain]
+        expected_coverage.append(
+            {
+                "domain": domain,
+                "label": label,
+                "items": len(rows),
+                "general_items": sum(row.get("support_kind") == "GENERAL_RECOMMENDATION" for row in rows),
+            }
+        )
+    record("plan-view: cobertura canônica, inclusive recomendações gerais", coverage == expected_coverage)
+
+    audit_ok, audit_before, audit_detail = runner.json("audit", "--incident", incident_id, "--limit", "200")
+    repeat_ok, repeated, repeat_detail = runner.json("plan-view", incident_id)
+    audit_after_ok, audit_after, audit_after_detail = runner.json("audit", "--incident", incident_id, "--limit", "200")
+    record(
+        "plan-view: repetição preserva view e auditoria (sem mutation)",
+        audit_ok and repeat_ok and audit_after_ok and repeated == view and audit_after == audit_before,
+        repeat_detail or audit_detail or audit_after_detail,
+    )
+    missing = runner.run("plan-view", "incidente-inexistente-e2e")
+    record(
+        "plan-view: incidente inexistente falha fechado, sem payload",
+        missing.returncode != 0 and not missing.stdout.strip(),
+        (missing.stderr.strip().splitlines() or [""])[-1][:200],
+    )
+
+
 def demo_and_documents(runner: "Runner", evtx: Path, expected_sha: str, data_root: Path) -> None:
     """F1-11/F1-12 (Etapa 7): incidente de demonstração e os cinco documentos."""
     ok, demo, detail = runner.json("demo", str(evtx))
@@ -255,6 +360,9 @@ def demo_and_documents(runner: "Runner", evtx: Path, expected_sha: str, data_roo
 
     missing = runner.run("demo", str(data_root / "nao-existe.evtx"))
     record("demo: arquivo inexistente é recusado", missing.returncode != 0)
+
+    # O seed já criou os itens sintéticos; a leitura precede mutations da revisão.
+    response_plan_checks(runner, incident_id)
 
     # Revisão dos candidatos de detecção (F1-28): confirmar um, rejeitar outro,
     # deixar o resto pendente, e conferir que só a confirmação cria achado.
