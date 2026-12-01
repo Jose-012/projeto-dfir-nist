@@ -1,0 +1,9 @@
+# Outcomes transcritos dos artefatos retidos. Nenhum log de harness nomeado contém um código numérico de saída.
+ad628b9 | outcome=FAIL | numeric_exit=UNAVAILABLE | causa=WebKitNetworkProcess ausente; shell informou falha ao criar o processo filho | artefato=workflow-shell-stderr.log
+6d49ac0 | outcome=FAIL | numeric_exit=UNAVAILABLE | causa_observada=no acessível Cobertura por domínio ausente; shell registrou plan-view Internal | artefatos=native-workflow-6d49ac0.log, workflow-shell-stderr.log
+eeb6a88 | outcome=FAIL | numeric_exit=UNAVAILABLE | causa_observada=no acessível Hardening de SO e servidores ausente | artefatos=native-workflow-eeb6a88.log, workflow-shell-stderr.log
+85fefcb | outcome=FAIL | numeric_exit=UNAVAILABLE | causa_observada=contador response-plan 0, esperado 1 | artefatos=native-workflow-85fefcb.log, workflow-shell-stderr.log
+f8fab91 | outcome=RESULT_JSON_PRESENT | numeric_exit=UNAVAILABLE | observacao=result.json e os dois stderr finais estão presentes; nenhum exit numérico foi inferido | artefatos=native-workflow-f8fab91.log, native-output-f8fab91/result.json
+MISSING | native-workflow-ad628b9.log não estava presente nem foi solicitado como fonte existente; somente o primeiro workflow-shell-stderr.log foi coletado
+MISSING | nenhum result.json existia nos quatro outputs de tentativa
+EXCLUDED | xdg/dev.lume.workbench/hsts-storage.sqlite não foi coletado por estar fora dos tipos autorizados

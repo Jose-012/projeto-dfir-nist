@@ -1,0 +1,3 @@
+{"timestamp":"2026-12-01T09:37:20.053160Z","level":"INFO","fields":{"message":"workbench starting","contract":"lume.workbench.v1","mode":"real","log_file":true},"target":"lume_workbench_shell"}
+
+** (lume-workbench-shell:765224): ERROR **: 05:37:50.284: Unable to spawn a new child process: Falha ao criar processo filho “/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitNetworkProcess” (Arquivo ou diretório inexistente)

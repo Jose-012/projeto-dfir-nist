@@ -1,0 +1,14 @@
+cd apps/lume-workbench && pnpm format:check
+
+> lume-workbench@0.1.0 format:check /home/jose/.jcode/scratch/lume-response/clean-archive-f8fab91/apps/lume-workbench
+> biome format .
+
+Checked 56 files in 222ms. No fixes applied.
+cd apps/lume-workbench && pnpm lint
+
+> lume-workbench@0.1.0 lint /home/jose/.jcode/scratch/lume-response/clean-archive-f8fab91/apps/lume-workbench
+> eslint .
+
+sh: 1: eslint: not found
+ ELIFECYCLE  Command failed.
+error: recipe `workbench-verify` failed on line 78 with exit code 1

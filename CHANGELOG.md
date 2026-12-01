@@ -1,6 +1,13 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-12-01 - Resposta real somente leitura (`EVD-082`)
+
+- A vertical `52249b6` a `d6751eb` integra `plan-view`, IPC `response_plan` e a ResponseView por incidente explícito. `eeb6a88` aceita e descarta os metadados canônicos do envelope sem expor payload/provenance, enquanto campos desconhecidos continuam rejeitados. Não há checkbox, execução ou mutação; DEMO e real permanecem separados.
+- A clean archive passou Rust 567/567 com 2 skipped, Vitest 75/75, Playwright 93/93, doc-gate 81, supply chain, offline 316/316 e E2E 149/149. O AT-SPI confirmou 13 itens, oito domínios, duas leituras com reinício, cinco previews, 42 logs sanitizados e zero sockets.
+- `6b34c59` fecha o advisory crítico de cross-spawn com a versão transitiva 7.1.0 e audits prod/dev zerados. `15f9007` registra o benchmark descritivo de busca com razão 1,404x para dois processos, sem promover otimização.
+- Aceite visual/humano, CI, packaging, release, plataformas e incidente real permanecem pendentes. As falhas de helper, envelope, texto acessível, contador, store offline, timeout e caminho do E2E estão preservadas.
+
 ## Unreleased - 2026-12-01 - diagnóstico diário do workbench
 
 - `just doctor` passa a verificar Node.js contra `apps/lume-workbench/package.json#engines.node` e pnpm contra `packageManager`, sem instalar ferramentas. `just test-doctor` cobre as fronteiras e classes de erro/aviso e integra `just workbench-verify`.

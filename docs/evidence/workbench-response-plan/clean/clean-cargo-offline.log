@@ -1,0 +1,6 @@
+   Compiling lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-response/clean-archive-f8fab91/apps/lume-workbench/src-tauri)
+    Checking dfir-protocol v0.1.0 (/home/jose/.jcode/scratch/lume-response/clean-archive-f8fab91/protocol)
+    Checking dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-response/clean-archive-f8fab91)
+    Checking dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-response/clean-archive-f8fab91/engine)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 51.41s
+clean-cargo-offline_exit=0

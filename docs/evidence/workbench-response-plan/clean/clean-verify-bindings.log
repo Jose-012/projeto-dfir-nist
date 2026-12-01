@@ -1,0 +1,11 @@
+[PASS] commands.responsePlan -> response_plan(ResponsePlanRequest): ResponsePlanDto_Serialize
+[PASS] ResponsePlanDto: união Serialize | Deserialize canônica
+[PASS] ResponsePlanItemDto: união Serialize | Deserialize canônica
+[PASS] ResponsePlanCoverageDto: 4 campo(s) com tipos canônicos
+[PASS] ResponsePlanDto_Deserialize: 3 campo(s) com tipos canônicos
+[PASS] ResponsePlanDto_Serialize: 3 campo(s) com tipos canônicos
+[PASS] ResponsePlanItemDto_Deserialize: 20 campo(s) com tipos canônicos
+[PASS] ResponsePlanItemDto_Serialize: 20 campo(s) com tipos canônicos
+[PASS] ResponsePlanRequest: 1 campo(s) com tipos canônicos
+ResponsePlan bindings: estrutura válida em /home/jose/.jcode/scratch/lume-response/clean-archive-f8fab91/apps/lume-workbench/src/lib/bindings.ts
+verify_bindings_exit=0

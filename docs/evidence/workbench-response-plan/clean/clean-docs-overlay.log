@@ -1,0 +1,5 @@
+base_commit=f8fab91e0fb6ab6c389047e7c07f35758df8ba87
+docs_overlay_commit=207af140ec028944738b129cfe47c9527dcc7b94
+overlay_path=docs/SESSION_LEARNINGS.md
+overlay_cmp=0
+4d1891240f9f228cee7dfd20a9780f107e9b4f10c5b358883ea36682356090a6  /home/jose/.jcode/scratch/lume-response/clean-archive-f8fab91/docs/SESSION_LEARNINGS.md

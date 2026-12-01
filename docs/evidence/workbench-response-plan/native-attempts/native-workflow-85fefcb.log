@@ -1,0 +1,1 @@
+workflow native smoke: FAIL: workflow operation counts outside explicit actions: {'response-plan': 0}, expected {'response-plan': 1}

@@ -1,0 +1,93 @@
+10.24.0
+ WARN  using --force I sure hope you know what you are doing
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +401
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 401, reused 33, downloaded 0, added 0
+Progress: resolved 401, reused 182, downloaded 0, added 0
+Progress: resolved 401, reused 316, downloaded 0, added 0
+Progress: resolved 401, reused 316, downloaded 0, added 13
+Progress: resolved 401, reused 316, downloaded 0, added 23
+Progress: resolved 401, reused 316, downloaded 0, added 35
+Progress: resolved 401, reused 316, downloaded 0, added 42
+Progress: resolved 401, reused 316, downloaded 0, added 45
+Progress: resolved 401, reused 316, downloaded 0, added 46
+Progress: resolved 401, reused 316, downloaded 0, added 52
+Progress: resolved 401, reused 316, downloaded 0, added 54
+Progress: resolved 401, reused 316, downloaded 0, added 55
+Progress: resolved 401, reused 316, downloaded 0, added 56
+Progress: resolved 401, reused 316, downloaded 0, added 59
+Progress: resolved 401, reused 316, downloaded 0, added 60
+Progress: resolved 401, reused 316, downloaded 0, added 97
+Progress: resolved 401, reused 316, downloaded 0, added 116
+Progress: resolved 401, reused 316, downloaded 0, added 133
+Progress: resolved 401, reused 316, downloaded 0, added 149
+Progress: resolved 401, reused 316, downloaded 0, added 158
+Progress: resolved 401, reused 316, downloaded 0, added 162
+Progress: resolved 401, reused 316, downloaded 0, added 164
+Progress: resolved 401, reused 316, downloaded 0, added 171
+Progress: resolved 401, reused 316, downloaded 0, added 173
+Progress: resolved 401, reused 316, downloaded 0, added 182
+Progress: resolved 401, reused 316, downloaded 0, added 184
+Progress: resolved 401, reused 316, downloaded 0, added 185
+Progress: resolved 401, reused 316, downloaded 0, added 186
+Progress: resolved 401, reused 316, downloaded 0, added 187
+Progress: resolved 401, reused 316, downloaded 0, added 211
+Progress: resolved 401, reused 316, downloaded 0, added 215
+Progress: resolved 401, reused 316, downloaded 0, added 227
+Progress: resolved 401, reused 316, downloaded 0, added 235
+Progress: resolved 401, reused 316, downloaded 0, added 252
+Progress: resolved 401, reused 316, downloaded 0, added 288
+Progress: resolved 401, reused 316, downloaded 0, added 296
+Progress: resolved 401, reused 316, downloaded 0, added 303
+Progress: resolved 401, reused 316, downloaded 0, added 316, done
+
+dependencies:
++ @fontsource-variable/source-sans-3 5.3.1
++ @fontsource/ibm-plex-mono 5.3.0
++ @radix-ui/react-dialog 1.3.1
++ @tanstack/react-query 5.108.4
++ @tanstack/react-router 1.170.46
++ @tauri-apps/api 2.12.5
++ clsx 2.1.1
++ lucide-react 1.81.0
++ motion 14.14.0
++ react 19.3.1
++ react-dom 19.3.1
++ tailwind-merge 3.7.1
+
+devDependencies:
++ @axe-core/playwright 4.14.1
++ @biomejs/biome 2.6.9
++ @eslint/js 10.0.1
++ @playwright/test 1.65.1
++ @tailwindcss/vite 4.3.5
++ @tauri-apps/cli 2.12.6
++ @testing-library/jest-dom 8.0.0
++ @testing-library/react 16.3.3
++ @testing-library/user-event 14.6.13
++ @types/node 26.6.11
++ @types/react 19.3.3
++ @types/react-dom 19.3.0
++ eslint 9.39.5
++ eslint-plugin-react-hooks 7.1.1
++ jsdom 26.1.0
++ tailwindcss 4.3.5
++ typescript 5.9.3
++ typescript-eslint 8.74.0
++ vite 7.3.8
++ vitest 5.1.2
+
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: esbuild.                                            │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Done in 42.8s using pnpm v10.24.0
+pnpm10_custom_store_offline_exit=0
+eslint_bin=present
+vitest_bin=present

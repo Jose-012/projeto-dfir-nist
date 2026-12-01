@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "status": "MEASURED",
+  "started_at": "2026-12-01T10:02:43.304819+00:00",
+  "head": "6b34c59cafd0e712083bbea76d44a719696c1fe3",
+  "worktree_dirty": true,
+  "configuration": {
+    "app": "/mnt/hd/projetos/lume/target/debug/dfir-app",
+    "engine": "/mnt/hd/projetos/lume/target/debug/dfir-engine",
+    "events": 20000,
+    "replicas": 2,
+    "warmup": 1,
+    "repetitions": 5,
+    "setup_timeout": 180.0,
+    "query_timeout": 30.0
+  },
+  "benchmark_root": "/home/jose/.jcode/scratch/lume-response/benchmark",
+  "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+  "platform": "Linux-6.12.118+deb13-amd64-x86_64-with-glibc2.41",
+  "script_sha256": "59b27d106af71fc86423306b392165f1f605ff90be9319fcf11521fffecc3d8a",
+  "binaries": {
+    "app": {
+      "path": "/mnt/hd/projetos/lume/target/debug/dfir-app",
+      "sha256": "936c3485103b48cd43a16a1342aaf1e593412fa4d6bbe361e76a48a2f24ddb88"
+    },
+    "engine": {
+      "path": "/mnt/hd/projetos/lume/target/debug/dfir-engine",
+      "sha256": "d2694b18e287663f5644ec6e20a58755cfbf4ca76b6b5d5bcf279b20b46e8d5a",
+      "version": "not exposed; identified by hash and emitted protocol"
+    }
+  },
+  "run_root": "/home/jose/.jcode/scratch/lume-response/benchmark/run-irivtog2",
+  "app": {
+    "version": "0.1.0",
+    "os": "linux",
+    "arch": "x86_64"
+  },
+  "replicas": [
+    {
+      "data_root": "/home/jose/.jcode/scratch/lume-response/benchmark/run-irivtog2/replica-00/data",
+      "corpus_sha256": "f24039245666bb41fe49ef6f88e02c1dc4f430e145c1e8d640c770929da76ec6",
+      "events": 20000,
+      "engine_protocol_version": "1",
+      "engine_schema_version": "5"
+    },
+    {
+      "data_root": "/home/jose/.jcode/scratch/lume-response/benchmark/run-irivtog2/replica-01/data",
+      "corpus_sha256": "f24039245666bb41fe49ef6f88e02c1dc4f430e145c1e8d640c770929da76ec6",
+      "events": 20000,
+      "engine_protocol_version": "1",
+      "engine_schema_version": "5"
+    }
+  ],
+  "measurement": {
+    "warmup_rounds_per_mode": 1,
+    "measured_repetitions_per_mode": 5,
+    "queries_per_repetition_per_mode": 2,
+    "order": "alternating; identical record targets in both modes",
+    "modes": {
+      "sequential": {
+        "rounds": 5,
+        "wall_seconds_samples": [
+          0.058976965,
+          0.059996537,
+          0.060934099,
+          0.058370004,
+          0.057775593
+        ],
+        "median_wall_seconds": 0.058976965,
+        "observed_interval_seconds": [
+          0.057775593,
+          0.060934099
+        ],
+        "iqr_seconds": 0.0016265329999999995,
+        "median_throughput_queries_per_second": 33.911544956577536,
+        "throughput_samples_queries_per_second": [
+          33.911544956577536,
+          33.335257333269084,
+          32.82234467764921,
+          34.26417445508484,
+          34.61669359239636
+        ]
+      },
+      "parallel": {
+        "rounds": 5,
+        "wall_seconds_samples": [
+          0.036909608,
+          0.043594745,
+          0.042020356,
+          0.036079098,
+          0.044418305
+        ],
+        "median_wall_seconds": 0.042020356,
+        "observed_interval_seconds": [
+          0.036079098,
+          0.044418305
+        ],
+        "iqr_seconds": 0.006685136999999994,
+        "median_throughput_queries_per_second": 47.595979434348436,
+        "throughput_samples_queries_per_second": [
+          54.186432974308474,
+          45.87708908493444,
+          47.595979434348436,
+          55.43375834950198,
+          45.026481762417546
+        ]
+      }
+    },
+    "individual_query_latency_ms": {
+      "sequential": {
+        "median": 29.173989000000002,
+        "observed_interval": [
+          27.906944,
+          33.001287999999995
+        ]
+      },
+      "parallel": {
+        "median": 37.702072,
+        "observed_interval": [
+          31.142843,
+          43.993113
+        ]
+      }
+    },
+    "descriptive_median_speedup": 1.4035332066201438
+  },
+  "finished_at": "2026-12-01T10:05:01.657323+00:00"
+}

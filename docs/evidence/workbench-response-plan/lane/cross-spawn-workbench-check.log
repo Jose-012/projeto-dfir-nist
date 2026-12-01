@@ -1,0 +1,53 @@
+cd apps/lume-workbench && pnpm format:check
+
+> lume-workbench@0.1.0 format:check /mnt/hd/projetos/lume/apps/lume-workbench
+> biome format .
+
+Checked 58 files in 1008ms. No fixes applied.
+cd apps/lume-workbench && pnpm lint
+
+> lume-workbench@0.1.0 lint /mnt/hd/projetos/lume/apps/lume-workbench
+> eslint .
+
+cd apps/lume-workbench && pnpm typecheck
+
+> lume-workbench@0.1.0 typecheck /mnt/hd/projetos/lume/apps/lume-workbench
+> tsc --noEmit
+
+cd apps/lume-workbench && pnpm test
+
+> lume-workbench@0.1.0 test /mnt/hd/projetos/lume/apps/lume-workbench
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/mnt/hd/projetos/lume/apps/lume-workbench[39m
+
+ [32m✓[39m src/views/IncidentsView.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1557[2mms[22m[39m
+   [32m✓[39m IncidentsView real incidents and analyses [2m(7)[22m
+     [33m[2m✓[22m[39m requires explicit incident, evidence and analysis actions[33m 604[2mms[22m[39m
+ [32m✓[39m src/views/ReportsView.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1583[2mms[22m[39m
+   [32m✓[39m ReportsView real deliverable preview [2m(4)[22m
+     [33m[2m✓[22m[39m loads all five documents and exposes loading without inventing an incident[33m 745[2mms[22m[39m
+     [33m[2m✓[22m[39m shows a sanitized error, retries the failed incident and represents an empty document[33m 471[2mms[22m[39m
+ [32m✓[39m src/views/ResponseView.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 2373[2mms[22m[39m
+   [32m✓[39m ResponseView real plan [2m(8)[22m
+     [33m[2m✓[22m[39m asks for an explicit incident and never reads one on its own[33m 534[2mms[22m[39m
+     [33m[2m✓[22m[39m shows loading, coverage and item detail without mutating anything[33m 330[2mms[22m[39m
+     [33m[2m✓[22m[39m retries the latest failed incident after an earlier successful load[33m 438[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps the latest answer when a slower earlier request finishes late[33m 397[2mms[22m[39m
+ [32m✓[39m src/i18n/i18n.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 128[2mms[22m[39m
+ [32m✓[39m src/i18n/i18n.provider.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 606[2mms[22m[39m
+ [32m✓[39m src/lib/filter.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+ [32m✓[39m src/lib/native.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m src/navigation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/lib/queryClient.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m      Tests [22m [1m[32m75 passed[39m[22m[90m (75)[39m
+[2m   Start at [22m 05:53:21
+[2m   Duration [22m 10.18s[2m (environment 46%, tests 24%, setup 14%, import 8%, transform 7%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 9 times[39m[2m · 12.04s total, 46% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
