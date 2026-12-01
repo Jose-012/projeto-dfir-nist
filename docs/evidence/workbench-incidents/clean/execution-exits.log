@@ -1,0 +1,9 @@
+clean_pnpm_offline_exit=0
+clean_verify_exit=0
+clean_workbench_verify_exit=0
+clean_doc_gate_exit=0
+clean_cargo_offline_exit=0
+clean_native_tauri_build_exit=0
+clean_e2e_exit=2
+clean_headless_build_exit=0
+clean_e2e_retry_exit=0

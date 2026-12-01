@@ -1,0 +1,5 @@
+   Compiling lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-incidents/clean-9130713.FzKKF6/apps/lume-workbench/src-tauri)
+    Checking dfir-protocol v0.1.0 (/home/jose/.jcode/scratch/lume-incidents/clean-9130713.FzKKF6/protocol)
+    Checking dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-incidents/clean-9130713.FzKKF6)
+    Checking dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-incidents/clean-9130713.FzKKF6/engine)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 41.26s

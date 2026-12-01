@@ -1,0 +1,10 @@
+info: experimental features enabled: setup-scripts
+   Compiling dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 54.06s
+────────────
+ Nextest run ID ad4f9b6c-3848-4b49-9138-fc44ef6f5397 with nextest profile: default
+    Starting 2 tests across 2 binaries (366 tests skipped)
+        PASS [   0.010s] (1/2) dfir-app::bin/dfir-app cli_parse_tests::incident_list_takes_no_identifier_and_creates_nothing_implicitly
+        PASS [   0.097s] (2/2) dfir-app cli::tests::incident_list_subcommand_does_not_create_or_infer_incidents
+────────────
+     Summary [   0.101s] 2 tests run: 2 passed, 366 skipped

@@ -1,0 +1,32 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/mnt/hd/projetos/lume/apps/lume-workbench[39m
+
+ [31m❯[39m src/views/IncidentsView.test.tsx [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 582[2mms[22m[39m
+   [31m❯[39m IncidentsView real incidents and analyses [2m(6)[22m
+[31m     [31m×[31m requires explicit incident, evidence and analysis actions[39m[32m 126[2mms[22m[39m
+     [32m✓[39m shows sanitized list errors, retries and represents an empty list[32m 88[2mms[22m[39m
+     [32m✓[39m retries the selected incident after an evidence error and shows empty evidence[32m 73[2mms[22m[39m
+     [32m✓[39m retries analysis on the same explicitly selected evidence[32m 129[2mms[22m[39m
+     [32m✓[39m keeps hostile text inert and fails closed on unsupported formats[32m 80[2mms[22m[39m
+     [32m✓[39m uses the English dictionary and preserves the JSONL analysis kind[32m 85[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/views/IncidentsView.test.tsx[2m > [22mIncidentsView real incidents and analyses[2m > [22mrequires explicit incident, evidence and analysis actions
+[31m[1mTypeError[22m: resolveIncidents is not a function[39m
+[36m [2m❯[22m src/views/IncidentsView.test.tsx:[2m109:5[22m[39m
+    [90m107|[39m     [34mexpect[39m(analysisMock)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m108|[39m
+    [90m109|[39m     [34mresolveIncidents[39m([incident])[33m;[39m
+    [90m   |[39m     [31m^[39m
+    [90m110|[39m     await user.click(await screen.findByRole("button", { name: "Seleci…
+    [90m111|[39m     expect(screen.getByRole("status")).toHaveTextContent("Carregando e…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 21:03:15
+[2m   Duration [22m 2.76s[2m (environment 45%, tests 23%, setup 14%, import 9%, transform 8%, worker 1%)[22m
+

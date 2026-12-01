@@ -1,0 +1,45 @@
+info: experimental features enabled: setup-scripts
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.89s
+────────────
+ Nextest run ID 5ce183b6-dcc0-4707-9651-74d0dba6873b with nextest profile: default
+    Starting 37 tests across 4 binaries (1 test skipped)
+        PASS [   0.010s] ( 1/37) lume-workbench-shell backend::tests::analysis_and_timeline_arguments_preserve_bounds
+        PASS [   0.010s] ( 2/37) lume-workbench-shell backend::tests::candidate_decisions_fail_closed_before_spawning_the_service
+        PASS [   0.022s] ( 3/37) lume-workbench-shell backend::tests::candidate_arguments_stay_separate_from_flags_and_idents
+        PASS [   0.027s] ( 4/37) lume-workbench-shell backend::tests::bounded_reader_discards_excess_without_growing_output
+        PASS [   0.018s] ( 5/37) lume-workbench-shell backend::tests::custody_and_audit_arguments_preserve_identifiers_and_limits
+        PASS [   0.025s] ( 6/37) lume-workbench-shell backend::tests::deliverable_preview_arguments_and_dto_never_expose_raw_documents
+        PASS [   0.033s] ( 7/37) lume-workbench-shell backend::tests::import_arguments_do_not_flatten_provenance_into_flags
+        PASS [   0.032s] ( 8/37) lume-workbench-shell backend::tests::incident_evidence_arguments_require_an_explicit_identifier
+        PASS [   0.032s] ( 9/37) lume-workbench-shell backend::tests::incident_evidence_rejects_missing_id_before_spawning
+        PASS [   0.019s] (10/37) lume-workbench-shell contracts::tests::candidate_decision_requires_explicit_reason
+        PASS [   0.021s] (11/37) lume-workbench-shell contracts::tests::candidate_decision_rejects_unbounded_or_nul_identifiers
+        PASS [   0.029s] (12/37) lume-workbench-shell backend::tests::synthetic_config_does_not_expose_paths_in_status
+        PASS [   0.050s] (13/37) lume-workbench-shell backend::tests::service_logs_omit_process_paths_payloads_and_stderr
+        PASS [   0.014s] (14/37) lume-workbench-shell contracts::tests::candidate_dto_roundtrip_rejects_unknown_fields
+        PASS [   0.013s] (15/37) lume-workbench-shell contracts::tests::candidate_list_request_bounds_the_evidence_identifier
+        PASS [   0.011s] (16/37) lume-workbench-shell contracts::tests::deliverable_preview_request_accepts_only_known_documents_and_safe_incidents
+        PASS [   0.015s] (17/37) lume-workbench-shell contracts::tests::custody_and_audit_requests_enforce_bounds_and_reject_unknown_fields
+        PASS [   0.011s] (18/37) lume-workbench-shell contracts::tests::event_roundtrip_preserves_provenance_and_analysis_names
+        PASS [   0.011s] (19/37) lume-workbench-shell contracts::tests::incident_evidence_requires_an_explicit_bounded_identifier
+        PASS [   0.016s] (20/37) lume-workbench-shell contracts::tests::page_request_rejects_unknown_fields_and_oversized_filters
+        PASS [   0.018s] (21/37) lume-workbench-shell contracts::tests::page_request_enforces_bounded_limits
+        PASS [   0.012s] (22/37) lume-workbench-shell logging::tests::only_an_absolute_configured_root_enables_file_logging
+        PASS [   0.014s] (23/37) lume-workbench-shell logging::tests::log_file_is_private_to_the_owner
+        PASS [   0.015s] (24/37) lume-workbench-shell logging::tests::rotation_is_bounded_and_the_latest_line_survives
+        PASS [   0.015s] (25/37) lume-workbench-shell markdown_preview::tests::escaped_html_and_urls_remain_plain_text
+        PASS [   0.024s] (26/37) lume-workbench-shell logging::tests::service_events_contain_no_path_payload_or_child_stderr
+        PASS [   0.011s] (27/37) lume-workbench-shell markdown_preview::tests::parses_the_canonical_subset_into_typed_blocks
+        PASS [   0.012s] (28/37) lume-workbench-shell markdown_preview::tests::raw_html_links_images_and_unknown_constructs_fail_closed
+        PASS [   0.032s] (29/37) lume-workbench-shell markdown_preview::tests::byte_event_and_depth_limits_accept_the_ceiling_and_reject_one_more
+        PASS [   0.014s] (30/37) lume-workbench-shell::candidate_contract candidate_dto_mirrors_every_headless_candidate_field
+        PASS [   0.012s] (31/37) lume-workbench-shell::candidate_contract candidate_outcomes_roundtrip_the_headless_shapes
+        PASS [   0.011s] (32/37) lume-workbench-shell::candidate_contract decisions_require_a_motivated_reason_in_both_cases
+        PASS [   0.007s] (33/37) lume-workbench-shell::candidate_contract ipc_errors_stay_static_and_sanitized
+        PASS [   0.011s] (34/37) lume-workbench-shell::candidate_contract every_public_rejection_is_typed_invalid_request
+        PASS [   0.008s] (35/37) lume-workbench-shell::candidate_contract list_request_bounds_the_evidence_identifier
+        PASS [   0.007s] (36/37) lume-workbench-shell::candidate_contract rejection_needs_no_incident_while_confirmation_does
+        PASS [   0.098s] (37/37) lume-workbench-shell::bindings_drift generated_bindings_match_the_checked_in_file
+────────────
+     Summary [   0.240s] 37 tests run: 37 passed, 1 skipped

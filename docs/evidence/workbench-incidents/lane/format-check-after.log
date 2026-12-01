@@ -1,0 +1,5 @@
+
+> lume-workbench@0.1.0 format:check /mnt/hd/projetos/lume/apps/lume-workbench
+> biome format .
+
+Checked 53 files in 852ms. No fixes applied.

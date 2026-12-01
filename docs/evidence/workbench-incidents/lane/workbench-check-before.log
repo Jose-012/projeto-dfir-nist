@@ -1,0 +1,44 @@
+cd apps/lume-workbench && pnpm format:check
+
+> lume-workbench@0.1.0 format:check /mnt/hd/projetos/lume/apps/lume-workbench
+> biome format .
+
+Checked 51 files in 1018ms. No fixes applied.
+cd apps/lume-workbench && pnpm lint
+
+> lume-workbench@0.1.0 lint /mnt/hd/projetos/lume/apps/lume-workbench
+> eslint .
+
+cd apps/lume-workbench && pnpm typecheck
+
+> lume-workbench@0.1.0 typecheck /mnt/hd/projetos/lume/apps/lume-workbench
+> tsc --noEmit
+
+cd apps/lume-workbench && pnpm test
+
+> lume-workbench@0.1.0 test /mnt/hd/projetos/lume/apps/lume-workbench
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/mnt/hd/projetos/lume/apps/lume-workbench[39m
+
+ [32m✓[39m src/i18n/i18n.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 59[2mms[22m[39m
+ [32m✓[39m src/i18n/i18n.provider.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 423[2mms[22m[39m
+ [32m✓[39m src/lib/filter.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/views/ReportsView.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1358[2mms[22m[39m
+   [32m✓[39m ReportsView real deliverable preview [2m(4)[22m
+     [33m[2m✓[22m[39m loads all five documents and exposes loading without inventing an incident[33m 693[2mms[22m[39m
+     [33m[2m✓[22m[39m shows a sanitized error, retries the failed incident and represents an empty document[33m 354[2mms[22m[39m
+ [32m✓[39m src/lib/native.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m src/navigation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m src/lib/queryClient.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 7[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m59 passed[39m[22m[90m (59)[39m
+[2m   Start at [22m 19:59:48
+[2m   Duration [22m 5.61s[2m (environment 55%, setup 18%, tests 14%, import 10%, transform 3%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 7 times[39m[2m · 7.55s total, 55% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+

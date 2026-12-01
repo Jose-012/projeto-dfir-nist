@@ -1,0 +1,7 @@
+[WebServer]   ➜  Local:   http://127.0.0.1:4173/
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium-workbench] › tests/workbench.spec.ts:1647:3 › incidentes e análises reais com IPC simulado @a11y › seleção explícita, estados, retry, i18n, reflow e DEMO preservado (5.1s)
+
+  1 passed (10.2s)

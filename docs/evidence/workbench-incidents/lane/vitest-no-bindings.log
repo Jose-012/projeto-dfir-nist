@@ -1,0 +1,25 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/mnt/hd/projetos/lume/apps/lume-workbench[39m
+
+ [32m✓[39m src/i18n/i18n.provider.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 593[2mms[22m[39m
+ [32m✓[39m src/views/IncidentsView.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1434[2mms[22m[39m
+   [32m✓[39m IncidentsView real incidents and analyses [2m(6)[22m
+     [33m[2m✓[22m[39m requires explicit incident, evidence and analysis actions[33m 663[2mms[22m[39m
+ [32m✓[39m src/views/ReportsView.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1654[2mms[22m[39m
+   [32m✓[39m ReportsView real deliverable preview [2m(4)[22m
+     [33m[2m✓[22m[39m loads all five documents and exposes loading without inventing an incident[33m 830[2mms[22m[39m
+     [33m[2m✓[22m[39m shows a sanitized error, retries the failed incident and represents an empty document[33m 445[2mms[22m[39m
+ [32m✓[39m src/i18n/i18n.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 145[2mms[22m[39m
+ [32m✓[39m src/lib/filter.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m src/navigation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/lib/queryClient.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[32m55 passed[39m[22m[90m (55)[39m
+[2m   Start at [22m 21:17:31
+[2m   Duration [22m 5.88s[2m (environment 48%, tests 29%, setup 14%, import 7%, transform 2%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 7 times[39m[2m · 6.50s total, 48% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+

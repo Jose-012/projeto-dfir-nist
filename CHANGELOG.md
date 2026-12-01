@@ -1,6 +1,13 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-12-01 - incidentes e análises reais (`EVD-081`)
+
+- `d416167`: `incident-list` lista incidentes vigentes sem criação/seleção implícita. A IPC passa a catorze comandos, com `list_incidents` e `incident_evidence`; Visão geral exige ações explícitas para incidente, evidência e análise, reutilizando os contratos existentes.
+- `7bc19c4` adiciona o workflow AT-SPI v2 e `6f14d2e` abre Visão geral explicitamente após cada start. O smoke final confirma `incident-list=2`, `incident-evidence=1`, `analyze=1`, quatro jobs no SQLite e nenhuma análise automática.
+- A clean archive passou Rust 557/557 com 2 skipped, Vitest 67/67, oito guardas, Playwright 84/84, doc-gate 81, offline 316/316 e E2E 141/141. O E2E inicial falhou por ausência do binário headless e foi repetido após build explícito; a primeira tentativa AT-SPI e as falhas de lane também estão preservadas.
+- Aceite visual/humano, CI, packaging, release, plataformas e incidente real permanecem pendentes. Resposta continua DEMO. Nenhuma dependência ou novo gate supply-chain foi adicionado.
+
 ## Unreleased - 2026-11-30 - avaliações de bibliotecas e QA cruzado
 
 - `463e551` mantém `clsx@2.1.1`, `tailwind-merge@3.7.1` e `@tailwindcss/vite@4.3.5` já integrados e difere `cmdk`, `react-resizable-panels` e Zustand (`docs/WORKBENCH_REACT_UTILITY_EVALUATION.md`).

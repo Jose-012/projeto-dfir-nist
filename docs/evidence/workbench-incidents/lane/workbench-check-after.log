@@ -1,0 +1,19 @@
+cd apps/lume-workbench && pnpm format:check
+
+> lume-workbench@0.1.0 format:check /mnt/hd/projetos/lume/apps/lume-workbench
+> biome format .
+
+Checked 53 files in 906ms. No fixes applied.
+cd apps/lume-workbench && pnpm lint
+
+> lume-workbench@0.1.0 lint /mnt/hd/projetos/lume/apps/lume-workbench
+> eslint .
+
+cd apps/lume-workbench && pnpm typecheck
+
+> lume-workbench@0.1.0 typecheck /mnt/hd/projetos/lume/apps/lume-workbench
+> tsc --noEmit
+
+tests/workbench.spec.ts(1693,27): error TS4111: Property 'incident_id' comes from an index signature, so it must be accessed with ['incident_id'].
+ ELIFECYCLE  Command failed with exit code 2.
+error: recipe `workbench-check` failed on line 70 with exit code 2

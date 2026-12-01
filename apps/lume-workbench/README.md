@@ -16,7 +16,7 @@ Interface definitiva do Lume em React, TypeScript e Tauri 2, integrada ao worksp
 - Português (Brasil) é o idioma padrão; English é opcional e persistente. A troca traduz a interface e `html lang`, preservando dados forenses, fixtures DEMO e enums técnicos.
 - Não há packaging, updater, telemetria ou aceitação final com leitor de tela.
 
-A evidência da vertical slice e seus limites estão em [validação nativa v6](../../docs/evidence/2026-11-28-workbench-native-v6.md). A arquitetura vigente está em [NATIVE_UI_ARCHITECTURE.md](../../docs/NATIVE_UI_ARCHITECTURE.md).
+A evidência histórica da vertical slice está em [validação nativa v6](../../docs/evidence/2026-11-28-workbench-native-v6.md). As validações atuais de Relatórios e Incidentes estão em `EVD-080` e `EVD-081`, sem aceite visual/humano. A arquitetura vigente está em [NATIVE_UI_ARCHITECTURE.md](../../docs/NATIVE_UI_ARCHITECTURE.md).
 
 ## Executar no browser
 

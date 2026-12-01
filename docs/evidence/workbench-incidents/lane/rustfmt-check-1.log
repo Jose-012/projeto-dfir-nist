@@ -1,0 +1,105 @@
+rustfmt 1.11.0-stable (0ef1bc3860 2026-11-09)
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/backend.rs:4:
+     CandidateRejectOutcomeDto, CommandError, CustodyRequest, CustodyVerificationDto,
+     DeliverableDocumentId, DeliverablePreviewDocumentDto, DeliverablePreviewDto,
+     DeliverablePreviewRequest, DetectionCandidateDto, ErrorCode, EvidenceDto,
+[31m-    ImportEvidenceRequest, IncidentDto, IncidentEvidenceRequest, TimelinePageDto, TimelinePageRequest,
+(B[m[31m-    WorkbenchStatusDto,
+(B[m[32m+    ImportEvidenceRequest, IncidentDto, IncidentEvidenceRequest, TimelinePageDto,
+(B[m[32m+    TimelinePageRequest, WorkbenchStatusDto,
+(B[m };
+ use serde::Deserialize;
+ use serde::de::DeserializeOwned;
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/backend.rs:306:
+ }
+ 
+ fn incident_evidence_arguments(request: &IncidentEvidenceRequest) -> Vec<OsString> {
+[31m-    vec!["incident-evidence".into(), request.incident_id.trim().into()]
+(B[m[32m+    vec![
+(B[m[32m+        "incident-evidence".into(),
+(B[m[32m+        request.incident_id.trim().into(),
+(B[m[32m+    ]
+(B[m }
+ 
+ pub async fn incident_evidence(
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/backend.rs:613:
+         };
+         assert_eq!(
+             incident_evidence_arguments(&request),
+[31m-            vec![OsString::from("incident-evidence"), OsString::from("incident --help")]
+(B[m[32m+            vec![
+(B[m[32m+                OsString::from("incident-evidence"),
+(B[m[32m+                OsString::from("incident --help")
+(B[m[32m+            ]
+(B[m         );
+     }
+ 
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/contracts.rs:977:
+             };
+             assert!(invalid.validate().is_err());
+         }
+[31m-        assert!(serde_json::from_str::<IncidentEvidenceRequest>(
+(B[m[31m-            r#"{"incident_id":"incident-01","create":true}"#
+(B[m[31m-        )
+(B[m[31m-        .is_err());
+(B[m[32m+        assert!(
+(B[m[32m+            serde_json::from_str::<IncidentEvidenceRequest>(
+(B[m[32m+                r#"{"incident_id":"incident-01","create":true}"#
+(B[m[32m+            )
+(B[m[32m+            .is_err()
+(B[m[32m+        );
+(B[m     }
+ 
+     #[test]
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/backend.rs:4:
+     CandidateRejectOutcomeDto, CommandError, CustodyRequest, CustodyVerificationDto,
+     DeliverableDocumentId, DeliverablePreviewDocumentDto, DeliverablePreviewDto,
+     DeliverablePreviewRequest, DetectionCandidateDto, ErrorCode, EvidenceDto,
+[31m-    ImportEvidenceRequest, IncidentDto, IncidentEvidenceRequest, TimelinePageDto, TimelinePageRequest,
+(B[m[31m-    WorkbenchStatusDto,
+(B[m[32m+    ImportEvidenceRequest, IncidentDto, IncidentEvidenceRequest, TimelinePageDto,
+(B[m[32m+    TimelinePageRequest, WorkbenchStatusDto,
+(B[m };
+ use serde::Deserialize;
+ use serde::de::DeserializeOwned;
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/backend.rs:306:
+ }
+ 
+ fn incident_evidence_arguments(request: &IncidentEvidenceRequest) -> Vec<OsString> {
+[31m-    vec!["incident-evidence".into(), request.incident_id.trim().into()]
+(B[m[32m+    vec![
+(B[m[32m+        "incident-evidence".into(),
+(B[m[32m+        request.incident_id.trim().into(),
+(B[m[32m+    ]
+(B[m }
+ 
+ pub async fn incident_evidence(
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/backend.rs:613:
+         };
+         assert_eq!(
+             incident_evidence_arguments(&request),
+[31m-            vec![OsString::from("incident-evidence"), OsString::from("incident --help")]
+(B[m[32m+            vec![
+(B[m[32m+                OsString::from("incident-evidence"),
+(B[m[32m+                OsString::from("incident --help")
+(B[m[32m+            ]
+(B[m         );
+     }
+ 
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/contracts.rs:977:
+             };
+             assert!(invalid.validate().is_err());
+         }
+[31m-        assert!(serde_json::from_str::<IncidentEvidenceRequest>(
+(B[m[31m-            r#"{"incident_id":"incident-01","create":true}"#
+(B[m[31m-        )
+(B[m[31m-        .is_err());
+(B[m[32m+        assert!(
+(B[m[32m+            serde_json::from_str::<IncidentEvidenceRequest>(
+(B[m[32m+                r#"{"incident_id":"incident-01","create":true}"#
+(B[m[32m+            )
+(B[m[32m+            .is_err()
+(B[m[32m+        );
+(B[m     }
+ 
+     #[test]

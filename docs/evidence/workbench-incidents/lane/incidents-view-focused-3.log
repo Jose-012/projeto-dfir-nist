@@ -1,0 +1,12 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/mnt/hd/projetos/lume/apps/lume-workbench[39m
+
+ [32m✓[39m src/views/IncidentsView.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 741[2mms[22m[39m
+   [32m✓[39m IncidentsView real incidents and analyses [2m(6)[22m
+     [33m[2m✓[22m[39m requires explicit incident, evidence and analysis actions[33m 344[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 21:07:17
+[2m   Duration [22m 2.29s[2m (tests 35%, transform 29%, environment 22%, setup 7%, import 6%)[22m
+

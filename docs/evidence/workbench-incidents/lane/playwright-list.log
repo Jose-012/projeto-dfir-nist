@@ -1,0 +1,86 @@
+Listing tests:
+  [chromium-workbench] › i18n.spec.ts:74:3 › idioma padrão › sem escolha anterior o workbench abre em PT-BR
+  [chromium-workbench] › i18n.spec.ts:87:3 › idioma padrão › a navegação PT-BR usa Favoritos e a Timeline tem o rótulo PT
+  [chromium-workbench] › i18n.spec.ts:101:3 › troca para English › o diálogo de preferências oferece Idioma com as duas opções
+  [chromium-workbench] › i18n.spec.ts:113:3 › troca para English › a escolha de English traduz shell, navegação e conteúdo
+  [chromium-workbench] › i18n.spec.ts:140:3 › troca para English › cada destino mantém o cabeçalho traduzido em English
+  [chromium-workbench] › i18n.spec.ts:159:3 › troca para English › o destino de favoritos mostra Bookmarks de eventos em English
+  [chromium-workbench] › i18n.spec.ts:166:3 › troca para English › o inspector traduz abas, campos e proveniência
+  [chromium-workbench] › i18n.spec.ts:180:3 › troca para English › diálogos traduzem título e ações em English
+  [chromium-workbench] › i18n.spec.ts:204:3 › persistência do idioma › a escolha de English sobrevive ao recarregamento da página
+  [chromium-workbench] › i18n.spec.ts:216:3 › persistência do idioma › a escolha de English vale em uma nova aba do mesmo contexto
+  [chromium-workbench] › i18n.spec.ts:237:3 › persistência do idioma › voltar para Português restaura PT-BR e a persistência
+  [chromium-workbench] › i18n.spec.ts:254:3 › persistência do idioma › um valor desconhecido em storage cai em PT-BR sem quebrar o shell
+  [chromium-workbench] › i18n.spec.ts:269:3 › conteúdo técnico invariante › tokens de severidade, hashes e ids permanecem iguais nos dois idiomas
+  [chromium-workbench] › i18n.spec.ts:282:3 › conteúdo técnico invariante › a navegação entre PT-BR e English preserva o mesmo destino ativo
+  [chromium-workbench] › i18n.spec.ts:294:3 › acessibilidade @a11y › Timeline em English passa axe sem violações
+  [chromium-workbench] › i18n.spec.ts:301:3 › acessibilidade @a11y › diálogo de preferências em English passa axe sem violações
+  [chromium-workbench] › i18n.spec.ts:311:3 › acessibilidade @a11y › a navegação em English mantém nomes acessíveis distintos
+  [chromium-workbench] › i18n.spec.ts:321:3 › acessibilidade @a11y › o atributo lang acompanha o idioma escolhido em todas as vistas
+  [chromium-workbench] › workbench.spec.ts:109:3 › navegação entre os oito destinos › a Timeline é o destino inicial com cabeçalho e barra de filtro
+  [chromium-workbench] › workbench.spec.ts:124:3 › navegação entre os oito destinos › cada destino troca o conteúdo principal e mantém a navegação acessível
+  [chromium-workbench] › workbench.spec.ts:135:3 › navegação entre os oito destinos › Voltar e Avançar mantêm URL e conteúdo na mesma rota
+  [chromium-workbench] › workbench.spec.ts:146:3 › navegação entre os oito destinos › Timeline sobrevive ao retorno depois de visitar outros destinos
+  [chromium-workbench] › workbench.spec.ts:159:3 › navegação entre os oito destinos › os oito controles de navegação respondem ao Enter por teclado
+  [chromium-workbench] › workbench.spec.ts:183:3 › filtro da timeline › texto livre reduz a tabela ao conjunto correspondente
+  [chromium-workbench] › workbench.spec.ts:195:3 › filtro da timeline › campo desconhecido informa o erro em vez de mostrar conjunto vazio
+  [chromium-workbench] › workbench.spec.ts:201:3 › filtro da timeline › campo válido filtra sem quebrar a lista
+  [chromium-workbench] › workbench.spec.ts:220:3 › filtro da timeline › nenhum resultado mostra o estado filtrado-vazio de forma explícita
+  [chromium-workbench] › workbench.spec.ts:226:3 › filtro da timeline › limpar o filtro devolve a lista completa
+  [chromium-workbench] › workbench.spec.ts:235:3 › filtro da timeline › query, gravidade e canal só alteram a lista ao aplicar o conjunto
+  [chromium-workbench] › workbench.spec.ts:246:3 › filtro da timeline › filtro inválido preserva o último conjunto válido junto do erro
+  [chromium-workbench] › workbench.spec.ts:257:3 › filtro da timeline › Exportar JSON está disponível junto do filtro sem sair da timeline
+  [chromium-workbench] › workbench.spec.ts:264:3 › bookmarks › um evento da timeline pode ser marcado e conferido em Favoritos
+  [chromium-workbench] › workbench.spec.ts:279:3 › bookmarks › o bookmark persiste entre navegações na mesma sessão
+  [chromium-workbench] › workbench.spec.ts:295:3 › preferências de interface › Preferências abre o diálogo com tema e densidade
+  [chromium-workbench] › workbench.spec.ts:305:3 › preferências de interface › Escape fecha Preferências e restaura foco ao gatilho
+  [chromium-workbench] › workbench.spec.ts:319:3 › preferências de interface › tema Claro e Escuro alteram o fundo da aplicação
+  [chromium-workbench] › workbench.spec.ts:341:3 › preferências de interface › densidade Compacta e Confortável alteram o ritmo vertical da tabela
+  [chromium-workbench] › workbench.spec.ts:370:3 › preferências de interface › Vento Áureo e Alto contraste são aplicáveis e persistem
+  [chromium-workbench] › workbench.spec.ts:388:3 › preferências de interface › a escolha de tema persiste ao recarregar a página
+  [chromium-workbench] › workbench.spec.ts:410:3 › diálogos › Salvar vista abre o diálogo nomeado e aceita um nome
+  [chromium-workbench] › workbench.spec.ts:423:3 › diálogos › Comandos do workbench abre por botão e fecha por Escape
+  [chromium-workbench] › workbench.spec.ts:431:3 › diálogos › diálogo aberto mantém o foco dentro dele enquanto está ativo
+  [chromium-workbench] › workbench.spec.ts:443:3 › diálogos › nenhum diálogo fica preso na tela depois de fechar
+  [chromium-workbench] › workbench.spec.ts:453:3 › viewport e reflow › não há overflow horizontal em 1440x960
+  [chromium-workbench] › workbench.spec.ts:460:3 › viewport e reflow › reduced motion elimina a transição de entrada do workspace
+  [chromium-workbench] › workbench.spec.ts:468:3 › viewport e reflow › a coleção compacta não tem overflow interno nem inspector fora da tela
+  [chromium-workbench] › workbench.spec.ts:476:3 › viewport e reflow › selecionar um evento compacto abre um sheet acessível e Escape o fecha
+  [chromium-workbench] › workbench.spec.ts:487:3 › viewport e reflow › telefone usa destinos primários nomeados e Mais destinos para o restante
+  [chromium-workbench] › workbench.spec.ts:504:3 › viewport e reflow › o reflow sobrevive a uma viewport estreita sem overflow horizontal
+  [chromium-workbench] › workbench.spec.ts:515:3 › acessibilidade @a11y › Timeline passa axe sem violações
+  [chromium-workbench] › workbench.spec.ts:520:3 › acessibilidade @a11y › Timeline em tema claro passa axe sem violações
+  [chromium-workbench] › workbench.spec.ts:538:5 › acessibilidade @a11y › Vento Áureo passa axe sem violações
+  [chromium-workbench] › workbench.spec.ts:538:5 › acessibilidade @a11y › Alto contraste passa axe sem violações
+  [chromium-workbench] › workbench.spec.ts:548:3 › acessibilidade @a11y › Diálogo de preferências passa axe sem violações
+  [chromium-workbench] › workbench.spec.ts:557:3 › acessibilidade @a11y › Links de navegação têm nome acessível distinto
+  [chromium-workbench] › workbench.spec.ts:565:3 › acessibilidade @a11y › navegação móvel preserva os oito nomes acessíveis
+  [chromium-workbench] › workbench.spec.ts:573:3 › acessibilidade @a11y › tabs do inspector seguem setas, Home e End com foco e seleção sincronizados
+  [chromium-workbench] › workbench.spec.ts:589:3 › acessibilidade @a11y › o campo de filtro recebe foco visível quando navegado por teclado
+  [chromium-workbench] › workbench.spec.ts:625:3 › acessibilidade @a11y › as transições ficam curtas sob reduced motion
+  [chromium-workbench] › workbench.spec.ts:640:3 › auditoria ampliada de acessibilidade › todas as oito views passam axe no tema Sinal
+  [chromium-workbench] › workbench.spec.ts:649:3 › auditoria ampliada de acessibilidade › bottom navigation e inspector sheet passam axe em telefone
+  [chromium-workbench] › workbench.spec.ts:657:3 › auditoria ampliada de acessibilidade › largura efetiva de zoom 200% não cria overflow nem esconde o filtro
+  [chromium-workbench] › workbench.spec.ts:669:3 › continuidade investigativa › deep link de evento abre e preserva o registro após reload
+  [chromium-workbench] › workbench.spec.ts:677:3 › continuidade investigativa › selecionar um evento atualiza a URL e permite restaurá-lo
+  [chromium-workbench] › workbench.spec.ts:684:3 › continuidade investigativa › evento abre somente seu candidato e o candidato retorna ao registro
+  [chromium-workbench] › workbench.spec.ts:695:3 › continuidade investigativa › decisão e motivo do candidato relacionado sobrevivem ao reload
+  [chromium-workbench] › workbench.spec.ts:710:3 › click-through complementar › inspector alterna tabs, copia ID e abre o candidato relacionado
+  [chromium-workbench] › workbench.spec.ts:724:3 › click-through complementar › saved view pode ser excluída sem alterar os eventos
+  [chromium-workbench] › workbench.spec.ts:738:3 › click-through complementar › agrupar rajadas é opt-in e expansão preserva todos os eventos
+  [chromium-workbench] › workbench.spec.ts:750:3 › click-through complementar › saved view é criada e reaplicada, e Exportar JSON produz download
+  [chromium-workbench] › workbench.spec.ts:770:3 › click-through complementar › decisão exige motivo e o motivo sobrevive à navegação
+  [chromium-workbench] › workbench.spec.ts:793:3 › click-through complementar › uma notificação repetida reinicia seu tempo de exibição
+  [chromium-workbench] › workbench.spec.ts:811:3 › click-through complementar › downloads, resposta e verificação DEMO executam ações reais
+  [chromium-workbench] › workbench.spec.ts:835:3 › click-through complementar › o estado do plano de resposta sobrevive à navegação e ao reload
+  [chromium-workbench] › workbench.spec.ts:846:3 › click-through complementar › falha do clipboard informa o erro sem anunciar sucesso
+  [chromium-workbench] › workbench.spec.ts:858:3 › click-through complementar › visão geral, fechar diálogo e comandos por Ctrl+K levam a ações reais
+  [chromium-workbench] › workbench.spec.ts:878:3 › click-through complementar › todos os controles mobile têm alvo mínimo de 44px sem overflow de página
+  [chromium-workbench] › workbench.spec.ts:920:3 › click-through complementar › loading, empty e error têm conteúdo explícito e retry restaura a Timeline
+  [chromium-workbench] › workbench.spec.ts:940:3 › modo Tauri com IPC simulado › importa, apresenta timeline real e pagina sem misturar DEMO
+  [chromium-workbench] › workbench.spec.ts:1085:3 › modo Tauri com IPC simulado › verifica custódia, preserva refresh e apresenta auditoria real simulada
+  [chromium-workbench] › workbench.spec.ts:1236:3 › modo Tauri com IPC simulado › revisa candidatos reais com motivo, incidente explícito e nova leitura
+  [chromium-workbench] › workbench.spec.ts:1424:3 › modo Tauri com IPC simulado › detecções reais expõem loading, erro sanitizado, retry e empty
+  [chromium-workbench] › workbench.spec.ts:1491:3 › prévia real de entregáveis com IPC simulado @a11y › cinco documentos, estados, i18n, teclado, reflow e XSS inerte
+  [chromium-workbench] › workbench.spec.ts:1647:3 › incidentes e análises reais com IPC simulado @a11y › seleção explícita, estados, retry, i18n, reflow e DEMO preservado
+Total: 84 tests in 2 files

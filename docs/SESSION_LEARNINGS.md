@@ -414,6 +414,14 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** `docs/OPERATION.md` exige o build Tauri oficial para o smoke de assets e proíbe a substituição por Cargo comum. A pós-condição inclui título do documento e controles acessíveis, não somente exit 0, janela ou helpers. Falhas exigem stderr e inspeção limitada da árvore antes de outra tentativa.
 - **Confirmação:** em 2026-12-01, o build oficial terminou com exit 0 e o workflow AT-SPI final passou decisões, reinício, cinco previews, redação, logs e rede em `EVD-080`.
 
+### 51. Smoke AT-SPI deve abrir a vertical após cada start
+
+- **Classe:** erro de harness que presumiu a rota default como destino da vertical.
+- **Fato:** `/` redireciona para `/timeline`. O primeiro workflow v2 aguardou o botão de Incidentes sem abrir Visão geral e não emitiu `incident-list`; o seed e a aplicação estavam corretos.
+- **Risco:** confundir navegação ausente com falha de IPC, DTO ou renderização e alterar produto sem necessidade.
+- **Prevenção:** `scripts/tauri_workflow_smoke.py` abre Visão geral após o start e após o reinício antes de procurar os controles. As contagens de operações confirmam que somente a navegação explícita carrega incidentes e que evidência/análise continuam exigindo ações próprias.
+- **Confirmação:** em 2026-12-01, a tentativa inicial falhou com exit 1, a correção `6f14d2e` passou `cmp` e oito guardas, e o retry terminou com 2/1/1 chamadas e todas as pós-condições em `EVD-081`.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.

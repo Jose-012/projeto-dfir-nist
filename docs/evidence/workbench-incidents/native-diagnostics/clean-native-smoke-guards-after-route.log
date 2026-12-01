@@ -1,0 +1,14 @@
+python3 -m unittest scripts/test_tauri_native_smoke.py -v
+test_bwrap_child_lookup_uses_the_real_executable_pid (scripts.test_tauri_native_smoke.NativeSmokeGuardTests.test_bwrap_child_lookup_uses_the_real_executable_pid) ... ok
+test_custody_checks_database_and_stored_bytes (scripts.test_tauri_native_smoke.NativeSmokeGuardTests.test_custody_checks_database_and_stored_bytes) ... ok
+test_empty_directory_guard_preserves_existing_content (scripts.test_tauri_native_smoke.NativeSmokeGuardTests.test_empty_directory_guard_preserves_existing_content) ... ok
+test_json_output_is_private_and_never_overwritten (scripts.test_tauri_native_smoke.NativeSmokeGuardTests.test_json_output_is_private_and_never_overwritten) ... ok
+test_log_guard_accepts_safe_events_and_rejects_sensitive_data (scripts.test_tauri_native_smoke.NativeSmokeGuardTests.test_log_guard_accepts_safe_events_and_rejects_sensitive_data) ... ok
+test_storage_path_accepts_only_a_contained_regular_file (scripts.test_tauri_native_smoke.NativeSmokeGuardTests.test_storage_path_accepts_only_a_contained_regular_file) ... ok
+test_analysis_guard_requires_exactly_one_completed_additional_job (scripts.test_tauri_native_smoke.WorkflowSmokeGuardTests.test_analysis_guard_requires_exactly_one_completed_additional_job) ... ok
+test_operation_counts_require_exact_explicit_starts (scripts.test_tauri_native_smoke.WorkflowSmokeGuardTests.test_operation_counts_require_exact_explicit_starts) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.033s
+
+OK
