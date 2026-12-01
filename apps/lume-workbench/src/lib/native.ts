@@ -10,6 +10,9 @@ import type {
   EvidenceDto_Serialize,
   JobStatusDto_Serialize,
   JobWarningDto,
+  ResponsePlanCoverageDto,
+  ResponsePlanDto_Serialize,
+  ResponsePlanItemDto_Serialize,
   TimelineEventDto_Serialize,
   TimelinePageDto_Serialize,
   WorkbenchStatusDto,
@@ -39,7 +42,7 @@ export type NativeIncident = Awaited<ReturnType<typeof listNativeIncidents>>[num
  * executa ações do plano.
  */
 export type NativeResponsePlanItem = ResponsePlanItemDto_Serialize;
-export type NativeResponsePlanCoverage = ResponsePlanCoverageDto_Serialize;
+export type NativeResponsePlanCoverage = ResponsePlanCoverageDto;
 export type NativeResponsePlan = ResponsePlanDto_Serialize;
 
 export interface NativeImportInput {

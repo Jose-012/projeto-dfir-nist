@@ -707,7 +707,6 @@ impl ResponsePlanRequest {
 }
 
 /// One current plan item as the response view receives it.
-///
 /// Every field is copied from the stored payload under a known key, in a valid
 /// bound; nothing arbitrary or nested is forwarded. A missing vocabulary key is
 /// an internal failure, never a silent default.
@@ -741,7 +740,9 @@ pub struct ResponsePlanItemDto {
 pub struct ResponsePlanCoverageDto {
     pub domain: String,
     pub label: String,
+    #[specta(type = Number)]
     pub items: usize,
+    #[specta(type = Number)]
     pub general_items: usize,
 }
 

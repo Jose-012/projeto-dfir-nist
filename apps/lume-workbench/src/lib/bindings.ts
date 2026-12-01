@@ -7,7 +7,7 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 export const commands = {
 	/**
 	 *  Stable contract version probe. Real import, analysis, timeline, custody, audit,
-	 *  detection and deliverable preview commands stay behind the bounded headless adapter and explicit configuration.
+	 *  detection, deliverable preview and response plan commands stay behind the bounded headless adapter and explicit configuration.
 	 */
 	workbenchContractVersion: (options?: InvokeOptions) => __TAURI_INVOKE<string>("workbench_contract_version", undefined, options),
 	workbenchStatus: (options?: InvokeOptions) => __TAURI_INVOKE<WorkbenchStatusDto>("workbench_status", undefined, options),
@@ -36,6 +36,12 @@ export const commands = {
 	rejectCandidate: (request: CandidateDecisionRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<CandidateRejectOutcomeDto>("reject_candidate", { request }, options),
 	/**  Renders one current masked deliverable without writing, signing or returning Markdown/HTML. */
 	deliverablePreview: (request: DeliverablePreviewRequest, options?: InvokeOptions) => __TAURI_INVOKE<DeliverablePreviewDto>("deliverable_preview", { request }, options),
+	/**
+	 *  Current response plan of one incident: items and per-domain coverage, read
+	 *  through the bounded headless adapter. The DTO carries no decision or state
+	 *  field, because the workbench neither decides nor executes plan actions.
+	 */
+	responsePlan: (request: ResponsePlanRequest, options?: InvokeOptions) => __TAURI_INVOKE<ResponsePlanDto_Serialize>("response_plan", { request }, options),
 };
 
 /* Types */
@@ -466,6 +472,112 @@ export type PreviewInlineDto = {
 	code: boolean,
 	emphasis: boolean,
 	strong: boolean,
+};
+
+export type ResponsePlanCoverageDto = {
+	domain: string,
+	label: string,
+	items: number,
+	general_items: number,
+};
+
+/**
+ *  The response plan of one incident: items plus per-domain coverage.
+ *  There is no decision, state or execution field, because the workbench
+ *  neither decides nor executes actions for a plan item.
+ */
+export type ResponsePlanDto = ResponsePlanDto_Serialize | ResponsePlanDto_Deserialize;
+
+/**
+ *  The response plan of one incident: items plus per-domain coverage.
+ *  There is no decision, state or execution field, because the workbench
+ *  neither decides nor executes actions for a plan item.
+ */
+export type ResponsePlanDto_Deserialize = {
+	incident_id: string,
+	items: ResponsePlanItemDto_Deserialize[],
+	coverage: ResponsePlanCoverageDto[],
+};
+
+/**
+ *  The response plan of one incident: items plus per-domain coverage.
+ *  There is no decision, state or execution field, because the workbench
+ *  neither decides nor executes actions for a plan item.
+ */
+export type ResponsePlanDto_Serialize = {
+	incident_id: string,
+	items: ResponsePlanItemDto_Serialize[],
+	coverage: ResponsePlanCoverageDto[],
+};
+
+/**
+ *  One current plan item as the response view receives it.
+ *  Every field is copied from the stored payload under a known key, in a valid
+ *  bound; nothing arbitrary or nested is forwarded. A missing vocabulary key is
+ *  an internal failure, never a silent default.
+ */
+export type ResponsePlanItemDto = ResponsePlanItemDto_Serialize | ResponsePlanItemDto_Deserialize;
+
+/**
+ *  One current plan item as the response view receives it.
+ *  Every field is copied from the stored payload under a known key, in a valid
+ *  bound; nothing arbitrary or nested is forwarded. A missing vocabulary key is
+ *  an internal failure, never a silent default.
+ */
+export type ResponsePlanItemDto_Deserialize = {
+	id: string,
+	domain: string,
+	domain_label: string,
+	priority: string,
+	phase: string,
+	effort: string,
+	cost_class: string,
+	support_kind: string,
+	title: string,
+	rationale: string,
+	precondition: string,
+	postcondition: string,
+	verification: string,
+	framework_reference?: string | null,
+	regulatory_reference?: string | null,
+	source?: string | null,
+	confidence?: string | null,
+	finding_ids: string[],
+	nist_subcategory_ids: string[],
+	depends_on: string[],
+};
+
+/**
+ *  One current plan item as the response view receives it.
+ *  Every field is copied from the stored payload under a known key, in a valid
+ *  bound; nothing arbitrary or nested is forwarded. A missing vocabulary key is
+ *  an internal failure, never a silent default.
+ */
+export type ResponsePlanItemDto_Serialize = {
+	id: string,
+	domain: string,
+	domain_label: string,
+	priority: string,
+	phase: string,
+	effort: string,
+	cost_class: string,
+	support_kind: string,
+	title: string,
+	rationale: string,
+	precondition: string,
+	postcondition: string,
+	verification: string,
+	framework_reference: string | null,
+	regulatory_reference: string | null,
+	source: string | null,
+	confidence: string | null,
+	finding_ids: string[],
+	nist_subcategory_ids: string[],
+	depends_on: string[],
+};
+
+export type ResponsePlanRequest = {
+	incident_id: string,
 };
 
 export type TimelineEventDto = TimelineEventDto_Serialize | TimelineEventDto_Deserialize;
