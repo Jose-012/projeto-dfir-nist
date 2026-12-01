@@ -101,6 +101,12 @@ def backend_overrides_absent(env):
     return all(name not in env for name in BACKEND_OVERRIDE_VARIABLES)
 
 
+def workflow_scope(installed):
+    if installed:
+        return "installed synthetic package workflow; not release or human accessibility acceptance"
+    return "synthetic native workflow; not release, packaging or human accessibility acceptance"
+
+
 def audit_generated_count(data_root):
     database = data_root / "db" / "dfir.sqlite"
     with sqlite3.connect(database) as connection:
@@ -531,7 +537,7 @@ def main(argv=None):
             "driver": "AT-SPI focus/actions with verified xdotool text entry",
             "source": {"size": source_size, "sha256": source_hash, "preserved": True},
             "log": log_result,
-            "scope": "synthetic native workflow; not release, packaging or human accessibility acceptance",
+            "scope": workflow_scope(args.installed),
         }
         native.write_json_new(output_dir / "result.json", result)
         print(json.dumps(result, ensure_ascii=False, indent=2))

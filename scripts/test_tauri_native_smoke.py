@@ -212,6 +212,15 @@ class WorkflowSmokeGuardTests(unittest.TestCase):
         self.assertFalse(workflow.parse_args(self.workflow_arguments()).installed)
         self.assertTrue(workflow.parse_args(self.workflow_arguments(installed=True)).installed)
 
+    def test_installed_scope_does_not_disclaim_the_package_exercise(self):
+        self.assertIn("installed synthetic package workflow", workflow.workflow_scope(True))
+        self.assertNotIn("not packaging", workflow.workflow_scope(True))
+        self.assertIn("not release", workflow.workflow_scope(True))
+        self.assertEqual(
+            workflow.workflow_scope(False),
+            "synthetic native workflow; not release, packaging or human accessibility acceptance",
+        )
+
     def test_installed_shell_drops_overrides_but_seed_keeps_explicit_backend(self):
         logical, seed, shell = workflow.backend_environments(
             {"SENTINEL": "preserved", "DFIR_DATA_ROOT": "/ambient"},
