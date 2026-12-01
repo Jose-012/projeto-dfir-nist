@@ -34,17 +34,18 @@ export function ResponseView() {
       requestSequence.current = sequence;
       if (!normalized) {
         setPlan(null);
+        setSubmittedIncident("");
         setError("");
         setState("empty");
         return;
       }
+      setSubmittedIncident(normalized);
       setState("loading");
       setError("");
       try {
         const result = await getNativeResponsePlan(normalized);
         if (requestSequence.current !== sequence) return;
         setPlan(result);
-        setSubmittedIncident(normalized);
         setState("ready");
       } catch (cause) {
         if (requestSequence.current !== sequence) return;

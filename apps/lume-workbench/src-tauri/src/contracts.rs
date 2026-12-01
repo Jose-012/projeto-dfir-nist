@@ -75,6 +75,22 @@ impl CommandError {
             retryable: false,
         }
     }
+
+    pub(crate) fn internal(message: impl Into<String>) -> Self {
+        Self {
+            code: ErrorCode::Internal,
+            message: message.into(),
+            retryable: false,
+        }
+    }
+
+    pub(crate) fn unavailable(message: impl Into<String>) -> Self {
+        Self {
+            code: ErrorCode::Unavailable,
+            message: message.into(),
+            retryable: false,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -740,12 +756,20 @@ pub struct ResponsePlanDto {
     pub coverage: Vec<ResponsePlanCoverageDto>,
 }
 
-fn plan_text<'a>(payload: &'a serde_json::Value, key: &str, what: &'static str) -> Result<&'a str, CommandError> {
+fn plan_text<'a>(
+    payload: &'a serde_json::Value,
+    key: &str,
+    what: &'static str,
+) -> Result<&'a str, CommandError> {
     payload
         .get(key)
         .and_then(serde_json::Value::as_str)
         .filter(|value| !value.is_empty() && value.len() <= MAX_PLAN_TEXT_BYTES)
-        .ok_or_else(|| internal(format!("local service returned a plan item without a valid {what}")))
+        .ok_or_else(|| {
+            CommandError::internal(format!(
+                "local service returned a plan item without a valid {what}"
+            ))
+        })
 }
 
 fn plan_optional_text(
@@ -761,7 +785,7 @@ fn plan_optional_text(
                 .map(str::trim)
                 .filter(|text| !text.is_empty() && text.len() <= MAX_PLAN_TEXT_BYTES)
                 .ok_or_else(|| {
-                    internal(format!(
+                    CommandError::internal(format!(
                         "local service returned a plan item with an invalid {key}"
                     ))
                 })?;
@@ -775,10 +799,14 @@ fn plan_ids(payload: &serde_json::Value, key: &str) -> Result<Vec<String>, Comma
         return Ok(Vec::new());
     };
     let entries = value.as_array().ok_or_else(|| {
-        internal(format!("local service returned {key} as something other than a list"))
+        CommandError::internal(format!(
+            "local service returned {key} as something other than a list"
+        ))
     })?;
     if entries.len() > MAX_PLAN_LIST_ITEMS {
-        return Err(unavailable("plan item list exceeds its safety limit"));
+        return Err(CommandError::unavailable(
+            "plan item list exceeds its safety limit",
+        ));
     }
     entries
         .iter()
@@ -788,15 +816,35 @@ fn plan_ids(payload: &serde_json::Value, key: &str) -> Result<Vec<String>, Comma
                 .map(str::trim)
                 .filter(|text| !text.is_empty() && text.len() <= 128 && !text.contains('\0'))
                 .map(str::to_string)
-                .ok_or_else(|| internal(format!("local service returned an invalid {key} entry")))
+                .ok_or_else(|| {
+                    CommandError::internal(format!("local service returned an invalid {key} entry"))
+                })
         })
         .collect()
 }
 
 /// Domain of a stored plan item. The service already validates the vocabulary
 /// in `service::plan`; a second unknown value here is an internal failure.
-pub(crate) fn response_plan_payload_domain(payload: &serde_json::Value) -> Result<&str, CommandError> {
-    plan_text(payload, "domain", "domain")
+pub(crate) fn response_plan_payload_domain(
+    payload: &serde_json::Value,
+) -> Result<&str, CommandError> {
+    let domain = plan_text(payload, "domain", "domain")?;
+    if !matches!(
+        domain,
+        "OS_HARDENING"
+            | "REDE_DISPOSITIVOS"
+            | "AUTENTICACAO_ACESSO"
+            | "MONITORAMENTO"
+            | "CRIPTO_REPOUSO"
+            | "CRIPTO_TRANSITO"
+            | "GESTAO_CHAVES"
+            | "POLITICA_IR"
+    ) {
+        return Err(CommandError::internal(
+            "local service returned an unknown plan domain",
+        ));
+    }
+    Ok(domain)
 }
 
 /// Copies the known, bounded keys of one stored plan item into the IPC DTO.
@@ -808,32 +856,71 @@ pub(crate) fn response_plan_item_from_payload(
     domain_label: &str,
 ) -> Result<ResponsePlanItemDto, CommandError> {
     if id.is_empty() || id.len() > 128 {
-        return Err(internal("local service returned a plan item without a valid id"));
+        return Err(CommandError::internal(
+            "local service returned a plan item without a valid id",
+        ));
     }
     let support_kind = plan_text(&payload, "support_kind", "support kind").map(str::to_string)?;
-    if !matches!(support_kind.as_str(), "FINDING_BACKED" | "GENERAL_RECOMMENDATION") {
-        return Err(internal("local service returned an unknown plan support kind"));
+    if !matches!(
+        support_kind.as_str(),
+        "FINDING_BACKED" | "GENERAL_RECOMMENDATION"
+    ) {
+        return Err(CommandError::internal(
+            "local service returned an unknown plan support kind",
+        ));
     }
     let source = plan_optional_text(&payload, "source")?;
     if source.as_deref().is_some_and(|value| {
-        !matches!(value, "OBSERVED" | "INFERRED" | "NOT_VERIFIED" | "RECOMMENDED")
+        !matches!(
+            value,
+            "OBSERVED" | "INFERRED" | "NOT_VERIFIED" | "RECOMMENDED"
+        )
     }) {
-        return Err(internal("local service returned an unknown plan source"));
+        return Err(CommandError::internal(
+            "local service returned an unknown plan source",
+        ));
     }
     let confidence = plan_optional_text(&payload, "confidence")?;
-    if confidence.as_deref().is_some_and(|value| {
-        !matches!(value, "LOW" | "MEDIUM" | "HIGH" | "CONFIRMED")
-    }) {
-        return Err(internal("local service returned an unknown plan confidence"));
+    if confidence
+        .as_deref()
+        .is_some_and(|value| !matches!(value, "LOW" | "MEDIUM" | "HIGH" | "CONFIRMED"))
+    {
+        return Err(CommandError::internal(
+            "local service returned an unknown plan confidence",
+        ));
+    }
+    let priority = plan_text(&payload, "priority", "priority")?;
+    if !matches!(priority, "P1" | "P2" | "P3") {
+        return Err(CommandError::internal(
+            "local service returned an unknown plan priority",
+        ));
+    }
+    let phase = plan_text(&payload, "phase", "phase")?;
+    if !matches!(phase, "IMMEDIATE" | "SHORT_TERM" | "STRATEGIC") {
+        return Err(CommandError::internal(
+            "local service returned an unknown plan phase",
+        ));
+    }
+    let effort = plan_text(&payload, "effort", "effort")?;
+    if !matches!(effort, "S" | "M" | "L") {
+        return Err(CommandError::internal(
+            "local service returned an unknown plan effort",
+        ));
+    }
+    let cost_class = plan_text(&payload, "cost_class", "cost class")?;
+    if !matches!(cost_class, "NONE" | "LOW" | "MEDIUM" | "HIGH") {
+        return Err(CommandError::internal(
+            "local service returned an unknown plan cost class",
+        ));
     }
     Ok(ResponsePlanItemDto {
         id,
         domain: response_plan_payload_domain(&payload)?.to_string(),
         domain_label: domain_label.to_string(),
-        priority: plan_text(&payload, "priority", "priority").map(str::to_string)?,
-        phase: plan_text(&payload, "phase", "phase").map(str::to_string)?,
-        effort: plan_text(&payload, "effort", "effort").map(str::to_string)?,
-        cost_class: plan_text(&payload, "cost_class", "cost class").map(str::to_string)?,
+        priority: priority.to_string(),
+        phase: phase.to_string(),
+        effort: effort.to_string(),
+        cost_class: cost_class.to_string(),
         support_kind,
         title: plan_text(&payload, "title", "title").map(str::to_string)?,
         rationale: plan_text(&payload, "rationale", "rationale").map(str::to_string)?,
@@ -985,11 +1072,11 @@ mod tests {
             incident_id: "incident-demo".into(),
             items: vec![ResponsePlanItemDto {
                 id: "pl-00000001".into(),
-                domain: "endpoints".into(),
-                domain_label: "Estações e servidores".into(),
-                priority: "HIGH".into(),
-                phase: "CONTAINMENT".into(),
-                effort: "LOW".into(),
+                domain: "OS_HARDENING".into(),
+                domain_label: "Hardening de SO e servidores".into(),
+                priority: "P1".into(),
+                phase: "IMMEDIATE".into(),
+                effort: "S".into(),
                 cost_class: "LOW".into(),
                 support_kind: "FINDING_BACKED".into(),
                 title: "Isolar estação afetada".into(),
@@ -1006,8 +1093,8 @@ mod tests {
                 depends_on: vec![],
             }],
             coverage: vec![ResponsePlanCoverageDto {
-                domain: "endpoints".into(),
-                label: "Estações e servidores".into(),
+                domain: "OS_HARDENING".into(),
+                label: "Hardening de SO e servidores".into(),
                 items: 1,
                 general_items: 0,
             }],
@@ -1047,23 +1134,21 @@ mod tests {
             "incident_id must contain 1 to 128 bytes and no null byte"
         );
         assert!(
-            serde_json::from_str::<ResponsePlanRequest>(
-                r#"{"incident_id":"i","extra":true}"#
-            )
-            .is_err()
+            serde_json::from_str::<ResponsePlanRequest>(r#"{"incident_id":"i","extra":true}"#)
+                .is_err()
         );
     }
 
     fn plan_payload() -> serde_json::Value {
         serde_json::json!({
             "id": "pl-00000001",
-            "domain": "endpoints",
+            "domain": "OS_HARDENING",
             "title": "Isolar estação afetada",
             "rationale": "Movimento lateral observado",
-            "priority": "HIGH",
-            "effort": "LOW",
+            "priority": "P1",
+            "effort": "S",
             "cost_class": "LOW",
-            "phase": "CONTAINMENT",
+            "phase": "IMMEDIATE",
             "precondition": "Acesso administrativo ao console",
             "postcondition": "Estação isolada da rede produtiva",
             "verification": "Confirmar que a estação não responde no segmento",
@@ -1079,9 +1164,13 @@ mod tests {
     #[test]
     fn response_plan_item_copies_only_known_keys() {
         let payload = plan_payload();
-        let item = response_plan_item_from_payload(payload, "pl-00000001".into(), "Estações e servidores")
-            .expect("known payload");
-        assert_eq!(item.domain_label, "Estações e servidores");
+        let item = response_plan_item_from_payload(
+            payload,
+            "pl-00000001".into(),
+            "Hardening de SO e servidores",
+        )
+        .expect("known payload");
+        assert_eq!(item.domain_label, "Hardening de SO e servidores");
         assert_eq!(item.finding_ids, ["finding-demo"]);
         assert_eq!(item.nist_subcategory_ids, ["DE.CM-01"]);
         assert_eq!(item.source.as_deref(), Some("OBSERVED"));
@@ -1092,12 +1181,22 @@ mod tests {
 
     #[test]
     fn response_plan_item_fails_closed_on_unknown_vocabulary() {
-        let mut payload = plan_payload();
-        payload["priority"] = serde_json::json!("MEGA");
-        // Unknown vocabulary fails closed instead of being defaulted.
-        assert!(response_plan_item_from_payload(payload.clone(), "pl-1".into(), "Label").is_err());
+        for (key, invalid) in [
+            ("priority", "MEGA"),
+            ("phase", "CONTAINMENT"),
+            ("effort", "XL"),
+            ("cost_class", "FREE"),
+            ("domain", "endpoints"),
+        ] {
+            let mut payload = plan_payload();
+            payload[key] = serde_json::json!(invalid);
+            assert!(
+                response_plan_item_from_payload(payload, "pl-1".into(), "Label").is_err(),
+                "unknown {key} must fail closed"
+            );
+        }
 
-        payload = plan_payload();
+        let mut payload = plan_payload();
         payload["support_kind"] = serde_json::json!("OPINION");
         assert!(response_plan_item_from_payload(payload.clone(), "pl-1".into(), "Label").is_err());
 

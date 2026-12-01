@@ -41,11 +41,11 @@ export const HOSTILE_PLAN_TEXT = "<img src=x onerror=alert(1)> <script>alert(1)<
 export function makePlanItem(overrides: Partial<ResponsePlanFixture["items"][number]> = {}) {
   return {
     id: "pl-00000001",
-    domain: "endpoints",
-    domain_label: "Estações e servidores",
-    priority: "HIGH",
-    phase: "CONTAINMENT",
-    effort: "LOW",
+    domain: "OS_HARDENING",
+    domain_label: "Hardening de SO e servidores",
+    priority: "P1",
+    phase: "IMMEDIATE",
+    effort: "S",
     cost_class: "LOW",
     support_kind: "FINDING_BACKED",
     title: "Isolar estação afetada",
@@ -69,8 +69,8 @@ export function makePlan(items = [makePlanItem()]): ResponsePlanFixture {
     incident_id: "incident-response-real",
     items,
     coverage: [
-      { domain: "endpoints", label: "Estações e servidores", items: items.length, general_items: 0 },
-      { domain: "identities", label: "Identidades e credenciais", items: 0, general_items: 1 },
+      { domain: "OS_HARDENING", label: "Hardening de SO e servidores", items: items.length, general_items: 0 },
+      { domain: "AUTENTICACAO_ACESSO", label: "Autenticação e controle de acesso", items: 0, general_items: 0 },
     ],
   };
 }

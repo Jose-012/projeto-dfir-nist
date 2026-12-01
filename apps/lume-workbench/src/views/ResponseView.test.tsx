@@ -17,11 +17,11 @@ type Plan = Awaited<ReturnType<typeof getNativeResponsePlan>>;
 function makeItem(overrides: Partial<Plan["items"][number]> = {}): Plan["items"][number] {
   return {
     id: "pl-00000001",
-    domain: "endpoints",
-    domain_label: "Estações e servidores",
-    priority: "HIGH",
-    phase: "CONTAINMENT",
-    effort: "LOW",
+    domain: "OS_HARDENING",
+    domain_label: "Hardening de SO e servidores",
+    priority: "P1",
+    phase: "IMMEDIATE",
+    effort: "S",
     cost_class: "LOW",
     support_kind: "FINDING_BACKED",
     title: "Isolar estação afetada",
@@ -45,8 +45,8 @@ function makePlan(items: Plan["items"] = [makeItem()]): Plan {
     incident_id: "incident-real",
     items,
     coverage: [
-      { domain: "endpoints", label: "Estações e servidores", items: items.length, general_items: 0 },
-      { domain: "identities", label: "Identidades e credenciais", items: 0, general_items: 1 },
+      { domain: "OS_HARDENING", label: "Hardening de SO e servidores", items: items.length, general_items: 0 },
+      { domain: "AUTENTICACAO_ACESSO", label: "Autenticação e controle de acesso", items: 0, general_items: 0 },
     ],
   };
 }
@@ -141,6 +141,30 @@ describe("ResponseView real plan", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("retries the latest failed incident after an earlier successful load", async () => {
+    const user = userEvent.setup();
+    planMock
+      .mockResolvedValueOnce(makePlan())
+      .mockRejectedValueOnce({ message: "second incident failed" })
+      .mockResolvedValueOnce(makePlan());
+    renderView();
+    await user.type(screen.getByLabelText("ID do incidente"), "first-incident");
+    await user.click(screen.getByRole("button", { name: "Carregar plano" }));
+    expect(await screen.findByRole("region", { name: "Itens do plano" })).toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText("ID do incidente"));
+    await user.type(screen.getByLabelText("ID do incidente"), "second-incident");
+    await user.click(screen.getByRole("button", { name: "Carregar plano" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("second incident failed");
+    await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByRole("region", { name: "Itens do plano" })).toBeInTheDocument();
+    expect(planMock.mock.calls.map((call) => call[0])).toEqual([
+      "first-incident",
+      "second-incident",
+      "second-incident",
+    ]);
+  });
+
   it("keeps the latest answer when a slower earlier request finishes late", async () => {
     const user = userEvent.setup();
     let resolveFirst!: (value: Plan) => void;
@@ -216,6 +240,6 @@ describe("ResponseView real plan", () => {
     await user.click(screen.getByRole("button", { name: "Load plan" }));
     const items = await screen.findByRole("region", { name: "Plan items" });
     expect(within(items).getByText("Backed by a real finding")).toBeInTheDocument();
-    expect(within(items).getByText("HIGH")).toBeInTheDocument();
+    expect(within(items).getByText("P1")).toBeInTheDocument();
   });
 });

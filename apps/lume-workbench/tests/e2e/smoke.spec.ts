@@ -162,7 +162,7 @@ test.describe("plano de resposta real com IPC simulado", () => {
     const items = page.getByRole("region", { name: "Plan items" });
     await expect(items).toBeVisible();
     await expect(items.getByText("Backed by a real finding")).toBeVisible();
-    await expect(items.getByText("HIGH")).toBeVisible();
+    await expect(items.getByText("P1")).toBeVisible();
   });
 
   test("viewport estreita não gera overflow horizontal na vista real", async ({ page }) => {
