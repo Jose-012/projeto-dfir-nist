@@ -1,7 +1,7 @@
 <!-- doc-type: reference | status: current -->
 # Distribution notices e textos de terceiros
 
-Inventário reproduzível gerado por `scripts/generate_third_party_licenses.py` a partir de `cargo metadata --locked --offline`, do fechamento `pnpm list --prod --json --depth Infinity` e dos arquivos instalados. Não é SBOM, parecer jurídico, ativação de packaging ou declaração de release. `bundle.active` permanece `false`; a revisão jurídica humana e a composição final do pacote continuam pendentes.
+Inventário reproduzível gerado por `scripts/generate_third_party_licenses.py` a partir de `cargo metadata --locked --offline`, do fechamento `pnpm list --prod --json --depth Infinity` e dos arquivos instalados. Não é SBOM, parecer jurídico ou declaração de release. A ADR-0037 delimita um pacote Debian local em validação e inclui estes textos nos recursos; a revisão jurídica humana e a suficiência da composição final continuam pendentes.
 
 ## Cobertura e limites
 
@@ -9,7 +9,7 @@ Inventário reproduzível gerado por `scripts/generate_third_party_licenses.py` 
 - 53 pacotes frontend de produção, diretos e transitivos. Dependências somente de desenvolvimento/teste não entram nessa contagem.
 - 2 pacotes de fontes OFL-1.1 em produção, com copyrights e textos integralmente reproduzidos abaixo. A OFL histórica de `assets/fonts/` aparece separada porque esse asset não pertence ao runtime Tauri atual.
 - Um texto MPL-2.0 canônico é reutilizado somente quando o pacote registry não traz arquivo próprio; a ausência e a origem do texto ficam explícitas. O MIT de `react-remove-scroll-bar` tem tratamento equivalente documentado na sua seção.
-- A inclusão de um texto não decide compatibilidade, obrigação de distribuição de código-fonte, seleção entre licenças alternativas ou suficiência do pacote final. Esses pontos exigem revisão jurídica humana antes de packaging.
+- A inclusão de um texto não decide compatibilidade, obrigação de distribuição de código-fonte, seleção entre licenças alternativas ou suficiência do pacote final. Esses pontos exigem revisão jurídica humana antes da distribuição final.
 
 ## Pacotes Rust MPL-2.0
 

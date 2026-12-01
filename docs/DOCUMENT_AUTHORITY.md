@@ -9,7 +9,8 @@ Este arquivo define a autoridade por domínio e as fronteiras entre documentaç�
 | Origem histórica | `docs/source/DEMANDA_ORIGINAL_SENAI_12412.md` (transcrição histórica; PDF original: PENDING-HUMAN) | `docs/DEMAND_TRACE.md` |
 | Escopo e prioridade | ADR-0032 + ADR-0018 + seção 39 da especificação | `docs/LUME_ROADMAP.md`, `docs/rtm.md` |
 | Arquitetura | `docs/PROJECT_SPEC_v6_5_1.md` | ADRs, índice XML |
-| UI nativa | ADR-0035 + ADR-0036 + `apps/lume-workbench/` + evidência de toolchain efetiva | `docs/NATIVE_UI_ARCHITECTURE.md` |
+| UI nativa | ADR-0035 + ADR-0036 + ADR-0037 + `apps/lume-workbench/` + evidência de toolchain efetiva | `docs/NATIVE_UI_ARCHITECTURE.md` |
+| Distribuição local | ADR-0037 + configuração Tauri + evidência do pacote instalado | `docs/OPERATION.md`, `docs/NATIVE_UI_ARCHITECTURE.md` |
 | Python tooling | documentação do ambiente + evidência de `python3 --version` | scripts/tests |
 | Estado | `docs/rtm.md` (única matriz de estado de ticket e requisito) | `CHANGELOG.md`, `docs/EVIDENCE_REGISTER.md` |
 | Rastreabilidade | `docs/rtm.md` | testes, código, ADRs |
@@ -34,7 +35,7 @@ Documentos que apoiam a mudança somente quando são afetados (`AGENTS.md` §11)
 | `docs/SESSION_IMPROVEMENT.md` | procedimento obrigatório de aprendizado entre sessões | Regras LLM: `AGENTS.md` §16 |
 | `docs/SESSION_LEARNINGS.md` | registro vivo e sanitizado de lições operacionais, sem estado de release | `AGENTS.md` §16 + `docs/SESSION_IMPROVEMENT.md` |
 | `docs/DEMO.md` | dataset e roteiro de demonstração | Requisitos de negócio: demanda e especificação |
-| `docs/OPERATION.md` | instalação de referência, backup e atualização manual (RF-030, RF-032) | Arquitetura: especificação e ADR-0026 |
+| `docs/OPERATION.md` | instalação de referência, backup e atualização manual (RF-030, RF-032) | Arquitetura: especificação e ADR-0026; distribuição local: ADR-0037 |
 | `docs/DETECTION_RULES.md` | regras de detecção (gerado de `dfir-engine --list-rules`) | Arquitetura: ADR-0025 |
 | `docs/API.md` | lápide da API HTTP removida, com o mapa para o serviço | Arquitetura: ADR-0017 |
 | `docs/SUPPLY_CHAIN.md` | política e registro de supply chain | Gates: `docs/RELEASE_GATE.md` |
@@ -90,4 +91,3 @@ Registro das famílias de ID usadas no projeto (Gap origem: INC-17 e AUS-01, 202
 
 
 Toolchains de referência: `toolchains.toml`.
-

@@ -194,8 +194,20 @@ if "tokio::process::Command" not in tauri_backend:
     errors.append("Tauri backend must invoke dfir-app through a bounded local subprocess")
 if tauri_config.get("app", {}).get("withGlobalTauri") is not False:
     errors.append("Tauri must keep withGlobalTauri disabled")
-if tauri_config.get("bundle", {}).get("active") is not False:
-    errors.append("Tauri packaging must remain disabled until separately validated")
+bundle = tauri_config.get("bundle", {})
+if bundle.get("active") is not True:
+    errors.append("Tauri packaging must be limited to the validated local deb layout")
+if bundle.get("targets") != ["deb"]:
+    errors.append("Tauri packaging must target deb only in ADR-0037")
+expected_resources = {
+    "../../../target/release/dfir-app": "bin/dfir-app",
+    "../../../target/release/dfir-engine": "bin/dfir-engine",
+    "../../../LICENSE": "licenses/LICENSE",
+    "../../../LICENSES_THIRD_PARTY.md": "licenses/LICENSES_THIRD_PARTY.md",
+    "../../../docs/DISTRIBUTION_NOTICES.md": "licenses/DISTRIBUTION_NOTICES.md",
+}
+if bundle.get("resources") != expected_resources:
+    errors.append("Tauri packaging must preserve the ADR-0037 binary and notice layout")
 main_source = (ROOT / "src/main.rs").read_text(encoding="utf-8")
 if "mod gui;" in main_source or "gui::launch" in main_source:
     errors.append("dfir-app must remain headless and must not launch Egui")

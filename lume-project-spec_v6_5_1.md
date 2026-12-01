@@ -36,12 +36,14 @@
 
 > **Nota de stack vigente — 2026-11-30 (16):** **ADR-0036/D49** complementa a interface Tauri: TypeScript estrito adicional, Motion/Radix/shadcn local, TanStack Router/Query, bindings Specta e Biome são adotados por etapas. Storybook 8, WebDriver, `pulldown-cmark`, Tantivy e Rayon dependem de cobertura ou benchmark próprios. Zustand, oxlint, `redb` e `fjall` não são adotados nesta etapa; SQLite permanece o único banco do caso. MCPs e catálogos são somente tooling/revisão, sem geração externa implícita. Esta nota não comprova integração ou aceite.
 
+> **Nota de distribuição local — 2026-12-01 (17):** **ADR-0037** delimita a proibição de `bundle.active` da ADR-0034 para uma validação local de pacote Debian. Sem overrides explícitos, a shell resolve `dfir-app` e `dfir-engine` em `resource_dir()/bin`, usa `app_data_dir()` para dados/logs e mantém invocação direta, engine separado e transporte stdin/stdout + JSONL. Overrides explícitos inválidos não permitem fallback silencioso. CSP, capabilities, ausência de rede, updater e assinatura permanecem; licenças/notices locais não substituem revisão jurídica. Esta nota não promove packaging, instalação, outras plataformas, release ou aceite a `VERIFIED`/`ACCEPTED`.
+
 ```xml
 <documento-projeto>
   <identificacao>
     <versao>6.5.1</versao>
     <status>PROJETO PESSOAL LUME — EVOLUÇÃO REAL APÓS A FASE HISTÓRICA DE MVP</status>
-    <data>2026-11-30</data>
+    <data>2026-12-01</data>
     <programa>Lume — projeto pessoal de análise forense local</programa>
     <origem>Projeto pessoal; origem escolar preservada somente como histórico</origem>
     <titulo>Lume — Preservação, análise e resposta a incidentes com rastreabilidade NIST CSF 2.0</titulo>

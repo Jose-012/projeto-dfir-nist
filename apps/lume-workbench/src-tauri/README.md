@@ -23,7 +23,7 @@ A integração não reimplementa parsers nem regras forenses em TypeScript. Cada
 - `reject_candidate`: rejeita um candidato com motivo, sem exigir incidente.
 - `deliverable_preview`: devolve blocos tipados de um documento E1–E5 com redação, sem gravação ou assinatura.
 
-## Configuração obrigatória do modo real
+## Configuração do modo real
 
 ```bash
 export LUME_DFIR_APP=/caminho/absoluto/lume/target/debug/dfir-app
@@ -33,9 +33,11 @@ export LUME_WORKBENCH_DATA_ROOT=/caminho/absoluto/dados-workbench
 
 Os executáveis precisam existir e todos os caminhos precisam ser absolutos. O data root é passado ao serviço como `DFIR_DATA_ROOT`; o engine como `DFIR_ENGINE_PATH`. A concorrência do engine é limitada a um job por invocação.
 
+Na instalação delimitada pela ADR-0037, sem essas três variáveis, a shell resolve os executáveis em `resource_dir()/bin` e a raiz de dados em `app_data_dir()`. Se qualquer override estiver definido, todos precisam ser válidos; uma configuração explícita inválida não usa o layout instalado como fallback.
+
 ## Logs locais
 
-Com `LUME_WORKBENCH_DATA_ROOT` absoluto, a shell grava JSON em `logs/workbench.log`, com permissão `0600` em Unix e rotação de cinco arquivos de até 5 MiB. O stderr sempre recebe JSON. Sem configuração ou em falha de abertura, somente stderr é usado e a condição é informada.
+Com `LUME_WORKBENCH_DATA_ROOT` absoluto ou `app_data_dir()` no modo instalado, a shell grava JSON em `logs/workbench.log`, com permissão `0600` em Unix e rotação de cinco arquivos de até 5 MiB. O caminho explícito tem precedência. O stderr sempre recebe JSON. Sem configuração ou em falha de abertura, somente stderr é usado e a condição é informada.
 
 Os eventos incluem apenas contrato, modo, operação interna, código público, `retryable`, duração e flags de cleanup. Não registram paths, IDs, argumentos completos, proveniência, eventos, conteúdo de arquivos ou stderr do serviço. Targets de terceiros não são habilitados nesse logger e não há telemetria.
 
@@ -55,7 +57,7 @@ Os eventos incluem apenas contrato, modo, operação interna, código público, 
 - Sem plugins de filesystem, shell, diálogos, HTTP, updater ou telemetria.
 - CSP de produção sem script inline e sem origens remotas.
 - `devCsp` permite somente o HMR local em `127.0.0.1:4173`.
-- `bundle.active: false`.
+- `bundle.active: true` somente para `deb`, com app/engine em `bin/` e textos em `licenses/` nos recursos locais.
 - O frontend importa `@tauri-apps/api/core` diretamente e detecta IPC sem expor uma API global.
 
 Essas propriedades não substituem revisão de segurança, assinatura, packaging ou teste em instalação normal.
@@ -69,10 +71,11 @@ node src-tauri/scripts/validate-config.mjs
 cd ../..
 cargo fmt --all -- --check
 cargo test --locked -p lume-workbench-shell
+just workbench-package
 ```
 
 O build oficial executa `pnpm build` por `beforeBuildCommand`. O crate usa o `Cargo.lock` e o target do workspace raiz. Não mantém um workspace nem um lockfile isolado.
 
 ## Limites
 
-Não há bundle, assinatura ou updater. Detecções, Resposta, Relatórios e Visão geral não têm integração real nesta fatia. A validação nativa anterior cobre os fluxos delimitados, não todos os fluxos DFIR nem uma avaliação completa com tecnologia assistiva. Consulte `../../../docs/evidence/2026-11-28-workbench-native-v6.md` para resultados e limites medidos antes da consolidação.
+Não há assinatura ou updater. O pacote Debian local está em implementação e ainda não constitui release nem instalação validada. A validação nativa cobre os fluxos delimitados, não todos os fluxos DFIR nem uma avaliação completa com tecnologia assistiva. Consulte as evidências vigentes do Workbench para resultados e limites medidos.

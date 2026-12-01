@@ -13,6 +13,8 @@ Dentro da ADR-0036, TypeScript estrito adicional, Motion/Radix/shadcn local, Tan
 
 As decisões sobre utilitários React/Tailwind estão em `docs/WORKBENCH_REACT_UTILITY_EVALUATION.md`, e as de traversal/grafos em `docs/RUST_SEARCH_GRAPH_LIBRARIES.md`. Dialog/Fs são avaliados em `docs/WORKBENCH_TAURI_FILE_PLUGINS.md`, sem plugin instalado. Compressão, arquivos e mmap foram diferidos em `docs/RUST_ARCHIVE_MEMORY_LIBRARIES.md`. `cross` permanece diferido em `docs/RUST_CROSS_TESTING.md`: `cargo check --target` é diagnóstico delimitado, e qualquer piloto em container/emulação exige imagem por digest, offline, target isolado e não substitui runners Windows/aarch64 reais.
 
+O empacotamento local da ADR-0037 usa `just workbench-package`: Cargo compila somente `dfir-app`/`dfir-engine` em release e o Tauri CLI gera somente `deb`, com binários e notices como recursos locais. Nenhum serviço Node, launcher shell, updater ou assinatura entra no runtime. Build, inspeção, extração e smoke instalado são pós-condições separadas.
+
 ## Python
 
 CPython 3.14.6 é a referência do tooling Python deste ciclo. A variante free-threaded não é exigida nem adotada por padrão; só pode ser introduzida mediante benchmark/necessidade demonstrada.

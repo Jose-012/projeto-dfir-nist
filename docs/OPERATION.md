@@ -12,9 +12,17 @@ Documento do operador. **Os comandos abaixo são de referência e não foram exe
 
 Em desenvolvimento, use `just run` ou `just engine-smoke`: ambos compilam `dfir-app` e `dfir-engine` antes da execução. `cargo run` sozinho compila só o app e não prepara o processo separado. Se o engine estiver ausente, o erro informa o caminho procurado e a remediação; um `DFIR_ENGINE_PATH` explícito deve apontar para um executável existente. No Windows o nome resolvido é `dfir-engine.exe`.
 
+### 1.0 Pacote Debian local em validação (ADR-0037)
+
+`just workbench-package` compila `dfir-app` e `dfir-engine` em release e executa o build Tauri somente para `deb`. Os dois binários são recursos em `bin/`, e `LICENSE`, `LICENSES_THIRD_PARTY.md` e `DISTRIBUTION_NOTICES.md` ficam em `licenses/` dentro do `resource_dir` instalado. Não há launcher shell, updater ou assinatura.
+
+Sem `LUME_DFIR_APP`, `LUME_DFIR_ENGINE` e `LUME_WORKBENCH_DATA_ROOT`, a shell usa `resource_dir()/bin` e `app_data_dir()`. Para desenvolvimento/QA, os três overrides continuam disponíveis e precisam ser completos e válidos quando qualquer um estiver definido. O caminho de log explícito tem precedência; no modo instalado, o log rotativo fica sob a mesma `app_data_dir()`.
+
+Para inspeção sem instalação privilegiada, `dpkg-deb -x <pacote.deb> <raiz-de-scratch>` extrai o conteúdo. Esse comando, o build e a eventual execução instalada são etapas distintas: nenhum deles, isoladamente, comprova atualização, release ou aceite. As instruções desta seção não autorizam instalar o pacote no sistema nem publicar o artefato.
+
 ### 1.1 Logs locais da CLI e da interface
 
-A CLI grava JSON em `<DFIR_DATA_ROOT>/logs/dfir.log`. A shell Tauri grava JSON em `<LUME_WORKBENCH_DATA_ROOT>/logs/workbench.log` quando essa raiz absoluta está configurada, além do stderr. O arquivo do workbench usa permissão `0600` em Unix e rotaciona por tamanho, com cinco arquivos de até 5 MiB. Sem raiz absoluta ou se a abertura falhar, o workbench informa a condição e usa somente stderr; não envia telemetria.
+A CLI grava JSON em `<DFIR_DATA_ROOT>/logs/dfir.log`. A shell Tauri grava JSON em `<LUME_WORKBENCH_DATA_ROOT>/logs/workbench.log` quando essa raiz absoluta está configurada, ou sob `app_data_dir()/logs` no modo instalado da ADR-0037, além do stderr. O arquivo do workbench usa permissão `0600` em Unix e rotaciona por tamanho, com cinco arquivos de até 5 MiB. Sem raiz absoluta ou se a abertura falhar, o workbench informa a condição e usa somente stderr; não envia telemetria.
 
 Os eventos Tauri contêm somente contrato, modo DEMO/real, nome interno da operação, código público de erro, flag `retryable`, duração e flags de cleanup. Não contêm paths, IDs de evidência/job, nomes de arquivo, proveniência, eventos, argumentos completos nem stderr do subprocesso. Targets de terceiros ficam desativados nesse arquivo para não introduzir dados fora dessa política. Compartilhar um log continua sendo uma decisão explícita do operador.
 

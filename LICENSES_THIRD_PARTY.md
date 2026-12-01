@@ -9,7 +9,7 @@ As dependências devem ser inventariadas a partir do `Cargo.lock`, do `pnpm-lock
 
 - **IBM Plex Sans Regular 3.006**, copyright 2017 IBM Corp., **SIL Open Font License 1.1**, Reserved Font Name `Plex`. O asset histórico e sua licença estão em `assets/fonts/`; ele não pertence mais ao runtime Egui.
 - **Source Sans 3 Variable** e **IBM Plex Mono**, distribuídos pelos pacotes npm `@fontsource-variable/source-sans-3` e `@fontsource/ibm-plex-mono`, usam **SIL Open Font License 1.1**. Os arquivos e avisos ficam nos pacotes instalados e no lock pnpm.
-- Dependências JavaScript diretas são listadas abaixo a partir dos manifestos instalados. O inventário completo de distribuição deve ser revisto quando packaging for ativado; `bundle.active` continua `false`.
+- Dependências JavaScript diretas são listadas abaixo a partir dos manifestos instalados. A ADR-0037 delimita um pacote Debian local em validação; a revisão jurídica e a suficiência da composição final continuam pendentes.
 - `docs/DISTRIBUTION_NOTICES.md`, gerado na mesma execução, contém os textos/notices das cinco famílias MPL-2.0, dos 53 pacotes frontend de produção (diretos e transitivos) e das fontes OFL. A coleta é reproduzível; revisão jurídica humana e packaging continuam pendentes. Não é SBOM.
 
 ## Ferramentas explicitamente rejeitadas como componentes do produto

@@ -1,5 +1,6 @@
 <!-- doc-type: decision | status: superseded -->
 > **SUPERSEDED BY ADR-0035 em 2026-11-28.** A shell deixa de ser protótipo isolado e passa a interface definitiva em `apps/lume-workbench/`.
+> A ADR-0037 delimita posteriormente a proibição de `bundle.active` para uma validação local de pacote Debian, sem reabrir o caráter isolado da shell nem autorizar release.
 # ADR-0034 - Shell Tauri 2 isolada para o workbench
 
 ## Status

@@ -30,7 +30,18 @@
     ]
   },
   "bundle": {
-    "active": false,
-    "icon": ["icons/icon.png"]
+    "active": true,
+    "targets": ["deb"],
+    "icon": ["icons/icon.png"],
+    "category": "Utility",
+    "shortDescription": "Local DFIR investigation workbench",
+    "licenseFile": "../../../LICENSE",
+    "resources": {
+      "../../../target/release/dfir-app": "bin/dfir-app",
+      "../../../target/release/dfir-engine": "bin/dfir-engine",
+      "../../../LICENSE": "licenses/LICENSE",
+      "../../../LICENSES_THIRD_PARTY.md": "licenses/LICENSES_THIRD_PARTY.md",
+      "../../../docs/DISTRIBUTION_NOTICES.md": "licenses/DISTRIBUTION_NOTICES.md"
+    }
   }
 }

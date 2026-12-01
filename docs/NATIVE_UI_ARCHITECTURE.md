@@ -39,7 +39,7 @@ O browser sem Tauri usa fixtures DEMO, inclusive em Resposta. O teste Playwright
 
 ## Configuração e persistência
 
-O modo real exige caminhos absolutos para `LUME_DFIR_APP`, `LUME_DFIR_ENGINE` e `LUME_WORKBENCH_DATA_ROOT`. O adapter passa o data root como `DFIR_DATA_ROOT` e o executável como `DFIR_ENGINE_PATH`. A concorrência do engine é limitada a um job por invocação.
+No desenvolvimento e nos smokes, o modo real usa caminhos absolutos para `LUME_DFIR_APP`, `LUME_DFIR_ENGINE` e `LUME_WORKBENCH_DATA_ROOT`. Na instalação da ADR-0037, sem essas variáveis, a shell resolve os binários em `resource_dir()/bin` e os dados/logs em `app_data_dir()`. Se qualquer override estiver presente, a configuração precisa ser completa e válida, sem fallback silencioso. O adapter passa o data root como `DFIR_DATA_ROOT` e o executável como `DFIR_ENGINE_PATH`. A concorrência do engine é limitada a um job por invocação.
 
 O frontend persiste somente identificadores de sessão do job e da evidência para restauração. Eventos, conteúdo de evidências e dados de proveniência não são copiados para `localStorage`. O banco e as cópias de custódia continuam sob o data root controlado pelo serviço.
 
@@ -97,6 +97,7 @@ A prévia dos entregáveis reais segue o contrato de [`docs/WORKBENCH_MARKDOWN_P
 - Playwright cobre navegação, formulários, estados, paginação, temas, viewports, restauração de foco, revisão de candidatos e prévia E1–E5 com IPC explicitamente simulado, incluindo retry, XSS inerte, reflow e região rolável focalizável.
 - axe cobre os estados automatizados declarados na suíte, sem substituir avaliação humana com leitor de tela.
 - Testes Rust do crate Tauri cobrem validação, montagem de argumentos, limites do adapter e drift dos bindings, incluindo controle negativo com mutação temporária.
+- A resolução instalada, a precedência explícita e os logs em `app_data_dir()` têm testes próprios. O guard de configuração também exige rejeição de um layout sem `bin/dfir-app` em controle negativo de scratch.
 - O smoke nativo exercita WebView, IPC, serviços e engine reais. AT-SPI é uma evidência delimitada, não certificação completa de acessibilidade.
 - O E2E headless continua exercitando `dfir-app` e `dfir-engine` sem WebView.
 
@@ -106,6 +107,6 @@ Os resultados e as não demonstrações são registrados em `docs/evidence/` e n
 
 ## Distribuição
 
-`bundle.active` permanece `false`. Não há updater, assinatura ou pacote de release validado. Os assets de produção são locais, a CSP não admite origens remotas e o `devCsp` permite somente o HMR local de desenvolvimento.
+A ADR-0037 delimita `bundle.active` a `deb` em Linux x86_64. App/engine ficam em `resource_dir()/bin`, e licença/notices em `resource_dir()/licenses`. `just workbench-package` compila app/engine em release antes do bundle. Não há updater, assinatura ou release autorizado. Os assets de produção são locais, a CSP não admite origens remotas e o `devCsp` permite somente o HMR local de desenvolvimento.
 
-A ausência de packaging não impede o desenvolvimento e os gates da interface, mas impede declarar distribuição final ou aceite de produção.
+A configuração e o build do pacote não provam instalação, atualização ou distribuição final. A instalação em scratch, o smoke sem overrides e os gates limpos são verificações separadas; revisão jurídica e aceite humano permanecem pendentes.
