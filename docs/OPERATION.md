@@ -24,6 +24,14 @@ Antes do build ou da QA diária, `just doctor` verifica as ferramentas disponív
 
 `just test-doctor` testa as fronteiras e as classes de diagnóstico com comandos fake e também integra `just workbench-verify`. Esse unitário não consulta nem valida o host: a pós-condição do ambiente continua sendo a saída real de `just doctor`.
 
+Se o `node` padrão divergir e uma versão compatível já estiver instalada pelo `mise`, selecione-a somente para a invocação, sem `mise install` nem alteração global. Exemplo com a versão verificada em `EVD-077`:
+
+```bash
+env PATH="$(mise where node@26.13.1)/bin:$PATH" just doctor
+```
+
+`mise where` apenas localiza a instalação existente. Registre as versões efetivas no gate; não reutilize o resultado obtido com outro Node.
+
 ## 2. Proteção do volume (RF-030)
 
 O aplicativo **não criptografa a pasta de dados por conta própria**: evidências, banco e exportações ficam em arquivos comuns. A proteção em repouso vem do volume.

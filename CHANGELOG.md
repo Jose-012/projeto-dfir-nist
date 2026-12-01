@@ -5,6 +5,7 @@
 
 - `just doctor` passa a verificar Node.js contra `apps/lume-workbench/package.json#engines.node` e pnpm contra `packageManager`, sem instalar ferramentas. `just test-doctor` cobre as fronteiras e classes de erro/aviso e integra `just workbench-verify`.
 - Os 6 unitários passaram. A execução real do doctor nesta sessão terminou exit 1 ao detectar Node.js 20.19.2 fora da faixa declarada; pnpm 10.24.0, Rust/Cargo/nextest e cargo-audit/deny foram reconhecidos, com o aviso histórico de Python 3.13.5. Nenhuma instalação ou alteração global foi feita.
+- A instalação Node 26.13.1 já verificada por `EVD-077` foi localizada com `mise where` e selecionada somente por `env PATH=...` na invocação. O doctor repetido passou com 0 erros e o aviso conhecido de Python; `/usr/bin/node` e a configuração global não foram alterados.
 
 ## Unreleased - 2026-12-01 - incidentes e análises reais (`EVD-081`)
 

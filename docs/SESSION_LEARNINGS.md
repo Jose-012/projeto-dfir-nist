@@ -422,6 +422,16 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** `scripts/tauri_workflow_smoke.py` abre Visão geral após o start e após o reinício antes de procurar os controles. As contagens de operações confirmam que somente a navegação explícita carrega incidentes e que evidência/análise continuam exigindo ações próprias.
 - **Confirmação:** em 2026-12-01, a tentativa inicial falhou com exit 1, a correção `6f14d2e` passou `cmp` e oito guardas, e o retry terminou com 2/1/1 chamadas e todas as pós-condições em `EVD-081`.
 
+## 2026-12-01 - Operação diária
+
+### 52. O Node padrão do host divergiu do toolchain validado
+
+- **Classe:** deriva de ambiente que um comando frontend isolado não revela.
+- **Fato:** `/usr/bin/node` era 20.19.2 apesar dos gates anteriores com Node 26.13.1 e do `engines.node` exigir `^22.12.0 || ^24.0.0 || >=26.0.0`. Um Playwright focado ainda passou com o runtime não suportado, portanto exit 0 isolado não comprovava toolchain compatível.
+- **Risco:** executar gates com um Node fora da faixa e reutilizar indevidamente a evidência obtida com outro runtime.
+- **Prevenção:** `scripts/doctor.py` lê `engines.node` e `packageManager`, classifica ausência/incompatibilidade como erro e divergência do pin pnpm como aviso. `just test-doctor` cobre as fronteiras e integra `workbench-verify`; `docs/OPERATION.md` exige doctor antes da QA diária e mostra seleção por invocação com `mise where`/`env PATH`, sem instalação global.
+- **Confirmação:** em 2026-12-01, os 6 unitários passaram, o doctor com o Node padrão falhou exit 1 e, com Node 26.13.1/pnpm 10.24.0 selecionados por invocação, terminou com 0 erros e somente o aviso conhecido de Python.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
