@@ -216,7 +216,7 @@ def main(argv=None):
         native.wait_for("Lume | Workbench de análise")
         native.click("Detecções")
         native.wait_for("Revisão REAL", contains=True)
-        native.wait_for("PENDING")
+        native.wait_for("PENDING", contains=True)
         native.set_text("Motivo da decisão ou rejeição", REJECT_REASON)
         native.click("Rejeitar com motivo")
         native.wait_for("Decisão REAL registrada: REJECTED", contains=True)
@@ -238,7 +238,7 @@ def main(argv=None):
         native.wait_for("ID do incidente para a prévia")
         native.set_text("ID do incidente para a prévia", incident_id)
         native.click("Carregar prévia")
-        native.wait_for(REPORT_FILES[0], timeout=120)
+        native.wait_for(REPORT_FILES[0], timeout=120, contains=True)
         native.wait_for(
             "Prévia atual e mascarada. Não é um arquivo gravado, manifest ou entregável assinado.",
             contains=True,
@@ -248,7 +248,7 @@ def main(argv=None):
         captures.append(native.capture(output_dir, "workflow-preview-e1"))
         for file_name in REPORT_FILES[1:]:
             select_next_report()
-            native.wait_for(file_name, timeout=120)
+            native.wait_for(file_name, timeout=120, contains=True)
             previews.append(file_name)
         captures.append(native.capture(output_dir, "workflow-preview-e5"))
         if previews != REPORT_FILES:
