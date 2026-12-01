@@ -19,6 +19,7 @@ export default defineConfig({
         manualChunks: {
           "tanstack-router": ["@tanstack/react-router"],
           "tanstack-query": ["@tanstack/react-query"],
+          motion: ["motion"],
         },
       },
     },
