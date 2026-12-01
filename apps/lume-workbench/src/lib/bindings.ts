@@ -7,7 +7,8 @@ import type { InvokeOptions } from "@tauri-apps/api/core";
 export const commands = {
 	/**
 	 *  Stable contract version probe. Real import, analysis, timeline, custody, audit,
-	 *  detection, deliverable preview and response plan commands stay behind the bounded headless adapter and explicit configuration.
+	 *  detection, deliverable preview and response plan commands stay behind the bounded
+	 *  headless adapter and explicit configuration or installed resources.
 	 */
 	workbenchContractVersion: (options?: InvokeOptions) => __TAURI_INVOKE<string>("workbench_contract_version", undefined, options),
 	workbenchStatus: (options?: InvokeOptions) => __TAURI_INVOKE<WorkbenchStatusDto>("workbench_status", undefined, options),

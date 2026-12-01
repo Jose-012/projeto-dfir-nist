@@ -36,9 +36,26 @@ pub struct HeadlessConfig {
 
 impl HeadlessConfig {
     fn from_env() -> Result<Self, CommandError> {
-        let dfir_app = required_path("LUME_DFIR_APP")?;
-        let engine = required_path("LUME_DFIR_ENGINE")?;
-        let data_root = required_path("LUME_WORKBENCH_DATA_ROOT")?;
+        Self::new(
+            required_path("LUME_DFIR_APP")?,
+            required_path("LUME_DFIR_ENGINE")?,
+            required_path("LUME_WORKBENCH_DATA_ROOT")?,
+        )
+    }
+
+    fn from_installed(resource_dir: &Path, data_root: &Path) -> Result<Self, CommandError> {
+        #[cfg(windows)]
+        let (app_name, engine_name) = ("dfir-app.exe", "dfir-engine.exe");
+        #[cfg(not(windows))]
+        let (app_name, engine_name) = ("dfir-app", "dfir-engine");
+        Self::new(
+            resource_dir.join("bin").join(app_name),
+            resource_dir.join("bin").join(engine_name),
+            data_root.to_path_buf(),
+        )
+    }
+
+    fn new(dfir_app: PathBuf, engine: PathBuf, data_root: PathBuf) -> Result<Self, CommandError> {
         if !dfir_app.is_absolute()
             || !engine.is_absolute()
             || !dfir_app.is_file()
@@ -84,10 +101,21 @@ pub struct WorkbenchState {
 }
 
 impl WorkbenchState {
-    pub fn from_env() -> Self {
-        Self {
-            config: HeadlessConfig::from_env().ok(),
-        }
+    pub fn from_env_or_installed(resource_dir: Option<&Path>, data_root: Option<&Path>) -> Self {
+        let explicit_backend = [
+            "LUME_DFIR_APP",
+            "LUME_DFIR_ENGINE",
+            "LUME_WORKBENCH_DATA_ROOT",
+        ]
+        .into_iter()
+        .any(|name| std::env::var_os(name).is_some_and(|value| !value.is_empty()));
+        let config = select_config(explicit_backend, HeadlessConfig::from_env, || {
+            let (resources, data) = resource_dir
+                .zip(data_root)
+                .ok_or_else(|| unavailable("real backend is not configured"))?;
+            HeadlessConfig::from_installed(resources, data)
+        });
+        Self { config }
     }
 
     pub fn status(&self) -> WorkbenchStatusDto {
@@ -107,6 +135,19 @@ impl WorkbenchState {
         self.config
             .as_ref()
             .ok_or_else(|| unavailable("real backend is not configured"))
+    }
+}
+
+fn select_config(
+    explicit_backend: bool,
+    explicit: impl FnOnce() -> Result<HeadlessConfig, CommandError>,
+    installed: impl FnOnce() -> Result<HeadlessConfig, CommandError>,
+) -> Option<HeadlessConfig> {
+    if explicit_backend {
+        // An invalid explicit configuration must not silently select another backend.
+        explicit().ok()
+    } else {
+        installed().ok()
     }
 }
 
@@ -1263,5 +1304,53 @@ mod tests {
         assert_eq!(status.mode, "real");
         let serialized = serde_json::to_string(&status).unwrap();
         assert!(!serialized.contains("/private"));
+    }
+
+    #[test]
+    fn installed_config_uses_bundled_binaries_and_private_app_data() {
+        let dir = tempfile::tempdir().expect("dir");
+        let bin = dir.path().join("bin");
+        std::fs::create_dir(&bin).expect("bin");
+        #[cfg(windows)]
+        let (app_name, engine_name) = ("dfir-app.exe", "dfir-engine.exe");
+        #[cfg(not(windows))]
+        let (app_name, engine_name) = ("dfir-app", "dfir-engine");
+        std::fs::write(bin.join(app_name), b"synthetic app").expect("app");
+        std::fs::write(bin.join(engine_name), b"synthetic engine").expect("engine");
+        let data_root = dir.path().join("private-data");
+        let config = select_config(
+            false,
+            || panic!("explicit env must not be read"),
+            || HeadlessConfig::from_installed(dir.path(), &data_root),
+        )
+        .expect("installed synthetic layout");
+        assert_eq!(config.dfir_app, bin.join(app_name));
+        assert_eq!(config.engine, bin.join(engine_name));
+        assert_eq!(config.data_root, data_root);
+    }
+
+    #[test]
+    fn installed_config_fails_closed_without_bundled_binaries() {
+        let dir = tempfile::tempdir().expect("dir");
+        let error = HeadlessConfig::from_installed(dir.path(), &dir.path().join("data"))
+            .expect_err("missing installed binaries must be rejected");
+        assert_eq!(error.code, ErrorCode::Unavailable);
+        assert_eq!(error.message, "real backend is not configured");
+        assert!(!error.message.contains("dfir-app"));
+        assert!(
+            !error
+                .message
+                .contains(dir.path().to_string_lossy().as_ref())
+        );
+    }
+
+    #[test]
+    fn invalid_explicit_config_never_falls_back_to_installed_resources() {
+        let config = select_config(
+            true,
+            || Err(unavailable("explicit configuration rejected")),
+            || panic!("installed fallback must not be read"),
+        );
+        assert!(config.is_none());
     }
 }

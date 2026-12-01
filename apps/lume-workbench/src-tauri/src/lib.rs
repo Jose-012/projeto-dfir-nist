@@ -14,11 +14,12 @@ use contracts::{
 };
 use specta_typescript::Typescript;
 use std::path::Path;
-use tauri::State;
+use tauri::{Manager, State};
 use tauri_specta::{Builder, collect_commands};
 
 /// Stable contract version probe. Real import, analysis, timeline, custody, audit,
-/// detection, deliverable preview and response plan commands stay behind the bounded headless adapter and explicit configuration.
+/// detection, deliverable preview and response plan commands stay behind the bounded
+/// headless adapter and explicit configuration or installed resources.
 #[tauri::command]
 #[specta::specta]
 fn workbench_contract_version() -> &'static str {
@@ -184,18 +185,26 @@ pub fn export_bindings(path: &Path) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let log_file = logging::init_from_env();
-    let state = WorkbenchState::from_env();
-    let status = state.status();
-    tracing::info!(
-        contract = contracts::CONTRACT_VERSION,
-        mode = status.mode.as_str(),
-        log_file = log_file.is_some(),
-        "workbench starting"
-    );
     let specta = specta_builder();
     tauri::Builder::default()
-        .manage(state)
+        .setup(|app| {
+            let resource_dir = app.path().resource_dir().ok();
+            let data_root = app.path().app_data_dir().ok();
+            let log_file = logging::init_from_env_or(data_root.as_deref());
+            let state = WorkbenchState::from_env_or_installed(
+                resource_dir.as_deref(),
+                data_root.as_deref(),
+            );
+            let status = state.status();
+            tracing::info!(
+                contract = contracts::CONTRACT_VERSION,
+                mode = status.mode.as_str(),
+                log_file = log_file.is_some(),
+                "workbench starting"
+            );
+            app.manage(state);
+            Ok(())
+        })
         .invoke_handler(specta.invoke_handler())
         .run(tauri::generate_context!())
         .expect("failed to run the Lume workbench shell");

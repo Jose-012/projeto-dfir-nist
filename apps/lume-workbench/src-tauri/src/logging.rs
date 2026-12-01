@@ -150,11 +150,21 @@ fn configured_logs_dir(value: Option<OsString>) -> Option<PathBuf> {
         .map(|path| path.join("logs"))
 }
 
-/// Initializes stderr JSON and, when an absolute data root is configured, a
-/// private rotating file. Third-party targets stay disabled so their messages
-/// cannot accidentally add paths or payloads to the local evidence log.
-pub fn init_from_env() -> Option<PathBuf> {
-    let logs_dir = configured_logs_dir(std::env::var_os("LUME_WORKBENCH_DATA_ROOT"));
+fn select_logs_dir(explicit: Option<OsString>, fallback: Option<&Path>) -> Option<PathBuf> {
+    match explicit.filter(|value| !value.is_empty()) {
+        Some(value) => configured_logs_dir(Some(value)),
+        None => configured_logs_dir(fallback.map(|path| path.as_os_str().to_owned())),
+    }
+}
+
+/// Initializes stderr JSON and, when an absolute data root is configured or
+/// resolved from the installed application, a private rotating file. Third-party
+/// targets stay disabled so their messages cannot add paths or payloads to the log.
+pub fn init_from_env_or(fallback_data_root: Option<&Path>) -> Option<PathBuf> {
+    let logs_dir = select_logs_dir(
+        std::env::var_os("LUME_WORKBENCH_DATA_ROOT"),
+        fallback_data_root,
+    );
     let filter = tracing_subscriber::EnvFilter::new("lume_workbench_shell=info");
     let stderr_layer = tracing_subscriber::fmt::layer()
         .json()
@@ -283,6 +293,27 @@ mod tests {
         assert_eq!(configured_logs_dir(Some(OsString::from("relative"))), None);
         assert_eq!(configured_logs_dir(Some(OsString::new())), None);
         assert_eq!(configured_logs_dir(None), None);
+    }
+
+    #[test]
+    fn installed_log_root_preserves_explicit_precedence_and_fail_closed_paths() {
+        let explicit = tempfile::tempdir().expect("explicit");
+        let fallback = tempfile::tempdir().expect("fallback");
+        assert_eq!(
+            select_logs_dir(None, Some(fallback.path())),
+            Some(fallback.path().join("logs"))
+        );
+        assert_eq!(
+            select_logs_dir(
+                Some(explicit.path().as_os_str().to_owned()),
+                Some(fallback.path())
+            ),
+            Some(explicit.path().join("logs"))
+        );
+        assert_eq!(
+            select_logs_dir(Some(OsString::from("relative")), Some(fallback.path())),
+            None
+        );
     }
 
     #[test]
