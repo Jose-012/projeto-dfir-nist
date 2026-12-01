@@ -197,6 +197,69 @@ class NativeSmokeGuardTests(unittest.TestCase):
 
 
 class WorkflowSmokeGuardTests(unittest.TestCase):
+    def workflow_arguments(self, installed=False):
+        arguments = [
+            "--app", "/opt/lume/workbench",
+            "--dfir-app", "/seed/dfir-app",
+            "--dfir-engine", "/seed/dfir-engine",
+            "--data-root", "/scratch/data",
+            "--output-dir", "/scratch/output",
+            "--source-evtx", "/scratch/source.evtx",
+        ]
+        return arguments + (["--installed"] if installed else [])
+
+    def test_installed_mode_is_opt_in(self):
+        self.assertFalse(workflow.parse_args(self.workflow_arguments()).installed)
+        self.assertTrue(workflow.parse_args(self.workflow_arguments(installed=True)).installed)
+
+    def test_installed_shell_drops_overrides_but_seed_keeps_explicit_backend(self):
+        logical, seed, shell = workflow.backend_environments(
+            {"SENTINEL": "preserved", "DFIR_DATA_ROOT": "/ambient"},
+            Path("/seed/dfir-app"),
+            Path("/seed/dfir-engine"),
+            Path("/legacy/data"),
+            Path("/scratch/xdg"),
+            True,
+        )
+        self.assertEqual(logical, Path("/scratch/xdg/dev.lume.workbench"))
+        self.assertEqual(seed["DFIR_DATA_ROOT"], str(logical))
+        self.assertEqual(seed["DFIR_ENGINE_PATH"], "/seed/dfir-engine")
+        self.assertEqual(seed["LUME_DFIR_APP"], "/seed/dfir-app")
+        self.assertEqual(seed["XDG_DATA_HOME"], "/scratch/xdg")
+        for name in workflow.BACKEND_OVERRIDE_VARIABLES:
+            self.assertIn(name, seed)
+            self.assertNotIn(name, shell)
+        self.assertEqual(shell["SENTINEL"], "preserved")
+        self.assertEqual(shell["DFIR_ENGINE_SANDBOX"], "required")
+        self.assertTrue(workflow.backend_overrides_absent(shell))
+        self.assertFalse(workflow.backend_overrides_absent(seed))
+
+    def test_legacy_backend_environment_is_preserved(self):
+        logical, seed, shell = workflow.backend_environments(
+            {"SENTINEL": "preserved"},
+            Path("/seed/dfir-app"),
+            Path("/seed/dfir-engine"),
+            Path("/legacy/data"),
+            Path("/scratch/xdg"),
+            False,
+        )
+        self.assertEqual(logical, Path("/legacy/data"))
+        self.assertEqual(shell, seed)
+        self.assertEqual(
+            seed,
+            {
+                "SENTINEL": "preserved",
+                "XDG_DATA_HOME": "/scratch/xdg",
+                "LUME_DFIR_APP": "/seed/dfir-app",
+                "LUME_DFIR_ENGINE": "/seed/dfir-engine",
+                "LUME_WORKBENCH_DATA_ROOT": "/legacy/data",
+                "DFIR_DATA_ROOT": "/legacy/data",
+                "DFIR_ENGINE_PATH": "/seed/dfir-engine",
+                "DFIR_ENGINE_SANDBOX": "required",
+            },
+        )
+        self.assertFalse(workflow.backend_overrides_absent(shell))
+
     def response_fixture(self, connection):
         connection.execute(
             "CREATE TABLE analytical_results "

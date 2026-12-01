@@ -58,7 +58,47 @@ def parse_args(argv=None):
     parser.add_argument("--data-root", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--source-evtx", required=True)
+    parser.add_argument(
+        "--installed",
+        action="store_true",
+        help="launch the installed shell without backend overrides; seed still uses explicit binaries",
+    )
     return parser.parse_args(argv)
+
+
+BACKEND_OVERRIDE_VARIABLES = (
+    "LUME_DFIR_APP",
+    "LUME_DFIR_ENGINE",
+    "LUME_WORKBENCH_DATA_ROOT",
+    "DFIR_DATA_ROOT",
+    "DFIR_ENGINE_PATH",
+)
+
+
+def backend_environments(env, dfir_app, dfir_engine, requested_data_root, xdg_data_home, installed):
+    """Return the logical data root plus explicit seed and shell environments."""
+    data_root = xdg_data_home / "dev.lume.workbench" if installed else requested_data_root
+    seed_env = env.copy()
+    seed_env.update(
+        {
+            "XDG_DATA_HOME": str(xdg_data_home),
+            "LUME_DFIR_APP": str(dfir_app),
+            "LUME_DFIR_ENGINE": str(dfir_engine),
+            "LUME_WORKBENCH_DATA_ROOT": str(data_root),
+            "DFIR_DATA_ROOT": str(data_root),
+            "DFIR_ENGINE_PATH": str(dfir_engine),
+            "DFIR_ENGINE_SANDBOX": "required",
+        }
+    )
+    shell_env = seed_env.copy()
+    if installed:
+        for name in BACKEND_OVERRIDE_VARIABLES:
+            shell_env.pop(name, None)
+    return data_root, seed_env, shell_env
+
+
+def backend_overrides_absent(env):
+    return all(name not in env for name in BACKEND_OVERRIDE_VARIABLES)
 
 
 def audit_generated_count(data_root):
@@ -269,11 +309,11 @@ def main(argv=None):
     dfir_app = native.require_file(args.dfir_app)
     dfir_engine = native.require_file(args.dfir_engine)
     source = native.require_file(args.source_evtx)
-    data_root = native.prepare_empty_directory(args.data_root)
+    requested_data_root = native.prepare_empty_directory(args.data_root)
     output_dir = native.prepare_empty_directory(args.output_dir)
-    if data_root == output_dir or data_root in output_dir.parents or output_dir in data_root.parents:
+    if requested_data_root == output_dir or requested_data_root in output_dir.parents or output_dir in requested_data_root.parents:
         raise ValueError("data root and output directory must be separate")
-    if data_root == source or data_root in source.parents:
+    if requested_data_root == source or requested_data_root in source.parents:
         raise ValueError("the source must remain outside the empty data root")
     (output_dir / "captures").mkdir()
     source_hash = native.sha256_file(source)
@@ -286,19 +326,16 @@ def main(argv=None):
             "GDK_BACKEND": "x11",
             "NO_AT_BRIDGE": "0",
             "GTK_A11Y": "atspi",
-            "XDG_DATA_HOME": str(output_dir / "xdg"),
-            "LUME_DFIR_APP": str(dfir_app),
-            "LUME_DFIR_ENGINE": str(dfir_engine),
-            "LUME_WORKBENCH_DATA_ROOT": str(data_root),
-            "DFIR_DATA_ROOT": str(data_root),
-            "DFIR_ENGINE_PATH": str(dfir_engine),
-            "DFIR_ENGINE_SANDBOX": "required",
         }
     )
-    (output_dir / "xdg").mkdir()
+    xdg_data_home = output_dir / "xdg"
+    xdg_data_home.mkdir()
+    data_root, seed_env, shell_env = backend_environments(
+        env, dfir_app, dfir_engine, requested_data_root, xdg_data_home, args.installed
+    )
     seeded = subprocess.run(
-        native.bwrap_command(env, dfir_app, "demo", str(source)),
-        env=env,
+        native.bwrap_command(seed_env, dfir_app, "demo", str(source)),
+        env=seed_env,
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
@@ -319,9 +356,9 @@ def main(argv=None):
         descriptor = os.open(stderr_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         stderr = os.fdopen(descriptor, "wb")
         child = subprocess.Popen(
-            native.bwrap_command(env, app),
+            native.bwrap_command(shell_env, app),
             cwd=app.parent,
-            env=env,
+            env=shell_env,
             stdin=subprocess.DEVNULL,
             stdout=stderr,
             stderr=subprocess.STDOUT,
@@ -470,6 +507,8 @@ def main(argv=None):
             raise RuntimeError("source bytes changed during workflow smoke")
         result = {
             "schema": "lume.native-workflow-smoke.v2",
+            "installedMode": args.installed,
+            "backendOverridesAbsent": backend_overrides_absent(shell_env),
             "incidentAnalysis": analysis_result,
             "incidentOperations": {"incident-list": 2, "incident-evidence": 1, "analyze": 1},
             "incidentSelectionExplicit": True,
