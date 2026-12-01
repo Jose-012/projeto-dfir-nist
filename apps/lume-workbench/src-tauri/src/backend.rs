@@ -576,11 +576,35 @@ struct HeadlessPlanView {
     coverage: Vec<HeadlessDomainCoverage>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct HeadlessPlanItem {
     id: String,
     payload: serde_json::Value,
+    // Canonical result-envelope metadata stays at the headless boundary. These
+    // fields are deliberately discarded rather than forwarded to the WebView.
+    #[serde(rename = "analysis_job_id")]
+    _analysis_job_id: serde::de::IgnoredAny,
+    #[serde(rename = "confidence")]
+    _confidence: serde::de::IgnoredAny,
+    #[serde(rename = "correlation_key")]
+    _correlation_key: serde::de::IgnoredAny,
+    #[serde(rename = "created_at")]
+    _created_at: serde::de::IgnoredAny,
+    #[serde(rename = "evidence_id")]
+    _evidence_id: serde::de::IgnoredAny,
+    #[serde(rename = "incident_id")]
+    _incident_id: serde::de::IgnoredAny,
+    #[serde(rename = "provenance")]
+    _provenance: serde::de::IgnoredAny,
+    #[serde(rename = "result_type")]
+    _result_type: serde::de::IgnoredAny,
+    #[serde(rename = "rule_or_model_id")]
+    _rule_or_model_id: serde::de::IgnoredAny,
+    #[serde(rename = "rule_or_model_version")]
+    _rule_or_model_version: serde::de::IgnoredAny,
+    #[serde(rename = "supersedes")]
+    _supersedes: serde::de::IgnoredAny,
 }
 
 #[derive(Debug, Deserialize)]
@@ -765,6 +789,36 @@ mod tests {
     }
 
     #[test]
+    fn response_plan_accepts_only_canonical_headless_item_envelopes() {
+        let mut networked = serde_json::json!({
+            "items": [{
+                "id": "pl-00000001",
+                "payload": {},
+                "analysis_job_id": null,
+                "confidence": null,
+                "correlation_key": "plan-correlation",
+                "created_at": "2026-12-01T00:00:00Z",
+                "evidence_id": null,
+                "incident_id": "incident-demo",
+                "provenance": { "kind": "SYNTHETIC" },
+                "result_type": "PLAN_ITEM",
+                "rule_or_model_id": null,
+                "rule_or_model_version": null,
+                "supersedes": null
+            }],
+            "findings": [],
+            "coverage": []
+        });
+        let parsed = serde_json::from_value::<HeadlessPlanView>(networked.clone())
+            .expect("canonical result metadata must be accepted and ignored");
+        assert_eq!(parsed.items.len(), 1);
+        assert_eq!(parsed.items[0].id, "pl-00000001");
+
+        networked["items"][0]["unexpected_metadata"] = serde_json::json!("private");
+        assert!(serde_json::from_value::<HeadlessPlanView>(networked).is_err());
+    }
+
+    #[test]
     fn response_plan_never_exposes_payloads_or_findings_to_the_webview() {
         let view = HeadlessPlanView {
             items: vec![
@@ -789,6 +843,7 @@ mod tests {
                         "depends_on": [],
                         "internal_note": "not part of the contract"
                     }),
+                    ..HeadlessPlanItem::default()
                 },
                 HeadlessPlanItem {
                     id: "pl-00000002".into(),
@@ -809,6 +864,7 @@ mod tests {
                         "finding_ids": [],
                         "depends_on": []
                     }),
+                    ..HeadlessPlanItem::default()
                 },
             ],
             _findings: vec![],
@@ -878,6 +934,7 @@ mod tests {
             items: vec![HeadlessPlanItem {
                 id: "pl-00000001".into(),
                 payload: serde_json::json!({ "domain": "unknown-domain" }),
+                ..HeadlessPlanItem::default()
             }],
             _findings: vec![],
             coverage: vec![HeadlessDomainCoverage {
@@ -902,6 +959,7 @@ mod tests {
                 .map(|index| HeadlessPlanItem {
                     id: format!("pl-{index}"),
                     payload: serde_json::json!({ "domain": "OS_HARDENING" }),
+                    ..HeadlessPlanItem::default()
                 })
                 .collect(),
             _findings: vec![],
