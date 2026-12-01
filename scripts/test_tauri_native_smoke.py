@@ -25,7 +25,23 @@ workflow = importlib.util.module_from_spec(WORKFLOW_SPEC)
 WORKFLOW_SPEC.loader.exec_module(workflow)
 
 
-class NativeSmokeGuardTests(unittest.TestCase):
+class _SqliteConnectionCleanup:
+    def setUp(self):
+        super().setUp()
+        self._real_sqlite_connect = sqlite3.connect
+        patcher = mock.patch.object(
+            sqlite3, "connect", side_effect=self._track_sqlite_connection
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def _track_sqlite_connection(self, *args, **kwargs):
+        connection = self._real_sqlite_connect(*args, **kwargs)
+        self.addCleanup(connection.close)
+        return connection
+
+
+class NativeSmokeGuardTests(_SqliteConnectionCleanup, unittest.TestCase):
     def test_bwrap_child_lookup_uses_the_real_executable_pid(self):
         child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
         try:
@@ -196,7 +212,7 @@ class NativeSmokeGuardTests(unittest.TestCase):
                 smoke.validate_sanitized_log(data, sources, {"job-secret"})
 
 
-class WorkflowSmokeGuardTests(unittest.TestCase):
+class WorkflowSmokeGuardTests(_SqliteConnectionCleanup, unittest.TestCase):
     def workflow_arguments(self, installed=False):
         arguments = [
             "--app", "/opt/lume/workbench",
