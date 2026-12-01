@@ -196,6 +196,12 @@ pub async fn headless_evidence_list(config: &AppConfig, paths: &StoragePaths) ->
     to_json(&service::list_evidence(&services).await?)
 }
 
+/// Lista incidentes persistidos; não cria nem escolhe um incidente pelo chamador.
+pub async fn headless_incident_list(config: &AppConfig, paths: &StoragePaths) -> AppResult<String> {
+    let services = build_services(config, paths).await?;
+    to_json(&service::list_incidents(&services).await?)
+}
+
 /// Vincula uma evidência a um incidente (F1-19).
 pub async fn headless_link_evidence(
     config: &AppConfig,
@@ -430,8 +436,8 @@ mod tests {
     use super::{
         CommandOutput, MAX_PREVIEW_DOCUMENT_BYTES, MAX_PREVIEW_JSON_BYTES, MAX_PREVIEW_TOTAL_BYTES,
         build_services, headless_custody_verify, headless_deliverables,
-        headless_deliverables_preview, headless_import, preview_json_within_limit, render_output,
-        serialize_deliverable_preview,
+        headless_deliverables_preview, headless_import, headless_incident_list,
+        preview_json_within_limit, render_output, serialize_deliverable_preview,
     };
     use crate::service::deliverables::RenderOptions;
     use crate::{config::AppConfig, infrastructure::storage::StoragePaths, service};
@@ -511,6 +517,37 @@ mod tests {
             .await
             .is_err()
         );
+    }
+
+    #[tokio::test]
+    async fn incident_list_subcommand_does_not_create_or_infer_incidents() {
+        let root = tempfile::tempdir().expect("temporary directory");
+        let paths = StoragePaths::from_root(root.path());
+        paths.ensure().expect("storage layout");
+        let config = test_config(root.path());
+        let empty = headless_incident_list(&config, &paths)
+            .await
+            .expect("empty incident list");
+        let empty: serde_json::Value = serde_json::from_str(&empty).expect("empty json");
+        assert_eq!(empty.as_array().map(Vec::len), Some(0));
+
+        let services = build_services(&config, &paths).await.expect("services");
+        let retained = service::create_incident(&services, "Incidente explícito")
+            .await
+            .expect("retained incident");
+        let deleted = service::create_incident(&services, "Incidente deletado")
+            .await
+            .expect("deleted incident");
+        service::delete_incident(&services, &deleted.id)
+            .await
+            .expect("delete incident");
+        let json = headless_incident_list(&config, &paths)
+            .await
+            .expect("incident list");
+        let rows: Vec<serde_json::Value> = serde_json::from_str(&json).expect("incident json");
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["id"], retained.id);
+        assert_eq!(rows[0]["name"], "Incidente explícito");
     }
 
     #[tokio::test]

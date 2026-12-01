@@ -28,6 +28,7 @@ export type NativeJob = JobStatusDto_Serialize;
 export type NativeTimelineEvent = TimelineEventDto_Serialize;
 export type NativeTimelinePage = TimelinePageDto_Serialize;
 export type NativeDetectionCandidate = DetectionCandidateDto_Serialize;
+export type NativeIncident = Awaited<ReturnType<typeof listNativeIncidents>>[number];
 
 export interface NativeImportInput {
   path: string;
@@ -54,6 +55,14 @@ export async function getNativeStatus() {
 
 export async function listNativeEvidence() {
   return commands.listEvidence();
+}
+
+export async function listNativeIncidents() {
+  return commands.listIncidents();
+}
+
+export async function listNativeIncidentEvidence(incidentId: string) {
+  return commands.incidentEvidence({ incident_id: incidentId });
 }
 
 export async function importNativeEvidence(input: NativeImportInput) {

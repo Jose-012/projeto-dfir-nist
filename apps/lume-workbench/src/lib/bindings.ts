@@ -12,6 +12,8 @@ export const commands = {
 	workbenchContractVersion: (options?: InvokeOptions) => __TAURI_INVOKE<string>("workbench_contract_version", undefined, options),
 	workbenchStatus: (options?: InvokeOptions) => __TAURI_INVOKE<WorkbenchStatusDto>("workbench_status", undefined, options),
 	listEvidence: (options?: InvokeOptions) => __TAURI_INVOKE<EvidenceDto_Serialize[]>("list_evidence", undefined, options),
+	listIncidents: (options?: InvokeOptions) => __TAURI_INVOKE<IncidentDto[]>("list_incidents", undefined, options),
+	incidentEvidence: (request: IncidentEvidenceRequest, options?: InvokeOptions) => __TAURI_INVOKE<EvidenceDto_Serialize[]>("incident_evidence", { request }, options),
 	importEvidence: (request: ImportEvidenceRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<EvidenceDto_Serialize>("import_evidence", { request }, options),
 	analyzeEvidence: (request: AnalyzeEvidenceRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<AnalyzeResponseDto_Serialize>("analyze_evidence", { request }, options),
 	timelinePage: (request: TimelinePageRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<TimelinePageDto_Serialize>("timeline_page", { request }, options),
@@ -398,6 +400,17 @@ export type ImportEvidenceRequest_Serialize = {
 	collected_at: string | null,
 	authorization_reference: string | null,
 	contains_personal_data: boolean,
+};
+
+export type IncidentDto = {
+	id: string,
+	name: string,
+	state: string,
+	created_at: string,
+};
+
+export type IncidentEvidenceRequest = {
+	incident_id: string,
 };
 
 export type JobStatusDto = JobStatusDto_Serialize | JobStatusDto_Deserialize;

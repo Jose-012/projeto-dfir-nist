@@ -9,7 +9,7 @@ use contracts::{
     CandidateConfirmOutcomeDto, CandidateDecisionRequest, CandidateListRequest,
     CandidateRejectOutcomeDto, CustodyRequest, CustodyVerificationDto, DeliverablePreviewDto,
     DeliverablePreviewRequest, DetectionCandidateDto, EvidenceDto, ImportEvidenceRequest,
-    TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
+    IncidentDto, IncidentEvidenceRequest, TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
 };
 use specta_typescript::Typescript;
 use std::path::Path;
@@ -36,6 +36,23 @@ async fn list_evidence(
     state: State<'_, WorkbenchState>,
 ) -> Result<Vec<EvidenceDto>, contracts::CommandError> {
     backend::list_evidence(&state).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn list_incidents(
+    state: State<'_, WorkbenchState>,
+) -> Result<Vec<IncidentDto>, contracts::CommandError> {
+    backend::list_incidents(&state).await
+}
+
+#[tauri::command]
+#[specta::specta]
+async fn incident_evidence(
+    state: State<'_, WorkbenchState>,
+    request: IncidentEvidenceRequest,
+) -> Result<Vec<EvidenceDto>, contracts::CommandError> {
+    backend::incident_evidence(&state, request).await
 }
 
 #[tauri::command]
@@ -131,6 +148,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
         workbench_contract_version,
         workbench_status,
         list_evidence,
+        list_incidents,
+        incident_evidence,
         import_evidence,
         analyze_evidence,
         timeline_page,

@@ -177,6 +177,27 @@ impl AnalyzeEvidenceRequest {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(deny_unknown_fields)]
+pub struct IncidentDto {
+    pub id: String,
+    pub name: String,
+    pub state: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct IncidentEvidenceRequest {
+    pub incident_id: String,
+}
+
+impl IncidentEvidenceRequest {
+    pub fn validate(&self) -> Result<(), CommandError> {
+        validate_bounded_id(&self.incident_id, "incident_id")
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
 pub struct EvidenceDto {
     pub id: String,
     pub original_filename: String,
@@ -939,6 +960,26 @@ mod tests {
         assert!(
             serde_json::from_str::<DeliverablePreviewRequest>(
                 r#"{"incident_id":"incident-01","document":"E6"}"#
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn incident_evidence_requires_an_explicit_bounded_identifier() {
+        let request = IncidentEvidenceRequest {
+            incident_id: " incident-01 ".into(),
+        };
+        assert!(request.validate().is_ok());
+        for incident_id in ["", " ", "incident\0-01"] {
+            let invalid = IncidentEvidenceRequest {
+                incident_id: incident_id.into(),
+            };
+            assert!(invalid.validate().is_err());
+        }
+        assert!(
+            serde_json::from_str::<IncidentEvidenceRequest>(
+                r#"{"incident_id":"incident-01","create":true}"#
             )
             .is_err()
         );

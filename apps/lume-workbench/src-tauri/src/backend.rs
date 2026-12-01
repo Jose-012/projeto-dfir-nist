@@ -4,7 +4,8 @@ use crate::contracts::{
     CandidateRejectOutcomeDto, CommandError, CustodyRequest, CustodyVerificationDto,
     DeliverableDocumentId, DeliverablePreviewDocumentDto, DeliverablePreviewDto,
     DeliverablePreviewRequest, DetectionCandidateDto, ErrorCode, EvidenceDto,
-    ImportEvidenceRequest, TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
+    ImportEvidenceRequest, IncidentDto, IncidentEvidenceRequest, TimelinePageDto,
+    TimelinePageRequest, WorkbenchStatusDto,
 };
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -300,6 +301,25 @@ pub async fn list_evidence(state: &WorkbenchState) -> Result<Vec<EvidenceDto>, C
     run_json(state.config()?, vec!["evidence-list".into()]).await
 }
 
+pub async fn list_incidents(state: &WorkbenchState) -> Result<Vec<IncidentDto>, CommandError> {
+    run_json(state.config()?, vec!["incident-list".into()]).await
+}
+
+fn incident_evidence_arguments(request: &IncidentEvidenceRequest) -> Vec<OsString> {
+    vec![
+        "incident-evidence".into(),
+        request.incident_id.trim().into(),
+    ]
+}
+
+pub async fn incident_evidence(
+    state: &WorkbenchState,
+    request: IncidentEvidenceRequest,
+) -> Result<Vec<EvidenceDto>, CommandError> {
+    request.validate()?;
+    run_json(state.config()?, incident_evidence_arguments(&request)).await
+}
+
 pub async fn import_evidence(
     state: &WorkbenchState,
     request: ImportEvidenceRequest,
@@ -587,6 +607,34 @@ mod tests {
         ] {
             assert!(!serialized.contains(forbidden), "leaked {forbidden}");
         }
+    }
+
+    #[test]
+    fn incident_evidence_arguments_require_an_explicit_identifier() {
+        let request = IncidentEvidenceRequest {
+            incident_id: " incident --help ".into(),
+        };
+        assert_eq!(
+            incident_evidence_arguments(&request),
+            vec![
+                OsString::from("incident-evidence"),
+                OsString::from("incident --help")
+            ]
+        );
+    }
+
+    #[tokio::test]
+    async fn incident_evidence_rejects_missing_id_before_spawning() {
+        let state = WorkbenchState { config: None };
+        let error = incident_evidence(
+            &state,
+            IncidentEvidenceRequest {
+                incident_id: " ".into(),
+            },
+        )
+        .await
+        .expect_err("blank incident must fail before backend lookup");
+        assert_eq!(error.code, ErrorCode::InvalidRequest);
     }
 
     #[test]

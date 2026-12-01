@@ -10,6 +10,8 @@ import {
   getNativeTimeline,
   importNativeEvidence,
   listNativeEvidence,
+  listNativeIncidentEvidence,
+  listNativeIncidents,
   markEvidenceAnalyzed,
   nativeErrorMessage,
   nativeEvidenceToItem,
@@ -138,6 +140,19 @@ describe("native IPC contracts", () => {
           max_items: 100_000,
         },
       },
+      undefined,
+    );
+  });
+
+  it("keeps incident listing and evidence selection explicit", async () => {
+    invokeMock.mockResolvedValue([]);
+    await listNativeIncidents();
+    expect(invokeMock).toHaveBeenCalledWith("list_incidents", undefined, undefined);
+
+    await listNativeIncidentEvidence("incident-real");
+    expect(invokeMock).toHaveBeenCalledWith(
+      "incident_evidence",
+      { request: { incident_id: "incident-real" } },
       undefined,
     );
   });

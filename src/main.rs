@@ -49,6 +49,8 @@ enum Command {
     },
     /// Lista as evidências ativas (headless; JSON).
     EvidenceList,
+    /// Lista incidentes existentes sem criar ou selecionar um implicitamente.
+    IncidentList,
     /// Vincula uma evidência a um incidente (F1-19; headless; JSON).
     LinkEvidence {
         evidence_id: String,
@@ -255,6 +257,9 @@ fn main() -> Result<(), error::AppError> {
         }
         Some(Command::EvidenceList) => {
             run_json(async { cli::headless_evidence_list(&config, &paths).await })
+        }
+        Some(Command::IncidentList) => {
+            run_json(async { cli::headless_incident_list(&config, &paths).await })
         }
         Some(Command::LinkEvidence {
             evidence_id,
@@ -525,6 +530,13 @@ mod cli_parse_tests {
             }
             other => panic!("unexpected command: {other:?}"),
         }
+    }
+
+    #[test]
+    fn incident_list_takes_no_identifier_and_creates_nothing_implicitly() {
+        assert!(Cli::try_parse_from(["dfir-app", "incident-list", "incident-1"]).is_err());
+        let cli = Cli::try_parse_from(["dfir-app", "incident-list"]).expect("parses");
+        assert!(matches!(cli.command, Some(Command::IncidentList)));
     }
 
     #[test]

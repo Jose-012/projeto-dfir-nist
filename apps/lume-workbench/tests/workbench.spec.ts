@@ -1643,6 +1643,159 @@ test.describe("prévia real de entregáveis com IPC simulado @a11y", () => {
   });
 });
 
+test.describe("incidentes e análises reais com IPC simulado @a11y", () => {
+  test("seleção explícita, estados, retry, i18n, reflow e DEMO preservado", async ({ page }) => {
+    const externalRequests: string[] = [];
+    await page.addInitScript(() => {
+      const hostile = "<img src=x onerror=alert(1)> <script>alert(1)</script>";
+      localStorage.removeItem("lume-native-session-v1");
+      Object.assign(window, {
+        __incidentCalls: [],
+        __analysisCalls: [],
+        __incidentListFail: true,
+        __evidenceFail: true,
+        __analysisFail: true,
+      });
+      const incidents = [
+        { id: "incident-1", name: hostile, state: "OPEN", created_at: "2026-11-30T12:00:00Z" },
+        { id: "incident-error", name: "Incidente vazio", state: "OPEN", created_at: "2026-11-30T12:01:00Z" },
+      ];
+      const evidence = {
+        id: "ev-1",
+        original_filename: hostile,
+        format: "EVTX",
+      };
+      Object.assign(window, {
+        __TAURI_INTERNALS__: {
+          invoke: async (command: string, args?: { request?: Record<string, unknown> }) => {
+            const request = args?.request ?? {};
+            const state = window as unknown as {
+              __incidentCalls: unknown[];
+              __analysisCalls: unknown[];
+              __incidentListFail: boolean;
+              __evidenceFail: boolean;
+              __analysisFail: boolean;
+            };
+            if (command === "workbench_status")
+              return { contract: "lume.workbench.v1", backend_available: true, mode: "real" };
+            if (command === "list_evidence") return [];
+            if (command === "list_incidents") {
+              await new Promise((resolve) => setTimeout(resolve, 50));
+              if (state.__incidentListFail) {
+                state.__incidentListFail = false;
+                throw { code: "unavailable", message: "sanitized incident failure", retryable: true };
+              }
+              return incidents;
+            }
+            if (command === "incident_evidence") {
+              state.__incidentCalls.push(request);
+              await new Promise((resolve) => setTimeout(resolve, 50));
+              if (request["incident_id"] === "incident-error") {
+                if (state.__evidenceFail) {
+                  state.__evidenceFail = false;
+                  throw { code: "unavailable", message: "sanitized evidence failure", retryable: true };
+                }
+                return [];
+              }
+              return [evidence];
+            }
+            if (command === "analyze_evidence") {
+              state.__analysisCalls.push(request);
+              await new Promise((resolve) => setTimeout(resolve, 50));
+              if (state.__analysisFail) {
+                state.__analysisFail = false;
+                throw { code: "unavailable", message: "sanitized analysis failure", retryable: true };
+              }
+              return {
+                request_id: "request-1",
+                job_id: "job-1",
+                evidence_id: "ev-1",
+                status: "COMPLETED",
+                analysis_kind: "EVTX_TIMELINE",
+                output_reference: null,
+                message_count: 3,
+                item_count: 2,
+                warnings: [],
+              };
+            }
+            throw new Error(`unexpected command: ${command}`);
+          },
+        },
+      });
+    });
+    await page.reload();
+    page.on("request", (request) => {
+      if (!request.url().startsWith("http://127.0.0.1:4173")) externalRequests.push(request.url());
+    });
+    await page.getByRole("link", { name: "Visão geral", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("Carregando incidentes reais");
+    await expect(page.getByRole("alert")).toContainText("sanitized incident failure");
+    await page.getByRole("button", { name: "Tentar novamente", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Selecionar incidente: incident-1" })).toBeVisible();
+    expect(
+      await page.evaluate(() => {
+        const state = window as unknown as { __incidentCalls: unknown[]; __analysisCalls: unknown[] };
+        return state.__incidentCalls.length + state.__analysisCalls.length;
+      }),
+    ).toBe(0);
+    await page.getByRole("button", { name: "Selecionar incidente: incident-1" }).click();
+    await expect(page.getByRole("status")).toContainText("Carregando evidências do incidente");
+    await page.getByRole("button", { name: "Selecionar evidência: ev-1" }).click();
+    expect(
+      await page.evaluate(() => (window as unknown as { __analysisCalls: unknown[] }).__analysisCalls.length),
+    ).toBe(0);
+    await page.getByRole("button", { name: "Executar análise", exact: true }).click();
+    const analysisPanel = page.getByRole("region", { name: "Análise da evidência" });
+    await expect(analysisPanel.getByRole("alert")).toContainText("sanitized analysis failure");
+    await analysisPanel.getByRole("button", { name: "Tentar novamente", exact: true }).click();
+    await expect(analysisPanel.getByText("job-1", { exact: true })).toBeVisible();
+    await expect(analysisPanel.getByText("COMPLETED", { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { __analysisCalls: unknown[] }).__analysisCalls)).toEqual([
+      { evidence_id: "ev-1", kind: "EVTX_TIMELINE", max_output_bytes: 268435456, max_items: 100000 },
+      { evidence_id: "ev-1", kind: "EVTX_TIMELINE", max_output_bytes: 268435456, max_items: 100000 },
+    ]);
+    const realView = page.locator(".native-incidents-view");
+    const hostile = "<img src=x onerror=alert(1)> <script>alert(1)</script>";
+    await expect(realView.getByText(hostile)).toHaveCount(2);
+    await expect(realView.locator("script, img, iframe, a")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Preferências", exact: true }).click();
+    await page.getByRole("radio", { name: "English (United States)" }).check();
+    await page.getByRole("button", { name: "Apply and close", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Real incidents and analyses" })).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.getByRole("button", { name: "Select incident: incident-error" }).click();
+    const evidencePanel = page.getByRole("region", { name: "Incident evidence" });
+    await expect(evidencePanel.getByRole("alert")).toContainText("sanitized evidence failure");
+    await evidencePanel.getByRole("button", { name: "Try again", exact: true }).click();
+    await expect(evidencePanel.getByText("No evidence linked to this incident.", { exact: true })).toBeVisible();
+    expect(
+      await page.evaluate(() =>
+        (window as unknown as { __incidentCalls: { incident_id?: string }[] }).__incidentCalls.map(
+          (request) => request.incident_id,
+        ),
+      ),
+    ).toEqual(["incident-1", "incident-error", "incident-error"]);
+    expect(externalRequests).toEqual([]);
+
+    const demoPage = await page.context().newPage();
+    demoPage.on("request", (request) => {
+      if (!request.url().startsWith("http://127.0.0.1:4173")) externalRequests.push(request.url());
+    });
+    await demoPage.goto("/");
+    await demoPage.getByRole("link", { name: "Overview", exact: true }).click();
+    await expect(demoPage.getByRole("heading", { name: "Incident overview" })).toBeVisible();
+    await expect(demoPage.getByText(/next steps for the DEMO scenario/)).toBeVisible();
+    await demoPage.close();
+    expect(externalRequests).toEqual([]);
+  });
+});
+
 // ---------------------------------------------------------------------------
 // PENDING (documentados, não enfraquecidos)
 //
