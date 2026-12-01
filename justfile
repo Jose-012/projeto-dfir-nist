@@ -14,6 +14,9 @@ default:
 doctor:
     {{python}} scripts/doctor.py
 
+test-doctor:
+    {{python}} -m unittest scripts/test_doctor.py -v
+
 # Bacon runs the workspace/all-targets check on save. Heavy jobs are selected
 # explicitly with `bacon nextest`, `bacon clippy`, `bacon verify`, or documented keys.
 # `bacon check-fast` is the explicit lower-coverage alternative.
@@ -76,6 +79,7 @@ workbench-verify:
     cd apps/lume-workbench && pnpm test
     cd apps/lume-workbench && pnpm build
     cd apps/lume-workbench && node src-tauri/scripts/validate-config.mjs
+    just test-doctor
     just test-native-smoke
     cd apps/lume-workbench && pnpm exec playwright test
 

@@ -18,6 +18,12 @@ A CLI grava JSON em `<DFIR_DATA_ROOT>/logs/dfir.log`. A shell Tauri grava JSON e
 
 Os eventos Tauri contêm somente contrato, modo DEMO/real, nome interno da operação, código público de erro, flag `retryable`, duração e flags de cleanup. Não contêm paths, IDs de evidência/job, nomes de arquivo, proveniência, eventos, argumentos completos nem stderr do subprocesso. Targets de terceiros ficam desativados nesse arquivo para não introduzir dados fora dessa política. Compartilhar um log continua sendo uma decisão explícita do operador.
 
+### 1.2 Diagnóstico das ferramentas de desenvolvimento
+
+Antes do build ou da QA diária, `just doctor` verifica as ferramentas disponíveis sem instalar nem alterar nada. Além do toolchain Rust, ele lê `apps/lume-workbench/package.json` e exige Node.js dentro de `engines.node` e pnpm disponível. Ausência de Node.js/pnpm ou Node.js fora da faixa é erro; divergência do pin `packageManager` do pnpm é aviso. Um `WARN` não prova reprodutibilidade, e um `ERROR` impede tratar o ambiente como pronto mesmo que algum comando isolado ainda funcione.
+
+`just test-doctor` testa as fronteiras e as classes de diagnóstico com comandos fake e também integra `just workbench-verify`. Esse unitário não consulta nem valida o host: a pós-condição do ambiente continua sendo a saída real de `just doctor`.
+
 ## 2. Proteção do volume (RF-030)
 
 O aplicativo **não criptografa a pasta de dados por conta própria**: evidências, banco e exportações ficam em arquivos comuns. A proteção em repouso vem do volume.

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import platform
 import re
@@ -10,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tomllib
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +38,87 @@ def command_version(command: list[str]) -> str | None:
         return None
     match = VERSION.search(result.stdout)
     return match.group(0) if match else None
+
+
+def version_tuple(value: str) -> tuple[int, int, int]:
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?", value)
+    if match is None:
+        raise ValueError("invalid semantic version")
+    return tuple(int(part) for part in match.groups())
+
+
+def node_engine_supports(actual: str, requirement: str) -> bool:
+    """Evaluate only the ^/>=/|| comparators declared by the workbench manifest."""
+    actual_version = version_tuple(actual)
+    alternatives = [part.strip() for part in requirement.split("||")]
+    if not alternatives or any(not part for part in alternatives):
+        raise ValueError("invalid Node.js engine declaration")
+    for alternative in alternatives:
+        if alternative.startswith(">="):
+            supported = actual_version >= version_tuple(alternative[2:].strip())
+        elif alternative.startswith("^"):
+            lower = version_tuple(alternative[1:].strip())
+            major, minor, patch = lower
+            if major > 0:
+                upper = (major + 1, 0, 0)
+            elif minor > 0:
+                upper = (0, minor + 1, 0)
+            else:
+                upper = (0, 0, patch + 1)
+            supported = lower <= actual_version < upper
+        else:
+            raise ValueError("unsupported Node.js engine comparator")
+        if supported:
+            return True
+    return False
+
+
+def workbench_status(lookup: Callable[[list[str]], str | None]) -> tuple[list[str], int, int]:
+    manifest = json.loads((ROOT / "apps/lume-workbench/package.json").read_text(encoding="utf-8"))
+    node_requirement = manifest["engines"]["node"]
+    package_manager = manifest["packageManager"]
+    lines: list[str] = []
+    errors = 0
+    warnings = 0
+
+    node_actual = lookup(["node", "--version"])
+    if node_actual is None:
+        lines.append("ERROR required Node.js: unavailable; workbench build/QA cannot run")
+        errors += 1
+    else:
+        try:
+            supported = node_engine_supports(node_actual, node_requirement)
+        except ValueError:
+            lines.append("ERROR required Node.js: invalid version or unsupported engines declaration")
+            errors += 1
+        else:
+            if supported:
+                lines.append(f"OK required Node.js: {node_actual} (engines {node_requirement})")
+            else:
+                lines.append(f"ERROR required Node.js: {node_actual} (requires {node_requirement})")
+                errors += 1
+
+    pnpm_actual = lookup(["pnpm", "--version"])
+    if not package_manager.startswith("pnpm@"):
+        lines.append("ERROR required pnpm: invalid packageManager declaration")
+        errors += 1
+    else:
+        pnpm_reference = package_manager.removeprefix("pnpm@")
+        try:
+            version_tuple(pnpm_reference)
+        except ValueError:
+            lines.append("ERROR required pnpm: invalid packageManager version")
+            errors += 1
+            return lines, errors, warnings
+        if pnpm_actual is None:
+            lines.append("ERROR required pnpm: unavailable; workbench build/QA cannot run")
+            errors += 1
+        elif pnpm_actual != pnpm_reference:
+            lines.append(f"WARN required pnpm: {pnpm_actual} (packageManager {pnpm_reference})")
+            warnings += 1
+        else:
+            lines.append(f"OK required pnpm: {pnpm_actual} (packageManager)")
+    return lines, errors, warnings
 
 
 def recipe_pin(package: str) -> str | None:
@@ -79,6 +162,12 @@ def main() -> int:
     else:
         print(f"WARN required Python: {python_actual} (reference {python_reference}); gates apply to the actual interpreter")
         warnings += 1
+
+    workbench_lines, workbench_errors, workbench_warnings = workbench_status(command_version)
+    for line in workbench_lines:
+        print(line)
+    errors += workbench_errors
+    warnings += workbench_warnings
 
     for label, command in (
         ("cargo-audit", ["cargo", "audit", "--version"]),

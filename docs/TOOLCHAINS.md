@@ -129,7 +129,7 @@ Também em 2026-11-26, a campanha dirigida somente a `protocol/src/jsonl.rs` par
 
 ## Evidência
 
-A versão efetiva de Rust/Cargo/Python usada em um gate deve ser registrada. Manifests pinam a referência; eles não provam que uma ferramenta foi executada. `just doctor` consulta as versões sem instalar ou alterar ferramentas; divergência de Python/nextest é aviso, ausência de Rust/Cargo/nextest ou Rust fora do pin é erro. Ferramentas locais opcionais (`just`, Git, `delta`, Bacon, mold e sccache) produzem `INFO` quando ausentes, não erro.
+A versão efetiva de Rust/Cargo/Python/Node.js/pnpm usada em um gate deve ser registrada. Manifests pinam a referência; eles não provam que uma ferramenta foi executada. `just doctor` consulta as versões sem instalar ou alterar ferramentas. Divergência de Python/nextest/pnpm é aviso; ausência de Rust/Cargo/nextest/Node.js/pnpm, Rust fora do pin ou Node.js fora de `apps/lume-workbench/package.json#engines.node` é erro. `just test-doctor` cobre as fronteiras do engines e as classes de diagnóstico com comandos fake, sem consultar o host; esses unitários também rodam em `just workbench-verify`. Ferramentas locais opcionais (`just`, Git, `delta`, Bacon, mold e sccache) produzem `INFO` quando ausentes, não erro.
 
 ### Ambiente observado em 2026-11-18
 
