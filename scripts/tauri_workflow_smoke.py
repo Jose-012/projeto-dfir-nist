@@ -28,6 +28,26 @@ REPORT_FILES = [
 ]
 REJECT_REASON = "Synthetic native rejection reviewed by the analyst"
 CONFIRM_REASON = "Synthetic native confirmation reviewed by the analyst"
+RESPONSE_DOMAINS = (
+    "OS_HARDENING",
+    "REDE_DISPOSITIVOS",
+    "AUTENTICACAO_ACESSO",
+    "MONITORAMENTO",
+    "CRIPTO_REPOUSO",
+    "CRIPTO_TRANSITO",
+    "GESTAO_CHAVES",
+    "POLITICA_IR",
+)
+RESPONSE_DOMAIN_LABELS = {
+    "OS_HARDENING": "Hardening de SO e servidores",
+    "REDE_DISPOSITIVOS": "Redes e dispositivos",
+    "AUTENTICACAO_ACESSO": "Autenticação e controle de acesso",
+    "MONITORAMENTO": "Monitoramento de segurança",
+    "CRIPTO_REPOUSO": "Criptografia de dados em repouso",
+    "CRIPTO_TRANSITO": "Criptografia de dados em trânsito",
+    "GESTAO_CHAVES": "Gestão de chaves criptográficas",
+    "POLITICA_IR": "Políticas de resposta a incidentes",
+}
 
 
 def parse_args(argv=None):
@@ -146,6 +166,87 @@ def validate_analysis(data_root, evidence_id):
     if any(row[1] != "COMPLETED" or row[2] != 12 for row in timeline):
         raise RuntimeError("explicit incident analysis did not complete with the expected 12 items")
     return {"jobs": 4, "timelineJobs": 2, "timelineItems": 12, "status": "COMPLETED"}
+
+
+def validate_response_plan(data_root, incident_id):
+    database = data_root / "db" / "dfir.sqlite"
+    with sqlite3.connect(database) as connection:
+        rows = connection.execute(
+            "SELECT id,payload,supersedes FROM analytical_results "
+            "WHERE incident_id = ? AND result_type = 'PLAN_ITEM'",
+            (incident_id,),
+        ).fetchall()
+    superseded = {row[2] for row in rows if row[2]}
+    current = [row for row in rows if row[0] not in superseded]
+    if len(current) != 13:
+        raise RuntimeError(f"response plan must contain 13 current items, found {len(current)}")
+    entries = {domain: [] for domain in RESPONSE_DOMAINS}
+    titles = []
+    for _, raw_payload, _ in current:
+        payload = json.loads(raw_payload)
+        domain = payload.get("domain")
+        support = payload.get("support_kind")
+        title = payload.get("title")
+        if domain not in entries or support not in {"FINDING_BACKED", "GENERAL_RECOMMENDATION"}:
+            raise RuntimeError("response plan contains an invalid domain or support kind")
+        if not isinstance(title, str) or not title.strip():
+            raise RuntimeError("response plan contains an item without a title")
+        entries[domain].append(support == "GENERAL_RECOMMENDATION")
+        titles.append(title)
+    if len(set(titles)) != len(titles):
+        raise RuntimeError("response plan fixture titles must be unique")
+    coverage = [
+        {
+            "domain": domain,
+            "label": RESPONSE_DOMAIN_LABELS[domain],
+            "items": len(entries[domain]),
+            "generalItems": sum(entries[domain]),
+        }
+        for domain in RESPONSE_DOMAINS
+    ]
+    if any(entry["items"] == 0 for entry in coverage):
+        raise RuntimeError("response plan must cover all eight domains")
+    return {"itemCount": len(current), "coverageDomains": len(coverage), "coverage": coverage, "titles": titles}
+
+
+def response_plan_log(plan, reads):
+    return {
+        "event": "response_plan",
+        "itemCount": plan["itemCount"],
+        "coverageDomains": plan["coverageDomains"],
+        "reads": reads,
+    }
+
+
+def require_read_only_response_controls(nodes):
+    for node in nodes:
+        role = node.getRoleName().casefold()
+        name = (node.name or "").casefold()
+        if role in {"check box", "checkbox"}:
+            raise RuntimeError("response plan exposed a checkbox")
+        if role in {"button", "push button"} and any(
+            token in name for token in ("execut", "aplic", "conclu", "marcar", "alterar estado", "verific")
+        ):
+            raise RuntimeError(f"response plan exposed a mutating control: {node.name}")
+
+
+def require_response_plan_view(plan):
+    native.wait_for("Cobertura por domínio")
+    native.wait_for("Itens do plano")
+    for entry in plan["coverage"]:
+        native.wait_for(entry["label"])
+        native.wait_for(
+            f'{entry["items"]} item(ns) no domínio · '
+            f'{entry["generalItems"]} recomendação(ões) geral(is).',
+            contains=True,
+        )
+    missing = [title for title in plan["titles"] if native.find(title) is None]
+    if missing:
+        raise RuntimeError(f"response plan did not expose all {plan['itemCount']} current items")
+    application = native.application()
+    if application is None:
+        raise RuntimeError("native workbench accessibility tree disappeared")
+    require_read_only_response_controls(native.walk(application))
 
 
 def select_next_report():
@@ -286,6 +387,17 @@ def main(argv=None):
         native.wait_for("Decisão REAL registrada: CONFIRMED", contains=True)
         captures.append(native.capture(output_dir, "workflow-candidate-decisions"))
 
+        native.click("Resposta")
+        native.wait_for("ID do incidente")
+        native.set_text("ID do incidente", incident_id)
+        native.click("Carregar plano")
+        native.wait_for("Cobertura por domínio")
+        response_before = validate_response_plan(data_root, incident_id)
+        require_response_plan_view(response_before)
+        require_operation_counts(data_root, {"response-plan": 1})
+        captures.append(native.capture(output_dir, "workflow-response-plan"))
+        print(json.dumps(response_plan_log(response_before, 1), ensure_ascii=False))
+
         stop(process)
         process = None
         process = launch("workflow-shell-restart-stderr.log")
@@ -298,6 +410,19 @@ def main(argv=None):
         native.click("Detecções")
         native.wait_for("Decisão REAL registrada: REJECTED", contains=True)
         native.wait_for("Decisão REAL registrada: CONFIRMED", contains=True)
+
+        native.click("Resposta")
+        native.wait_for("ID do incidente")
+        native.set_text("ID do incidente", incident_id)
+        native.click("Carregar plano")
+        native.wait_for("Cobertura por domínio")
+        response_after = validate_response_plan(data_root, incident_id)
+        require_response_plan_view(response_after)
+        if response_after != response_before:
+            raise RuntimeError("response plan changed across restart without a mutation")
+        require_operation_counts(data_root, {"response-plan": 2})
+        captures.append(native.capture(output_dir, "workflow-response-plan-restart"))
+        print(json.dumps(response_plan_log(response_after, 2), ensure_ascii=False))
 
         native.click("Relatórios")
         native.wait_for("ID do incidente para a prévia")
@@ -343,9 +468,10 @@ def main(argv=None):
                 "candidates",
                 "candidate-confirm",
                 "candidate-reject",
+                "response-plan",
                 "deliverables-preview",
             ),
-            {"incident-list": 2, "incident-evidence": 1, "analyze": 1},
+            {"incident-list": 2, "incident-evidence": 1, "analyze": 1, "response-plan": 2},
         )
         if native.sha256_file(source) != source_hash or source.stat().st_size != source_size:
             raise RuntimeError("source bytes changed during workflow smoke")
@@ -356,6 +482,12 @@ def main(argv=None):
             "incidentSelectionExplicit": True,
             "candidateDecisions": decision_counts,
             "decisionRestartVerified": True,
+            "responsePlan": {
+                **{key: value for key, value in response_after.items() if key != "titles"},
+                "reads": 2,
+                "restartVerified": True,
+                "readOnly": True,
+            },
             "previewDocuments": previews,
             "previewRedacted": True,
             "previewUnsigned": True,

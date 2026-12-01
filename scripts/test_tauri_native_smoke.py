@@ -8,7 +8,9 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location(
     "tauri_native_smoke", Path(__file__).with_name("tauri_native_smoke.py")
@@ -165,6 +167,154 @@ class NativeSmokeGuardTests(unittest.TestCase):
 
 
 class WorkflowSmokeGuardTests(unittest.TestCase):
+    def response_fixture(self, connection):
+        connection.execute(
+            "CREATE TABLE analytical_results "
+            "(id TEXT,result_type TEXT,incident_id TEXT,payload TEXT,supersedes TEXT)"
+        )
+        for index in range(14):
+            current_index = index - 1
+            item_id = f"pl-{index}"
+            supersedes = "pl-0" if index == 1 else None
+            domain = workflow.RESPONSE_DOMAINS[max(0, current_index) % 8]
+            payload = {
+                "domain": domain,
+                "support_kind": "GENERAL_RECOMMENDATION" if index == 1 else "FINDING_BACKED",
+                "title": f"Old item" if index == 0 else f"Response item {current_index}",
+            }
+            connection.execute(
+                "INSERT INTO analytical_results VALUES (?,?,?,?,?)",
+                (item_id, "PLAN_ITEM", "inc-1", json.dumps(payload), supersedes),
+            )
+
+    def test_response_plan_counts_current_items_and_all_coverage_domains(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            data = Path(temporary)
+            (data / "db").mkdir()
+            with sqlite3.connect(data / "db" / "dfir.sqlite") as connection:
+                self.response_fixture(connection)
+            plan = workflow.validate_response_plan(data, "inc-1")
+            self.assertEqual(plan["itemCount"], 13)
+            self.assertEqual(plan["coverageDomains"], 8)
+            self.assertNotIn("Old item", plan["titles"])
+            self.assertEqual(sum(entry["items"] for entry in plan["coverage"]), 13)
+            event = workflow.response_plan_log(plan, 2)
+            self.assertEqual(
+                event,
+                {"event": "response_plan", "itemCount": 13, "coverageDomains": 8, "reads": 2},
+            )
+            with sqlite3.connect(data / "db" / "dfir.sqlite") as connection:
+                connection.execute("DELETE FROM analytical_results WHERE id='pl-13'")
+            with self.assertRaises(RuntimeError):
+                workflow.validate_response_plan(data, "inc-1")
+
+    def test_response_view_requires_coverage_counts_and_every_item(self):
+        plan = {
+            "itemCount": 2,
+            "coverage": [
+                {
+                    "label": "Hardening de SO e servidores",
+                    "items": 2,
+                    "generalItems": 1,
+                }
+            ],
+            "titles": ["Response item 0", "Response item 1"],
+        }
+        application_node = SimpleNamespace()
+        controls = [
+            SimpleNamespace(name="Carregar plano", getRoleName=lambda: "push button")
+        ]
+        with (
+            mock.patch.object(workflow.native, "wait_for") as wait_for,
+            mock.patch.object(workflow.native, "find") as find,
+            mock.patch.object(workflow.native, "application", return_value=application_node),
+            mock.patch.object(workflow.native, "walk", return_value=controls) as walk,
+        ):
+            find.side_effect = lambda title: SimpleNamespace(name=title)
+            workflow.require_response_plan_view(plan)
+            self.assertEqual(
+                wait_for.call_args_list,
+                [
+                    mock.call("Cobertura por domínio"),
+                    mock.call("Itens do plano"),
+                    mock.call("Hardening de SO e servidores"),
+                    mock.call(
+                        "2 item(ns) no domínio · 1 recomendação(ões) geral(is).",
+                        contains=True,
+                    ),
+                ],
+            )
+            self.assertEqual(
+                find.call_args_list,
+                [mock.call("Response item 0"), mock.call("Response item 1")],
+            )
+            walk.assert_called_once_with(application_node)
+
+            find.side_effect = lambda title: (
+                None if title == "Response item 1" else SimpleNamespace(name=title)
+            )
+            with self.assertRaisesRegex(RuntimeError, "all 2 current items"):
+                workflow.require_response_plan_view(plan)
+
+    def test_response_controls_reject_checkbox_and_execution_but_not_static_detail(self):
+        controls = [
+            SimpleNamespace(name="Carregar plano", getRoleName=lambda: "push button"),
+            SimpleNamespace(name="Executar um script de teste", getRoleName=lambda: "text"),
+        ]
+        workflow.require_read_only_response_controls(controls)
+        with self.assertRaises(RuntimeError):
+            workflow.require_read_only_response_controls(
+                controls + [SimpleNamespace(name="Concluído", getRoleName=lambda: "check box")]
+            )
+        with self.assertRaises(RuntimeError):
+            workflow.require_read_only_response_controls(
+                controls + [SimpleNamespace(name="Executar plano", getRoleName=lambda: "push button")]
+            )
+
+    def test_response_operation_does_not_weaken_existing_log_failures(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            data = Path(temporary)
+            logs = data / "logs"
+            logs.mkdir()
+            source = data / "sensitive.evtx"
+            source.write_bytes(b"fixture")
+            log = logs / "workbench.log"
+            events = [{"fields": {"message": "workbench starting"}} for _ in range(2)]
+            for operation in ("response-plan", "candidate-reject", "incident-list", "candidates"):
+                events.extend(
+                    {"fields": {"message": message, "operation": operation}}
+                    for message in ("local service call started", "local service call succeeded")
+                )
+            missing_candidate = [
+                event
+                for event in events
+                if event["fields"].get("operation") != "candidate-reject"
+                or event["fields"]["message"] != "local service call succeeded"
+            ]
+            log.write_text(
+                "".join(json.dumps(event) + "\n" for event in missing_candidate),
+                encoding="utf-8",
+            )
+            log.chmod(0o600)
+            with self.assertRaisesRegex(
+                RuntimeError, "missing successful workflow operation: candidate-reject"
+            ):
+                workflow.validate_log(
+                    data, source, ("candidate-reject", "response-plan"), {"response-plan": 1}
+                )
+            log.write_text(
+                "".join(json.dumps(event) + "\n" for event in events), encoding="utf-8"
+            )
+            workflow.validate_log(
+                data, source, ("candidate-reject", "response-plan"), {"response-plan": 1}
+            )
+            with log.open("a", encoding="utf-8") as output:
+                output.write(json.dumps({"fields": {"message": source.name}}) + "\n")
+            with self.assertRaisesRegex(RuntimeError, "source or decision content"):
+                workflow.validate_log(
+                    data, source, ("candidate-reject", "response-plan"), {"response-plan": 1}
+                )
+
     def test_operation_counts_require_exact_explicit_starts(self):
         with tempfile.TemporaryDirectory() as temporary:
             data = Path(temporary)
