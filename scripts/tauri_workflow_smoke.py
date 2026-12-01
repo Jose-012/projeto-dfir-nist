@@ -234,13 +234,16 @@ def require_response_plan_view(plan):
     native.wait_for("Cobertura por domínio")
     native.wait_for("Itens do plano")
     for entry in plan["coverage"]:
-        native.wait_for(entry["label"])
+        # WebKit may fold <strong> and the count into one list-item name.
+        native.wait_for(entry["label"], contains=True)
         native.wait_for(
             f'{entry["items"]} item(ns) no domínio · '
             f'{entry["generalItems"]} recomendação(ões) geral(is).',
             contains=True,
         )
-    missing = [title for title in plan["titles"] if native.find(title) is None]
+    missing = [
+        title for title in plan["titles"] if native.find(title, contains=True) is None
+    ]
     if missing:
         raise RuntimeError(f"response plan did not expose all {plan['itemCount']} current items")
     application = native.application()

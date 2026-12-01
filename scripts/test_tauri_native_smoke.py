@@ -260,14 +260,14 @@ class WorkflowSmokeGuardTests(unittest.TestCase):
             mock.patch.object(workflow.native, "application", return_value=application_node),
             mock.patch.object(workflow.native, "walk", return_value=controls) as walk,
         ):
-            find.side_effect = lambda title: SimpleNamespace(name=title)
+            find.side_effect = lambda title, contains=False: SimpleNamespace(name=title)
             workflow.require_response_plan_view(plan)
             self.assertEqual(
                 wait_for.call_args_list,
                 [
                     mock.call("Cobertura por domínio"),
                     mock.call("Itens do plano"),
-                    mock.call("Hardening de SO e servidores"),
+                    mock.call("Hardening de SO e servidores", contains=True),
                     mock.call(
                         "2 item(ns) no domínio · 1 recomendação(ões) geral(is).",
                         contains=True,
@@ -276,11 +276,14 @@ class WorkflowSmokeGuardTests(unittest.TestCase):
             )
             self.assertEqual(
                 find.call_args_list,
-                [mock.call("Response item 0"), mock.call("Response item 1")],
+                [
+                    mock.call("Response item 0", contains=True),
+                    mock.call("Response item 1", contains=True),
+                ],
             )
             walk.assert_called_once_with(application_node)
 
-            find.side_effect = lambda title: (
+            find.side_effect = lambda title, contains=False: (
                 None if title == "Response item 1" else SimpleNamespace(name=title)
             )
             with self.assertRaisesRegex(RuntimeError, "all 2 current items"):
