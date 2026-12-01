@@ -1,0 +1,247 @@
+block-buffer v0.10.4
+└── digest v0.10.7
+    └── sha2 v0.10.9
+        └── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+
+block-buffer v0.12.1
+└── digest v0.11.3
+    ├── curve25519-dalek v5.1.0
+    │   └── ed25519-dalek v3.0.0
+    │       └── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+    └── sha2 v0.11.1
+        ├── ed25519-dalek v3.0.0 (*)
+        ├── sqlx-core v0.9.1
+        │   ├── sqlx-macros v0.9.1 (proc-macro)
+        │   │   └── sqlx v0.9.1
+        │   │       └── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+        │   ├── sqlx-macros-core v0.9.1
+        │   │   └── sqlx-macros v0.9.1 (proc-macro) (*)
+        │   └── sqlx-sqlite v0.9.1
+        │       └── sqlx-macros-core v0.9.1 (*)
+        ├── sqlx-core v0.9.1
+        │   ├── sqlx v0.9.1 (*)
+        │   └── sqlx-sqlite v0.9.1
+        │       └── sqlx v0.9.1 (*)
+        └── sqlx-macros-core v0.9.1 (*)
+
+chrono v0.4.45
+├── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+├── dfir-protocol v0.1.0 (/mnt/hd/projetos/lume/protocol)
+│   └── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+├── sqlx-core v0.9.1 (*)
+└── sqlx-sqlite v0.9.1 (*)
+
+chrono v0.4.45
+├── sqlx-core v0.9.1 (*)
+└── sqlx-sqlite v0.9.1 (*)
+
+cpufeatures v0.2.17
+└── sha2 v0.10.9 (*)
+
+cpufeatures v0.3.1
+├── blake3 v1.8.7
+│   └── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+├── chacha20 v0.10.2
+│   └── proptest v1.12.0
+│       [dev-dependencies]
+│       └── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+├── curve25519-dalek v5.1.0 (*)
+└── sha2 v0.11.1 (*)
+
+crypto-common v0.1.7
+└── digest v0.10.7 (*)
+
+crypto-common v0.2.2
+└── digest v0.11.3 (*)
+
+digest v0.10.7 (*)
+
+digest v0.11.3 (*)
+
+futures-sink v0.3.34
+├── flume v0.12.0
+│   ├── sqlx-sqlite v0.9.1 (*)
+│   └── sqlx-sqlite v0.9.1 (*)
+└── futures-channel v0.3.34
+    ├── sqlx-sqlite v0.9.1 (*)
+    └── sqlx-sqlite v0.9.1 (*)
+
+futures-sink v0.3.34
+├── futures-util v0.3.34
+│   ├── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+│   ├── futures-executor v0.3.34
+│   │   ├── sqlx-sqlite v0.9.1 (*)
+│   │   └── sqlx-sqlite v0.9.1 (*)
+│   ├── sqlx-core v0.9.1 (*)
+│   ├── sqlx-core v0.9.1 (*)
+│   ├── sqlx-sqlite v0.9.1 (*)
+│   └── sqlx-sqlite v0.9.1 (*)
+└── tokio-util v0.7.20
+    └── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+
+hashbrown v0.16.1
+├── hashlink v0.11.1
+│   ├── sqlx-core v0.9.1 (*)
+│   └── sqlx-core v0.9.1 (*)
+├── sqlx-core v0.9.1 (*)
+└── sqlx-core v0.9.1 (*)
+
+hashbrown v0.17.1
+└── indexmap v2.14.2
+    ├── sqlx-core v0.9.1 (*)
+    └── sqlx-core v0.9.1 (*)
+
+libsqlite3-sys v0.40.0
+└── sqlx-sqlite v0.9.1 (*)
+
+libsqlite3-sys v0.40.0
+└── sqlx-sqlite v0.9.1 (*)
+
+log v0.4.34
+├── sqlx-core v0.9.1 (*)
+└── sqlx-sqlite v0.9.1 (*)
+
+log v0.4.34
+├── sqlx-core v0.9.1 (*)
+├── sqlx-sqlite v0.9.1 (*)
+├── tracing v0.1.44
+│   ├── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+│   ├── sqlx-core v0.9.1 (*)
+│   ├── sqlx-core v0.9.1 (*)
+│   ├── sqlx-sqlite v0.9.1 (*)
+│   ├── sqlx-sqlite v0.9.1 (*)
+│   └── tracing-subscriber v0.3.23
+│       └── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+└── tracing-log v0.2.0
+    └── tracing-subscriber v0.3.23 (*)
+
+serde_json v1.0.154
+├── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+├── dfir-protocol v0.1.0 (/mnt/hd/projetos/lume/protocol) (*)
+├── serde_json_canonicalizer v0.3.2
+│   └── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+└── tracing-subscriber v0.3.23 (*)
+
+serde_json v1.0.154
+└── sqlx-macros-core v0.9.1 (*)
+
+sha2 v0.10.9 (*)
+
+sha2 v0.11.1 (*)
+
+sqlx-core v0.9.1 (*)
+
+sqlx-core v0.9.1 (*)
+
+sqlx-sqlite v0.9.1 (*)
+
+sqlx-sqlite v0.9.1 (*)
+
+syn v2.0.119
+├── curve25519-dalek-derive v0.1.1 (proc-macro)
+│   └── curve25519-dalek v5.1.0 (*)
+├── sqlx-macros v0.9.1 (proc-macro) (*)
+├── sqlx-macros-core v0.9.1 (*)
+└── tracing-attributes v0.1.31 (proc-macro)
+    └── tracing v0.1.44 (*)
+
+syn v3.0.9
+├── clap_derive v4.6.7 (proc-macro)
+│   └── clap v4.6.7
+│       └── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+├── displaydoc v0.2.7 (proc-macro)
+│   ├── icu_collections v2.4.0
+│   │   ├── icu_normalizer v2.4.0
+│   │   │   └── idna_adapter v1.2.2
+│   │   │       └── idna v1.1.0
+│   │   │           └── url v2.5.9
+│   │   │               ├── sqlx-core v0.9.1 (*)
+│   │   │               ├── sqlx-core v0.9.1 (*)
+│   │   │               ├── sqlx-macros-core v0.9.1 (*)
+│   │   │               ├── sqlx-sqlite v0.9.1 (*)
+│   │   │               └── sqlx-sqlite v0.9.1 (*)
+│   │   └── icu_properties v2.4.0
+│   │       └── idna_adapter v1.2.2 (*)
+│   ├── icu_locale_core v2.4.0
+│   │   ├── icu_properties v2.4.0 (*)
+│   │   └── icu_provider v2.4.0
+│   │       ├── icu_normalizer v2.4.0 (*)
+│   │       └── icu_properties v2.4.0 (*)
+│   ├── icu_properties v2.4.0 (*)
+│   ├── icu_provider v2.4.0 (*)
+│   ├── tinystr v0.8.5
+│   │   └── icu_locale_core v2.4.0 (*)
+│   └── zerotrie v0.2.5
+│       ├── icu_properties v2.4.0 (*)
+│       └── icu_provider v2.4.0 (*)
+├── serde_derive v1.0.229 (proc-macro)
+│   └── serde v1.0.229
+│       ├── chrono v0.4.45 (*)
+│       ├── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+│       ├── dfir-protocol v0.1.0 (/mnt/hd/projetos/lume/protocol) (*)
+│       ├── either v1.19.0
+│       │   ├── sqlx-core v0.9.1 (*)
+│       │   ├── sqlx-core v0.9.1 (*)
+│       │   └── sqlx-macros-core v0.9.1 (*)
+│       ├── serde_json_canonicalizer v0.3.2 (*)
+│       ├── sqlx-core v0.9.1 (*)
+│       ├── sqlx-core v0.9.1 (*)
+│       ├── sqlx-macros-core v0.9.1 (*)
+│       ├── sqlx-sqlite v0.9.1 (*)
+│       ├── sqlx-sqlite v0.9.1 (*)
+│       ├── tracing-serde v0.2.0
+│       │   └── tracing-subscriber v0.3.23 (*)
+│       └── tracing-subscriber v0.3.23 (*)
+├── synstructure v0.14.0
+│   ├── yoke-derive v0.8.4 (proc-macro)
+│   │   └── yoke v0.8.4
+│   │       ├── icu_collections v2.4.0 (*)
+│   │       ├── icu_provider v2.4.0 (*)
+│   │       ├── zerotrie v0.2.5 (*)
+│   │       └── zerovec v0.11.9
+│   │           ├── icu_collections v2.4.0 (*)
+│   │           ├── icu_locale_core v2.4.0 (*)
+│   │           ├── icu_normalizer v2.4.0 (*)
+│   │           ├── icu_properties v2.4.0 (*)
+│   │           ├── icu_provider v2.4.0 (*)
+│   │           ├── potential_utf v0.1.6
+│   │           │   └── icu_collections v2.4.0 (*)
+│   │           └── tinystr v0.8.5 (*)
+│   └── zerofrom-derive v0.1.8 (proc-macro)
+│       └── zerofrom v0.1.8
+│           ├── icu_collections v2.4.0 (*)
+│           ├── icu_provider v2.4.0 (*)
+│           ├── yoke v0.8.4 (*)
+│           ├── zerotrie v0.2.5 (*)
+│           └── zerovec v0.11.9 (*)
+├── thiserror-impl v2.0.21 (proc-macro)
+│   ├── thiserror v2.0.21
+│   │   ├── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+│   │   ├── sqlx-core v0.9.1 (*)
+│   │   └── sqlx-sqlite v0.9.1 (*)
+│   └── thiserror v2.0.21
+│       ├── sqlx-core v0.9.1 (*)
+│       ├── sqlx-macros-core v0.9.1 (*)
+│       └── sqlx-sqlite v0.9.1 (*)
+├── tokio-macros v2.7.2 (proc-macro)
+│   └── tokio v1.54.1
+│       ├── dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+│       ├── sqlx-core v0.9.1 (*)
+│       ├── tokio-stream v0.1.19
+│       │   ├── sqlx-core v0.9.1 (*)
+│       │   └── sqlx-core v0.9.1 (*)
+│       └── tokio-util v0.7.20 (*)
+├── yoke-derive v0.8.4 (proc-macro) (*)
+├── zerofrom-derive v0.1.8 (proc-macro) (*)
+└── zerovec-derive v0.11.7 (proc-macro)
+    └── zerovec v0.11.9 (*)
+
+thiserror v2.0.21 (*)
+
+thiserror v2.0.21 (*)
+
+tokio v1.54.1 (*)
+
+tokio v1.54.1
+├── sqlx-core v0.9.1 (*)
+└── sqlx-macros-core v0.9.1 (*)

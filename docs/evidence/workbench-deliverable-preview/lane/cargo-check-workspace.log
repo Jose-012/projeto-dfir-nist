@@ -1,0 +1,123 @@
+   Compiling pulldown-cmark v0.13.6
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+   Compiling dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+error: prefix `Título` is unknown
+   --> apps/lume-workbench/src-tauri/src/backend.rs:557:92
+    |
+557 | ...   r#"{"file_name":"01-relatorio-forense.md","title":"Relatório","content":"# Título","source_result_ids":[],"path":"/private"}"#
+    |                                                                                  ^^^^^^ unknown prefix
+    |
+    = note: prefixed identifiers and literals are reserved since Rust 2021
+help: consider inserting whitespace here
+    |
+557 |                 r#"{"file_name":"01-relatorio-forense.md","title":"Relatório","content":"# Título ","source_result_ids":[],"path":"/private"}"#
+    |                                                                                                  +
+
+error: prefix `private` is unknown
+   --> apps/lume-workbench/src-tauri/src/backend.rs:557:132
+    |
+557 | ..."content":"# Título","source_result_ids":[],"path":"/private"}"#
+    |                                                         ^^^^^^^ unknown prefix
+    |
+    = note: prefixed identifiers and literals are reserved since Rust 2021
+help: consider inserting whitespace here
+    |
+557 |                 r#"{"file_name":"01-relatorio-forense.md","title":"Relatório","content":"# Título","source_result_ids":[],"path":"/private "}"#
+    |                                                                                                                                           +
+
+error: prefix `raw` is unknown
+   --> apps/lume-workbench/src-tauri/src/contracts.rs:933:78
+    |
+933 |                 r#"{"incident_id":"incident-01","document":"E1","content":"# raw"}"#
+    |                                                                              ^^^ unknown prefix
+    |
+    = note: prefixed identifiers and literals are reserved since Rust 2021
+help: consider inserting whitespace here
+    |
+933 |                 r#"{"incident_id":"incident-01","document":"E1","content":"# raw "}"#
+    |                                                                                 +
+
+error[E0532]: expected unit struct, unit variant or constant, found tuple variant `TagEnd::List`
+   --> apps/lume-workbench/src-tauri/src/markdown_preview.rs:148:29
+    |
+148 |             Some(Event::End(TagEnd::List)) => {
+    |                             ^^^^^^^^^^^^ help: use the tuple variant pattern syntax instead: `TagEnd::List(_)`
+    |
+   ::: /home/jose/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pulldown-cmark-0.13.6/src/lib.rs:394:5
+    |
+394 |     List(bool),
+    |     ---- `TagEnd::List` defined here
+
+error[E0277]: the size for values of type `[RenderedDocument]` cannot be known at compilation time
+   --> src/cli.rs:104:39
+    |
+104 |     preview_json_within_limit(to_json(documents)?)
+    |                               ------- ^^^^^^^^^ doesn't have a size known at compile-time
+    |                               |
+    |                               required by a bound introduced by this call
+    |
+    = help: the trait `Sized` is not implemented for `[RenderedDocument]`
+note: required by an implicit `Sized` bound in `to_json`
+   --> src/cli.rs:51:12
+    |
+ 51 | fn to_json<T: Serialize>(value: &T) -> AppResult<String> {
+    |            ^ required by the implicit `Sized` requirement on this type parameter in `to_json`
+help: consider relaxing the implicit `Sized` restriction
+    |
+ 51 | fn to_json<T: Serialize + ?Sized>(value: &T) -> AppResult<String> {
+    |                         ++++++++
+
+error[E0308]: mismatched types
+   --> apps/lume-workbench/src-tauri/src/markdown_preview.rs:245:25
+    |
+243 |                     inlines: parse_inlines(
+    |                              ------------- arguments to this function are incorrect
+244 |                         events,
+245 |                         TagEnd::Heading,
+    |                         ^^^^^^^^^^^^^^^ expected `TagEnd`, found enum constructor
+    |
+    = note:          expected enum `TagEnd`
+            found enum constructor `fn(HeadingLevel) -> TagEnd {Heading}`
+note: function defined here
+   --> apps/lume-workbench/src-tauri/src/markdown_preview.rs:77:4
+    |
+ 77 | fn parse_inlines(
+    |    ^^^^^^^^^^^^^
+ 78 |     events: &mut Events<'_>,
+ 79 |     stop: TagEnd,
+    |     ------------
+help: use parentheses to construct this tuple variant
+    |
+245 |                         TagEnd::Heading(/* HeadingLevel */),
+    |                                        ++++++++++++++++++++
+
+error[E0308]: mismatched types
+   --> apps/lume-workbench/src-tauri/src/markdown_preview.rs:253:51
+    |
+253 |                 blocks: parse_blocks(events, Some(TagEnd::BlockQuote), depth + 1, budget)?,
+    |                                              ---- ^^^^^^^^^^^^^^^^^^ expected `TagEnd`, found enum constructor
+    |                                              |
+    |                                              arguments to this enum variant are incorrect
+    |
+    = note:          expected enum `TagEnd`
+            found enum constructor `fn(std::option::Option<BlockQuoteKind>) -> TagEnd {pulldown_cmark::TagEnd::BlockQuote}`
+help: the type constructed contains `fn(std::option::Option<BlockQuoteKind>) -> TagEnd {pulldown_cmark::TagEnd::BlockQuote}` due to the type of the argument passed
+   --> apps/lume-workbench/src-tauri/src/markdown_preview.rs:253:46
+    |
+253 |                 blocks: parse_blocks(events, Some(TagEnd::BlockQuote), depth + 1, budget)?,
+    |                                              ^^^^^------------------^
+    |                                                   |
+    |                                                   this argument influences the type of `Some`
+note: tuple variant defined here
+   --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/option.rs:606:4
+help: use parentheses to construct this tuple variant
+    |
+253 |                 blocks: parse_blocks(events, Some(TagEnd::BlockQuote(/* std::option::Option<BlockQuoteKind> */)), depth + 1, budget)?,
+    |                                                                     +++++++++++++++++++++++++++++++++++++++++++
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `dfir-app` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+Some errors have detailed explanations: E0308, E0532.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `lume-workbench-shell` (lib) due to 6 previous errors

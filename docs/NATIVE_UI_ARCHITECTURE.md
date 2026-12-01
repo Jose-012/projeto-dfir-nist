@@ -35,7 +35,7 @@ apps/lume-workbench/src-tauri/src/backend.rs
 
 A integração real cobre listagem e importação de evidências, análise `EVTX_TIMELINE` ou `JSONL_TIMELINE`, leitura paginada e filtrada da timeline, verificação de custódia por evidência, leitura da auditoria persistida, revisão dos candidatos de detecção e prévia estruturada E1–E5. Detecções permite confirmar/rejeitar com motivo, sem confirmação automática. Relatórios exige incidente e apresenta o documento atual com redação, sem gravar ou assinar. Resposta e Visão geral continuam DEMO até receberem comandos reais e validação própria. A verificação de custódia comprova hashes, sequência e âncora da cadeia registrada, não a veracidade dos eventos.
 
-O browser sem Tauri usa fixtures DEMO. O teste Playwright que injeta `__TAURI_INTERNALS__` valida somente o contrato frontend com IPC simulado. Nenhum desses modos é apresentado como execução do engine. O smoke nativo com `dfir-app` e `dfir-engine` reais é uma camada separada de evidência.
+O browser sem Tauri usa fixtures DEMO. O teste Playwright que injeta `__TAURI_INTERNALS__` valida somente o contrato frontend com IPC simulado. Nenhum desses modos é apresentado como execução do engine. O smoke nativo com `dfir-app` e `dfir-engine` reais é uma camada separada de evidência. `EVD-080` registra o workflow AT-SPI de decisões, reinício e cinco previews com dados sintéticos, sem aceite visual/humano.
 
 ## Configuração e persistência
 

@@ -1,0 +1,7 @@
+[WebServer]   ➜  Local:   http://127.0.0.1:4173/
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium-workbench] › tests/workbench.spec.ts:1491:3 › prévia real de entregáveis com IPC simulado @a11y › cinco documentos, estados, i18n, teclado, reflow e XSS inerte (7.5s)
+
+  1 passed (13.7s)

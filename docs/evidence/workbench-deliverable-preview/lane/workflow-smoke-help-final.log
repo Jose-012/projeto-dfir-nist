@@ -1,0 +1,19 @@
+usage: tauri_workflow_smoke.py [-h] --app APP --dfir-app DFIR_APP
+                               --dfir-engine DFIR_ENGINE --data-root DATA_ROOT
+                               --output-dir OUTPUT_DIR
+                               --source-evtx SOURCE_EVTX
+
+Engineering-only AT-SPI smoke for detection review and deliverable preview.
+The fixture is synthetic, the engine and services are real, and bwrap disables
+network access. This script never installs dependencies, rewrites sources,
+seeds SQLite directly or reuses a non-empty data root. It starts and stops
+only its own process groups. It does not prove human accessibility acceptance.
+
+options:
+  -h, --help            show this help message and exit
+  --app APP
+  --dfir-app DFIR_APP
+  --dfir-engine DFIR_ENGINE
+  --data-root DATA_ROOT
+  --output-dir OUTPUT_DIR
+  --source-evtx SOURCE_EVTX

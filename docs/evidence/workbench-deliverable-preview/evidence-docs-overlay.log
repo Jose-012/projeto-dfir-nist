@@ -1,0 +1,11 @@
+cmp=0 CHANGELOG.md
+cmp=0 docs/EVIDENCE_REGISTER.md
+cmp=0 docs/LUME_ROADMAP.md
+cmp=0 docs/NATIVE_UI_ARCHITECTURE.md
+cmp=0 docs/OPERATION.md
+cmp=0 docs/WORKBENCH_MARKDOWN_PREVIEW.md
+cmp=0 docs/rtm.md
+cmp=0 docs/SESSION_LEARNINGS.md
+cmp=0 docs/evidence/2026-12-01-workbench-deliverable-preview.md
+artifact_dir_cmp=0
+overlay_files=9

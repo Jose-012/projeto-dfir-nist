@@ -1,0 +1,30 @@
+cd apps/lume-workbench && pnpm format:check
+
+> lume-workbench@0.1.0 format:check /mnt/hd/projetos/lume/apps/lume-workbench
+> biome format .
+
+Checked 51 files in 49ms. No fixes applied.
+cd apps/lume-workbench && pnpm lint
+
+> lume-workbench@0.1.0 lint /mnt/hd/projetos/lume/apps/lume-workbench
+> eslint .
+
+cd apps/lume-workbench && pnpm typecheck
+
+> lume-workbench@0.1.0 typecheck /mnt/hd/projetos/lume/apps/lume-workbench
+> tsc --noEmit
+
+src/views/ReportsView.tsx(15,37): error TS2339: Property 'text' does not exist on type 'never'.
+src/views/ReportsView.tsx(16,16): error TS2339: Property 'code' does not exist on type 'never'.
+src/views/ReportsView.tsx(17,16): error TS2339: Property 'emphasis' does not exist on type 'never'.
+src/views/ReportsView.tsx(18,16): error TS2339: Property 'strong' does not exist on type 'never'.
+src/views/ReportsView.tsx(27,41): error TS2322: Type 'PreviewInlineDto[]' is not assignable to type 'never[]'.
+  Type 'PreviewInlineDto' is not assignable to type 'never'.
+src/views/ReportsView.tsx(35,29): error TS2322: Type 'PreviewInlineDto[]' is not assignable to type 'never[]'.
+  Type 'PreviewInlineDto' is not assignable to type 'never'.
+src/views/ReportsView.tsx(66,39): error TS2322: Type 'PreviewInlineDto[]' is not assignable to type 'never[]'.
+  Type 'PreviewInlineDto' is not assignable to type 'never'.
+src/views/ReportsView.tsx(76,41): error TS2322: Type 'PreviewInlineDto[]' is not assignable to type 'never[]'.
+  Type 'PreviewInlineDto' is not assignable to type 'never'.
+ ELIFECYCLE  Command failed with exit code 2.
+error: recipe `workbench-check` failed on line 70 with exit code 2

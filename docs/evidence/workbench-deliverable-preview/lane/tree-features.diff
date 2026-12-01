@@ -1,0 +1,105 @@
+--- /home/jose/.jcode/scratch/lume-preview/tree-features-before.txt	2026-11-30 15:01:31.357592845 -0400
++++ /home/jose/.jcode/scratch/lume-preview/tree-features-after.txt	2026-11-30 16:22:46.653599054 -0400
+@@ -1,4 +1,16 @@
+ lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
++├── pulldown-cmark v0.13.6
++│   ├── bitflags feature "default"
++│   │   └── bitflags v2.13.2
++│   │       └── serde_core v1.0.229
++│   ├── memchr feature "default"
++│   │   ├── memchr v2.8.3
++│   │   └── memchr feature "std"
++│   │       ├── memchr v2.8.3
++│   │       └── memchr feature "alloc"
++│   │           └── memchr v2.8.3
++│   └── unicase feature "default"
++│       └── unicase v2.10.0
+ ├── serde feature "default"
+ │   ├── serde v1.0.229
+ │   │   ├── serde_core feature "result"
+@@ -47,10 +59,7 @@
+ │   └── serde_json feature "std"
+ │       ├── serde_json v1.0.154 (*)
+ │       ├── serde_core feature "std" (*)
+-│       └── memchr feature "std"
+-│           ├── memchr v2.8.3
+-│           └── memchr feature "alloc"
+-│               └── memchr v2.8.3
++│       └── memchr feature "std" (*)
+ ├── specta feature "default"
+ │   ├── specta v2.0.0-rc.28
+ │   │   ├── serde_json feature "std" (*)
+@@ -193,15 +202,11 @@
+ │   │   │   │       │           ├── glib v0.18.5
+ │   │   │   │       │           │   ├── futures-core v0.3.34
+ │   │   │   │       │           │   ├── futures-task v0.3.34
+-│   │   │   │       │           │   ├── memchr feature "default"
+-│   │   │   │       │           │   │   ├── memchr v2.8.3
+-│   │   │   │       │           │   │   └── memchr feature "std" (*)
++│   │   │   │       │           │   ├── bitflags feature "default" (*)
++│   │   │   │       │           │   ├── memchr feature "default" (*)
+ │   │   │   │       │           │   ├── libc feature "default" (*)
+ │   │   │   │       │           │   ├── glib-sys feature "default" (*)
+ │   │   │   │       │           │   ├── gobject-sys feature "default" (*)
+-│   │   │   │       │           │   ├── bitflags feature "default"
+-│   │   │   │       │           │   │   └── bitflags v2.13.2
+-│   │   │   │       │           │   │       └── serde_core v1.0.229
+ │   │   │   │       │           │   ├── futures-channel feature "default"
+ │   │   │   │       │           │   │   ├── futures-channel v0.3.34
+ │   │   │   │       │           │   │   │   └── futures-core v0.3.34
+@@ -344,9 +349,9 @@
+ │   │   │   │       ├── futures-channel feature "default" (*)
+ │   │   │   │       ├── cairo-rs feature "default"
+ │   │   │   │       │   ├── cairo-rs v0.18.5
++│   │   │   │       │   │   ├── bitflags feature "default" (*)
+ │   │   │   │       │   │   ├── libc feature "default" (*)
+ │   │   │   │       │   │   ├── glib feature "default" (*)
+-│   │   │   │       │   │   ├── bitflags feature "default" (*)
+ │   │   │   │       │   │   ├── once_cell feature "default" (*)
+ │   │   │   │       │   │   ├── thiserror feature "default" (*)
+ │   │   │   │       │   │   └── cairo-sys-rs feature "default"
+@@ -691,10 +696,10 @@
+ │   │   │   │       ├── tauri-utils feature "default"
+ │   │   │   │       │   └── tauri-utils v2.10.4
+ │   │   │   │       │       ├── ctor v1.0.14
++│   │   │   │       │       ├── memchr feature "default" (*)
+ │   │   │   │       │       ├── serde feature "default" (*)
+ │   │   │   │       │       ├── serde feature "derive" (*)
+ │   │   │   │       │       ├── serde_json feature "default" (*)
+-│   │   │   │       │       ├── memchr feature "default" (*)
+ │   │   │   │       │       ├── anyhow feature "default"
+ │   │   │   │       │       │   ├── anyhow v1.0.104
+ │   │   │   │       │       │   └── anyhow feature "std"
+@@ -1381,9 +1386,9 @@
+ │   │   │   ├── webkit2gtk feature "v2_40" (*)
+ │   │   │   ├── tao feature "rwh_06"
+ │   │   │   │   └── tao v0.37.3
++│   │   │   │       ├── bitflags feature "default" (*)
+ │   │   │   │       ├── libc feature "default" (*)
+ │   │   │   │       ├── gtk feature "default" (*)
+-│   │   │   │       ├── bitflags feature "default" (*)
+ │   │   │   │       ├── log feature "default" (*)
+ │   │   │   │       ├── crossbeam-channel feature "default"
+ │   │   │   │       │   ├── crossbeam-channel v0.5.17
+@@ -1550,8 +1555,8 @@
+ │   │   │       ├── dpi feature "default" (*)
+ │   │   │       ├── keyboard-types feature "default"
+ │   │   │       │   ├── keyboard-types v0.8.3
+-│   │   │       │   │   ├── serde feature "derive" (*)
+-│   │   │       │   │   └── bitflags feature "default" (*)
++│   │   │       │   │   ├── bitflags feature "default" (*)
++│   │   │       │   │   └── serde feature "derive" (*)
+ │   │   │       │   └── keyboard-types feature "std"
+ │   │   │       │       ├── keyboard-types v0.8.3 (*)
+ │   │   │       │       └── serde feature "std" (*)
+@@ -1812,9 +1817,9 @@
+ │   │   │       │       │   │   │                   └── servo_arc v0.4.3 (*)
+ │   │   │       │       │   │   │           [build-dependencies]
+ │   │   │       │       │   │   │           └── phf_codegen feature "default" (*)
++│   │   │       │       │   │   ├── memchr feature "default" (*)
+ │   │   │       │       │   │   ├── proc-macro2 feature "default" (*)
+ │   │   │       │       │   │   ├── quote feature "default" (*)
+-│   │   │       │       │   │   ├── memchr feature "default" (*)
+ │   │   │       │       │   │   ├── semver feature "default" (*)
+ │   │   │       │       │   │   ├── anyhow feature "default" (*)
+ │   │   │       │       │   │   ├── dunce feature "default" (*)

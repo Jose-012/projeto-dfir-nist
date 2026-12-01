@@ -1,0 +1,430 @@
+{
+  "title_and_detections_reached": true,
+  "pending_exact": false,
+  "pending_contains": true,
+  "nodes_collected": 110,
+  "relevant_nodes": [
+    {
+      "role": "button",
+      "name": "Confirmar candidato"
+    },
+    {
+      "role": "button",
+      "name": "Confirmar candidato"
+    },
+    {
+      "role": "button",
+      "name": "Confirmar candidato"
+    },
+    {
+      "role": "button",
+      "name": "Confirmar candidato"
+    },
+    {
+      "role": "button",
+      "name": "Confirmar candidato"
+    }
+  ],
+  "first_nodes": [
+    {
+      "role": "application",
+      "name": "lume-workbench-shell"
+    },
+    {
+      "role": "frame",
+      "name": "Lume Workbench"
+    },
+    {
+      "role": "filler",
+      "name": ""
+    },
+    {
+      "role": "filler",
+      "name": ""
+    },
+    {
+      "role": "filler",
+      "name": ""
+    },
+    {
+      "role": "scroll pane",
+      "name": ""
+    },
+    {
+      "role": "document web",
+      "name": "Lume | Workbench de análise"
+    },
+    {
+      "role": "landmark",
+      "name": ""
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "unknown",
+      "name": ""
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "button",
+      "name": "Abrir comandos"
+    },
+    {
+      "role": "button",
+      "name": "Preferências"
+    },
+    {
+      "role": "landmark",
+      "name": "Destinos do workbench"
+    },
+    {
+      "role": "list",
+      "name": ""
+    },
+    {
+      "role": "list item",
+      "name": ""
+    },
+    {
+      "role": "link",
+      "name": "Visão geral"
+    },
+    {
+      "role": "list item",
+      "name": ""
+    },
+    {
+      "role": "link",
+      "name": "Evidências"
+    },
+    {
+      "role": "list item",
+      "name": ""
+    },
+    {
+      "role": "link",
+      "name": "Timeline"
+    },
+    {
+      "role": "list item",
+      "name": ""
+    },
+    {
+      "role": "link",
+      "name": "Detecções"
+    },
+    {
+      "role": "list item",
+      "name": ""
+    },
+    {
+      "role": "link",
+      "name": "Favoritos"
+    },
+    {
+      "role": "list item",
+      "name": ""
+    },
+    {
+      "role": "link",
+      "name": "Resposta"
+    },
+    {
+      "role": "list item",
+      "name": ""
+    },
+    {
+      "role": "link",
+      "name": "Relatórios"
+    },
+    {
+      "role": "list item",
+      "name": ""
+    },
+    {
+      "role": "link",
+      "name": "Auditoria"
+    },
+    {
+      "role": "landmark",
+      "name": ""
+    },
+    {
+      "role": "header",
+      "name": ""
+    },
+    {
+      "role": "heading",
+      "name": "Detecções por regras"
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "label",
+      "name": ""
+    },
+    {
+      "role": "combo box",
+      "name": "Evidência da revisão real"
+    },
+    {
+      "role": "menu",
+      "name": ""
+    },
+    {
+      "role": "menu item",
+      "name": "senai-demo.evtx · ev_cbd735db-477f-4068-a6db-1f4a356a4295"
+    },
+    {
+      "role": "label",
+      "name": ""
+    },
+    {
+      "role": "entry",
+      "name": "ID do incidente para confirmação"
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "article",
+      "name": "Conta com privilégios sensíveis em uso"
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "heading",
+      "name": "Conta com privilégios sensíveis em uso"
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "unknown",
+      "name": ""
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "section",
+      "name": "Registros relacionados"
+    },
+    {
+      "role": "label",
+      "name": ""
+    },
+    {
+      "role": "entry",
+      "name": "Motivo da decisão ou rejeição"
+    },
+    {
+      "role": "button",
+      "name": "Confirmar candidato"
+    },
+    {
+      "role": "button",
+      "name": "Rejeitar com motivo"
+    },
+    {
+      "role": "article",
+      "name": "PowerShell com comando codificado ou download"
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "heading",
+      "name": "PowerShell com comando codificado ou download"
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "unknown",
+      "name": ""
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "section",
+      "name": "Registros relacionados"
+    },
+    {
+      "role": "label",
+      "name": ""
+    },
+    {
+      "role": "entry",
+      "name": "Motivo da decisão ou rejeição"
+    },
+    {
+      "role": "button",
+      "name": "Confirmar candidato"
+    },
+    {
+      "role": "button",
+      "name": "Rejeitar com motivo"
+    },
+    {
+      "role": "article",
+      "name": "Conta de usuário criada"
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "heading",
+      "name": "Conta de usuário criada"
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "unknown",
+      "name": ""
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "section",
+      "name": "Registros relacionados"
+    },
+    {
+      "role": "label",
+      "name": ""
+    },
+    {
+      "role": "entry",
+      "name": "Motivo da decisão ou rejeição"
+    },
+    {
+      "role": "button",
+      "name": "Confirmar candidato"
+    },
+    {
+      "role": "button",
+      "name": "Rejeitar com motivo"
+    },
+    {
+      "role": "article",
+      "name": "Conta adicionada a grupo privilegiado"
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "heading",
+      "name": "Conta adicionada a grupo privilegiado"
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    },
+    {
+      "role": "unknown",
+      "name": ""
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "section",
+      "name": "Registros relacionados"
+    },
+    {
+      "role": "label",
+      "name": ""
+    },
+    {
+      "role": "entry",
+      "name": "Motivo da decisão ou rejeição"
+    },
+    {
+      "role": "button",
+      "name": "Confirmar candidato"
+    },
+    {
+      "role": "button",
+      "name": "Rejeitar com motivo"
+    },
+    {
+      "role": "article",
+      "name": "Serviço instalado"
+    },
+    {
+      "role": "section",
+      "name": ""
+    },
+    {
+      "role": "heading",
+      "name": "Serviço instalado"
+    },
+    {
+      "role": "paragraph",
+      "name": ""
+    }
+  ]
+}

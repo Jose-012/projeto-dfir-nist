@@ -1,0 +1,6 @@
+    Updating crates.io index
+     Locking 2 packages to highest Rust 1.100 compatible versions
+      Adding pulldown-cmark v0.13.0 (available: v0.13.6)
+      Adding unicase v2.10.0
+ Downloading crates ...
+  Downloaded pulldown-cmark v0.13.0

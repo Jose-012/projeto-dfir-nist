@@ -1,0 +1,9 @@
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.97s
+     Running unittests src/lib.rs (target/debug/build/lume-workbench-shell/a1264aab435cbabd/out/lume_workbench_shell-a1264aab435cbabd)
+
+running 1 test
+test markdown_preview::tests::parses_the_canonical_subset_into_typed_blocks ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out; finished in 0.00s
+

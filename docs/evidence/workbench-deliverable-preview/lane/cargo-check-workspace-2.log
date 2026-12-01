@@ -1,0 +1,153 @@
+    Checking lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+    Checking dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+    Checking dfir-engine v0.1.0 (/mnt/hd/projetos/lume/engine)
+error[E0425]: cannot find function `headless_deliverables_preview` in this scope
+   --> src/cli.rs:644:20
+    |
+644 |         let json = headless_deliverables_preview(&config, &paths, &incident.id)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+note: similarly named function `headless_deliverables` defined here
+   --> src/cli.rs:126:1
+    |
+126 | / pub async fn headless_deliverables(
+127 | |     config: &AppConfig,
+128 | |     paths: &StoragePaths,
+129 | |     incident_id: &str,
+...   |
+137 | |     to_json(&generated)
+138 | | }
+    | |_^
+help: a function with a similar name exists
+    |
+644 -         let json = headless_deliverables_preview(&config, &paths, &incident.id)
+644 +         let json = headless_deliverables(&config, &paths, &incident.id)
+    |
+help: consider importing this function
+    |
+430 +     use crate::cli::headless_deliverables_preview;
+    |
+
+error[E0425]: cannot find value `MAX_PREVIEW_JSON_BYTES` in this scope
+   --> src/cli.rs:654:31
+    |
+654 |         assert!(json.len() <= MAX_PREVIEW_JSON_BYTES);
+    |                               ^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this constant
+    |
+430 +     use crate::cli::MAX_PREVIEW_JSON_BYTES;
+    |
+
+error[E0425]: cannot find function `serialize_deliverable_preview` in this scope
+   --> src/cli.rs:704:17
+    |
+704 |         assert!(serialize_deliverable_preview(&[document(MAX_PREVIEW_DOCUMENT_BYTES)]).is_ok());
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this function
+    |
+430 +     use crate::cli::serialize_deliverable_preview;
+    |
+
+error[E0425]: cannot find value `MAX_PREVIEW_DOCUMENT_BYTES` in this scope
+   --> src/cli.rs:704:58
+    |
+704 |         assert!(serialize_deliverable_preview(&[document(MAX_PREVIEW_DOCUMENT_BYTES)]).is_ok());
+    |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this constant
+    |
+430 +     use crate::cli::MAX_PREVIEW_DOCUMENT_BYTES;
+    |
+
+error[E0425]: cannot find function `serialize_deliverable_preview` in this scope
+   --> src/cli.rs:705:17
+    |
+705 |         assert!(serialize_deliverable_preview(&[document(MAX_PREVIEW_DOCUMENT_BYTES + 1)]).is_err());
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this function
+    |
+430 +     use crate::cli::serialize_deliverable_preview;
+    |
+
+error[E0425]: cannot find value `MAX_PREVIEW_DOCUMENT_BYTES` in this scope
+   --> src/cli.rs:705:58
+    |
+705 |         assert!(serialize_deliverable_preview(&[document(MAX_PREVIEW_DOCUMENT_BYTES + 1)]).is_err());
+    |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this constant
+    |
+430 +     use crate::cli::MAX_PREVIEW_DOCUMENT_BYTES;
+    |
+
+error[E0425]: cannot find value `MAX_PREVIEW_TOTAL_BYTES` in this scope
+   --> src/cli.rs:706:38
+    |
+706 |         let combined = vec![document(MAX_PREVIEW_TOTAL_BYTES / 6 + 1); 6];
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this constant
+    |
+430 +     use crate::cli::MAX_PREVIEW_TOTAL_BYTES;
+    |
+
+error[E0425]: cannot find function `serialize_deliverable_preview` in this scope
+   --> src/cli.rs:707:17
+    |
+707 |         assert!(serialize_deliverable_preview(&combined).is_err());
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this function
+    |
+430 +     use crate::cli::serialize_deliverable_preview;
+    |
+
+error[E0425]: cannot find function `preview_json_within_limit` in this scope
+   --> src/cli.rs:708:17
+    |
+708 |         assert!(preview_json_within_limit("x".repeat(MAX_PREVIEW_JSON_BYTES)).is_ok());
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this function
+    |
+430 +     use crate::cli::preview_json_within_limit;
+    |
+
+error[E0425]: cannot find value `MAX_PREVIEW_JSON_BYTES` in this scope
+   --> src/cli.rs:708:54
+    |
+708 |         assert!(preview_json_within_limit("x".repeat(MAX_PREVIEW_JSON_BYTES)).is_ok());
+    |                                                      ^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this constant
+    |
+430 +     use crate::cli::MAX_PREVIEW_JSON_BYTES;
+    |
+
+error[E0425]: cannot find function `preview_json_within_limit` in this scope
+   --> src/cli.rs:709:17
+    |
+709 |         assert!(preview_json_within_limit("x".repeat(MAX_PREVIEW_JSON_BYTES + 1)).is_err());
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this function
+    |
+430 +     use crate::cli::preview_json_within_limit;
+    |
+
+error[E0425]: cannot find value `MAX_PREVIEW_JSON_BYTES` in this scope
+   --> src/cli.rs:709:54
+    |
+709 |         assert!(preview_json_within_limit("x".repeat(MAX_PREVIEW_JSON_BYTES + 1)).is_err());
+    |                                                      ^^^^^^^^^^^^^^^^^^^^^^ not found in this scope
+    |
+help: consider importing this constant
+    |
+430 +     use crate::cli::MAX_PREVIEW_JSON_BYTES;
+    |
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `dfir-app` (lib test) due to 12 previous errors

@@ -1,0 +1,29 @@
+[WebServer]   ➜  Local:   http://127.0.0.1:4173/
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium-workbench] › tests/workbench.spec.ts:1491:3 › prévia real de entregáveis com IPC simulado @a11y › cinco documentos, estados, i18n, teclado, reflow e XSS inerte (1.0m)
+
+
+  1) [chromium-workbench] › tests/workbench.spec.ts:1491:3 › prévia real de entregáveis com IPC simulado @a11y › cinco documentos, estados, i18n, teclado, reflow e XSS inerte 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('link', { name: 'Reports', exact: true })
+
+
+      1638 |     await page.evaluate(() => Reflect.deleteProperty(window, "__TAURI_INTERNALS__"));
+      1639 |     await page.reload();
+    > 1640 |     await page.getByRole("link", { name: "Reports", exact: true }).click();
+           |                                                                    ^
+      1641 |     await expect(page.getByText(/textual representation of the DEMO record/)).toBeVisible();
+      1642 |   });
+      1643 | });
+        at /mnt/hd/projetos/lume/apps/lume-workbench/tests/workbench.spec.ts:1640:68
+
+    Error Context: test-results/workbench-prévia-real-de-e-f75fe-teclado-reflow-e-XSS-inerte-chromium-workbench/error-context.md
+
+  1 failed
+    [chromium-workbench] › tests/workbench.spec.ts:1491:3 › prévia real de entregáveis com IPC simulado @a11y › cinco documentos, estados, i18n, teclado, reflow e XSS inerte 

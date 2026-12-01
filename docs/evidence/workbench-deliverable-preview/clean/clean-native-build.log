@@ -1,0 +1,15 @@
+   Compiling uuid v1.29.2
+   Compiling cfb v0.14.0
+   Compiling schemars v0.8.22
+   Compiling infer v0.22.0
+   Compiling tauri-utils v2.10.4
+   Compiling tauri-codegen v2.7.6
+   Compiling tauri-runtime v2.12.4
+   Compiling tauri v2.12.7
+   Compiling tauri-build v2.7.6
+   Compiling tauri-runtime-wry v2.12.5
+   Compiling tauri-macros v2.7.6
+   Compiling lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-preview/clean-96d6c9f.Hk6Acb/apps/lume-workbench/src-tauri)
+   Compiling dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-preview/clean-96d6c9f.Hk6Acb)
+   Compiling tauri-specta v2.0.0-rc.29
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 08s

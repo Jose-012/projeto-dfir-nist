@@ -227,6 +227,8 @@ python3 scripts/tauri_native_smoke.py \
   --output-dir /caminho/absoluto/saida-vazia
 ```
 
+Não substitua `pnpm exec tauri build --debug --no-bundle --ci` por um `cargo build` comum da shell para o smoke de assets. O build Cargo debug pode manter `devUrl` e abrir uma WebView vazia mesmo com exit 0. A pós-condição inclui o título do documento e os controles acessíveis na árvore AT-SPI, não apenas o processo, a janela X11 ou os helpers WebKit.
+
 O harness executa a shell com assets locais em `bwrap --unshare-net` e `DFIR_ENGINE_SANDBOX=required`, usa foco/ações AT-SPI e confere a entrada de texto. Exige 12 eventos EVTX, 20.000 eventos JSONL, 100 resultados no filtro delimitado, paginação `record:1`/`record:201`, reinício real com restauração, cópias com os mesmos SHA-256/tamanho das fontes e zero sockets TCP/UDP no namespace. Também exige duas partidas no `workbench.log`, eventos reais de importação/análise/timeline, modo `0600` e ausência de paths, IDs, proveniência e stderr sensível no log. Capturas e `result.json` ficam somente na saída scratch e nunca são sobrescritos. O cleanup afeta apenas os grupos de processo iniciados pelo harness.
 
 As guardas isoladas rodam com `just test-native-smoke`, também incluído em `just workbench-verify`; esse teste unitário não abre janela e não substitui o smoke real. Um PASS nativo cobre somente essa vertical slice, não packaging, release, paridade com todas as visões DEMO, leitor de tela completo ou desempenho de instalação normal.

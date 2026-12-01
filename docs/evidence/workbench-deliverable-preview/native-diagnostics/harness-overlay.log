@@ -1,0 +1,4 @@
+overlay_file=scripts/tauri_workflow_smoke.py
+cmp_exit=0
+18f2ee8c3d4a77bbf171b531e708b1eaafc6b36a43bab7712b08b75d4f8cbaed  /mnt/hd/projetos/lume/scripts/tauri_workflow_smoke.py
+18f2ee8c3d4a77bbf171b531e708b1eaafc6b36a43bab7712b08b75d4f8cbaed  /home/jose/.jcode/scratch/lume-preview/clean-96d6c9f.Hk6Acb/scripts/tauri_workflow_smoke.py

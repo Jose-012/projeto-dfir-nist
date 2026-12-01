@@ -1,0 +1,9 @@
+   Compiling dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.26s
+     Running unittests src/lib.rs (target/debug/build/dfir-app/430a85fdbc8a2356/out/dfir_app-430a85fdbc8a2356)
+
+running 1 test
+test cli::tests::deliverables_preview_matches_export_bytes_without_writing_or_auditing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 360 filtered out; finished in 0.11s
+

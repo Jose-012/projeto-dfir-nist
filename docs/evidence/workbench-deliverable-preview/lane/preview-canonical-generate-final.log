@@ -1,0 +1,9 @@
+info: experimental features enabled: setup-scripts
+   Compiling dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 57.36s
+────────────
+ Nextest run ID 0ef0f2b4-befd-4270-b9c0-9d4941715528 with nextest profile: default
+    Starting 1 test across 2 binaries (365 tests skipped)
+        PASS [   0.098s] (1/1) dfir-app cli::tests::deliverables_preview_matches_export_bytes_without_writing_or_auditing
+────────────
+     Summary [   0.099s] 1 test run: 1 passed, 365 skipped

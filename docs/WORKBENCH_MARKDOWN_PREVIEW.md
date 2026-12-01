@@ -5,7 +5,7 @@
 
 **ADOTADO E IMPLEMENTADO:** `pulldown-cmark =0.13.6`, com `default-features = false`, em uma fatia delimitada de preview real. A necessidade foi demonstrada pela existência dos cinco entregáveis canônicos e de `service::deliverables::preview`; a visão Relatórios deixou a representação DEMO no modo real e passou a apresentar blocos estruturados sem criar outro entregável.
 
-A recomendação inicial implementava a possibilidade prevista na ADR-0036 D-5. A dependência, os contratos e os testes agora existem no working tree de integração. Isso não significa, por si só, gate limpo `PASS`, aceite nativo ou `VERIFIED`; esses estados exigem evidência própria.
+A recomendação inicial implementava a possibilidade prevista na ADR-0036 D-5. A dependência, os contratos e os testes estão integrados. `EVD-080` registra a clean archive, os gates de código/frontend/supply chain, a equivalência canônica e o smoke AT-SPI com os cinco documentos. Aceite visual/humano, packaging e release continuam pendentes.
 
 ## Fatos do repositório
 
@@ -133,7 +133,7 @@ Nenhum asset novo é necessário. CSS, fontes e ícones continuam locais, sem im
 4. **Limites:** testes de exatamente o teto e teto + 1 para bytes por documento, total, resposta JSON, eventos e profundidade. Incluir documento grande e tabela extensa sem crescimento ilimitado do DTO.
 5. **Contrato:** IDs e E1..E5 válidos, IDs arbitrários/caminhos recusados, `deny_unknown_fields`, erros sanitizados, bindings Specta sem drift e ausência de Markdown cru/HTML/SVG/URL na resposta IPC.
 6. **Frontend:** Vitest/Testing Library para blocos e erros; Playwright com IPC estruturada simulada para seleção dos cinco documentos, loading/empty/error, PT-BR/English, teclado, reflow e axe. Fixtures hostis não podem criar `script`, `img`, `iframe`, links ou requests.
-7. **Nativo real:** abrir Relatórios no smoke AT-SPI, selecionar documentos de uma fixture sintética e confirmar conteúdo conhecido, redação, ausência de novos arquivos/auditoria de geração, logs sanitizados e nenhuma mudança na contenção de rede.
+7. **Nativo real:** abrir Relatórios no smoke AT-SPI, selecionar documentos de uma fixture sintética e confirmar conteúdo conhecido, redação, ausência de novos arquivos/auditoria de geração, logs sanitizados e nenhuma mudança na contenção de rede. **Executado em `EVD-080` para os cinco documentos e as pós-condições listadas, sem aceite humano.**
 8. **Gates e offline:** `just workbench-check`, `just workbench-verify`, `just verify`, `just supply-chain`, `just doc-gate` e o E2E aplicável, com árvore limpa e evidências ligadas à mudança. IPC simulado não substitui o item nativo.
 
 ## Alternativas consideradas

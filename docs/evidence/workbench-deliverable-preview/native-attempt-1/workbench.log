@@ -1,0 +1,1 @@
+{"timestamp":"2026-12-01T00:02:00.084509Z","level":"INFO","fields":{"message":"workbench starting","contract":"lume.workbench.v1","mode":"real","log_file":true},"target":"lume_workbench_shell"}

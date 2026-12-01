@@ -1,0 +1,5 @@
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+    Checking dfir-protocol v0.1.0 (/mnt/hd/projetos/lume/protocol)
+   Compiling dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+    Checking dfir-engine v0.1.0 (/mnt/hd/projetos/lume/engine)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 01s

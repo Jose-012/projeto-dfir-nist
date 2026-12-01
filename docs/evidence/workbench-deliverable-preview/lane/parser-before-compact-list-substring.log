@@ -1,0 +1,18 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.11s
+     Running unittests src/lib.rs (target/debug/build/lume-workbench-shell/a1264aab435cbabd/out/lume_workbench_shell-a1264aab435cbabd)
+
+running 1 test
+
+thread 'markdown_preview::tests::parses_the_canonical_subset_into_typed_blocks' (455163) panicked at apps/lume-workbench/src-tauri/src/markdown_preview.rs:312:46:
+canonical subset: CommandError { code: Unavailable, message: "deliverable preview contains unsupported markdown", retryable: false }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test markdown_preview::tests::parses_the_canonical_subset_into_typed_blocks ... FAILED
+
+failures:
+
+failures:
+    markdown_preview::tests::parses_the_canonical_subset_into_typed_blocks
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p lume-workbench-shell --lib`

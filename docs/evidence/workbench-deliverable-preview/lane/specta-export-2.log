@@ -1,0 +1,5 @@
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 30.50s
+     Running `target/debug/examples/export_bindings`
+failed to export bindings: Attempted to export "lume_workbench_shell::contracts::PreviewBlockDto.list.start" but Specta forbids exporting BigInt-style types (usize, isize, i64, u64, i128, u128) to avoid precision loss. See https://docs.rs/specta-typescript/latest/specta_typescript/struct.Error.html#bigint-forbidden for a full explanation.
+Rust type: lume_workbench_shell::contracts::PreviewBlockDto at apps/lume-workbench/src-tauri/src/contracts.rs:605:50

@@ -1,0 +1,111 @@
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/backend.rs:3:
+     CandidateConfirmOutcomeDto, CandidateDecisionRequest, CandidateListRequest,
+     CandidateRejectOutcomeDto, CommandError, CustodyRequest, CustodyVerificationDto,
+     DeliverableDocumentId, DeliverablePreviewDocumentDto, DeliverablePreviewDto,
+[31m-    DeliverablePreviewRequest, DetectionCandidateDto, ErrorCode, EvidenceDto, ImportEvidenceRequest,
+(B[m[31m-    TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
+(B[m[32m+    DeliverablePreviewRequest, DetectionCandidateDto, ErrorCode, EvidenceDto,
+(B[m[32m+    ImportEvidenceRequest, TimelinePageDto, TimelinePageRequest, WorkbenchStatusDto,
+(B[m };
+[31m-use serde::de::DeserializeOwned;
+(B[m use serde::Deserialize;
+[32m+use serde::de::DeserializeOwned;
+(B[m use std::{
+     ffi::OsString,
+     path::{Path, PathBuf},
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/contracts.rs:573:
+         let id = self.incident_id.trim();
+         let safe = !id.is_empty()
+             && id.len() <= 64
+[31m-            && id.chars()
+(B[m[31m-                .all(|character| character.is_ascii_alphanumeric() || character == '-' || character == '_');
+(B[m[32m+            && id.chars().all(|character| {
+(B[m[32m+                character.is_ascii_alphanumeric() || character == '-' || character == '_'
+(B[m[32m+            });
+(B[m         if safe {
+             Ok(())
+         } else {
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/markdown_preview.rs:320:
+                 };
+                 blocks.push(PreviewBlockDto::Heading {
+                     level,
+[31m-                    inlines: parse_inlines(
+(B[m[31m-                        events,
+(B[m[31m-                        end,
+(B[m[31m-                        depth + 1,
+(B[m[31m-                        budget,
+(B[m[31m-                        InlineStyle::default(),
+(B[m[31m-                    )?,
+(B[m[32m+                    inlines: parse_inlines(events, end, depth + 1, budget, InlineStyle::default())?,
+(B[m                 });
+             }
+             Event::Start(Tag::BlockQuote(kind)) => blocks.push(PreviewBlockDto::Quote {
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/markdown_preview.rs:333:
+[31m-                blocks: parse_blocks(
+(B[m[31m-                    events,
+(B[m[31m-                    Some(TagEnd::BlockQuote(kind)),
+(B[m[31m-                    depth + 1,
+(B[m[31m-                    budget,
+(B[m[31m-                )?,
+(B[m[32m+                blocks: parse_blocks(events, Some(TagEnd::BlockQuote(kind)), depth + 1, budget)?,
+(B[m             }),
+             Event::Start(Tag::List(start)) => {
+                 blocks.push(parse_list(events, start, depth + 1, budget)?);
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/markdown_preview.rs:372:
+     use super::*;
+ 
+     fn inline_text(inlines: &[PreviewInlineDto]) -> String {
+[31m-        inlines
+(B[m[31m-            .iter()
+(B[m[31m-            .map(|inline| inline.text.as_str())
+(B[m[31m-            .collect()
+(B[m[32m+        inlines.iter().map(|inline| inline.text.as_str()).collect()
+(B[m     }
+ 
+     #[test]
+Diff in /mnt/hd/projetos/lume/apps/lume-workbench/src-tauri/src/markdown_preview.rs:494:
+             let blocks = render_blocks(&document.content).unwrap_or_else(|error| {
+                 panic!("{}: {}", document.file_name, error.message);
+             });
+[31m-            assert!(!blocks.is_empty(), "{} produced no blocks", document.file_name);
+(B[m[32m+            assert!(
+(B[m[32m+                !blocks.is_empty(),
+(B[m[32m+                "{} produced no blocks",
+(B[m[32m+                document.file_name
+(B[m[32m+            );
+(B[m         }
+     }
+ }
+Diff in /mnt/hd/projetos/lume/src/cli.rs:429:
+ mod tests {
+     use super::{
+         CommandOutput, MAX_PREVIEW_DOCUMENT_BYTES, MAX_PREVIEW_JSON_BYTES, MAX_PREVIEW_TOTAL_BYTES,
+[31m-        build_services, headless_custody_verify, headless_deliverables, headless_deliverables_preview,
+(B[m[31m-        headless_import, preview_json_within_limit, render_output, serialize_deliverable_preview,
+(B[m[32m+        build_services, headless_custody_verify, headless_deliverables,
+(B[m[32m+        headless_deliverables_preview, headless_import, preview_json_within_limit, render_output,
+(B[m[32m+        serialize_deliverable_preview,
+(B[m     };
+     use crate::service::deliverables::RenderOptions;
+     use crate::{config::AppConfig, infrastructure::storage::StoragePaths, service};
+Diff in /mnt/hd/projetos/lume/src/cli.rs:653:
+             file_name: String,
+             content: String,
+         }
+[31m-        let documents: Vec<PreviewDocument> = serde_json::from_str(&json).expect("preview documents");
+(B[m[32m+        let documents: Vec<PreviewDocument> =
+(B[m[32m+            serde_json::from_str(&json).expect("preview documents");
+(B[m         assert_eq!(documents.len(), 5);
+         assert!(json.len() <= MAX_PREVIEW_JSON_BYTES);
+         let text = documents
+Diff in /mnt/hd/projetos/lume/src/cli.rs:706:
+         }
+ 
+         assert!(serialize_deliverable_preview(&[document(MAX_PREVIEW_DOCUMENT_BYTES)]).is_ok());
+[31m-        assert!(serialize_deliverable_preview(&[document(MAX_PREVIEW_DOCUMENT_BYTES + 1)]).is_err());
+(B[m[32m+        assert!(
+(B[m[32m+            serialize_deliverable_preview(&[document(MAX_PREVIEW_DOCUMENT_BYTES + 1)]).is_err()
+(B[m[32m+        );
+(B[m         let combined = vec![document(MAX_PREVIEW_TOTAL_BYTES / 6 + 1); 6];
+         assert!(serialize_deliverable_preview(&combined).is_err());
+         assert!(preview_json_within_limit("x".repeat(MAX_PREVIEW_JSON_BYTES)).is_ok());

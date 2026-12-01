@@ -9,11 +9,12 @@
 - `4cef694` difere `flate2`, `zip`, `tar`, adoção direta de `memmap2` e `cross`. Compressão exige contrato vigente e limites; mmap exige safety case/benchmark; cross só poderá ser piloto de um target, sem substituir runners nativos (`docs/RUST_ARCHIVE_MEMORY_LIBRARIES.md`, `docs/RUST_CROSS_TESTING.md`).
 - As avaliações foram documentais, sem instalação, containers, benchmarks ou evidência `EVD-*`. Cada uma passou `just doc-gate` com 81 testes em archive delimitada; nenhuma dependência ou estado de release foi alterado por essas decisões.
 
-## Unreleased - 2026-11-30 - prévia real de entregáveis
+## Unreleased - 2026-11-30 - prévia real de entregáveis (`EVD-080`)
 
 - `dfir-app deliverables-preview <incident_id>` usa o serviço canônico com redação e devolve os cinco Markdown em JSON, sem escrever exports, assinar ou auditar geração. `pulldown-cmark =0.13.6`, sem default features, fica restrito à shell e o builder Specta passa a doze comandos.
 - Relatórios apresenta E1–E5 por blocos tipados, com incidente explícito, loading/empty/error/retry, i18n e DEMO preservado fora do modo real. A WebView não recebe Markdown cru, HTML, SVG, URLs ou IDs de origem; retry repete a última tentativa e tabelas roláveis são focalizáveis.
-- Os limites implementados são 1 MiB por documento, 5 MiB no total, 16 MiB no JSON, 20.000 eventos e profundidade 32, ainda sem benchmark production-realistic. A evidência limpa do root, AT-SPI e aceite humano permanecem separados; Resposta e Visão geral continuam DEMO.
+- `EVD-080`: a clean archive passou Rust 552 passed/2 skipped, Vitest 59/59, Playwright 83/83, doc-gate 81, supply chain, offline 316/316 e E2E 141/141. O workflow AT-SPI final passou com uma rejeição, uma confirmação, reinício, cinco previews, redação, logs sanitizados e zero sockets. `7f86246` corrige somente consultas de texto do harness.
+- Os limites implementados são 1 MiB por documento, 5 MiB no total, 16 MiB no JSON, 20.000 eventos e profundidade 32, ainda sem benchmark production-realistic. Aceite visual/humano, packaging e release permanecem pendentes; Resposta e Visão geral continuam DEMO na archive validada.
 
 ## Unreleased - 2026-11-30 - revisão real de candidatos (`EVD-079`)
 

@@ -366,7 +366,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Classe:** erro de harness de acessibilidade, confundido inicialmente com ausência de dado.
 - **Fato:** `wait_for("EVIDENCE_IMPORTED")` com igualdade exata falhou após a verificação de custódia, embora o IPC e o banco contivessem o evento. A inspeção independente da árvore encontrou o texto com quebra de linha antes e depois da rolagem.
 - **Prevenção:** não alterar produto nem declarar dado ausente antes de inspecionar a árvore e a persistência. Para conteúdo semântico que pode incluir whitespace renderizado, usar `contains=True`; manter igualdade exata para nomes de controles quando ela for o contrato. A alteração do harness fica coberta pela repetição nativa completa.
-- **Confirmação:** em 2026-11-29, a inspeção `find_EVIDENCE_IMPORTED False` coexistiu com o evento visível na árvore e seis ações persistidas. Após a correção da asserção, o smoke repetido passou `custodyAuditVerified=true`, duas chamadas `custody-verify`, auditoria, restauração e 32 logs sanitizados.
+- **Confirmação:** em 2026-11-29, a inspeção `find_EVIDENCE_IMPORTED False` coexistiu com o evento visível na árvore e seis ações persistidas. Após a correção da asserção, o smoke repetido passou `custodyAuditVerified=true`, duas chamadas `custody-verify`, auditoria, restauração e 32 logs sanitizados. A mesma classe reapareceu no novo workflow de 2026-12-01 para `PENDING` e filenames; as três consultas foram corrigidas no harness e o workflow completo passou em `EVD-080`.
 
 ## 2026-11-30 - Biome, toolchain e coordenação
 
@@ -403,6 +403,16 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Risco:** contexto/ordenamento de outras telas ficam obsoletos e o operador não vê o estado persistido após uma confirmação parcial.
 - **Prevenção:** `DetectionsView` usa `onSettled` para invalidar/reler candidatos inclusive em erro e, somente após confirmação bem-sucedida, invalida evidências antes do toast. O teste `revisa candidatos reais com motivo, incidente explícito e nova leitura` em `apps/lume-workbench/tests/workbench.spec.ts` verifica a ordem das chamadas e a releitura após falha retomável. Toda mutation deve mapear os efeitos persistentes do serviço para as queries afetadas, não apenas para o DTO de retorno.
 - **Confirmação:** em 2026-11-30, o After focado passou 2/2 e a clean archive de `b05a2cd` passou Playwright 82/82, registrado em `EVD-079`.
+
+## 2026-12-01 - Build nativo e AT-SPI
+
+### 50. `cargo build` debug não prova assets Tauri na WebView
+
+- **Classe:** erro de build/harness nativo, inicialmente indistinguível de ausência de acessibilidade.
+- **Fato:** a shell compilada por `cargo build` comum abriu janela e helpers WebKit, mas a árvore tinha oito nós e nenhum conteúdo do documento. O build oficial `pnpm exec tauri build --debug --no-bundle --ci -- --locked` incorporou os assets e o mesmo workflow avançou, sem alteração de produto.
+- **Risco:** perder timeouts investigando AT-SPI ou alterar produto quando o binário debug ainda aponta para `devUrl`.
+- **Prevenção:** `docs/OPERATION.md` exige o build Tauri oficial para o smoke de assets e proíbe a substituição por Cargo comum. A pós-condição inclui título do documento e controles acessíveis, não somente exit 0, janela ou helpers. Falhas exigem stderr e inspeção limitada da árvore antes de outra tentativa.
+- **Confirmação:** em 2026-12-01, o build oficial terminou com exit 0 e o workflow AT-SPI final passou decisões, reinício, cinco previews, redação, logs e rede em `EVD-080`.
 
 ## Próxima revisão
 

@@ -1,0 +1,34 @@
+[WebServer]   ➜  Local:   http://127.0.0.1:4173/
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium-workbench] › tests/workbench.spec.ts:1491:3 › prévia real de entregáveis com IPC simulado @a11y › cinco documentos, estados, i18n, teclado, reflow e XSS inerte (15.1s)
+
+
+  1) [chromium-workbench] › tests/workbench.spec.ts:1491:3 › prévia real de entregáveis com IPC simulado @a11y › cinco documentos, estados, i18n, teclado, reflow e XSS inerte 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Documento E1', exact: true })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Documento E1', exact: true }) with timeout 10000ms
+      - waiting for getByRole('heading', { name: 'Documento E1', exact: true })
+
+
+      1633 |     await expect(page.getByRole("alert")).toContainText("sanitized preview failure");
+      1634 |     await page.getByRole("button", { name: "Try again", exact: true }).click();
+    > 1635 |     await expect(page.getByRole("heading", { name: "Documento E1", exact: true })).toBeVisible();
+           |                                                                                    ^
+      1636 |     expect(externalRequests).toEqual([]);
+      1637 |
+      1638 |     await page.evaluate(() => Reflect.deleteProperty(window, "__TAURI_INTERNALS__"));
+        at /mnt/hd/projetos/lume/apps/lume-workbench/tests/workbench.spec.ts:1635:84
+
+    Error Context: test-results/workbench-prévia-real-de-e-f75fe-teclado-reflow-e-XSS-inerte-chromium-workbench/error-context.md
+
+  1 failed
+    [chromium-workbench] › tests/workbench.spec.ts:1491:3 › prévia real de entregáveis com IPC simulado @a11y › cinco documentos, estados, i18n, teclado, reflow e XSS inerte 

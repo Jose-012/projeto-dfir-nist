@@ -1,0 +1,66 @@
+{
+  "shell_returncode": null,
+  "root_found": true,
+  "nodes_visited": 8,
+  "truncated": false,
+  "traversal_errors": 0,
+  "traversal_seconds": 0.01,
+  "title_matches": [
+    {
+      "depth": 1,
+      "role": "frame",
+      "name": "Lume Workbench",
+      "children": 1
+    }
+  ],
+  "first_nodes": [
+    {
+      "depth": 0,
+      "role": "application",
+      "name": "lume-workbench-shell",
+      "children": 1
+    },
+    {
+      "depth": 1,
+      "role": "frame",
+      "name": "Lume Workbench",
+      "children": 1
+    },
+    {
+      "depth": 2,
+      "role": "filler",
+      "name": "",
+      "children": 1
+    },
+    {
+      "depth": 3,
+      "role": "filler",
+      "name": "",
+      "children": 1
+    },
+    {
+      "depth": 4,
+      "role": "filler",
+      "name": "",
+      "children": 1
+    },
+    {
+      "depth": 5,
+      "role": "scroll pane",
+      "name": "",
+      "children": 1
+    },
+    {
+      "depth": 6,
+      "role": "document web",
+      "name": "",
+      "children": 1
+    },
+    {
+      "depth": 7,
+      "role": "section",
+      "name": "",
+      "children": 0
+    }
+  ]
+}

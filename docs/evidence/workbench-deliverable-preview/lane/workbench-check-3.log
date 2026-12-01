@@ -1,0 +1,658 @@
+cd apps/lume-workbench && pnpm format:check
+
+> lume-workbench@0.1.0 format:check /mnt/hd/projetos/lume/apps/lume-workbench
+> biome format .
+
+Checked 51 files in 47ms. No fixes applied.
+cd apps/lume-workbench && pnpm lint
+
+> lume-workbench@0.1.0 lint /mnt/hd/projetos/lume/apps/lume-workbench
+> eslint .
+
+cd apps/lume-workbench && pnpm typecheck
+
+> lume-workbench@0.1.0 typecheck /mnt/hd/projetos/lume/apps/lume-workbench
+> tsc --noEmit
+
+cd apps/lume-workbench && pnpm test
+
+> lume-workbench@0.1.0 test /mnt/hd/projetos/lume/apps/lume-workbench
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/mnt/hd/projetos/lume/apps/lume-workbench[39m
+
+ [32m✓[39m src/lib/native.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/i18n/i18n.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+ [32m✓[39m src/i18n/i18n.provider.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 554[2mms[22m[39m
+ [32m✓[39m src/lib/filter.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/navigation.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [31m❯[39m src/views/ReportsView.test.tsx [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 1090[2mms[22m[39m
+   [31m❯[39m ReportsView real deliverable preview [2m(4)[22m
+     [33m[2m✓[22m[39m loads all five documents and exposes loading without inventing an incident[33m 798[2mms[22m[39m
+[31m     [31m×[31m shows a sanitized error, retries and represents an empty document[39m[32m 34[2mms[22m[39m
+[31m     [31m×[31m renders hostile-looking text without active elements or network requests[39m[32m 30[2mms[22m[39m
+     [32m✓[39m uses the English dictionary without changing the document identifiers[32m 224[2mms[22m[39m
+ [32m✓[39m src/lib/queryClient.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m src/views/ReportsView.test.tsx[2m > [22mReportsView real deliverable preview[2m > [22mshows a sanitized error, retries and represents an empty document
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the text of: ID do incidente para a prévia
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<input[39m
+  [33mautocomplete[39m=[32m"off"[39m
+  [33mclass[39m=[32m"field-input"[39m
+  [33mmaxlength[39m=[32m"64"[39m
+  [33mplaceholder[39m=[32m"Incidente existente"[39m
+  [33mvalue[39m=[32m"incident-real"[39m
+[36m/>[39m
+
+Ignored nodes: comments, script, style
+[36m<input[39m
+  [33mautocomplete[39m=[32m"off"[39m
+  [33mclass[39m=[32m"field-input"[39m
+  [33mmaxlength[39m=[32m"64"[39m
+  [33mplaceholder[39m=[32m"Incidente existente"[39m
+  [33mvalue[39m=[32m""[39m
+[36m/>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"view native-reports-view"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"view-header"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1>[39m
+            [0mRelatórios e entregáveis[0m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0mPrévia atual dos cinco entregáveis reais, gerada pelo serviço local sem gravar arquivos[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"notice"[39m
+      [36m>[39m
+        [0mPrévia REAL, mascarada, não gravada e não assinada. Não gera exports, manifest ou assinatura e não altera o incidente.[0m
+      [36m</div>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"panel inline-form"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"field"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"field-label"[39m
+          [36m>[39m
+            [0mID do incidente para a prévia[0m
+          [36m</span>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"off"[39m
+            [33mclass[39m=[32m"field-input"[39m
+            [33mmaxlength[39m=[32m"64"[39m
+            [33mplaceholder[39m=[32m"Incidente existente"[39m
+            [33mvalue[39m=[32m"incident-real"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"field"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"field-label"[39m
+          [36m>[39m
+            [0mEntregável[0m
+          [36m</span>[39m
+          [36m<select[39m
+            [33mclass[39m=[32m"field-input"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E1"[39m
+            [36m>[39m
+              [0mDocumento E1[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E2"[39m
+            [36m>[39m
+              [0mDocumento E2[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E3"[39m
+            [36m>[39m
+              [0mDocumento E3[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E4"[39m
+            [36m>[39m
+              [0mDocumento E4[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E5"[39m
+            [36m>[39m
+              [0mDocumento E5[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<p>[39m
+          [0mObrigatório. Nenhum incidente é criado ou inferido por esta tela.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button button-primary"[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mCarregar prévia[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<article[39m
+        [33maria-label[39m=[32m"Prévia estruturada do entregável real"[39m
+        [33mclass[39m=[32m"panel deliverable-preview"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notice notice-warning"[39m
+        [36m>[39m
+          [0mPrévia atual e mascarada. Não é um arquivo gravado, manifest ou entregável assinado.[0m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"view-subtitle"[39m
+        [36m>[39m
+          [0mE5.md[0m
+          [0m · [0m
+          [0m1 KiB[0m
+        [36m</p>[39m
+        [36m<h1>[39m
+          [36m<span>[39m
+            [0mDocumento E5[0m
+          [36m</span>[39m
+        [36m</h1>[39m
+      [36m</article>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"view native-reports-view"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"view-header"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1>[39m
+            [0mRelatórios e entregáveis[0m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0mPrévia atual dos cinco entregáveis reais, gerada pelo serviço local sem gravar arquivos[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"notice"[39m
+      [36m>[39m
+        [0mPrévia REAL, mascarada, não gravada e não assinada. Não gera exports, manifest ou assinatura e não altera o incidente.[0m
+      [36m</div>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"panel inline-form"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"field"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"field-label"[39m
+          [36m>[39m
+            [0mID do incidente para a prévia[0m
+          [36m</span>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"off"[39m
+            [33mclass[39m=[32m"field-input"[39m
+            [33mmaxlength[39m=[32m"64"[39m
+            [33mplaceholder[39m=[32m"Incidente existente"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"field"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"field-label"[39m
+          [36m>[39m
+            [0mEntregável[0m
+          [36m</span>[39m
+          [36m<select[39m
+            [33mclass[39m=[32m"field-input"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E1"[39m
+            [36m>[39m
+              [0mE1[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E2"[39m
+            [36m>[39m
+              [0mE2[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E3"[39m
+            [36m>[39m
+              [0mE3[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E4"[39m
+            [36m>[39m
+              [0mE4[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E5"[39m
+            [36m>[39m
+              [0mE5[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<p>[39m
+          [0mObrigatório. Nenhum incidente é criado ou inferido por esta tela.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button button-primary"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mCarregar prévia[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"state-block"[39m
+      [36m>[39m
+        [0mInforme um incidente existente para carregar a prévia real.[0m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2m❯[22m getMultipleElementsFoundError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m src/views/ReportsView.test.tsx:[2m90:28[22m[39m
+    [90m 88|[39m     previewMock.mockRejectedValueOnce({ message: "sanitized preview fa…
+    [90m 89|[39m     [34mrenderView[39m()[33m;[39m
+    [90m 90|[39m     await user.type(screen.getByLabelText("ID do incidente para a prév…
+    [90m   |[39m                            [31m^[39m
+    [90m 91|[39m     await user.click(screen.getByRole("button", { name: "Carregar prév…
+    [90m 92|[39m     expect(await screen.findByRole("alert")).toHaveTextContent("saniti…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m src/views/ReportsView.test.tsx[2m > [22mReportsView real deliverable preview[2m > [22mrenders hostile-looking text without active elements or network requests
+[31m[1mTestingLibraryElementError[22m[39m: Found multiple elements with the text of: ID do incidente para a prévia
+
+Here are the matching elements:
+
+Ignored nodes: comments, script, style
+[36m<input[39m
+  [33mautocomplete[39m=[32m"off"[39m
+  [33mclass[39m=[32m"field-input"[39m
+  [33mmaxlength[39m=[32m"64"[39m
+  [33mplaceholder[39m=[32m"Incidente existente"[39m
+  [33mvalue[39m=[32m"incident-real"[39m
+[36m/>[39m
+
+Ignored nodes: comments, script, style
+[36m<input[39m
+  [33mautocomplete[39m=[32m"off"[39m
+  [33mclass[39m=[32m"field-input"[39m
+  [33mmaxlength[39m=[32m"64"[39m
+  [33mplaceholder[39m=[32m"Incidente existente"[39m
+  [33mvalue[39m=[32m""[39m
+[36m/>[39m
+
+Ignored nodes: comments, script, style
+[36m<input[39m
+  [33mautocomplete[39m=[32m"off"[39m
+  [33mclass[39m=[32m"field-input"[39m
+  [33mmaxlength[39m=[32m"64"[39m
+  [33mplaceholder[39m=[32m"Incidente existente"[39m
+  [33mvalue[39m=[32m""[39m
+[36m/>[39m
+
+(If this is intentional, then use the `*AllBy*` variant of the query (like `queryAllByText`, `getAllByText`, or `findAllByText`)).
+
+Ignored nodes: comments, script, style
+[36m<body>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"view native-reports-view"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"view-header"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1>[39m
+            [0mRelatórios e entregáveis[0m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0mPrévia atual dos cinco entregáveis reais, gerada pelo serviço local sem gravar arquivos[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"notice"[39m
+      [36m>[39m
+        [0mPrévia REAL, mascarada, não gravada e não assinada. Não gera exports, manifest ou assinatura e não altera o incidente.[0m
+      [36m</div>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"panel inline-form"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"field"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"field-label"[39m
+          [36m>[39m
+            [0mID do incidente para a prévia[0m
+          [36m</span>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"off"[39m
+            [33mclass[39m=[32m"field-input"[39m
+            [33mmaxlength[39m=[32m"64"[39m
+            [33mplaceholder[39m=[32m"Incidente existente"[39m
+            [33mvalue[39m=[32m"incident-real"[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"field"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"field-label"[39m
+          [36m>[39m
+            [0mEntregável[0m
+          [36m</span>[39m
+          [36m<select[39m
+            [33mclass[39m=[32m"field-input"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E1"[39m
+            [36m>[39m
+              [0mDocumento E1[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E2"[39m
+            [36m>[39m
+              [0mDocumento E2[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E3"[39m
+            [36m>[39m
+              [0mDocumento E3[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E4"[39m
+            [36m>[39m
+              [0mDocumento E4[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E5"[39m
+            [36m>[39m
+              [0mDocumento E5[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<p>[39m
+          [0mObrigatório. Nenhum incidente é criado ou inferido por esta tela.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button button-primary"[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mCarregar prévia[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<article[39m
+        [33maria-label[39m=[32m"Prévia estruturada do entregável real"[39m
+        [33mclass[39m=[32m"panel deliverable-preview"[39m
+      [36m>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"notice notice-warning"[39m
+        [36m>[39m
+          [0mPrévia atual e mascarada. Não é um arquivo gravado, manifest ou entregável assinado.[0m
+        [36m</div>[39m
+        [36m<p[39m
+          [33mclass[39m=[32m"view-subtitle"[39m
+        [36m>[39m
+          [0mE5.md[0m
+          [0m · [0m
+          [0m1 KiB[0m
+        [36m</p>[39m
+        [36m<h1>[39m
+          [36m<span>[39m
+            [0mDocumento E5[0m
+          [36m</span>[39m
+        [36m</h1>[39m
+      [36m</article>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"view native-reports-view"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"view-header"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1>[39m
+            [0mRelatórios e entregáveis[0m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0mPrévia atual dos cinco entregáveis reais, gerada pelo serviço local sem gravar arquivos[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"notice"[39m
+      [36m>[39m
+        [0mPrévia REAL, mascarada, não gravada e não assinada. Não gera exports, manifest ou assinatura e não altera o incidente.[0m
+      [36m</div>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"panel inline-form"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"field"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"field-label"[39m
+          [36m>[39m
+            [0mID do incidente para a prévia[0m
+          [36m</span>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"off"[39m
+            [33mclass[39m=[32m"field-input"[39m
+            [33mmaxlength[39m=[32m"64"[39m
+            [33mplaceholder[39m=[32m"Incidente existente"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"field"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"field-label"[39m
+          [36m>[39m
+            [0mEntregável[0m
+          [36m</span>[39m
+          [36m<select[39m
+            [33mclass[39m=[32m"field-input"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E1"[39m
+            [36m>[39m
+              [0mE1[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E2"[39m
+            [36m>[39m
+              [0mE2[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E3"[39m
+            [36m>[39m
+              [0mE3[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E4"[39m
+            [36m>[39m
+              [0mE4[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E5"[39m
+            [36m>[39m
+              [0mE5[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<p>[39m
+          [0mObrigatório. Nenhum incidente é criado ou inferido por esta tela.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button button-primary"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mCarregar prévia[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"state-block"[39m
+      [36m>[39m
+        [0mInforme um incidente existente para carregar a prévia real.[0m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+  [36m<div>[39m
+    [36m<section[39m
+      [33mclass[39m=[32m"view native-reports-view"[39m
+    [36m>[39m
+      [36m<header[39m
+        [33mclass[39m=[32m"view-header"[39m
+      [36m>[39m
+        [36m<div>[39m
+          [36m<h1>[39m
+            [0mRelatórios e entregáveis[0m
+          [36m</h1>[39m
+          [36m<p>[39m
+            [0mPrévia atual dos cinco entregáveis reais, gerada pelo serviço local sem gravar arquivos[0m
+          [36m</p>[39m
+        [36m</div>[39m
+      [36m</header>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"notice"[39m
+      [36m>[39m
+        [0mPrévia REAL, mascarada, não gravada e não assinada. Não gera exports, manifest ou assinatura e não altera o incidente.[0m
+      [36m</div>[39m
+      [36m<form[39m
+        [33mclass[39m=[32m"panel inline-form"[39m
+      [36m>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"field"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"field-label"[39m
+          [36m>[39m
+            [0mID do incidente para a prévia[0m
+          [36m</span>[39m
+          [36m<input[39m
+            [33mautocomplete[39m=[32m"off"[39m
+            [33mclass[39m=[32m"field-input"[39m
+            [33mmaxlength[39m=[32m"64"[39m
+            [33mplaceholder[39m=[32m"Incidente existente"[39m
+            [33mvalue[39m=[32m""[39m
+          [36m/>[39m
+        [36m</label>[39m
+        [36m<label[39m
+          [33mclass[39m=[32m"field"[39m
+        [36m>[39m
+          [36m<span[39m
+            [33mclass[39m=[32m"field-label"[39m
+          [36m>[39m
+            [0mEntregável[0m
+          [36m</span>[39m
+          [36m<select[39m
+            [33mclass[39m=[32m"field-input"[39m
+          [36m>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E1"[39m
+            [36m>[39m
+              [0mE1[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E2"[39m
+            [36m>[39m
+              [0mE2[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E3"[39m
+            [36m>[39m
+              [0mE3[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E4"[39m
+            [36m>[39m
+              [0mE4[0m
+            [36m</option>[39m
+            [36m<option[39m
+              [33mvalue[39m=[32m"E5"[39m
+            [36m>[39m
+              [0mE5[0m
+            [36m</option>[39m
+          [36m</select>[39m
+        [36m</label>[39m
+        [36m<p>[39m
+          [0mObrigatório. Nenhum incidente é criado ou inferido por esta tela.[0m
+        [36m</p>[39m
+        [36m<button[39m
+          [33mclass[39m=[32m"button button-primary"[39m
+          [33mdisabled[39m=[32m""[39m
+          [33mtype[39m=[32m"submit"[39m
+        [36m>[39m
+          [0mCarregar prévia[0m
+        [36m</button>[39m
+      [36m</form>[39m
+      [36m<div[39m
+        [33mclass[39m=[32m"state-block"[39m
+      [36m>[39m
+        [0mInforme um incidente existente para carregar a prévia real.[0m
+      [36m</div>[39m
+    [36m</section>[39m
+  [36m</div>[39m
+[36m</body>[39m
+[90m [2m❯[22m Object.getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m getElementError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m20:35[22m[39m
+[90m [2m❯[22m getMultipleElementsFoundError node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m23:10[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m55:13[22m[39m
+[90m [2m❯[22m node_modules/.pnpm/@testing-library+dom@10.4.2/node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m src/views/ReportsView.test.tsx:[2m113:28[22m[39m
+    [90m111|[39m     )[33m;[39m
+    [90m112|[39m     [34mrenderView[39m()[33m;[39m
+    [90m113|[39m     await user.type(screen.getByLabelText("ID do incidente para a prév…
+    [90m   |[39m                            [31m^[39m
+    [90m114|[39m     await user.click(screen.getByRole("button", { name: "Carregar prév…
+    [90m115|[39m     const article = await screen.findByRole("article", { name: "Prévia…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (7)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m57 passed[39m[22m[90m (59)[39m
+[2m   Start at [22m 16:27:42
+[2m   Duration [22m 6.17s[2m (environment 57%, setup 17%, tests 12%, import 8%, transform 6%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 7 times[39m[2m · 8.76s total, 57% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+ ELIFECYCLE  Test failed. See above for more details.
+error: recipe `workbench-check` failed on line 71 with exit code 1
