@@ -138,6 +138,12 @@ enum Command {
     Findings {
         evidence_id: String,
     },
+    /// Plano de fortalecimento vigente de um incidente (F1-29, RF-052): itens
+    /// por domínio e prioridade, achados ligáveis e cobertura das ações da
+    /// demanda. Somente leitura — nada é criado, alterado ou executado.
+    PlanView {
+        incident_id: String,
+    },
     /// Pré-visualiza os cinco Markdown com redação padrão, sem gravar, assinar
     /// ou registrar geração na auditoria (headless; JSON).
     DeliverablesPreview {
@@ -337,6 +343,9 @@ fn main() -> Result<(), error::AppError> {
         }),
         Some(Command::Findings { evidence_id }) => {
             run_json(async { cli::headless_findings(&config, &paths, &evidence_id).await })
+        }
+        Some(Command::PlanView { incident_id }) => {
+            run_json(async { cli::headless_plan_view(&config, &paths, &incident_id).await })
         }
         Some(Command::DeliverablesPreview { incident_id }) => run_json(async {
             cli::headless_deliverables_preview(&config, &paths, &incident_id).await

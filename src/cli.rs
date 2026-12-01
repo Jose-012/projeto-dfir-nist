@@ -369,6 +369,18 @@ pub async fn headless_findings(
     to_json(&service::evidence_analytical_results(&services, evidence_id).await?)
 }
 
+/// Plano de fortalecimento vigente de um incidente (F1-29, RF-052):
+/// `service::plan::plan_view` inteiro — itens, achados ligáveis e cobertura.
+/// Adaptador fino de leitura: não cria, altera nem executa nada.
+pub async fn headless_plan_view(
+    config: &AppConfig,
+    paths: &StoragePaths,
+    incident_id: &str,
+) -> AppResult<String> {
+    let services = build_services(config, paths).await?;
+    to_json(&service::plan::plan_view(&services, incident_id).await?)
+}
+
 /// Descarte local explícito. Como na GUI, exige o nome EXATO do arquivo.
 pub async fn headless_destroy(
     config: &AppConfig,
