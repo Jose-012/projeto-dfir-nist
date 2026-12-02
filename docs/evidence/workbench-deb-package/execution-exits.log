@@ -1,0 +1,50 @@
+backend_test_initial_exit=101 missing gdk-3.0 pkg-config
+backend_pkg_sysroot_control_exit=1 missing gobject/harfbuzz in restricted LIBDIR
+backend_additive_pkg_control_exit=1 pkg-config passed but host GTK header absent
+backend_overlay_compile_exit=101 E0373 setup closure lifetime
+backend_bindings_guard_before_exit=101 generated bindings stale after comment change
+backend_test_final_exit=0 43 passed 1 ignored; main 0; bindings 1 passed; doc-tests 0
+config_guard_positive_exit=0
+config_guard_negative_exit=1 expected missing dfir-app mapping
+candidate_doc_gate_exit=0 81 tests OK
+fase0_negative_exit=1 expected ADR-0037 resource layout
+pnpm_offline_exit=0 316 reused 0 downloaded; esbuild script warning preserved
+package_build_exit=0 deb 17821976 bytes
+package_inspector_unit_exit=0 8 tests
+package_inspector_real_exit=0 20 entries 6 components
+installed_harness_unit_initial_exit=0 17 tests
+installed_workflow_initial_exit=1 missing pyatspi
+installed_workflow_first_success_exit=0 installedMode=true backendOverridesAbsent=true
+installed_scope_unit_before_exit=1 legacy substring assertion failed
+installed_harness_unit_final_exit=0 18 tests
+installed_workflow_final_exit=0 13 items 8 domains 2 reads 5 previews 42 logs zero sockets
+ldd_readelf_exit=0 no not found no RPATH/RUNPATH
+just_verify_initial_interrupted=no exit after libsqlite3-sys; not PASS
+just_verify_base_resources_exit=101 tauri-build required release resources during nextest
+overlay_cargo_check_exit=0 no release resources present
+just_verify_final_exit=0 571 tests run 571 passed 2 skipped; doctests and clippy green
+workbench_format_before_exit=1 Biome would reformat validate-config.mjs
+workbench_verify_final_exit=0 75 Vitest 93 Playwright 6 doctor 18 guards; ResourceWarning preserved
+harness_resource_warning_after_exit=0 18 tests zero ResourceWarning with -W always
+e2e_path_before_exit=2 app not found because build used CLEAN target while command pointed to external target
+e2e_final_exit=0 149/149
+supply_chain_initial_exit=1 all summaries ok; isolated diagnostics required
+supply_chain_audit_isolated_exit=0
+supply_chain_licenses_isolated_exit=0
+supply_chain_retry_without_pipeline_exit=0 4 allowed audit warnings and deny warnings preserved
+cargo_offline_all_targets_exit=0
+tauri_debug_no_bundle_exit=0 external use client/sourcemap diagnostics preserved
+source_identity_exit=0 817 tracked files mismatches=0 commit=3a0f708 tree=0cc08d0
+package_build_exit=0 deb_size=17821830 deb_sha256=3cddf819cd147c039bd2e7bcf870200812e8cb4782027187fca7cbf79ade895b
+package_inspector_tests_exit=0 8/8
+package_inspection_exit=0 entries=20 components=6 inspection_json_mode=0600
+package_provenance_exit=0 app_engine_and_three_notices_identical shell_prebundle_diff_expected
+package_linkage_exit=0 no_not_found no_RPATH_no_RUNPATH positive_controls_matched
+workbench_verify_after_warning_fix_exit=0 75 Vitest 6 doctor 18 guards 93 Playwright zero_ResourceWarning
+bindings_final_exit=0 9 checks
+installed_atspi_preflight_exit=0 pyatspi_and_Atspi_typelib_ok
+installed_atspi_final_exit=0 13_items 8_domains 2_reads 4_jobs 2_timelines 5_previews 42_log_events 0600 zero_sockets
+installed_atspi_postconditions_exit=0 requested_root_empty owned_native_processes=0 dfir_log_lines=69 captures=6
+doc_gate_final_clean_exit=0 81/81 four_known_static_warnings
+staged_diff_check_raw_logs_exit=2 original_log_whitespace_preserved_no_sanitization
+tracked_text_diff_check_exit=0

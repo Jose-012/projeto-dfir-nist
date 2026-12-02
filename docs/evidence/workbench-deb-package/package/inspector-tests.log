@@ -1,0 +1,13 @@
+test_absolute_and_traversal_members_fail_before_extraction (__main__.DebPackageInspectorTests.test_absolute_and_traversal_members_fail_before_extraction) ... ok
+test_component_arguments_reject_absolute_and_traversal (__main__.DebPackageInspectorTests.test_component_arguments_reject_absolute_and_traversal) ... ok
+test_dpkg_failure_does_not_extract_or_write_report (__main__.DebPackageInspectorTests.test_dpkg_failure_does_not_extract_or_write_report) ... ok
+test_executable_and_license_modes_are_enforced (__main__.DebPackageInspectorTests.test_executable_and_license_modes_are_enforced) ... ok
+test_missing_engine_fails_closed (__main__.DebPackageInspectorTests.test_missing_engine_fails_closed) ... ok
+test_nonempty_extraction_directory_is_preserved (__main__.DebPackageInspectorTests.test_nonempty_extraction_directory_is_preserved) ... ok
+test_required_symlink_is_rejected (__main__.DebPackageInspectorTests.test_required_symlink_is_rejected) ... ok
+test_valid_package_extracts_and_hashes_every_component (__main__.DebPackageInspectorTests.test_valid_package_extracts_and_hashes_every_component) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.036s
+
+OK

@@ -1,0 +1,42 @@
+cd apps/lume-workbench && pnpm format:check
+
+> lume-workbench@0.1.0 format:check /home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/apps/lume-workbench
+> biome format .
+
+src-tauri/scripts/validate-config.mjs format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Formatter would have printed the following content:
+  
+    16 16 │   assert.equal(packageConfig.bundle.active, true, "The package overlay must enable bundling");
+    17 17 │   assert.deepEqual(packageConfig.bundle.targets, ["deb"], "The package overlay must target deb only");
+    18    │ - assert.deepEqual(packageConfig.bundle.resources,·{
+    19    │ - ··"../../../target/release/dfir-app":·"bin/dfir-app",
+    20    │ - ··"../../../target/release/dfir-engine":·"bin/dfir-engine",
+    21    │ - ··"../../../LICENSE":·"licenses/LICENSE",
+    22    │ - ··"../../../LICENSES_THIRD_PARTY.md":·"licenses/LICENSES_THIRD_PARTY.md",
+    23    │ - ··"../../../docs/DISTRIBUTION_NOTICES.md":·"licenses/DISTRIBUTION_NOTICES.md",
+    24    │ - },·"Installed·binaries·and·notices·must·use·the·documented·package·overlay·layout");
+       18 │ + assert.deepEqual(
+       19 │ + ··packageConfig.bundle.resources,
+       20 │ + ··{
+       21 │ + ····"../../../target/release/dfir-app":·"bin/dfir-app",
+       22 │ + ····"../../../target/release/dfir-engine":·"bin/dfir-engine",
+       23 │ + ····"../../../LICENSE":·"licenses/LICENSE",
+       24 │ + ····"../../../LICENSES_THIRD_PARTY.md":·"licenses/LICENSES_THIRD_PARTY.md",
+       25 │ + ····"../../../docs/DISTRIBUTION_NOTICES.md":·"licenses/DISTRIBUTION_NOTICES.md",
+       26 │ + ··},
+       27 │ + ··"Installed·binaries·and·notices·must·use·the·documented·package·overlay·layout",
+       28 │ + );
+    25 29 │   for (const destination of Object.values(packageConfig.bundle.resources)) {
+    26 30 │     assert.equal(isAbsolute(destination), false, "Resource destinations must be relative");
+  
+
+Checked 59 files in 116ms. No fixes applied.
+Found 1 error.
+format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+  
+
+ ELIFECYCLE  Command failed with exit code 1.
+error: recipe `workbench-verify` failed on line 81 with exit code 1

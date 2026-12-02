@@ -1,0 +1,39 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Installed binaries and notices must use the documented resource layout
++ actual - expected
+
+  {
+    '../../../LICENSE': 'licenses/LICENSE',
+    '../../../LICENSES_THIRD_PARTY.md': 'licenses/LICENSES_THIRD_PARTY.md',
+    '../../../docs/DISTRIBUTION_NOTICES.md': 'licenses/DISTRIBUTION_NOTICES.md',
+-   '../../../target/release/dfir-app': 'bin/dfir-app',
+    '../../../target/release/dfir-engine': 'bin/dfir-engine'
+  }
+
+    at file:///home/jose/.jcode/scratch/lume-response/package-config-control-0d381db/src-tauri/scripts/validate-config.mjs:14:8
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:105:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: {
+    '../../../target/release/dfir-engine': 'bin/dfir-engine',
+    '../../../LICENSE': 'licenses/LICENSE',
+    '../../../LICENSES_THIRD_PARTY.md': 'licenses/LICENSES_THIRD_PARTY.md',
+    '../../../docs/DISTRIBUTION_NOTICES.md': 'licenses/DISTRIBUTION_NOTICES.md'
+  },
+  expected: {
+    '../../../target/release/dfir-app': 'bin/dfir-app',
+    '../../../target/release/dfir-engine': 'bin/dfir-engine',
+    '../../../LICENSE': 'licenses/LICENSE',
+    '../../../LICENSES_THIRD_PARTY.md': 'licenses/LICENSES_THIRD_PARTY.md',
+    '../../../docs/DISTRIBUTION_NOTICES.md': 'licenses/DISTRIBUTION_NOTICES.md'
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.1

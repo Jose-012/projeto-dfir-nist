@@ -20,6 +20,23 @@ Sem `LUME_DFIR_APP`, `LUME_DFIR_ENGINE` e `LUME_WORKBENCH_DATA_ROOT`, a shell us
 
 Para inspeção sem instalação privilegiada, `dpkg-deb -x <pacote.deb> <raiz-de-scratch>` extrai o conteúdo. Esse comando, o build e a eventual execução instalada são etapas distintas: nenhum deles, isoladamente, comprova atualização, release ou aceite. As instruções desta seção não autorizam instalar o pacote no sistema nem publicar o artefato.
 
+O controle do pacote de `EVD-083` declara somente `libwebkit2gtk-4.1-0` e `libgtk-3-0` como dependências diretas; o gerenciador resolve as transitivas. Para preparar somente o runtime ou instalar um `.deb` local já obtido, respectivamente:
+
+```bash
+sudo nala install libwebkit2gtk-4.1-0 libgtk-3-0
+sudo nala install "./Lume Workbench_0.1.0_amd64.deb"
+# Equivalente com apt para o pacote local:
+sudo apt install "./Lume Workbench_0.1.0_amd64.deb"
+```
+
+Essas dependências de runtime não incluem o toolchain de build nem os drivers de QA. Em Debian 13, uma referência para compilar a shell com GTK/WebKit e o linker configurado é:
+
+```bash
+sudo nala install build-essential clang lld pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
+```
+
+Para o smoke AT-SPI opcional, as ferramentas externas são `bubblewrap`, `xdotool`, `scrot`, `python3-pyatspi`, `gir1.2-atspi-2.0` e `at-spi2-core`, além de uma sessão X11 com AT-SPI ativo. Nenhum desses comandos foi executado para `EVD-083`; sysroot e overlays de engenharia não são dependências adicionais do pacote instalado.
+
 ### 1.1 Logs locais da CLI e da interface
 
 A CLI grava JSON em `<DFIR_DATA_ROOT>/logs/dfir.log`. A shell Tauri grava JSON em `<LUME_WORKBENCH_DATA_ROOT>/logs/workbench.log` quando essa raiz absoluta está configurada, ou sob `app_data_dir()/logs` no modo instalado da ADR-0037, além do stderr. O arquivo do workbench usa permissão `0600` em Unix e rotaciona por tamanho, com cinco arquivos de até 5 MiB. Sem raiz absoluta ou se a abertura falhar, o workbench informa a condição e usa somente stderr; não envia telemetria.

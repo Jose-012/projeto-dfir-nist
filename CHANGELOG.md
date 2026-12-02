@@ -1,6 +1,13 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-12-01 - pacote Debian local do Workbench (`EVD-083`)
+
+- `0d381db` resolve app/engine em `resource_dir()/bin` e dados/logs em `app_data_dir()` sem overrides. `cb63371` registra a ADR-0037; `81a9947` e `04af0ae` isolam os recursos no overlay opt-in de `just workbench-package`, mantendo a configuração base sem bundle e sem recursos.
+- `f923355` adiciona inspeção Debian e `0579253`/`5172c74` cobrem o modo instalado no AT-SPI. `3a0f708` fecha conexões SQLite dos guards; o Workbench final passou 75/75, doctor 6/6, guards 18/18 e Playwright 93/93, sem `ResourceWarning`.
+- O `.deb` de `3a0f708` tem 17.821.830 bytes e SHA-256 `3cddf819cd147c039bd2e7bcf870200812e8cb4782027187fca7cbf79ade895b`. Foram 20 entradas, seis componentes, app/engine/notices idênticos à origem, nenhuma biblioteca ausente e nenhum RPATH/RUNPATH. O AT-SPI extraído confirmou overrides ausentes, 13 itens/oito domínios, duas leituras, quatro jobs, cinco previews, 42 logs `0600` e zero sockets.
+- A archive passou Rust 571/571 com 2 skipped, doc-gate 81/81, supply chain, offline 316/316 e E2E 149/149. Não houve instalação apt/nala, assinatura, updater, push, release ou aceite humano; revisão jurídica e formas-fonte MPL continuam pendentes.
+
 ## Unreleased - 2026-12-01 - Resposta real somente leitura (`EVD-082`)
 
 - A vertical `52249b6` a `d6751eb` integra `plan-view`, IPC `response_plan` e a ResponseView por incidente explícito. `eeb6a88` aceita e descarta os metadados canônicos do envelope sem expor payload/provenance, enquanto campos desconhecidos continuam rejeitados. Não há checkbox, execução ou mutação; DEMO e real permanecem separados.

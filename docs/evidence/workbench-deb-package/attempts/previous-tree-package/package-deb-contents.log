@@ -1,0 +1,20 @@
+drwxr-xr-x 0/0               0 2026-12-01 10:05 usr
+drwxr-xr-x 0/0               0 2026-12-01 10:05 usr/bin
+-rwxr-xr-x 0/0        18393752 2026-12-01 10:05 usr/bin/lume-workbench-shell
+drwxr-xr-x 0/0               0 2026-12-01 10:05 usr/share
+drwxr-xr-x 0/0               0 2026-12-01 10:05 usr/share/icons
+drwxr-xr-x 0/0               0 2026-12-01 10:05 usr/share/icons/hicolor
+drwxr-xr-x 0/0               0 2026-12-01 10:05 usr/share/icons/hicolor/512x512
+drwxr-xr-x 0/0               0 2026-12-01 10:05 usr/share/icons/hicolor/512x512/apps
+-rw-r--r-- 0/0           14786 2026-12-01 10:05 usr/share/icons/hicolor/512x512/apps/lume-workbench-shell.png
+drwxr-xr-x 0/0               0 2026-12-01 10:05 usr/share/applications
+-rw-r--r-- 0/0             219 2026-12-01 10:05 usr/share/applications/Lume Workbench.desktop
+drwxr-xr-x 0/0               0 2026-12-01 10:05 usr/lib
+drwxr-xr-x 0/0               0 2026-12-01 10:05 usr/lib/Lume Workbench
+drwxr-xr-x 0/0               0 2026-12-01 10:05 usr/lib/Lume Workbench/licenses
+-rw-r--r-- 0/0           41337 2026-12-01 10:05 usr/lib/Lume Workbench/licenses/LICENSES_THIRD_PARTY.md
+-rw-r--r-- 0/0          229137 2026-12-01 10:05 usr/lib/Lume Workbench/licenses/DISTRIBUTION_NOTICES.md
+-rw-r--r-- 0/0           11358 2026-12-01 10:05 usr/lib/Lume Workbench/licenses/LICENSE
+drwxr-xr-x 0/0               0 2026-12-01 10:05 usr/lib/Lume Workbench/bin
+-rwxr-xr-x 0/0        13161664 2026-12-01 10:05 usr/lib/Lume Workbench/bin/dfir-app
+-rwxr-xr-x 0/0        25984232 2026-12-01 10:05 usr/lib/Lume Workbench/bin/dfir-engine

@@ -1,0 +1,120 @@
+{"event": "response_plan", "itemCount": 13, "coverageDomains": 8, "reads": 1}
+{"event": "response_plan", "itemCount": 13, "coverageDomains": 8, "reads": 2}
+{
+  "schema": "lume.native-workflow-smoke.v2",
+  "installedMode": true,
+  "backendOverridesAbsent": true,
+  "incidentAnalysis": {
+    "jobs": 4,
+    "timelineJobs": 2,
+    "timelineItems": 12,
+    "status": "COMPLETED"
+  },
+  "incidentOperations": {
+    "incident-list": 2,
+    "incident-evidence": 1,
+    "analyze": 1
+  },
+  "incidentSelectionExplicit": true,
+  "candidateDecisions": {
+    "CONFIRMED": 1,
+    "REJECTED": 1,
+    "PENDING": 3
+  },
+  "decisionRestartVerified": true,
+  "responsePlan": {
+    "itemCount": 13,
+    "coverageDomains": 8,
+    "coverage": [
+      {
+        "domain": "OS_HARDENING",
+        "label": "Hardening de SO e servidores",
+        "items": 1,
+        "generalItems": 0
+      },
+      {
+        "domain": "REDE_DISPOSITIVOS",
+        "label": "Redes e dispositivos",
+        "items": 1,
+        "generalItems": 0
+      },
+      {
+        "domain": "AUTENTICACAO_ACESSO",
+        "label": "Autenticação e controle de acesso",
+        "items": 2,
+        "generalItems": 0
+      },
+      {
+        "domain": "MONITORAMENTO",
+        "label": "Monitoramento de segurança",
+        "items": 2,
+        "generalItems": 0
+      },
+      {
+        "domain": "CRIPTO_REPOUSO",
+        "label": "Criptografia de dados em repouso",
+        "items": 1,
+        "generalItems": 0
+      },
+      {
+        "domain": "CRIPTO_TRANSITO",
+        "label": "Criptografia de dados em trânsito",
+        "items": 1,
+        "generalItems": 0
+      },
+      {
+        "domain": "GESTAO_CHAVES",
+        "label": "Gestão de chaves criptográficas",
+        "items": 2,
+        "generalItems": 0
+      },
+      {
+        "domain": "POLITICA_IR",
+        "label": "Políticas de resposta a incidentes",
+        "items": 3,
+        "generalItems": 1
+      }
+    ],
+    "reads": 2,
+    "restartVerified": true,
+    "readOnly": true
+  },
+  "previewDocuments": [
+    "01-relatorio-forense.md",
+    "02-vulnerabilidades-attack.md",
+    "03-nist-recomendacoes.md",
+    "04-hardening.md",
+    "05-criptografia.md"
+  ],
+  "previewRedacted": true,
+  "previewUnsigned": true,
+  "previewExportsUnchanged": true,
+  "previewGenerationAuditUnchanged": true,
+  "captures": [
+    "captures/workflow-incident-analysis.png",
+    "captures/workflow-candidate-decisions.png",
+    "captures/workflow-response-plan.png",
+    "captures/workflow-response-plan-restart.png",
+    "captures/workflow-preview-e1.png",
+    "captures/workflow-preview-e5.png"
+  ],
+  "networkNamespace": "disabled",
+  "networkNamespaceSockets": {
+    "tcp": 0,
+    "tcp6": 0,
+    "udp": 0,
+    "udp6": 0
+  },
+  "driver": "AT-SPI focus/actions with verified xdotool text entry",
+  "source": {
+    "size": 69632,
+    "sha256": "256a655a7e259908e1dfd23b914abf27b7ecb8fd98c0b3f73033336f6ed448be",
+    "preserved": true
+  },
+  "log": {
+    "events": 42,
+    "mode0600": true,
+    "sanitized": true
+  },
+  "scope": "installed synthetic package workflow; not release or human accessibility acceptance"
+}

@@ -1,0 +1,1166 @@
+just validate-fase0
+python3 scripts/validate_fase0.py
+Fase 0 static checks: 0 error(s), 4 warning(s)
+WARNING: apps/lume-workbench/src-tauri/Cargo.toml: could not check requirement specta = '=2.0.0-rc.28'
+WARNING: apps/lume-workbench/src-tauri/Cargo.toml: could not check requirement specta-typescript = '=0.0.15'
+WARNING: apps/lume-workbench/src-tauri/Cargo.toml: could not check requirement pulldown-cmark = '=0.13.6'
+WARNING: apps/lume-workbench/src-tauri/Cargo.toml: could not check requirement tauri-specta = '=2.0.0-rc.29'
+just fmt
+cargo fmt --all -- --check
+just nextest
+cargo nextest run --workspace --locked
+info: experimental features enabled: setup-scripts
+   Compiling lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/apps/lume-workbench/src-tauri)
+   Compiling libsqlite3-sys v0.40.0
+   Compiling object v0.39.1
+   Compiling sha2 v0.11.1
+   Compiling futures-executor v0.3.34
+   Compiling wasm-encoder v0.254.2
+   Compiling flume v0.12.0
+   Compiling atoi v2.0.0
+   Compiling futures-channel v0.3.34
+   Compiling ahash v0.8.12
+   Compiling wait-timeout v0.2.1
+   Compiling wasmtime-internal-versioned-export-macros v48.0.9
+   Compiling wasmtime-internal-unwinder v48.0.9
+   Compiling simdutf8 v0.1.5
+   Compiling quick-error v1.2.3
+   Compiling wasmtime-internal-component-util v48.0.9
+   Compiling ref-cast v1.0.27
+   Compiling bit-vec v0.10.1
+   Compiling utf8parse v0.2.2
+   Compiling protobuf v3.7.2
+   Compiling bit-set v0.11.1
+   Compiling anstyle-parse v1.0.0
+   Compiling wasmtime-environ v48.0.9
+   Compiling rusty-fork v0.3.1
+   Compiling sqlx-sqlite v0.9.1
+   Compiling ignore v0.4.34
+   Compiling rustversion v1.0.23
+   Compiling zerocopy v0.8.63
+   Compiling futures-intrusive v0.5.0
+   Compiling hashlink v0.11.1
+   Compiling tokio-stream v0.1.19
+   Compiling tokio-util v0.7.20
+   Compiling rand v0.10.3
+   Compiling rand_xorshift v0.5.0
+   Compiling chacha20 v0.10.2
+   Compiling logos-codegen v0.16.1
+   Compiling protobuf-support v3.7.2
+   Compiling curve25519-dalek v5.1.0
+   Compiling ref-cast-impl v1.0.27
+   Compiling dotenvy v0.15.7
+   Compiling wasmtime-internal-cranelift v48.0.9
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle-query v1.1.5
+   Compiling radium v0.7.0
+   Compiling unarray v0.1.4
+   Compiling colorchoice v1.0.5
+   Compiling proptest v1.12.0
+   Compiling anstream v1.0.0
+   Compiling sqlx-macros-core v0.9.1
+   Compiling logos-derive v0.16.1
+   Compiling sqlx-core v0.9.1
+   Compiling encoding_rs v0.8.44
+   Compiling globwalk v0.9.1
+   Compiling faststr v0.2.34
+   Compiling wasmtime v48.0.9
+   Compiling cranelift-frontend v0.135.9
+   Compiling cranelift-native v0.135.9
+   Compiling itertools v0.14.0
+   Compiling blake3 v1.8.7
+   Compiling sonic-simd v0.1.4
+   Compiling sonic-number v0.1.3
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling countme v3.0.1
+   Compiling text-size v1.1.1
+   Compiling zeroize v1.9.2
+   Compiling tap v1.0.1
+   Compiling virtue v0.0.18
+   Compiling subtle v2.6.1
+   Compiling fallible-iterator v0.3.0
+   Compiling hashbrown v0.14.5
+   Compiling clap_lex v1.1.1
+   Compiling rustc-hash v1.1.0
+   Compiling signature v3.0.0
+   Compiling ed25519 v3.0.0
+   Compiling rowan v0.17.0
+   Compiling clap_builder v4.6.7
+   Compiling gimli v0.32.3
+   Compiling bincode_derive v2.0.1
+   Compiling wyz v0.5.1
+   Compiling sonic-rs v0.5.10
+   Compiling yara-x v1.22.1
+   Compiling logos v0.16.1
+   Compiling sqlx-macros v0.9.1
+   Compiling wasm-encoder v0.245.1
+   Compiling itertools v0.15.0
+   Compiling wasmtime-internal-jit-icache-coherence v48.0.9
+   Compiling memfd v0.6.6
+   Compiling wasmparser v0.245.1
+   Compiling bstr v1.13.1
+   Compiling num-derive v0.3.3
+   Compiling jiff-core v0.1.6
+   Compiling clap_derive v4.6.7
+   Compiling walrus-macro v0.26.0
+   Compiling async-trait v0.1.92
+   Compiling dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74)
+   Compiling constant_time_eq v0.4.2
+   Compiling unicode-width v0.2.3
+   Compiling multiversion_no_op v1.0.0
+   Compiling ascii_tree v0.1.1
+   Compiling id-arena v2.3.0
+   Compiling ryu-js v1.0.3
+   Compiling leb128 v0.2.7
+   Compiling arrayvec v0.7.8
+   Compiling unty v0.0.4
+   Compiling funty v2.0.0
+   Compiling bincode v2.0.1
+   Compiling bitvec v1.1.1
+   Compiling walrus v0.27.3
+   Compiling serde_json_canonicalizer v0.3.2
+   Compiling yara-x-parser v1.22.1
+   Compiling annotate-snippets v0.12.17
+   Compiling clap v4.6.7
+   Compiling jiff v0.2.44
+   Compiling winstructs v0.3.2
+   Compiling sqlx v0.9.1
+   Compiling utf16-simd v0.2.0
+   Compiling ed25519-dalek v3.0.0
+   Compiling yara-x-macros v1.22.1
+   Compiling strum_macros v0.28.0
+   Compiling memmap2 v0.9.12
+   Compiling num-derive v0.5.1
+   Compiling intaglio v1.15.1
+   Compiling inventory v0.3.25
+   Compiling daachorse v5.1.0
+   Compiling evtx v0.15.1
+   Compiling dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/engine)
+   Compiling dfir-protocol v0.1.0 (/home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/protocol)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7m 15s
+────────────
+ Nextest run ID 1bc1dc93-89e5-447f-897a-6907e52c1708 with nextest profile: default
+    Starting 571 tests across 10 binaries (2 tests skipped)
+       SETUP [      1/1] build-sandbox-engine: cargo build --locked --package dfir-engine --bin dfir-engine
+   Compiling proc-macro2 v1.0.107
+   Compiling hashbrown v0.17.1
+   Compiling typenum v1.20.1
+   Compiling quote v1.0.47
+   Compiling syn v3.0.9
+   Compiling syn v2.0.119
+   Compiling pulley-macros v48.0.9
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling thiserror v2.0.21
+   Compiling generic-array v0.14.7
+   Compiling wasmtime-internal-core v48.0.9
+   Compiling serde v1.0.229
+   Compiling cranelift-bitset v0.135.9
+   Compiling hashbrown v0.16.1
+   Compiling pulley-interpreter v48.0.9
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling cranelift-entity v0.135.9
+   Compiling smallvec v1.16.4
+   Compiling cobs v0.3.0
+   Compiling semver v1.0.28
+   Compiling fnv v1.0.7
+   Compiling gimli v0.33.0
+   Compiling cranelift-codegen-meta v0.135.9
+   Compiling cranelift-codegen v0.135.9
+   Compiling sha2 v0.10.9
+   Compiling crossbeam-utils v0.8.23
+   Compiling postcard v1.1.3
+   Compiling cranelift-bforest v0.135.9
+   Compiling thiserror-impl v1.0.69
+   Compiling thiserror v1.0.69
+   Compiling regalloc2 v0.15.2
+   Compiling crossbeam-epoch v0.9.21
+   Compiling wasmparser v0.254.2
+   Compiling serde_json v1.0.154
+   Compiling either v1.19.0
+   Compiling wasmprinter v0.254.2
+   Compiling crossbeam-deque v0.8.8
+   Compiling wasmtime-internal-versioned-export-macros v48.0.9
+   Compiling darling_core v0.24.1
+   Compiling wasmtime-environ v48.0.9
+   Compiling logos-codegen v0.16.1
+   Compiling ignore v0.4.34
+   Compiling protobuf-support v3.7.2
+   Compiling ref-cast-impl v1.0.27
+   Compiling globwalk v0.9.1
+   Compiling ref-cast v1.0.27
+   Compiling protobuf v3.7.2
+   Compiling logos-derive v0.16.1
+   Compiling syn v1.0.109
+   Compiling cranelift-frontend v0.135.9
+   Compiling cranelift-native v0.135.9
+   Compiling wasmtime-internal-unwinder v48.0.9
+   Compiling darling_macro v0.24.1
+   Compiling wasmtime v48.0.9
+   Compiling faststr v0.2.34
+   Compiling itertools v0.14.0
+   Compiling chrono v0.4.45
+   Compiling sonic-rs v0.5.10
+   Compiling wasmtime-internal-cranelift v48.0.9
+   Compiling yara-x v1.22.1
+   Compiling darling v0.24.1
+   Compiling num-derive v0.3.3
+   Compiling logos v0.16.1
+   Compiling itertools v0.15.0
+   Compiling wasmparser v0.245.1
+   Compiling wasmtime-internal-jit-icache-coherence v48.0.9
+   Compiling tokio-macros v2.7.2
+   Compiling async-trait v0.1.92
+   Compiling walrus-macro v0.26.0
+   Compiling anstyle v1.0.14
+   Compiling bitvec v1.1.1
+   Compiling winstructs v0.3.2
+   Compiling yara-x-parser v1.22.1
+   Compiling walrus v0.27.3
+   Compiling annotate-snippets v0.12.17
+   Compiling bincode v2.0.1
+   Compiling tokio v1.54.1
+   Compiling yara-x-macros v1.22.1
+   Compiling utf16-simd v0.2.0
+   Compiling num-derive v0.5.1
+   Compiling strum_macros v0.28.0
+   Compiling futures-util v0.3.34
+   Compiling tokio-util v0.7.20
+   Compiling evtx v0.15.1
+   Compiling dfir-protocol v0.1.0 (/home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/protocol)
+   Compiling dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/engine)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 13s
+  SETUP PASS [ 193.812s] build-sandbox-engine: cargo build --locked --package dfir-engine --bin dfir-engine
+        PASS [   0.143s] (  1/571) dfir-app application::engine::tests::bounded_jsonl_reader_accepts_exact_limit_but_rejects_overflow
+        PASS [   0.144s] (  2/571) dfir-app application::engine::tests::cancellation_wakes_a_job_waiting_for_the_semaphore
+        PASS [   0.011s] (  3/571) dfir-app application::engine::tests::terminal_analysis_errors_are_not_reduced_to_a_missing_completed_result
+        PASS [   0.011s] (  4/571) dfir-app application::engine::tests::validates_logical_request_and_rejects_traversal
+        PASS [   0.161s] (  5/571) dfir-app application::engine::tests::cancellation_kills_the_process_during_jsonl_read
+        PASS [   0.012s] (  6/571) dfir-app application::process::isolation_tests::missing_engine_reports_its_path_and_the_two_binary_build_remediation
+        PASS [   0.009s] (  7/571) dfir-app application::process::isolation_tests::on_unix_the_engine_inherits_nothing
+        PASS [   0.012s] (  8/571) dfir-app application::process::isolation_tests::on_windows_only_the_system_variables_survive_and_path_is_rebuilt
+        PASS [   0.016s] (  9/571) dfir-app application::process::isolation_tests::the_launched_process_does_not_see_the_apps_environment
+        PASS [   0.009s] ( 10/571) dfir-app application::process::memory_limit_tests::the_limit_covers_the_mapped_input_file_without_overflowing
+        PASS [   0.010s] ( 11/571) dfir-app application::process::tests::accepts_a_regular_file
+        PASS [   0.009s] ( 12/571) dfir-app application::process::tests::rejects_a_missing_path
+        PASS [   0.009s] ( 13/571) dfir-app application::process::tests::rejects_a_symlinked_leaf
+        PASS [   0.065s] ( 14/571) dfir-app application::process::isolation_tests::dropping_the_handle_terminates_the_engine_process
+        PASS [   0.264s] ( 15/571) dfir-app application::engine::tests::cancellation_kills_the_process_during_final_wait
+        PASS [   0.136s] ( 16/571) dfir-app cli::tests::deliverables_preview_limits_accept_the_ceiling_and_reject_one_byte_more
+        PASS [   0.011s] ( 17/571) dfir-app cli::tests::engine_smoke_output_reports_the_message_count
+        PASS [   0.272s] ( 18/571) dfir-app cli::tests::custody_verify_subcommand_returns_real_entries_and_integrity
+        PASS [   0.282s] ( 19/571) dfir-app cli::tests::deliverables_preview_matches_export_bytes_without_writing_or_auditing
+        PASS [   0.013s] ( 20/571) dfir-app config::tests::current_exe_dir_resolves_on_the_current_host
+        PASS [   0.016s] ( 21/571) dfir-app config::tests::default_data_root_resolves_to_some_path_on_the_current_host
+        PASS [   0.015s] ( 22/571) dfir-app config::tests::engine_concurrency_bounds_are_enforced
+        PASS [   0.012s] ( 23/571) dfir-app config::tests::engine_file_name_matches_the_platform
+        PASS [   0.013s] ( 24/571) dfir-app config::tests::engine_line_limit_bounds_are_enforced
+        PASS [   0.009s] ( 25/571) dfir-app config::tests::engine_memory_bounds_are_enforced
+        PASS [   0.018s] ( 26/571) dfir-app config::tests::engine_path_defaults_to_the_binary_next_to_dfir_app
+        PASS [   0.338s] ( 27/571) dfir-app cli::tests::deliverables_subcommand_writes_the_files_and_defaults_to_the_exports_folder
+        PASS [   0.015s] ( 28/571) dfir-app config::tests::engine_path_env_override_wins_over_everything
+        PASS [   0.024s] ( 29/571) dfir-app config::tests::engine_path_empty_env_override_is_ignored
+        PASS [   0.013s] ( 30/571) dfir-app config::tests::engine_path_on_unix_falls_back_to_usr_local_bin
+        PASS [   0.015s] ( 31/571) dfir-app config::tests::engine_path_on_windows_never_falls_back_to_a_cwd_relative_path
+        PASS [   0.013s] ( 32/571) dfir-app config::tests::engine_path_on_windows_reports_the_sibling_even_when_it_is_missing
+        PASS [   0.016s] ( 33/571) dfir-app config::tests::engine_timeout_bounds_are_enforced
+        PASS [   0.016s] ( 34/571) dfir-app config::tests::linux_home_data_root_joins_under_local_share
+        PASS [   0.310s] ( 35/571) dfir-app cli::tests::import_subcommand_records_the_declared_provenance_and_only_that
+        PASS [   0.018s] ( 36/571) dfir-app config::tests::linux_xdg_data_root_joins_under_xdg_data_home
+        PASS [   0.014s] ( 37/571) dfir-app config::tests::macos_data_root_joins_under_application_support
+        PASS [   0.017s] ( 38/571) dfir-app config::tests::select_data_root_falls_back_to_relative_storage_when_nothing_is_set
+        PASS [   0.012s] ( 39/571) dfir-app config::tests::select_data_root_picks_the_right_join_per_platform
+        PASS [   0.014s] ( 40/571) dfir-app config::tests::the_sandbox_policy_accepts_only_known_names_and_rejects_typos
+        PASS [   0.014s] ( 41/571) dfir-app config::tests::windows_data_root_joins_under_local_app_data
+        PASS [   0.013s] ( 42/571) dfir-app error::tests::engine_errors_show_a_generic_headline
+        PASS [   0.011s] ( 43/571) dfir-app error::tests::other_database_errors_stay_opaque
+        PASS [   0.014s] ( 44/571) dfir-app error::tests::persistence_validation_errors_surface_their_reason
+        PASS [   0.012s] ( 45/571) dfir-app infrastructure::disk::tests::a_missing_path_is_unknown_not_a_refusal
+        PASS [   0.013s] ( 46/571) dfir-app infrastructure::disk::tests::a_zero_margin_disables_the_guard
+        PASS [   0.014s] ( 47/571) dfir-app infrastructure::disk::tests::evaluation_is_pure_and_conservative_about_unknowns
+        PASS [   0.011s] ( 48/571) dfir-app infrastructure::disk::tests::real_volume_reports_space_and_an_absurd_margin_is_refused
+        PASS [   0.010s] ( 49/571) dfir-app infrastructure::logging::tests::an_existing_log_is_appended_not_truncated_across_restarts
+        PASS [   0.019s] ( 50/571) dfir-app infrastructure::logging::tests::lines_are_appended_to_the_current_file
+        PASS [   0.036s] ( 51/571) dfir-app infrastructure::logging::tests::only_the_two_known_egl_probe_codes_are_summarized
+        PASS [   0.043s] ( 52/571) dfir-app infrastructure::logging::tests::the_file_rotates_by_size_and_keeps_a_bounded_number_of_files
+        PASS [   0.030s] ( 53/571) dfir-app infrastructure::logging::tests::the_log_file_is_private_to_the_owner
+        PASS [   0.014s] ( 54/571) dfir-app infrastructure::storage::tests::logical_reference_rejects_traversal
+        PASS [   0.026s] ( 55/571) dfir-app infrastructure::logging::tests::unrelated_targets_levels_and_xsettings_messages_remain_visible
+        PASS [   0.320s] ( 56/571) dfir-app cli::tests::incident_list_subcommand_does_not_create_or_infer_incidents
+        PASS [   0.012s] ( 57/571) dfir-app persistence::analytical_results::tests::analytical_result_type_round_trips_as_str
+        PASS [   0.009s] ( 58/571) dfir-app persistence::analytical_results::tests::canonicalization_rejects_unsafe_integers
+        PASS [   0.010s] ( 59/571) dfir-app persistence::analytical_results::tests::confidence_round_trips_as_str
+        PASS [   0.200s] ( 60/571) dfir-app persistence::analytical_results::tests::analytical_results_table_is_append_only
+        PASS [   0.216s] ( 61/571) dfir-app persistence::analytical_results::tests::a_superseded_result_cannot_gain_a_second_successor
+        PASS [   0.233s] ( 62/571) dfir-app persistence::analytical_results::tests::a_correlation_key_cannot_have_two_root_results
+        PASS [   0.009s] ( 63/571) dfir-app persistence::analytical_results::tests::finding_root_cause_and_plan_item_have_stable_wire_names_and_requirements
+        PASS [   0.215s] ( 64/571) dfir-app persistence::analytical_results::tests::finding_and_root_cause_require_confidence_and_all_new_types_require_incident
+        PASS [   0.229s] ( 65/571) dfir-app persistence::analytical_results::tests::finding_root_cause_and_plan_item_can_be_inserted_and_linked_after_migration_0010
+        PASS [   0.232s] ( 66/571) dfir-app persistence::analytical_results::tests::insert_relation_links_two_existing_results
+        PASS [   0.178s] ( 67/571) dfir-app persistence::analytical_results::tests::insert_requires_confidence_when_type_demands_it
+        PASS [   0.163s] ( 68/571) dfir-app persistence::analytical_results::tests::insert_requires_evidence_or_incident_link
+        PASS [   0.010s] ( 69/571) dfir-app persistence::analytical_results::tests::payload_canonicalization_is_key_order_independent
+        PASS [   0.179s] ( 70/571) dfir-app persistence::analytical_results::tests::insert_writes_audit_event
+        PASS [   0.178s] ( 71/571) dfir-app persistence::analytical_results::tests::reprocessing_preserves_history_via_supersedes
+        PASS [   0.189s] ( 72/571) dfir-app persistence::analytical_results::tests::relations_link_results_and_are_queryable
+        PASS [   0.176s] ( 73/571) dfir-app persistence::analytical_results::tests::supersedes_must_share_correlation_key
+        PASS [   0.176s] ( 74/571) dfir-app persistence::analytical_results::tests::supersedes_preserves_evidence_scope
+        PASS [   0.009s] ( 75/571) dfir-app persistence::attack_impact::tests::attack_tactic_round_trips_as_str
+        PASS [   0.181s] ( 76/571) dfir-app persistence::analytical_results::tests::supersedes_preserves_incident_scope
+        PASS [   0.008s] ( 77/571) dfir-app persistence::attack_impact::tests::impact_level_round_trips_as_str
+        PASS [   0.176s] ( 78/571) dfir-app persistence::analytical_results::tests::supersedes_preserves_result_type
+        PASS [   0.337s] ( 79/571) dfir-app persistence::attack_impact::tests::insert_attack_mapping_allows_low_confidence_without_evidence_basis
+        PASS [   0.385s] ( 80/571) dfir-app persistence::attack_impact::tests::critical_path_stages_can_be_linked_in_sequence
+        PASS [   0.419s] ( 81/571) dfir-app persistence::attack_impact::tests::insert_attack_mapping_rejects_high_confidence_without_evidence_basis
+        PASS [   3.149s] ( 82/571) dfir-app persistence::attack_impact::tests::insert_attack_mapping_rejects_invalid_technique_id
+        PASS [   3.289s] ( 83/571) dfir-app persistence::attack_impact::tests::insert_impact_assessment_never_fabricates_financial_impact
+        PASS [   3.256s] ( 84/571) dfir-app persistence::attack_impact::tests::linking_a_non_critical_path_result_is_rejected
+        PASS [   0.006s] ( 85/571) dfir-app persistence::attack_impact::tests::technique_id_validation_accepts_known_shape_and_rejects_others
+        PASS [   0.007s] ( 86/571) dfir-app persistence::audit::tests::audit_hash_v1_and_v2_match_known_vectors
+        PASS [   0.007s] ( 87/571) dfir-app persistence::audit::tests::blake3_hashes_are_versioned_and_unambiguous
+        PASS [   0.007s] ( 88/571) dfir-app persistence::audit::tests::canonicalize_json_is_key_order_independent
+        PASS [   0.887s] ( 89/571) dfir-app persistence::attack_impact::tests::resubmitting_an_attack_mapping_supersedes_the_previous_one
+        PASS [   0.742s] ( 90/571) dfir-app persistence::attack_impact::tests::resubmitting_impact_assessment_supersedes_the_previous_one
+        PASS [   0.252s] ( 91/571) dfir-app persistence::audit::tests::custody_anchor_backfill_and_tampering_are_verified
+        PASS [   0.322s] ( 92/571) dfir-app persistence::audit::tests::concurrent_custody_appends_preserve_the_anchor
+        PASS [   1.030s] ( 93/571) dfir-app persistence::audit::tests::concurrent_appends_preserve_one_auditable_chain
+        PASS [   0.226s] ( 94/571) dfir-app persistence::audit::tests::custody_chain_verification_detects_tampering
+        PASS [   0.011s] ( 95/571) dfir-app persistence::audit::tests::jcs_metadata_is_canonical_and_rejects_large_integers
+        PASS [   0.232s] ( 96/571) dfir-app persistence::audit::tests::custody_tail_deletion_is_detected
+        PASS [   0.230s] ( 97/571) dfir-app persistence::audit::tests::import_provenance_rolls_back_as_one_unit
+        PASS [   0.191s] ( 98/571) dfir-app persistence::audit::tests::list_custody_rejects_malformed_stored_metadata
+        PASS [   0.197s] ( 99/571) dfir-app persistence::audit::tests::list_events_rejects_malformed_stored_metadata
+        PASS [   0.194s] (100/571) dfir-app persistence::audit::tests::missing_custody_anchor_fails_closed_and_append_does_not_reset_it
+        PASS [   0.071s] (101/571) dfir-app persistence::backup::tests::a_backup_that_cannot_be_made_stops_the_migration
+        PASS [   0.184s] (102/571) dfir-app persistence::audit::tests::tampered_event_count_is_detected
+        PASS [   0.194s] (103/571) dfir-app persistence::audit::tests::tampering_with_audit_head_is_detected
+        PASS [   0.062s] (104/571) dfir-app persistence::backup::tests::a_shortage_of_free_space_stops_the_migration_before_copying
+        PASS [   0.176s] (105/571) dfir-app persistence::backup::tests::a_new_database_is_migrated_without_a_backup
+        PASS [   0.160s] (106/571) dfir-app persistence::backup::tests::an_up_to_date_database_is_not_copied_again
+        PASS [   0.235s] (107/571) dfir-app persistence::backup::tests::a_tampered_backup_is_rejected_by_verification
+        PASS [   0.228s] (108/571) dfir-app persistence::backup::tests::migration_0012_keeps_existing_jobs_and_accepts_the_detection_kind
+        PASS [   0.010s] (109/571) dfir-app persistence::backup::tests::pending_versions_lists_only_what_is_missing_in_order
+        PASS [   6.658s] (110/571) dfir-app persistence::analytical_results::tests::current_listing_by_evidence_hides_superseded_rows_and_has_no_cap
+        PASS [   0.262s] (111/571) dfir-app persistence::backup::tests::migration_0014_preserves_jobs_and_adds_guarded_cancellation
+        PASS [   0.200s] (112/571) dfir-app persistence::db::tests::embedded_migrator_applies_0010_on_a_fresh_database
+        PASS [   0.320s] (113/571) dfir-app persistence::backup::tests::pending_migrations_over_data_create_a_verified_backup_first
+        PASS [   0.138s] (114/571) dfir-app persistence::db::tests::migration_0010_keeps_rows_relations_indexes_and_append_only_guards
+        PASS [   0.185s] (115/571) dfir-app persistence::db::tests::embedded_migrator_applies_0011_on_a_fresh_database
+        PASS [   0.149s] (116/571) dfir-app persistence::db::tests::migration_0011_keeps_rows_adds_source_gap_and_the_evidence_columns
+        PASS [   0.180s] (117/571) dfir-app persistence::db::tests::migration_0016_preserves_every_job_field_and_only_adds_jsonl_kind
+        PASS [   0.179s] (118/571) dfir-app persistence::findings::tests::finding_is_persisted_with_links_and_payload
+        PASS [   0.196s] (119/571) dfir-app persistence::findings::tests::cause_conclusion_enforces_levels_findings_and_explicit_gaps
+        PASS [   0.012s] (120/571) dfir-app persistence::findings::tests::kind_and_level_round_trip_as_str
+        PASS [   0.010s] (121/571) dfir-app persistence::findings::tests::risk_matrix_counts_only_existing_cells_in_descending_order
+        PASS [   0.010s] (122/571) dfir-app persistence::ioc_recommendations::tests::aggregate_accepts_a_legacy_payload_without_count_and_trims_it
+        PASS [   0.009s] (123/571) dfir-app persistence::ioc_recommendations::tests::aggregate_below_the_cap_keeps_every_sighting
+        PASS [   0.009s] (124/571) dfir-app persistence::ioc_recommendations::tests::aggregate_drops_by_observed_at_even_when_recorded_out_of_order
+        PASS [   0.009s] (125/571) dfir-app persistence::ioc_recommendations::tests::aggregate_keeps_first_seen_after_the_oldest_sighting_is_dropped
+        PASS [   0.009s] (126/571) dfir-app persistence::ioc_recommendations::tests::aggregate_of_the_first_sighting_starts_the_history
+        PASS [   0.011s] (127/571) dfir-app persistence::ioc_recommendations::tests::aggregate_over_the_cap_keeps_the_most_recent_and_counts_the_total
+        PASS [   0.212s] (128/571) dfir-app persistence::findings::tests::finding_rejects_bad_nist_id_wrong_type_and_other_incident_links
+        PASS [   0.186s] (129/571) dfir-app persistence::findings::tests::finding_rejects_missing_title_severity_none_and_missing_evidence
+        PASS [   0.208s] (130/571) dfir-app persistence::findings::tests::finding_revision_supersedes_and_keeps_the_same_correlation_key
+        PASS [   0.184s] (131/571) dfir-app persistence::ioc_recommendations::tests::different_incidents_do_not_share_ioc_aggregation
+        PASS [   0.008s] (132/571) dfir-app persistence::ioc_recommendations::tests::normalize_ioc_value_lowercases_and_trims_domain
+        PASS [   0.010s] (133/571) dfir-app persistence::ioc_recommendations::tests::normalize_ioc_value_rejects_empty_values
+        PASS [   0.010s] (134/571) dfir-app persistence::ioc_recommendations::tests::normalize_ioc_value_requires_a_recognized_url_scheme
+        PASS [   0.009s] (135/571) dfir-app persistence::ioc_recommendations::tests::normalize_ioc_value_validates_email_shape
+        PASS [   0.188s] (136/571) dfir-app persistence::ioc_recommendations::tests::insert_recommendation_links_to_its_supporting_findings
+        PASS [   0.011s] (137/571) dfir-app persistence::ioc_recommendations::tests::normalize_ioc_value_validates_hash_length
+        PASS [   0.010s] (138/571) dfir-app persistence::ioc_recommendations::tests::normalize_ioc_value_validates_ip_via_std
+        PASS [   0.173s] (139/571) dfir-app persistence::ioc_recommendations::tests::insert_recommendation_rejects_a_nonexistent_supporting_finding
+        PASS [   0.169s] (140/571) dfir-app persistence::ioc_recommendations::tests::insert_recommendation_requires_at_least_one_supporting_finding
+        PASS [   0.188s] (141/571) dfir-app persistence::ioc_recommendations::tests::recording_the_same_ioc_twice_aggregates_sightings_without_losing_provenance
+        PASS [   0.009s] (142/571) dfir-app persistence::jcs::tests::canonical_text_and_value_have_the_same_bytes
+        PASS [   0.206s] (143/571) dfir-app persistence::ioc_recommendations::tests::record_ioc_sighting_rejects_malformed_current_ioc_history
+        PASS [   0.010s] (144/571) dfir-app persistence::jcs::tests::integer_boundaries_and_nested_values_are_enforced
+        PASS [   0.011s] (145/571) dfir-app persistence::nist_functions::tests::counts_current_status_target_and_gaps_per_function_in_official_order
+        PASS [   0.011s] (146/571) dfir-app persistence::nist_functions::tests::functions_without_data_are_listed_with_zero_counts
+        PASS [   0.180s] (147/571) dfir-app persistence::ioc_recommendations::tests::superseding_a_recommendation_keeps_it_in_the_same_correlation_group
+        PASS [   0.011s] (148/571) dfir-app persistence::nist_functions::tests::gap_state_distinguishes_missing_profile_no_gaps_up_to_date_and_stale
+        PASS [   0.009s] (149/571) dfir-app persistence::nist_profiles::tests::combined_confidence_takes_the_more_conservative_side
+        PASS [   0.010s] (150/571) dfir-app persistence::nist_functions::tests::unknown_prefixes_and_priorities_are_ignored_not_misfiled
+        PASS [   0.011s] (151/571) dfir-app persistence::nist_profiles::tests::compute_gaps_finds_a_gap_when_current_is_below_target
+        PASS [   0.014s] (152/571) dfir-app persistence::nist_profiles::tests::compute_gaps_finds_no_gap_when_current_already_meets_target
+        PASS [   0.012s] (153/571) dfir-app persistence::nist_profiles::tests::compute_gaps_is_deterministic_across_repeated_calls
+        PASS [   0.015s] (154/571) dfir-app persistence::nist_profiles::tests::compute_gaps_ignores_subcategories_only_present_in_current
+        PASS [   0.009s] (155/571) dfir-app persistence::nist_profiles::tests::compute_gaps_skips_not_applicable_on_either_side
+        PASS [   0.012s] (156/571) dfir-app persistence::nist_profiles::tests::compute_gaps_treats_a_missing_current_entry_as_not_assessed_and_high_priority
+        PASS [   0.015s] (157/571) dfir-app persistence::nist_profiles::tests::implementation_status_round_trips_as_str
+        PASS [   0.188s] (158/571) dfir-app persistence::nist_profiles::tests::insert_profile_rejects_empty_entries
+        PASS [   0.198s] (159/571) dfir-app persistence::nist_profiles::tests::insert_profile_rejects_invalid_subcategory_id
+        PASS [   0.202s] (160/571) dfir-app persistence::nist_profiles::tests::newer_profile_version_supersedes_the_previous_one_and_keeps_history
+        PASS [   0.208s] (161/571) dfir-app persistence::nist_profiles::tests::run_gap_analysis_closes_a_gap_once_the_current_profile_meets_the_target
+        PASS [   0.199s] (162/571) dfir-app persistence::nist_profiles::tests::run_gap_analysis_closes_a_gap_when_the_target_stops_requiring_it
+        PASS [   0.208s] (163/571) dfir-app persistence::nist_profiles::tests::run_gap_analysis_persists_gaps_as_analytical_results
+        PASS [   0.007s] (164/571) dfir-app persistence::nist_profiles::tests::subcategory_id_validation_accepts_known_shape_and_rejects_others
+        PASS [   0.009s] (165/571) dfir-app persistence::plan_items::tests::coverage_lists_every_domain_including_empty_ones
+        PASS [   0.173s] (166/571) dfir-app persistence::nist_profiles::tests::run_gap_analysis_requires_both_current_and_target_profiles
+        PASS [   0.194s] (167/571) dfir-app persistence::nist_profiles::tests::run_gap_analysis_rejects_malformed_stored_gap_before_writing
+        PASS [   0.009s] (168/571) dfir-app persistence::plan_items::tests::is_valid_confidence_accepts_only_the_four_states
+        PASS [   0.171s] (169/571) dfir-app persistence::plan_items::tests::crypto_domains_require_all_five_details_and_other_domains_reject_them
+        PASS [   0.164s] (170/571) dfir-app persistence::plan_items::tests::depends_on_of_accepts_legacy_missing_field
+        PASS [   0.157s] (171/571) dfir-app persistence::plan_items::tests::item_requires_precondition_and_postcondition
+        PASS [   0.178s] (172/571) dfir-app persistence::plan_items::tests::item_rejects_bad_nist_ids_and_links_to_other_incidents_or_types
+        PASS [   0.156s] (173/571) dfir-app persistence::plan_items::tests::item_requires_title_rationale_and_verification
+        PASS [   0.283s] (174/571) dfir-app persistence::plan_items::tests::item_with_a_finding_is_backed_and_linked_and_without_one_is_a_general_recommendation
+        PASS [   0.421s] (175/571) dfir-app persistence::plan_items::tests::plan_item_validates_source_and_confidence
+        PASS [   0.009s] (176/571) dfir-app persistence::plan_items::tests::vocabulary_round_trips_and_only_three_domains_need_crypto_detail
+        PASS [   1.766s] (177/571) dfir-app persistence::ioc_recommendations::tests::sighting_payload_stays_bounded_while_history_and_total_keep_growing
+        PASS [   2.583s] (178/571) dfir-app persistence::plan_items::tests::revision_keeps_the_correlation_key_and_dependency_cycles_are_refused
+        PASS [   0.007s] (179/571) dfir-app persistence::source_gaps::tests::reasons_round_trip_and_have_a_label
+        PASS [   3.060s] (180/571) dfir-app persistence::source_gaps::tests::a_gap_is_persisted_with_its_period_and_reason
+        PASS [   0.009s] (181/571) dfir-app persistence::tests::rollback_loudly_on_a_connection_without_transaction_does_not_panic
+        PASS [   0.009s] (182/571) dfir-app persistence::tests::rollback_loudly_runs_against_a_live_connection
+        PASS [   0.007s] (183/571) dfir-app service::critical_path_svg::tests::duplicate_ids_and_invalid_xml_controls_are_not_hidden
+        PASS [   0.007s] (184/571) dfir-app service::critical_path_svg::tests::empty_graph_has_a_textual_alternative
+        PASS [   0.008s] (185/571) dfir-app service::critical_path_svg::tests::malformed_stage_and_missing_edge_target_fail_with_result_ids
+        PASS [   0.007s] (186/571) dfir-app service::critical_path_svg::tests::permutations_have_identical_bytes_and_xml_is_escaped
+        PASS [   0.007s] (187/571) dfir-app service::deliverables::markdown::tests::bidi_and_invisible_characters_become_visible_markers_in_text_and_code
+        PASS [   2.815s] (188/571) dfir-app persistence::source_gaps::tests::invalid_gaps_are_refused
+        PASS [   0.010s] (189/571) dfir-app service::deliverables::markdown::tests::cite_registers_the_full_id_and_prints_the_short_one
+        PASS [   0.008s] (190/571) dfir-app service::deliverables::markdown::tests::esc_neutralises_markdown_html_links_and_control_characters
+        PASS [   0.011s] (191/571) dfir-app service::deliverables::markdown::tests::code_never_contains_a_raw_backtick_or_pipe_and_empty_becomes_a_dash
+        PASS [   0.008s] (192/571) dfir-app service::deliverables::markdown::tests::none_says_there_is_no_record_instead_of_omitting_the_section
+        PASS [   0.010s] (193/571) dfir-app service::deliverables::markdown::tests::table_keeps_every_row_the_same_width_even_with_hostile_cells
+        PASS [   3.309s] (194/571) dfir-app persistence::plan_items::tests::revision_rejects_malformed_stored_plan_dependencies
+        PASS [   0.010s] (195/571) dfir-app service::deliverables::redaction::tests::emails_ips_and_domain_accounts_are_found_in_free_text
+        PASS [   0.011s] (196/571) dfir-app service::deliverables::redaction::tests::the_same_value_gets_the_same_marker_with_numbers_by_sorted_value
+        PASS [   0.011s] (197/571) dfir-app service::deliverables::redaction::tests::what_is_not_personal_data_is_left_alone
+        PASS [   0.014s] (198/571) dfir-app service::deliverables::signing::tests::private_key_must_exist_outside_storage_and_export_and_be_a_regular_leaf
+        PASS [   0.023s] (199/571) dfir-app service::deliverables::signing::tests::unsafe_manifest_paths_and_document_symlinks_are_rejected
+        PASS [   0.047s] (200/571) dfir-app service::deliverables::signing::tests::roundtrip_is_deterministic_and_signs_exactly_the_manifest_digest
+        PASS [   0.075s] (201/571) dfir-app service::deliverables::signing::tests::verification_rejects_missing_invalid_and_wrong_key_artifacts
+        PASS [   0.044s] (202/571) dfir-app service::deliverables::tests::a_discarded_evidence_is_reported_as_discarded_not_as_having_no_candidates
+        PASS [   0.069s] (203/571) dfir-app service::deliverables::signing::tests::verification_rejects_tampered_manifest_document_and_signature
+        PASS [   0.014s] (204/571) dfir-app service::deliverables::tests::an_empty_incident_renders_explicit_no_record_sections_and_claims_nothing
+        PASS [   0.016s] (205/571) dfir-app service::deliverables::tests::cited_results_are_listed_with_their_full_ids_per_document
+        PASS [   0.021s] (206/571) dfir-app service::deliverables::tests::an_evtx_that_never_had_the_rules_run_says_so_instead_of_implying_a_clean_result
+        PASS [   0.014s] (207/571) dfir-app service::deliverables::tests::five_documents_render_with_the_expected_files_titles_and_scope_statement
+        PASS [   1.355s] (208/571) dfir-app persistence::source_gaps::tests::revising_a_gap_keeps_its_key_and_only_same_type_and_incident_are_accepted
+        PASS [   0.020s] (209/571) dfir-app service::deliverables::tests::hostile_text_cannot_inject_markup_or_break_tables
+        PASS [   0.021s] (210/571) dfir-app service::deliverables::tests::masked_documents_contain_none_of_the_original_personal_data_and_say_what_was_masked
+        PASS [   0.036s] (211/571) dfir-app service::deliverables::tests::masking_is_deterministic_and_independent_of_input_order
+        PASS [   0.026s] (212/571) dfir-app service::deliverables::tests::rendering_is_deterministic_and_independent_of_input_order
+        PASS [   0.520s] (213/571) dfir-app service::deliverables::tests::collect_rejects_malformed_finding_risk_fields
+        PASS [   0.038s] (214/571) dfir-app service::deliverables::tests::the_manifest_records_what_was_masked_by_count_and_never_by_value
+        PASS [   0.554s] (215/571) dfir-app service::deliverables::tests::collect_rejects_malformed_plan_arrays_before_rendering
+        PASS [   0.017s] (216/571) dfir-app service::deliverables::tests::the_report_states_what_the_automatic_detection_did_and_what_it_left_unreviewed
+        PASS [   0.018s] (217/571) dfir-app service::deliverables::tests::write_set_refuses_internal_storage_unsafe_ids_and_symbolic_links
+        PASS [   0.567s] (218/571) dfir-app service::deliverables::tests::generate_reads_the_database_writes_the_files_and_audits_without_paths
+        PASS [   0.031s] (219/571) dfir-app service::deliverables::tests::write_set_writes_the_seven_files_with_matching_hashes_and_is_idempotent
+        PASS [   0.167s] (220/571) dfir-app service::demo::tests::an_unknown_data_class_is_refused_before_anything_is_copied
+        PASS [   0.304s] (221/571) dfir-app service::deliverables::tests::signed_generation_verifies_before_audit_and_never_creates_a_key
+        PASS [   0.792s] (222/571) dfir-app service::demo::tests::a_destroyed_evidence_is_still_cited_with_its_hash_and_custody
+        PASS [   0.828s] (223/571) dfir-app service::demo::tests::all_five_documents_carry_the_demo_label
+        PASS [   1.660s] (224/571) dfir-app service::demo::tests::masking_hides_the_documentation_values_and_unmasked_shows_them
+        PASS [   1.702s] (225/571) dfir-app service::demo::tests::rendering_twice_gives_identical_documents
+        PASS [   5.603s] (226/571) dfir-app service::demo::tests::seed_registers_the_whole_scenario
+        PASS [   5.932s] (227/571) dfir-app service::demo::tests::the_evidence_is_classified_demo_and_the_seed_is_audited
+        PASS [   5.289s] (228/571) dfir-app service::detection::tests::an_interrupted_confirmation_resumes_without_duplicating_the_mapping
+        PASS [   2.691s] (229/571) dfir-app service::detection::tests::candidates_start_pending_and_a_rerun_does_not_duplicate_them
+        PASS [   2.354s] (230/571) dfir-app service::detection::tests::confirming_into_a_missing_incident_creates_nothing_and_leaves_the_candidate_pending
+        PASS [   2.804s] (231/571) dfir-app service::detection::tests::confirming_creates_the_mapping_the_finding_and_the_iocs_with_event_references
+        PASS [   0.614s] (232/571) dfir-app service::detection::tests::invalid_status_filters_are_refused_and_destroying_the_evidence_removes_candidates
+        PASS [   7.886s] (233/571) dfir-app service::demo::tests::the_plan_covers_the_eight_domains_and_the_crypto_gap_is_marked
+        PASS [   0.197s] (234/571) dfir-app service::detection::tests::malformed_stored_candidate_event_refs_fail_before_any_confirmation_write
+        PASS [   0.187s] (235/571) dfir-app service::detection::tests::malformed_stored_candidate_iocs_fail_before_any_confirmation_write
+        PASS [   0.210s] (236/571) dfir-app service::detection::tests::rejecting_needs_a_reason_keeps_the_candidate_and_is_final
+        PASS [   0.188s] (237/571) dfir-app service::detection::tests::the_database_itself_protects_what_the_rule_said_and_the_final_decision
+        PASS [   0.181s] (238/571) dfir-app service::detection::tests::the_view_neutralizes_hostile_text_that_came_from_the_log
+        PASS [   0.214s] (239/571) dfir-app service::findings::tests::critical_path_links_stay_inside_requested_incident
+        PASS [   0.183s] (240/571) dfir-app service::findings::tests::service_rejects_unknown_incident_and_invalid_vocabulary
+        PASS [   0.219s] (241/571) dfir-app service::findings::tests::findings_causes_and_risk_matrix_round_trip_through_the_service
+        PASS [   0.231s] (242/571) dfir-app service::findings::tests::malformed_stored_recommendation_categories_fail_before_listing_or_export
+        PASS [   0.255s] (243/571) dfir-app service::findings::tests::stored_attack_mapping_accepts_documented_and_gap_controls
+        PASS [   0.215s] (244/571) dfir-app service::findings::tests::stored_attack_mapping_rejects_divergent_technique_and_correlation_identity
+        PASS [   0.212s] (245/571) dfir-app service::findings::tests::stored_attack_mapping_rejects_invalid_and_non_string_sub_techniques
+        PASS [   0.261s] (246/571) dfir-app service::findings::tests::stored_attack_mapping_rejects_invalid_basis_and_confidence
+        PASS [   0.190s] (247/571) dfir-app service::findings::tests::stored_attack_mapping_rejects_invalid_technique_in_current_successor
+        PASS [   0.220s] (248/571) dfir-app service::findings::tests::stored_attack_mapping_rejects_missing_and_non_string_techniques
+        PASS [   0.254s] (249/571) dfir-app service::findings::tests::stored_attack_mapping_rejects_missing_non_string_and_mismatched_evidence_status
+        PASS [   0.204s] (250/571) dfir-app service::findings::tests::stored_impact_assessment_accepts_none_levels_and_null_financial_impact
+        PASS [   0.244s] (251/571) dfir-app service::findings::tests::stored_attack_mapping_rejects_unknown_missing_and_non_string_tactics
+        PASS [   0.189s] (252/571) dfir-app service::findings::tests::stored_impact_assessment_requires_confidence
+        PASS [   0.194s] (253/571) dfir-app service::findings::tests::stored_ioc_accepts_valid_legacy_payload
+        PASS [   0.177s] (254/571) dfir-app service::findings::tests::stored_ioc_rejects_divergent_payload_identity
+        PASS [   0.320s] (255/571) dfir-app service::findings::tests::stored_impact_assessment_rejects_invalid_levels
+        PASS [   0.225s] (256/571) dfir-app service::findings::tests::stored_ioc_rejects_invalid_ioc_type
+        PASS [   0.202s] (257/571) dfir-app service::findings::tests::stored_ioc_rejects_mismatched_correlation_key
+        PASS [   0.210s] (258/571) dfir-app service::findings::tests::valid_recommendations_keep_their_filter_and_export_partition
+        PASS [   0.269s] (259/571) dfir-app service::findings::tests::stored_ioc_rejects_invalid_normalized_value
+        PASS [   0.202s] (260/571) dfir-app service::gaps::tests::gaps_round_trip_in_a_stable_order_and_only_the_current_revision_shows
+        PASS [   0.178s] (261/571) dfir-app service::gaps::tests::service_rejects_unknown_incident_reason_and_invalid_periods
+        PASS [   0.203s] (262/571) dfir-app service::gaps::tests::malformed_current_source_gap_missing_expected_source_fails_closed
+        PASS [   0.202s] (263/571) dfir-app service::gaps::tests::valid_source_gaps_keep_missing_or_null_periods_and_other_note
+        PASS [   0.195s] (264/571) dfir-app service::lineage::tests::history_from_another_evidence_is_rejected_in_evidence_scope
+        PASS [   0.200s] (265/571) dfir-app service::lineage::tests::history_is_ordered_oldest_to_current_even_with_many_revisions
+        PASS [   0.211s] (266/571) dfir-app service::lineage::tests::incident_scope_accepts_result_belonging_to_incident
+        PASS [   0.247s] (267/571) dfir-app service::lineage::tests::malformed_payload_fails_with_config_error
+        PASS [   0.264s] (268/571) dfir-app service::lineage::tests::lineage_returns_selected_history_and_outgoing_relations
+        PASS [   0.208s] (269/571) dfir-app service::lineage::tests::malformed_provenance_fails_with_config_error
+        PASS [   0.212s] (270/571) dfir-app service::lineage::tests::missing_relation_target_fails_with_specific_error
+        PASS [   0.225s] (271/571) dfir-app service::lineage::tests::outgoing_relation_to_another_evidence_is_rejected
+        PASS [   0.211s] (272/571) dfir-app service::lineage::tests::outgoing_relation_to_another_incident_is_rejected
+        PASS [   0.174s] (273/571) dfir-app service::lineage::tests::result_without_evidence_or_incident_is_rejected_even_in_incident_scope
+        PASS [   0.181s] (274/571) dfir-app service::lineage::tests::unknown_relation_type_fails_with_specific_error
+        PASS [   0.161s] (275/571) dfir-app service::lineage::tests::unknown_result_id_fails_with_not_found
+        PASS [   0.163s] (276/571) dfir-app service::lineage::tests::user_message_exposes_the_reason
+        PASS [   0.188s] (277/571) dfir-app service::lineage::tests::wrong_evidence_scope_fails_with_not_found
+        PASS [   0.183s] (278/571) dfir-app service::lineage::tests::wrong_incident_scope_fails_with_not_found
+        PASS [   0.214s] (279/571) dfir-app service::nist::tests::closed_nist_gap_does_not_require_open_priority
+        PASS [   0.230s] (280/571) dfir-app service::nist::tests::function_view_follows_profiles_and_flags_stale_gaps
+        PASS [   6.081s] (281/571) dfir-app service::gaps::tests::malformed_current_source_gap_fields_fail_before_listing
+        PASS [   0.435s] (282/571) dfir-app service::plan::tests::plan_view_accepts_legacy_missing_and_null_source_confidence
+        PASS [   5.196s] (283/571) dfir-app service::nist::tests::malformed_open_nist_gap_blocks_recompute_without_new_rows
+        PASS [   5.226s] (284/571) dfir-app service::nist::tests::malformed_open_nist_gap_vocabulary_fails_closed
+        PASS [   0.298s] (285/571) dfir-app service::plan::tests::plan_view_accepts_legacy_missing_array_fields
+        PASS [   0.321s] (286/571) dfir-app service::plan::tests::plan_view_orders_items_and_reports_coverage_with_empty_domains
+        PASS [   0.317s] (287/571) dfir-app service::plan::tests::plan_view_rejects_invalid_source_and_confidence
+        PASS [   0.010s] (288/571) dfir-app service::provenance::tests::blank_fields_are_absent_and_the_instant_must_parse
+        PASS [   0.304s] (289/571) dfir-app service::plan::tests::revising_an_item_shows_only_the_current_revision
+        PASS [   0.266s] (290/571) dfir-app service::plan::tests::service_rejects_unknown_incident_vocabulary_and_missing_protection_details
+        PASS [   0.235s] (291/571) dfir-app service::provenance::tests::import_leaves_the_source_file_byte_for_byte_untouched
+        PASS [   0.236s] (292/571) dfir-app service::provenance::tests::import_with_provenance_stores_and_returns_what_was_declared
+        PASS [   0.010s] (293/571) dfir-app service::provenance::tests::legacy_constants_and_import_dates_are_not_reported_as_declared
+        PASS [   0.237s] (294/571) dfir-app service::provenance::tests::import_without_provenance_records_not_provided_and_no_invented_collection_date
+        PASS [   0.197s] (295/571) dfir-app service::provenance::tests::invalid_provenance_is_refused_before_anything_is_copied
+        PASS [   0.179s] (296/571) dfir-app service::tests::analyze_loads_the_evidence_row_before_validating_the_kind
+        PASS [   0.201s] (297/571) dfir-app service::tests::cancellation_is_persisted_audited_and_idempotent
+        PASS [   0.178s] (298/571) dfir-app service::tests::cancellation_preserves_completed_job_without_new_audit
+        PASS [   0.201s] (299/571) dfir-app service::tests::cancelled_completion_rolls_back_timeline_index
+        PASS [   0.219s] (300/571) dfir-app service::tests::candidate_reference_filter_is_exact_and_combines_with_other_terms
+        PASS [   0.205s] (301/571) dfir-app service::tests::default_limits_fit_in_the_audit_chain_metadata
+        PASS [   0.226s] (302/571) dfir-app service::tests::deleting_an_incident_preserves_history_and_blocks_new_work
+        PASS [   0.223s] (303/571) dfir-app service::tests::destroy_can_be_retried_to_finish_the_purge
+        PASS [   0.211s] (304/571) dfir-app service::tests::destroy_never_leaves_active_record_after_file_removal_failure
+        PASS [   0.171s] (305/571) dfir-app service::tests::destroy_records_destruction_before_touching_the_file
+        PASS [   0.175s] (306/571) dfir-app service::tests::destroy_refuses_while_a_job_is_processing
+        PASS [   0.194s] (307/571) dfir-app service::tests::destroy_removes_detection_candidates_with_the_evidence
+        PASS [   0.010s] (308/571) dfir-app service::tests::discard_temp_dir_removes_existing_and_tolerates_missing
+        PASS [   0.013s] (309/571) dfir-app service::tests::discard_temp_file_removes_existing_and_tolerates_missing
+        PASS [   0.225s] (310/571) dfir-app service::tests::destroy_removes_file_jobs_and_records_destruction
+        PASS [   0.208s] (311/571) dfir-app service::tests::evidence_results_reject_malformed_stored_analytical_payload
+        PASS [   0.269s] (312/571) dfir-app service::tests::destroying_the_evidence_removes_its_timeline_index
+        PASS [   0.186s] (313/571) dfir-app service::tests::incident_results_reject_malformed_stored_analytical_provenance
+        PASS [   0.010s] (314/571) dfir-app service::tests::jsonl_record_keeps_its_source_in_timeline_presentation
+        PASS [   4.466s] (315/571) dfir-app service::tests::integrity_failure_is_recorded_in_audit_and_custody
+        PASS [   4.735s] (316/571) dfir-app service::tests::integrity_failure_that_cannot_be_recorded_says_so
+        PASS [   6.846s] (317/571) dfir-app service::tests::late_completion_preserves_terminal_job
+        PASS [   3.233s] (318/571) dfir-app service::tests::mark_job_failed_loudly_records_failure_and_tolerates_double_call
+        PASS [   3.522s] (319/571) dfir-app service::tests::linking_evidence_to_incident_records_the_link_and_audit
+        PASS [  15.039s] (320/571) dfir-app service::plan::tests::malformed_stored_plan_vocabulary_fails_closed
+        PASS [   0.014s] (321/571) dfir-app service::tests::read_result_items_accepts_multiple_valid_jsonl_lines
+        PASS [   0.017s] (322/571) dfir-app service::tests::read_result_items_rejects_missing_items_array
+        PASS [   1.240s] (323/571) dfir-app service::tests::orphaned_jobs_are_recovered_and_unblock_destruction
+        PASS [   0.073s] (324/571) dfir-app service::tests::read_result_items_rejects_oversized_jsonl_line
+        PASS [   0.379s] (325/571) dfir-app service::tests::read_result_items_accepts_exact_jsonl_line_limit
+        PASS [   0.442s] (326/571) dfir-app service::tests::persisted_cancellation_between_service_instances_kills_engine_without_indexing
+        PASS [   0.308s] (327/571) dfir-app service::tests::recovery_leaves_finished_jobs_alone_and_is_idempotent
+        PASS [   0.349s] (328/571) dfir-app service::tests::reindexing_rejects_malformed_jsonl_and_preserves_existing_index
+        PASS [   0.361s] (329/571) dfir-app service::tests::reindexing_rejects_missing_items_array_and_preserves_existing_index
+        PASS [   0.357s] (330/571) dfir-app service::tests::reindexing_rejects_oversized_jsonl_line_and_preserves_existing_index
+        PASS [   0.021s] (331/571) dfir-app service::tests::timeline_display_uses_the_numeric_id_from_a_qualified_event_id
+        PASS [   0.305s] (332/571) dfir-app service::tests::the_diagnostics_report_has_counts_and_codes_but_no_filenames_or_messages
+        PASS [   0.377s] (333/571) dfir-app service::tests::second_instance_recovery_preserves_live_job
+        PASS [   0.307s] (334/571) dfir-app service::tests::the_structured_filter_finds_events_by_field_and_backfills_old_results
+        PASS [   0.267s] (335/571) dfir-app service::tests::timeline_filter_is_case_insensitive_and_treats_wildcards_literally
+        PASS [   0.242s] (336/571) dfir-app service::tests::timeline_page_exposes_the_job_warnings
+        PASS [   0.012s] (337/571) dfir-app service::tests::timeline_provider_and_channel_follow_normalized_absence
+        PASS [   0.265s] (338/571) dfir-app service::tests::timeline_page_rejects_inconsistent_stored_job_warning_count
+        PASS [   0.009s] (339/571) dfir-app service::timeline_filter::tests::a_bad_date_or_an_empty_range_is_an_error_not_free_text
+        PASS [   0.009s] (340/571) dfir-app service::timeline_filter::tests::an_unterminated_quote_does_not_panic_and_keeps_the_rest
+        PASS [   0.010s] (341/571) dfir-app service::timeline_filter::tests::candidate_reference_term_is_not_free_text
+        PASS [   0.009s] (342/571) dfir-app service::timeline_filter::tests::dates_accept_a_day_or_an_rfc3339_instant_and_to_is_exclusive
+        PASS [   0.010s] (343/571) dfir-app service::timeline_filter::tests::keys_are_case_insensitive_and_aliases_work
+        PASS [   0.010s] (344/571) dfir-app service::timeline_filter::tests::plain_words_stay_free_text_exactly_as_before
+        PASS [   0.009s] (345/571) dfir-app service::timeline_filter::tests::quotes_group_values_and_phrases
+        PASS [   0.008s] (346/571) dfir-app service::timeline_filter::tests::structured_terms_and_free_text_combine
+        PASS [   0.189s] (347/571) dfir-app service::tests::timeline_page_rejects_malformed_stored_job_warnings
+        PASS [   0.009s] (348/571) dfir-app service::timeline_filter::tests::unknown_keys_urls_and_windows_paths_are_free_text
+        PASS [   0.085s] (349/571) dfir-app service::timeline_properties::arbitrary_bounded_items_never_panic
+        PASS [   0.216s] (350/571) dfir-app service::tests::timeline_text_from_logs_is_neutralized_for_display_but_stays_intact_in_the_result
+        PASS [   0.209s] (351/571) dfir-app service::timeline_properties::current_legacy_and_unknown_fields_preserve_presentation
+        PASS [   0.211s] (352/571) dfir-app service::timeline_properties::explicit_non_timeline_kinds_are_rejected
+        PASS [   0.010s] (353/571) dfir-app text_safety::tests::a_right_to_left_override_becomes_a_visible_marker
+        PASS [   0.015s] (354/571) dfir-app text_safety::tests::every_directional_isolate_and_embedding_is_covered
+        PASS [   0.241s] (355/571) dfir-app service::timeline_properties::invalid_required_fields_and_timestamps_are_rejected
+        PASS [   0.024s] (356/571) dfir-app text_safety::tests::neutralizing_twice_changes_nothing_more
+        PASS [   0.012s] (357/571) dfir-app text_safety::tests::ordinary_punctuation_and_spaces_are_not_touched
+        PASS [   0.013s] (358/571) dfir-app text_safety::tests::plain_text_is_returned_without_allocation
+        PASS [   0.016s] (359/571) dfir-app text_safety::tests::zero_width_bom_soft_hyphen_and_tag_characters_are_covered
+        PASS [   0.023s] (360/571) dfir-app::bin/dfir-app cli_parse_tests::demo_takes_the_evtx_path_and_nothing_else
+        PASS [   0.034s] (361/571) dfir-app::bin/dfir-app cli_parse_tests::analyze_defaults_to_the_evtx_timeline
+        PASS [   0.013s] (362/571) dfir-app::bin/dfir-app cli_parse_tests::incident_list_takes_no_identifier_and_creates_nothing_implicitly
+        PASS [   0.020s] (363/571) dfir-app::bin/dfir-app cli_parse_tests::destroy_requires_the_exact_filename_confirmation
+        PASS [   0.013s] (364/571) dfir-app::bin/dfir-app cli_parse_tests::no_subcommand_keeps_the_binary_headless
+        PASS [   0.086s] (365/571) dfir-app::bin/dfir-app cli_parse_tests::no_network_listener_exists_in_app_or_engine_source
+        PASS [   0.029s] (366/571) dfir-engine::sandbox a_contained_engine_still_runs_the_full_protocol_and_reports_its_state
+        PASS [   0.325s] (367/571) dfir-app service::timeline_properties::key_order_does_not_change_presentation
+        PASS [   0.026s] (368/571) dfir-engine::sandbox an_invalid_policy_value_is_treated_as_required_not_as_off
+        PASS [   0.016s] (369/571) dfir-engine::sandbox required_policy_fails_closed_and_analyses_nothing_when_a_layer_cannot_be_applied
+        PASS [   0.135s] (370/571) dfir-engine::sandbox a_contained_engine_reads_only_its_pinned_file_and_nothing_else
+        PASS [   0.030s] (371/571) dfir-engine::sandbox the_engine_refuses_any_file_other_than_the_pinned_one
+        PASS [   0.068s] (372/571) dfir-engine::sandbox with_the_sandbox_off_the_same_probes_succeed_so_the_test_is_not_vacuous
+        PASS [   0.089s] (373/571) dfir-engine::sandbox the_environment_of_the_test_does_not_change_the_outcome
+        PASS [   0.070s] (374/571) dfir-engine::bin/dfir-engine detect::tests::a_member_added_to_an_unprivileged_group_by_name_alone_does_not_fire
+        PASS [   0.010s] (375/571) dfir-engine::bin/dfir-engine detect::tests::a_service_event_from_another_provider_is_ignored
+        PASS [   0.052s] (376/571) dfir-engine::bin/dfir-engine detect::tests::a_psexec_style_service_is_lateral_movement_and_a_normal_service_is_only_persistence_context
+        PASS [   0.021s] (377/571) dfir-engine::bin/dfir-engine detect::tests::a_success_after_a_burst_is_initial_access_and_a_success_without_one_is_not
+        PASS [   0.044s] (378/571) dfir-engine::bin/dfir-engine detect::tests::a_scheduled_task_running_powershell_is_medium_and_a_plain_one_is_low
+        PASS [   0.015s] (379/571) dfir-engine::bin/dfir-engine detect::tests::a_success_long_after_the_burst_is_not_linked_to_it
+        PASS [   0.016s] (380/571) dfir-engine::bin/dfir-engine detect::tests::account_creation_is_reported_with_who_created_it
+        PASS [   0.023s] (381/571) dfir-engine::bin/dfir-engine detect::tests::a_word_that_merely_contains_a_tool_name_is_not_an_upload_tool
+        PASS [   0.013s] (382/571) dfir-engine::bin/dfir-engine detect::tests::administrative_shares_from_a_remote_ip_fire_and_ipc_or_local_access_does_not
+        PASS [   0.012s] (383/571) dfir-engine::bin/dfir-engine detect::tests::candidates_carry_a_stable_key_and_the_rule_set_version
+        PASS [   0.031s] (384/571) dfir-engine::bin/dfir-engine detect::tests::adding_a_member_to_administrators_fires_and_adding_to_users_does_not
+        PASS [   0.024s] (385/571) dfir-engine::bin/dfir-engine detect::tests::audit_policy_changes_fire_and_the_neighbouring_events_do_not
+        PASS [   0.014s] (386/571) dfir-engine::bin/dfir-engine detect::tests::clearing_the_security_log_is_defense_evasion
+        PASS [   0.014s] (387/571) dfir-engine::bin/dfir-engine detect::tests::credential_dumping_strings_are_flagged_as_high
+        PASS [   0.020s] (388/571) dfir-engine::bin/dfir-engine detect::tests::encoded_and_download_powershell_fire_and_plain_powershell_does_not
+        PASS [   0.012s] (389/571) dfir-engine::bin/dfir-engine detect::tests::explicit_credentials_toward_another_server_fire_but_localhost_does_not
+        PASS [   0.015s] (390/571) dfir-engine::bin/dfir-engine detect::tests::failures_spread_over_more_than_the_window_are_not_a_burst
+        PASS [   0.013s] (391/571) dfir-engine::bin/dfir-engine detect::tests::near_miss_account_and_task_events_do_not_fire_persistence_rules
+        PASS [   0.016s] (392/571) dfir-engine::bin/dfir-engine detect::tests::nine_failures_are_not_a_burst_ten_inside_five_minutes_are
+        PASS [   0.018s] (393/571) dfir-engine::bin/dfir-engine detect::tests::one_origin_against_many_accounts_is_flagged_as_password_spraying
+        PASS [   0.017s] (394/571) dfir-engine::bin/dfir-engine detect::tests::outbound_connections_from_command_line_tools_to_public_ips_fire
+        PASS [   0.017s] (395/571) dfir-engine::bin/dfir-engine detect::tests::powershell_minidumpwritedump_of_lsass_is_a_credential_candidate
+        PASS [   0.070s] (396/571) dfir-engine::bin/dfir-engine detect::tests::event_references_are_bounded_and_flag_truncation
+        PASS [   0.022s] (397/571) dfir-engine::bin/dfir-engine detect::tests::public_ip_classification_covers_private_special_and_ipv6_ranges
+        PASS [   0.028s] (398/571) dfir-engine::bin/dfir-engine detect::tests::rdp_from_an_internal_machine_is_lateral_movement_but_the_local_console_is_not
+        PASS [   0.020s] (399/571) dfir-engine::bin/dfir-engine detect::tests::remote_logon_from_a_public_ip_is_initial_access_and_from_a_private_ip_is_not
+        PASS [   0.015s] (400/571) dfir-engine::bin/dfir-engine detect::tests::script_block_logging_is_read_but_encoded_flags_are_not_guessed_in_scripts
+        PASS [   0.015s] (401/571) dfir-engine::bin/dfir-engine detect::tests::sensitive_privileges_fire_for_user_accounts_but_not_for_system_accounts
+        PASS [   0.014s] (402/571) dfir-engine::bin/dfir-engine detect::tests::sysmon_network_connections_are_read_with_the_initiated_flag
+        PASS [   0.017s] (403/571) dfir-engine::bin/dfir-engine detect::tests::the_catalogue_is_consistent_unique_and_uses_known_attack_tactics
+        PASS [   0.012s] (404/571) dfir-engine::bin/dfir-engine detect::tests::the_documentation_lists_every_rule_with_its_version_and_the_rule_set_version
+        PASS [   0.018s] (405/571) dfir-engine::bin/dfir-engine detect::tests::upload_tools_are_exfiltration_candidates_and_archiving_is_only_collection
+        PASS [   0.026s] (406/571) dfir-engine::bin/dfir-engine detect::tests::unrelated_events_and_hostile_values_produce_nothing_and_do_not_panic
+        PASS [   0.012s] (407/571) dfir-engine::bin/dfir-engine detect::tests::url_extraction_stops_at_delimiters_and_is_bounded
+        PASS [   0.013s] (408/571) dfir-engine::bin/dfir-engine evtx_timeline::tests::empty_source_event_time_is_ignored
+        PASS [   0.012s] (409/571) dfir-engine::bin/dfir-engine evtx_timeline::tests::evtx_detection_is_case_insensitive
+        PASS [   0.018s] (410/571) dfir-engine::bin/dfir-engine evtx_timeline::tests::header_fields_are_read_from_the_file
+        PASS [   0.013s] (411/571) dfir-engine::bin/dfir-engine evtx_timeline::tests::missing_records_are_reported_only_when_the_header_is_ahead_of_the_parse
+        PASS [   0.014s] (412/571) dfir-engine::bin/dfir-engine evtx_timeline::tests::partial_trailing_chunk_or_missing_chunks_are_reported
+        PASS [   0.013s] (413/571) dfir-engine::bin/dfir-engine evtx_timeline::tests::source_event_time_precedes_record_header_timestamp
+        PASS [   0.013s] (414/571) dfir-engine::bin/dfir-engine evtx_timeline::tests::timestamp_falls_back_to_record_header_time_when_source_time_is_absent
+        PASS [   0.013s] (415/571) dfir-engine::bin/dfir-engine evtx_timeline::tests::timestamp_prefers_event_system_time_over_record_header_time
+        PASS [   0.013s] (416/571) dfir-engine::bin/dfir-engine evtx_timeline::tests::whole_chunks_matching_the_header_are_not_truncated
+        PASS [   0.014s] (417/571) dfir-engine::bin/dfir-engine input::tests::reject_symlink_accepts_a_regular_file
+        PASS [   0.013s] (418/571) dfir-engine::bin/dfir-engine input::tests::reject_symlink_rejects_a_symlinked_leaf
+        PASS [   0.016s] (419/571) dfir-engine::bin/dfir-engine input::tests::resolve_input_accepts_the_logical_evidence_namespace
+        PASS [   0.015s] (420/571) dfir-engine::bin/dfir-engine input::tests::resolve_input_rejects_a_directory
+        PASS [   0.014s] (421/571) dfir-engine::bin/dfir-engine input::tests::resolve_input_rejects_a_symlink_that_escapes_the_root
+        PASS [   0.020s] (422/571) dfir-engine::bin/dfir-engine input::tests::resolve_input_rejects_a_symlink_whose_target_stays_inside_the_root
+        PASS [   0.017s] (423/571) dfir-engine::bin/dfir-engine input::tests::resolve_input_rejects_traversal_and_unmounted_namespaces
+        PASS [   0.015s] (424/571) dfir-engine::bin/dfir-engine input::tests::resolve_input_returns_the_canonical_path_of_a_regular_file_under_the_root
+        PASS [   0.017s] (425/571) dfir-engine::bin/dfir-engine jsonl_timeline::tests::blank_lines_keep_physical_identity_and_invalid_lines_do_not_stop_the_stream
+        PASS [   0.018s] (426/571) dfir-engine::bin/dfir-engine jsonl_timeline::tests::empty_input_and_a_final_line_without_newline_have_distinct_results
+        PASS [   0.013s] (427/571) dfir-engine::bin/dfir-engine jsonl_timeline::tests::oversized_line_is_discarded_without_consuming_the_next_record
+        PASS [   0.016s] (428/571) dfir-engine::bin/dfir-engine output::tests::output_accounting_accumulates_across_batches
+        PASS [   0.015s] (429/571) dfir-engine::bin/dfir-engine output::tests::protocol_lines_end_with_a_newline
+        PASS [   0.013s] (430/571) dfir-engine::bin/dfir-engine output::tests::result_batch_is_one_jsonl_line_and_matches_the_sized_length
+        PASS [   0.019s] (431/571) dfir-engine::bin/dfir-engine output::tests::result_batch_over_max_output_bytes_is_rejected_without_writing
+        PASS [   0.017s] (432/571) dfir-engine::bin/dfir-engine runner::tests::an_unknown_analysis_kind_is_rejected_by_the_runner_itself
+        PASS [   0.013s] (433/571) dfir-engine::bin/dfir-engine runner::tests::evtx_timeline_rejects_a_file_without_the_evtx_extension
+        PASS [   0.022s] (434/571) dfir-engine::bin/dfir-engine runner::tests::input_errors_surface_before_any_analysis_runs
+        PASS [   0.025s] (435/571) dfir-engine::bin/dfir-engine runner::tests::evtx_timeline_reports_a_controlled_error_for_a_corrupt_evtx_file
+        PASS [   0.737s] (436/571) dfir-engine::bin/dfir-engine runner::tests::yara_item_limit_is_enforced_before_anything_is_emitted
+        PASS [   0.752s] (437/571) dfir-engine::bin/dfir-engine runner::tests::yara_scan_is_dispatched_and_ends_with_a_completed_result
+        PASS [   0.016s] (438/571) dfir-engine::bin/dfir-engine sandbox::platform::seccomp::tests::the_deny_list_has_no_duplicates_and_covers_the_essentials
+        PASS [   0.012s] (439/571) dfir-engine::bin/dfir-engine sandbox::platform::seccomp::tests::the_program_is_well_formed_and_jumps_stay_inside_it
+        PASS [   0.012s] (440/571) dfir-engine::bin/dfir-engine sandbox::tests::a_layer_that_does_not_exist_on_this_os_is_not_a_failure
+        PASS [   0.012s] (441/571) dfir-engine::bin/dfir-engine sandbox::tests::off_applies_nothing_and_says_so
+        PASS [   0.012s] (442/571) dfir-engine::bin/dfir-engine sandbox::tests::policy_parsing_accepts_the_documented_names_and_nothing_else
+        PASS [   0.015s] (443/571) dfir-engine::bin/dfir-engine sandbox::tests::the_summary_never_carries_paths_or_reasons
+        PASS [   0.013s] (444/571) dfir-engine::bin/dfir-engine yara_scan::tests::effective_yara_version_matches_the_resolved_lockfile
+        PASS [   0.577s] (445/571) dfir-engine::bin/dfir-engine runner::tests::yara_scan_without_matches_still_sends_a_terminating_result
+        PASS [   0.039s] (446/571) dfir-engine::bin/dfir-engine yara_scan::tests::invalid_ruleset_source_is_reported_as_a_controlled_error_not_a_panic
+        PASS [   1.686s] (447/571) dfir-engine::bin/dfir-engine detect::tests::the_number_of_candidates_is_capped_and_the_overflow_is_counted
+        PASS [   0.686s] (448/571) dfir-engine::bin/dfir-engine yara_scan::tests::embedded_ruleset_compiles_successfully
+        PASS [   0.561s] (449/571) dfir-engine::bin/dfir-engine yara_scan::tests::metadata_distinguishes_minimum_compatibility_from_the_effective_engine
+        PASS [   1.249s] (450/571) dfir-engine::bin/dfir-engine yara_scan::tests::mimikatz_and_ransom_note_rules_match_their_positive_fixtures
+        PASS [   1.316s] (451/571) dfir-engine::bin/dfir-engine yara_scan::tests::mimikatz_and_ransom_rules_match_utf16_content
+        PASS [   1.376s] (452/571) dfir-engine::bin/dfir-engine yara_scan::tests::occurrences_beyond_the_reported_cap_are_counted_and_flagged_not_dropped_silently
+        PASS [   1.250s] (453/571) dfir-engine::bin/dfir-engine yara_scan::tests::powershell_rule_matches_ascii_and_utf16_content
+        PASS [   0.013s] (454/571) dfir-engine::bin/dfir-engine yara_scan::tests::ruleset_sha256_is_stable_and_reproducible
+        PASS [   0.011s] (455/571) dfir-engine::bin/dfir-engine yara_scan::tests::scan_timeout_and_match_limits_are_applied_to_the_scanner
+        PASS [   0.011s] (456/571) dfir-engine::bin/dfir-engine yara_scan::tests::scan_timeout_grows_with_the_file_and_is_bounded
+        PASS [   0.557s] (457/571) dfir-engine::bin/dfir-engine yara_scan::tests::small_match_sets_are_complete_and_not_flagged
+        PASS [   0.645s] (458/571) dfir-engine::bin/dfir-engine yara_scan::tests::utf16_benign_text_does_not_match
+        PASS [   1.846s] (459/571) dfir-engine::bin/dfir-engine yara_scan::tests::powershell_rule_needs_both_the_flag_and_the_long_base64_run
+        PASS [   0.980s] (460/571) dfir-engine::bin/dfir-engine yara_scan::tests::wide_modifier_matches_utf16le_payloads_only
+        PASS [   0.909s] (461/571) dfir-engine::bin/dfir-engine yara_scan::tests::yara_scan_detects_eicar_test_string
+        PASS [   0.917s] (462/571) dfir-engine::bin/dfir-engine yara_scan::tests::yara_scan_reports_a_controlled_error_for_an_unreadable_path
+        PASS [   0.066s] (463/571) dfir-protocol jsonl::tests::diagnostics_do_not_echo_record_content
+        PASS [   0.024s] (464/571) dfir-protocol jsonl::tests::envelope_uses_physical_line_and_normalizes_data
+        PASS [   0.022s] (465/571) dfir-protocol jsonl::tests::every_error_display_is_specific_and_complete
+        PASS [   0.904s] (466/571) dfir-engine::bin/dfir-engine yara_scan::tests::yara_scan_reports_no_match_for_benign_content
+        PASS [   0.047s] (467/571) dfir-protocol jsonl::tests::invalid_mapping_and_timestamp_are_explicit
+        PASS [   0.056s] (468/571) dfir-protocol jsonl::tests::malformed_input_depth_size_and_line_number_fail_closed
+        PASS [   0.026s] (469/571) dfir-protocol jsonl::tests::raw_windows_event_preserves_the_whole_object
+        PASS [   0.024s] (470/571) dfir-protocol normalize::tests::a_failed_logon_is_a_failure
+        PASS [   0.014s] (471/571) dfir-protocol normalize::tests::a_record_without_event_data_still_yields_the_system_fields
+        PASS [   0.018s] (472/571) dfir-protocol normalize::tests::a_successful_logon_gets_structured_fields
+        PASS [   0.025s] (473/571) dfir-protocol normalize::tests::epoch_micros_enforces_clock_boundaries_and_offset_direction
+        PASS [   0.017s] (474/571) dfir-protocol normalize::tests::epoch_micros_matches_known_instants
+        PASS [   0.020s] (475/571) dfir-protocol normalize::tests::epoch_micros_rejects_garbage
+        PASS [   0.047s] (476/571) dfir-protocol normalize::tests::every_documented_event_id_family_keeps_its_action
+        PASS [   0.053s] (477/571) dfir-protocol normalize::tests::hostile_values_are_bounded_and_nul_free
+        PASS [   0.021s] (478/571) dfir-protocol normalize::tests::process_creation_carries_the_command_line
+        PASS [   0.028s] (479/571) dfir-protocol normalize::tests::scalar_forms_and_first_present_fallback_are_observable
+        PASS [   0.027s] (480/571) dfir-protocol normalize::tests::security_keywords_determine_success_failure_and_precedence
+        PASS [   0.019s] (481/571) dfir-protocol normalize::tests::service_share_and_network_fields_are_not_interchangeable
+        PASS [   0.025s] (482/571) dfir-protocol normalize::tests::sysmon_and_powershell_families_extract_their_own_fields
+        PASS [   0.014s] (483/571) dfir-protocol normalize::tests::textual_event_id_objects_and_invalid_numbers_are_handled
+        PASS [   0.021s] (484/571) dfir-protocol normalize::tests::the_event_id_accepts_a_number_a_string_and_a_text_object
+        PASS [   0.028s] (485/571) dfir-protocol normalize::tests::user_data_providers_are_read_too
+        PASS [   0.019s] (486/571) dfir-protocol normalize::tests::windows_placeholders_for_empty_values_are_absent_not_dashes
+        PASS [   0.017s] (487/571) dfir-protocol tests::a_detection_candidate_round_trips_and_is_not_confused_with_an_event
+        PASS [   0.022s] (488/571) dfir-protocol tests::accepts_known_analysis_kinds_and_rejects_unknown_ones
+        PASS [   0.017s] (489/571) dfir-protocol tests::bounded_identifier_accepts_plain_names_and_rejects_each_violation
+        PASS [   0.015s] (490/571) dfir-protocol tests::concrete_messages_serialize_without_trait_objects
+        PASS [   0.016s] (491/571) dfir-protocol tests::default_ceilings_do_not_limit_realistic_outputs_but_zero_is_still_invalid
+        PASS [   0.018s] (492/571) dfir-protocol tests::errors_are_sanitized_and_bounded
+        PASS [   0.016s] (493/571) dfir-protocol tests::items_persisted_before_the_structured_fields_are_still_readable
+        PASS [   0.019s] (494/571) dfir-protocol tests::logical_reference_has_a_1024_byte_inclusive_ceiling
+        PASS [   0.017s] (495/571) dfir-protocol tests::logical_reference_rejects_each_violation_on_its_own
+        PASS [   0.016s] (496/571) dfir-protocol tests::max_line_bytes_is_exactly_8_mebibytes
+        PASS [   0.023s] (497/571) dfir-protocol tests::normalized_event_reading_ignores_unknown_fields_and_defaults_the_status
+        PASS [   0.021s] (498/571) dfir-protocol tests::normalized_event_reading_rejects_items_that_are_not_timeline_events
+        PASS [   0.020s] (499/571) dfir-protocol tests::normalized_event_round_trips_through_an_item
+        PASS [   0.016s] (500/571) dfir-protocol tests::normalized_event_uses_the_record_reference_as_stable_identity
+        PASS [   0.018s] (501/571) dfir-protocol tests::normalized_event_wire_format_keeps_exactly_the_historical_keys
+        PASS [   0.017s] (502/571) dfir-protocol tests::output_reference_is_validated_with_the_same_rules
+        PASS [   0.014s] (503/571) dfir-protocol tests::progress_parsing_maps_each_analysis_kind_to_its_own_phase
+        PASS [   0.017s] (504/571) dfir-protocol tests::rejects_excessive_json_depth_without_parsing
+        PASS [   2.086s] (505/571) dfir-protocol jsonl::tests::exactly_max_line_bytes_is_accepted_without_relaxing_the_next_byte
+        PASS [   0.016s] (506/571) dfir-protocol tests::sanitize_message_keeps_newlines_and_tabs_but_drops_other_controls
+        PASS [   0.021s] (507/571) dfir-protocol tests::sanitize_message_truncates_at_exactly_1024_kept_characters
+        PASS [   0.010s] (508/571) dfir-protocol tests::structured_fields_are_omitted_when_empty_and_present_when_set
+        PASS [   0.025s] (509/571) dfir-protocol tests::the_detection_kind_is_accepted_and_has_its_own_phase
+        PASS [   0.018s] (510/571) dfir-protocol tests::the_sandbox_status_travels_in_a_progress_with_a_recognisable_prefix
+        PASS [   0.013s] (511/571) dfir-protocol tests::validate_accepts_a_line_of_exactly_the_limit_and_rejects_one_above_it
+        PASS [   0.019s] (512/571) dfir-protocol tests::validate_honours_a_caller_supplied_line_limit
+        PASS [   0.019s] (513/571) dfir-protocol tests::validate_rejects_zero_and_above_ceiling_for_both_caps
+        PASS [   1.349s] (514/571) dfir-protocol tests::rejects_traversal_and_oversized_lines
+        PASS [   0.025s] (515/571) dfir-protocol tests::validation_rejects_a_bad_request_id_even_when_the_job_id_is_valid
+        PASS [   0.171s] (516/571) dfir-protocol::properties logical_references_accept_safe_paths_and_reject_traversal
+        PASS [   0.207s] (517/571) dfir-protocol::properties depth_scanner_matches_serialized_json_structure
+        PASS [   0.051s] (518/571) lume-workbench-shell backend::tests::analysis_and_timeline_arguments_preserve_bounds
+        PASS [   0.026s] (519/571) lume-workbench-shell backend::tests::bounded_reader_discards_excess_without_growing_output
+        PASS [   0.020s] (520/571) lume-workbench-shell backend::tests::candidate_arguments_stay_separate_from_flags_and_idents
+        PASS [   0.023s] (521/571) lume-workbench-shell backend::tests::candidate_decisions_fail_closed_before_spawning_the_service
+        PASS [   0.023s] (522/571) lume-workbench-shell backend::tests::custody_and_audit_arguments_preserve_identifiers_and_limits
+        PASS [   0.020s] (523/571) lume-workbench-shell backend::tests::deliverable_preview_arguments_and_dto_never_expose_raw_documents
+        PASS [   0.025s] (524/571) lume-workbench-shell backend::tests::import_arguments_do_not_flatten_provenance_into_flags
+        PASS [   0.018s] (525/571) lume-workbench-shell backend::tests::incident_evidence_arguments_require_an_explicit_identifier
+        PASS [   0.021s] (526/571) lume-workbench-shell backend::tests::incident_evidence_rejects_missing_id_before_spawning
+        PASS [   0.021s] (527/571) lume-workbench-shell backend::tests::installed_config_fails_closed_without_bundled_binaries
+        PASS [   0.020s] (528/571) lume-workbench-shell backend::tests::installed_config_uses_bundled_binaries_and_private_app_data
+        PASS [   0.019s] (529/571) lume-workbench-shell backend::tests::invalid_explicit_config_never_falls_back_to_installed_resources
+        PASS [   0.013s] (530/571) lume-workbench-shell backend::tests::response_plan_accepts_only_canonical_headless_item_envelopes
+        PASS [   0.011s] (531/571) lume-workbench-shell backend::tests::response_plan_arguments_are_bounded
+        PASS [   0.022s] (532/571) lume-workbench-shell backend::tests::response_plan_fails_closed_on_unknown_domain_and_oversized_list
+        PASS [   0.018s] (533/571) lume-workbench-shell backend::tests::response_plan_never_exposes_payloads_or_findings_to_the_webview
+        PASS [   0.009s] (534/571) lume-workbench-shell backend::tests::response_plan_rejects_blank_incident_before_spawning
+        PASS [   0.014s] (535/571) lume-workbench-shell backend::tests::service_logs_omit_process_paths_payloads_and_stderr
+        PASS [   0.012s] (536/571) lume-workbench-shell backend::tests::synthetic_config_does_not_expose_paths_in_status
+        PASS [   0.012s] (537/571) lume-workbench-shell contracts::tests::candidate_decision_rejects_unbounded_or_nul_identifiers
+        PASS [   0.446s] (538/571) dfir-protocol::properties normalized_events_round_trip_with_arbitrary_json
+        PASS [   0.027s] (539/571) lume-workbench-shell contracts::tests::candidate_decision_requires_explicit_reason
+        PASS [   0.024s] (540/571) lume-workbench-shell contracts::tests::candidate_dto_roundtrip_rejects_unknown_fields
+        PASS [   0.024s] (541/571) lume-workbench-shell contracts::tests::candidate_list_request_bounds_the_evidence_identifier
+        PASS [   0.024s] (542/571) lume-workbench-shell contracts::tests::custody_and_audit_requests_enforce_bounds_and_reject_unknown_fields
+        PASS [   0.020s] (543/571) lume-workbench-shell contracts::tests::deliverable_preview_request_accepts_only_known_documents_and_safe_incidents
+        PASS [   0.014s] (544/571) lume-workbench-shell contracts::tests::event_roundtrip_preserves_provenance_and_analysis_names
+        PASS [   0.009s] (545/571) lume-workbench-shell contracts::tests::page_request_enforces_bounded_limits
+        PASS [   0.014s] (546/571) lume-workbench-shell contracts::tests::incident_evidence_requires_an_explicit_bounded_identifier
+        PASS [   0.010s] (547/571) lume-workbench-shell contracts::tests::response_plan_domain_missing_fails_closed
+        PASS [   0.014s] (548/571) lume-workbench-shell contracts::tests::page_request_rejects_unknown_fields_and_oversized_filters
+        PASS [   0.014s] (549/571) lume-workbench-shell contracts::tests::response_plan_dto_roundtrip_rejects_unknown_fields
+        PASS [   0.011s] (550/571) lume-workbench-shell contracts::tests::response_plan_item_copies_only_known_keys
+        PASS [   0.009s] (551/571) lume-workbench-shell contracts::tests::response_plan_request_bounds_the_incident_identifier
+        PASS [   0.010s] (552/571) lume-workbench-shell contracts::tests::response_plan_item_fails_closed_on_unknown_vocabulary
+        PASS [   0.011s] (553/571) lume-workbench-shell logging::tests::log_file_is_private_to_the_owner
+        PASS [   0.016s] (554/571) lume-workbench-shell logging::tests::installed_log_root_preserves_explicit_precedence_and_fail_closed_paths
+        PASS [   0.017s] (555/571) lume-workbench-shell logging::tests::only_an_absolute_configured_root_enables_file_logging
+        PASS [   0.015s] (556/571) lume-workbench-shell logging::tests::rotation_is_bounded_and_the_latest_line_survives
+        PASS [   0.019s] (557/571) lume-workbench-shell logging::tests::service_events_contain_no_path_payload_or_child_stderr
+        PASS [   0.017s] (558/571) lume-workbench-shell markdown_preview::tests::escaped_html_and_urls_remain_plain_text
+        PASS [   0.009s] (559/571) lume-workbench-shell markdown_preview::tests::parses_the_canonical_subset_into_typed_blocks
+        PASS [   0.007s] (560/571) lume-workbench-shell markdown_preview::tests::raw_html_links_images_and_unknown_constructs_fail_closed
+        PASS [   0.057s] (561/571) lume-workbench-shell markdown_preview::tests::byte_event_and_depth_limits_accept_the_ceiling_and_reject_one_more
+        PASS [   0.069s] (562/571) lume-workbench-shell::candidate_contract candidate_dto_mirrors_every_headless_candidate_field
+        PASS [   0.008s] (563/571) lume-workbench-shell::candidate_contract candidate_outcomes_roundtrip_the_headless_shapes
+        PASS [   0.008s] (564/571) lume-workbench-shell::candidate_contract decisions_require_a_motivated_reason_in_both_cases
+        PASS [   0.009s] (565/571) lume-workbench-shell::candidate_contract every_public_rejection_is_typed_invalid_request
+        PASS [   0.008s] (566/571) lume-workbench-shell::candidate_contract ipc_errors_stay_static_and_sanitized
+        PASS [   0.010s] (567/571) lume-workbench-shell::candidate_contract list_request_bounds_the_evidence_identifier
+        PASS [   0.012s] (568/571) lume-workbench-shell::candidate_contract rejection_needs_no_incident_while_confirmation_does
+        PASS [   0.562s] (569/571) lume-workbench-shell::bindings_drift generated_bindings_match_the_checked_in_file
+        PASS [  30.887s] (570/571) dfir-engine::bin/dfir-engine yara_scan::tests::marker_past_the_old_256_mib_limit_is_still_found
+        PASS [  39.614s] (571/571) dfir-app service::tests::timeline_pages_cover_every_event_in_utc_order
+────────────
+     Summary [ 275.491s] 571 tests run: 571 passed, 2 skipped
+just doctest
+cargo test --workspace --locked --doc
+   Compiling selectors v0.38.0
+   Compiling crc32fast v1.5.3
+   Compiling flate2 v1.1.10
+   Compiling dom_query v0.28.0
+   Compiling png v0.18.1
+   Compiling tauri-utils v2.10.4
+   Compiling ico v0.6.0
+   Compiling hex v0.4.3
+   Compiling sqlx-macros-core v0.9.1
+   Compiling sqlx-macros v0.9.1
+   Compiling sqlx v0.9.1
+   Compiling dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74)
+   Compiling tauri v2.12.7
+   Compiling tauri-codegen v2.7.6
+   Compiling tauri-macros v2.7.6
+   Compiling tauri-build v2.7.6
+   Compiling lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/apps/lume-workbench/src-tauri)
+   Compiling tauri-specta v2.0.0-rc.29
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 02s
+   Doc-tests dfir_app
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests dfir_protocol
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests lume_workbench_shell
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+just clippy
+cargo clippy --workspace --all-targets --all-features --locked -- -D warnings -D clippy::dbg_macro -D clippy::todo -D clippy::unimplemented
+   Compiling serde v1.0.229
+   Compiling indexmap v2.14.2
+   Compiling toml_datetime v0.6.3
+   Compiling serde_spanned v0.6.9
+   Compiling toml_edit v0.20.2
+    Checking foldhash v0.2.0
+    Checking hashbrown v0.17.1
+    Checking smallvec v1.16.4
+   Compiling toml v0.8.2
+    Checking bitflags v2.13.2
+   Compiling semver v1.0.28
+   Compiling system-deps v6.2.2
+    Checking futures-core v0.3.34
+   Compiling zerofrom v0.1.8
+    Checking log v0.4.34
+    Checking futures-sink v0.3.34
+   Compiling yoke v0.8.4
+   Compiling glib-sys v0.18.1
+    Checking stable_deref_trait v1.2.1
+   Compiling gobject-sys v0.18.0
+   Compiling zerovec v0.11.9
+   Compiling rustc_version v0.4.1
+    Checking thiserror v2.0.21
+    Checking futures-util v0.3.34
+   Compiling tinystr v0.8.5
+   Compiling gio-sys v0.18.1
+   Compiling icu_locale_core v2.4.0
+    Checking serde_json v1.0.154
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling icu_provider v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling aho-corasick v1.1.5
+    Checking futures-executor v0.3.34
+    Checking futures-channel v0.3.34
+   Compiling icu_normalizer v2.4.0
+   Compiling regex-automata v0.4.18
+   Compiling icu_properties v2.4.0
+   Compiling darling_core v0.24.1
+   Compiling idna_adapter v1.2.2
+   Compiling percent-encoding v2.3.2
+    Checking typenum v1.20.1
+    Checking rand_core v0.10.1
+   Compiling form_urlencoded v1.2.3
+   Compiling idna v1.1.0
+   Compiling darling_macro v0.24.1
+   Compiling gdk-sys v0.18.2
+   Compiling darling v0.24.1
+   Compiling url v2.5.9
+    Checking allocator-api2 v0.2.21
+    Checking getrandom v0.4.3
+   Compiling proc-macro-crate v2.0.2
+   Compiling glib-macros v0.18.5
+   Compiling cairo-sys-rs v0.18.2
+   Compiling gdk-pixbuf-sys v0.18.0
+   Compiling pango-sys v0.18.0
+    Checking glib v0.18.5
+   Compiling atk-sys v0.18.2
+    Checking hashbrown v0.16.1
+   Compiling serde_with_macros v3.25.0
+   Compiling gtk-sys v0.18.2
+    Checking socket2 v0.6.5
+    Checking tokio v1.54.1
+    Checking gio v0.18.4
+   Compiling serde_spanned v1.1.2
+   Compiling toml_datetime v1.1.2+spec-1.1.0
+   Compiling toml v1.2.0+spec-1.1.0
+   Compiling uuid v1.29.2
+    Checking num-traits v0.2.19
+   Compiling crossbeam-utils v0.8.23
+    Checking parking_lot_core v0.9.12
+   Compiling cssparser v0.37.0
+    Checking parking_lot v0.12.5
+    Checking generic-array v0.14.7
+    Checking linux-raw-sys v0.12.1
+   Compiling cfb v0.14.0
+    Checking pango v0.18.3
+    Checking gdk-pixbuf v0.18.5
+   Compiling selectors v0.38.0
+    Checking rustix v1.1.6
+   Compiling indexmap v1.9.3
+   Compiling erased-serde v0.4.11
+    Checking cairo-rs v0.18.5
+   Compiling jsonptr v0.7.1
+   Compiling regex v1.13.1
+   Compiling field-offset v0.3.6
+   Compiling toml_edit v0.19.15
+   Compiling cargo-platform v0.1.9
+   Compiling schemars v0.8.22
+   Compiling proc-macro-crate v1.3.1
+   Compiling plist v1.10.5
+   Compiling cargo_metadata v0.19.2
+   Compiling urlpattern v0.6.0
+   Compiling json-patch v4.2.0
+    Checking gdk v0.18.2
+   Compiling dom_query v0.28.0
+   Compiling serde-untagged v0.1.9
+   Compiling infer v0.22.0
+    Checking crypto-common v0.1.7
+    Checking block-buffer v0.10.4
+   Compiling serde_with v3.25.0
+    Checking libm v0.2.16
+   Compiling javascriptcore-rs-sys v1.1.1
+   Compiling soup3-sys v0.5.0
+   Compiling tauri-utils v2.10.4
+   Compiling gtk v0.18.2
+    Checking wasmtime-internal-core v48.0.9
+    Checking digest v0.10.7
+   Compiling gtk3-macros v0.18.2
+    Checking atk v0.18.2
+   Compiling webkit2gtk-sys v2.0.2
+    Checking either v1.19.0
+    Checking cpufeatures v0.2.17
+    Checking iana-time-zone v0.1.65
+    Checking chrono v0.4.45
+    Checking sha2 v0.10.9
+    Checking tracing v0.1.44
+   Compiling gdkx11-sys v0.18.2
+    Checking cpufeatures v0.3.1
+   Compiling pin-project-lite v0.2.17
+   Compiling cranelift-bitset v0.135.9
+   Compiling crc32fast v1.5.3
+    Checking bumpalo v3.20.3
+   Compiling specta v2.0.0-rc.28
+    Checking dpi v0.1.2
+    Checking fastrand v2.5.0
+    Checking tempfile v3.27.0
+   Compiling flate2 v1.1.10
+   Compiling pulley-interpreter v48.0.9
+    Checking soup3 v0.5.0
+    Checking javascriptcore-rs v1.1.2
+    Checking hybrid-array v0.4.15
+   Compiling cranelift-codegen-shared v0.135.9
+   Compiling cranelift-codegen-meta v0.135.9
+   Compiling png v0.18.1
+    Checking webkit2gtk v2.0.2
+    Checking cranelift-entity v0.135.9
+    Checking tracing-log v0.2.0
+    Checking tracing-serde v0.2.0
+    Checking matchers v0.2.0
+    Checking cobs v0.3.0
+    Checking anstyle v1.0.14
+    Checking rustc-hash v2.1.3
+   Compiling wry v0.57.4
+    Checking tracing-subscriber v0.3.23
+   Compiling ico v0.6.0
+    Checking postcard v1.1.3
+    Checking cranelift-bforest v0.135.9
+   Compiling cranelift-codegen v0.135.9
+    Checking target-lexicon v0.13.5
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+    Checking gdkx11 v0.18.2
+   Compiling tauri v2.12.7
+   Compiling embed-resource v3.0.12
+    Checking gimli v0.33.0
+    Checking gdkwayland-sys v0.18.2
+   Compiling mio v1.2.4
+   Compiling slab v0.4.12
+    Checking leb128fmt v0.1.0
+   Compiling futures-task v0.3.34
+    Checking arbitrary v1.5.0
+   Compiling futures-io v0.3.34
+    Checking cranelift-control v0.135.9
+    Checking tao v0.37.3
+   Compiling tauri-winres v0.3.7
+    Checking tauri-runtime v2.12.4
+    Checking digest v0.11.3
+    Checking cranelift-assembler-x64 v0.135.9
+   Compiling tauri-codegen v2.7.6
+    Checking regalloc2 v0.15.2
+   Compiling cargo_toml v1.0.1
+   Compiling tracing-core v0.1.36
+    Checking keyboard-types v0.8.3
+    Checking core_detect v1.0.0
+   Compiling parking v2.2.1
+   Compiling crc-catalog v2.5.0
+   Compiling crc v3.4.0
+   Compiling event-listener v5.4.2
+   Compiling tauri-build v2.7.6
+    Checking serialize-to-javascript v0.1.2
+    Checking muda v0.20.0
+   Compiling tauri-macros v2.7.6
+    Checking tauri-runtime-wry v2.12.5
+   Compiling tokio-stream v0.1.19
+   Compiling hashlink v0.11.1
+   Compiling crossbeam-epoch v0.9.21
+   Compiling futures-intrusive v0.5.0
+   Compiling crossbeam-queue v0.3.14
+    Checking wasmparser v0.254.2
+   Compiling spin v0.9.9
+   Compiling bstr v1.13.1
+    Checking termcolor v1.4.1
+   Compiling base64 v0.22.1
+   Compiling sqlx-core v0.9.1
+    Checking wasmprinter v0.254.2
+   Compiling globset v0.4.21
+   Compiling flume v0.12.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/apps/lume-workbench/src-tauri)
+    Checking object v0.39.1
+    Checking sha2 v0.11.1
+    Checking wasm-encoder v0.254.2
+   Compiling atoi v2.0.0
+    Checking specta-serde v0.0.15
+    Checking specta-util v0.0.15
+    Checking specta-typescript v0.0.15
+    Checking dfir-protocol v0.1.0 (/home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/protocol)
+   Compiling thiserror v1.0.69
+    Checking simdutf8 v0.1.5
+    Checking utf8parse v0.2.2
+    Checking wasmtime-internal-component-util v48.0.9
+    Checking wasmtime-environ v48.0.9
+    Checking tauri-specta v2.0.0-rc.29
+    Checking anstyle-parse v1.0.0
+    Checking pulldown-cmark v0.13.6
+   Compiling protobuf-support v3.7.2
+   Compiling sqlx-sqlite v0.9.1
+   Compiling ignore v0.4.34
+    Checking zerocopy v0.8.63
+    Checking tokio-util v0.7.20
+   Compiling logos-codegen v0.16.1
+   Compiling curve25519-dalek v5.1.0
+    Checking is_terminal_polyfill v1.70.2
+    Checking anstyle-query v1.1.5
+    Checking colorchoice v1.0.5
+   Compiling logos-derive v0.16.1
+    Checking anstream v1.0.0
+   Compiling sqlx-macros-core v0.9.1
+    Checking ref-cast v1.0.27
+    Checking ahash v0.8.12
+    Checking wasmtime-internal-unwinder v48.0.9
+   Compiling globwalk v0.9.1
+    Checking libsqlite3-sys v0.40.0
+   Compiling protobuf v3.7.2
+    Checking faststr v0.2.34
+    Checking cranelift-frontend v0.135.9
+    Checking cranelift-native v0.135.9
+    Checking itertools v0.14.0
+    Checking sonic-simd v0.1.4
+    Checking sonic-number v0.1.3
+    Checking wait-timeout v0.2.1
+    Checking fallible-iterator v0.3.0
+    Checking subtle v2.6.1
+    Checking tap v1.0.1
+    Checking signature v3.0.0
+    Checking hashbrown v0.14.5
+    Checking quick-error v1.2.3
+    Checking clap_lex v1.1.1
+    Checking zeroize v1.9.2
+    Checking strsim v0.11.1
+    Checking rustc-hash v1.1.0
+    Checking bit-vec v0.10.1
+    Checking countme v3.0.1
+    Checking text-size v1.1.1
+    Checking rowan v0.17.0
+   Compiling yara-x v1.22.1
+    Checking bit-set v0.11.1
+    Checking clap_builder v4.6.7
+    Checking rusty-fork v0.3.1
+    Checking ed25519 v3.0.0
+    Checking wyz v0.5.1
+    Checking gimli v0.32.3
+    Checking sonic-rs v0.5.10
+    Checking wasmtime-internal-cranelift v48.0.9
+   Compiling sqlx-macros v0.9.1
+    Checking radium v0.7.0
+    Checking logos v0.16.1
+    Checking wasm-encoder v0.245.1
+    Checking chacha20 v0.10.2
+    Checking itertools v0.15.0
+    Checking wasmtime-internal-jit-icache-coherence v48.0.9
+    Checking memfd v0.6.6
+    Checking wasmparser v0.245.1
+    Checking rand v0.10.3
+    Checking rand_xorshift v0.5.0
+    Checking jiff-core v0.1.6
+   Compiling clap_derive v4.6.7
+   Compiling walrus-macro v0.26.0
+    Checking ryu-js v1.0.3
+    Checking id-arena v2.3.0
+    Checking leb128 v0.2.7
+    Checking arrayvec v0.7.8
+   Compiling dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74)
+    Checking unicode-width v0.2.3
+    Checking byteorder v1.5.0
+    Checking ascii_tree v0.1.1
+    Checking constant_time_eq v0.4.2
+    Checking unty v0.0.4
+    Checking funty v2.0.0
+    Checking unarray v0.1.4
+    Checking proptest v1.12.0
+    Checking bitvec v1.1.1
+    Checking blake3 v1.8.7
+    Checking bincode v2.0.1
+    Checking encoding_rs v0.8.44
+    Checking winstructs v0.3.2
+    Checking yara-x-parser v1.22.1
+    Checking annotate-snippets v0.12.17
+    Checking walrus v0.27.3
+    Checking serde_json_canonicalizer v0.3.2
+    Checking wasmtime v48.0.9
+    Checking clap v4.6.7
+    Checking jiff v0.2.44
+    Checking sqlx v0.9.1
+    Checking utf16-simd v0.2.0
+    Checking ed25519-dalek v3.0.0
+   Compiling yara-x-macros v1.22.1
+    Checking memmap2 v0.9.12
+   Compiling strum_macros v0.28.0
+    Checking intaglio v1.15.1
+    Checking inventory v0.3.25
+    Checking hex v0.4.3
+    Checking daachorse v5.1.0
+    Checking evtx v0.15.1
+    Checking dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/engine)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5m 35s

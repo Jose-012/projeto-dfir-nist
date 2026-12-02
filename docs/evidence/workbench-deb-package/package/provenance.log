@@ -1,0 +1,12 @@
+app_cmp=identical
+engine_cmp=identical
+license_cmp=identical
+third_party_cmp=identical
+notices_cmp=identical
+shell_prebundle_cmp=different_expected_tauri_resource_patch
+dffab44f938bbf06ca88210955bf1fe9106a59077b4daa03ae66b1212e29c378  /home/jose/.jcode/scratch/lume-response/package-extracted-3a0f708/usr/bin/lume-workbench-shell
+876899d83779c7b80a92830c40380f1a0ec457889595eae9d5ad1966513500ad  /home/jose/.jcode/scratch/lume-response/package-extracted-3a0f708/usr/lib/Lume Workbench/bin/dfir-app
+267014e629ff3c1a572bc551671273be5abf8e3ca110c16977e6cbc90dc6f4a9  /home/jose/.jcode/scratch/lume-response/package-extracted-3a0f708/usr/lib/Lume Workbench/bin/dfir-engine
+b352df1169366a4826acdbc52f81c6ce0dfa81c7849008b478e1be140b3cc156  /home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/target/release/lume-workbench-shell
+876899d83779c7b80a92830c40380f1a0ec457889595eae9d5ad1966513500ad  /home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/target/release/dfir-app
+267014e629ff3c1a572bc551671273be5abf8e3ca110c16977e6cbc90dc6f4a9  /home/jose/.jcode/scratch/lume-response/verify-candidate-5172c74/target/release/dfir-engine

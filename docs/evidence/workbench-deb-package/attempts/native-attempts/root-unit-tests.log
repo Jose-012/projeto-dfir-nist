@@ -1,0 +1,64 @@
+test_bwrap_child_lookup_uses_the_real_executable_pid (__main__.NativeSmokeGuardTests.test_bwrap_child_lookup_uses_the_real_executable_pid) ... ok
+test_bwrap_overlays_sysroot_libraries_after_dev_bind (__main__.NativeSmokeGuardTests.test_bwrap_overlays_sysroot_libraries_after_dev_bind) ... ok
+test_bwrap_rejects_missing_sysroot_helpers (__main__.NativeSmokeGuardTests.test_bwrap_rejects_missing_sysroot_helpers) ... ok
+test_custody_checks_database_and_stored_bytes (__main__.NativeSmokeGuardTests.test_custody_checks_database_and_stored_bytes) ... ok
+test_empty_directory_guard_preserves_existing_content (__main__.NativeSmokeGuardTests.test_empty_directory_guard_preserves_existing_content) ... ok
+test_json_output_is_private_and_never_overwritten (__main__.NativeSmokeGuardTests.test_json_output_is_private_and_never_overwritten) ... ok
+test_log_guard_accepts_safe_events_and_rejects_sensitive_data (__main__.NativeSmokeGuardTests.test_log_guard_accepts_safe_events_and_rejects_sensitive_data) ... ok
+test_storage_path_accepts_only_a_contained_regular_file (__main__.NativeSmokeGuardTests.test_storage_path_accepts_only_a_contained_regular_file) ... ok
+test_analysis_guard_requires_exactly_one_completed_additional_job (__main__.WorkflowSmokeGuardTests.test_analysis_guard_requires_exactly_one_completed_additional_job) ... ok
+test_installed_mode_is_opt_in (__main__.WorkflowSmokeGuardTests.test_installed_mode_is_opt_in) ... ok
+test_installed_shell_drops_overrides_but_seed_keeps_explicit_backend (__main__.WorkflowSmokeGuardTests.test_installed_shell_drops_overrides_but_seed_keeps_explicit_backend) ... ok
+test_legacy_backend_environment_is_preserved (__main__.WorkflowSmokeGuardTests.test_legacy_backend_environment_is_preserved) ... ok
+test_operation_counts_require_exact_explicit_starts (__main__.WorkflowSmokeGuardTests.test_operation_counts_require_exact_explicit_starts) ... ok
+test_response_controls_reject_checkbox_and_execution_but_not_static_detail (__main__.WorkflowSmokeGuardTests.test_response_controls_reject_checkbox_and_execution_but_not_static_detail) ... ok
+test_response_operation_does_not_weaken_existing_log_failures (__main__.WorkflowSmokeGuardTests.test_response_operation_does_not_weaken_existing_log_failures) ... ok
+test_response_plan_counts_current_items_and_all_coverage_domains (__main__.WorkflowSmokeGuardTests.test_response_plan_counts_current_items_and_all_coverage_domains) ... ok
+test_response_view_requires_coverage_counts_and_every_item (__main__.WorkflowSmokeGuardTests.test_response_view_requires_coverage_counts_and_every_item) ... /usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb053f0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb056c0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb057b0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb058a0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb05990>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3ba5fd30>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb05b70>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb05a80>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb05c60>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb05e40>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb06200>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb062f0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb063e0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f0f3bb064d0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.082s
+
+OK

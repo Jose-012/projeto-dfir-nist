@@ -1,0 +1,13 @@
+ novo pacote Debian, versão 2.0.
+ tamanho 17821976 bytes: arquivo de controle= 607 bytes.
+     214 bytes,     9 linhas      control
+     636 bytes,     8 linhas      md5sums
+ Package: lume-workbench
+ Version: 0.1.0
+ Architecture: amd64
+ Installed-Size: 56532
+ Maintainer: lume
+ Priority: optional
+ Depends: libwebkit2gtk-4.1-0, libgtk-3-0
+ Description: Local DFIR investigation workbench
+  (none)

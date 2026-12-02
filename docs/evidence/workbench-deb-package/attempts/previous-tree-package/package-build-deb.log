@@ -1,0 +1,709 @@
+cargo build --locked --release -p dfir-app -p dfir-engine
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling syn v3.0.9
+   Compiling serde v1.0.229
+   Compiling syn v2.0.119
+   Compiling serde_derive v1.0.229
+   Compiling libc v0.2.191
+   Compiling synstructure v0.14.0
+   Compiling zerofrom-derive v0.1.8
+   Compiling foldhash v0.2.0
+   Compiling cfg-if v1.0.5
+   Compiling yoke-derive v0.8.4
+   Compiling hashbrown v0.17.1
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling autocfg v1.5.1
+   Compiling equivalent v1.0.3
+   Compiling indexmap v2.14.2
+   Compiling typenum v1.20.1
+   Compiling memchr v2.8.3
+   Compiling thiserror-impl v2.0.21
+   Compiling libm v0.2.16
+   Compiling log v0.4.34
+   Compiling allocator-api2 v0.2.21
+   Compiling version_check v0.9.5
+   Compiling smallvec v1.16.4
+   Compiling crossbeam-utils v0.8.23
+   Compiling stable_deref_trait v1.2.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
+   Compiling cc v1.10.0
+   Compiling thiserror v2.0.21
+   Compiling heck v0.5.0
+   Compiling icu_normalizer_data v2.4.0
+   Compiling icu_properties_data v2.4.0
+   Compiling zerofrom v0.1.8
+   Compiling zmij v1.0.23
+   Compiling yoke v0.8.4
+   Compiling hashbrown v0.16.1
+   Compiling once_cell v1.21.4
+   Compiling zerovec v0.11.9
+   Compiling generic-array v0.14.7
+   Compiling parking_lot_core v0.9.12
+   Compiling wasmtime-internal-core v48.0.9
+   Compiling num-traits v0.2.19
+   Compiling cranelift-srcgen v0.135.9
+   Compiling cranelift-assembler-x64-meta v0.135.9
+   Compiling tinystr v0.8.5
+   Compiling bitflags v2.13.2
+   Compiling utf_types v1.0.0
+   Compiling litemap v0.8.3
+   Compiling thiserror v1.0.69
+   Compiling pin-project-lite v0.2.17
+   Compiling anyhow v1.0.104
+   Compiling writeable v0.6.4
+   Compiling utf8_iter v1.1.0
+   Compiling icu_locale_core v2.4.0
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling pulley-macros v48.0.9
+   Compiling scopeguard v1.2.0
+   Compiling futures-core v0.3.34
+   Compiling vcpkg v0.2.15
+   Compiling bytes v1.12.1
+   Compiling pkg-config v0.3.34
+   Compiling icu_provider v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling digest v0.10.7
+   Compiling cranelift-bitset v0.135.9
+   Compiling aho-corasick v1.1.5
+   Compiling bumpalo v3.20.3
+   Compiling either v1.19.0
+   Compiling thiserror-impl v1.0.69
+   Compiling tracing-attributes v0.1.31
+   Compiling cpufeatures v0.2.17
+   Compiling itoa v1.0.18
+   Compiling regex-syntax v0.8.11
+   Compiling cranelift-isle v0.135.9
+   Compiling regex-automata v0.4.18
+   Compiling lock_api v0.4.14
+   Compiling hybrid-array v0.4.15
+   Compiling sha2 v0.10.9
+   Compiling pulley-interpreter v48.0.9
+   Compiling target-lexicon v0.13.5
+   Compiling futures-sink v0.3.34
+   Compiling serde_json v1.0.154
+   Compiling cranelift-codegen-shared v0.135.9
+   Compiling cranelift-codegen-meta v0.135.9
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling cranelift-entity v0.135.9
+   Compiling cranelift-assembler-x64 v0.135.9
+   Compiling cobs v0.3.0
+   Compiling errno v0.3.14
+   Compiling semver v1.0.28
+   Compiling rustc-hash v2.1.3
+   Compiling iana-time-zone v0.1.65
+   Compiling fnv v1.0.7
+   Compiling crc32fast v1.5.3
+   Compiling gimli v0.33.0
+   Compiling chrono v0.4.45
+   Compiling signal-hook-registry v1.4.8
+   Compiling cranelift-codegen v0.135.9
+   Compiling postcard v1.1.3
+   Compiling cranelift-bforest v0.135.9
+   Compiling idna_adapter v1.2.2
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling mio v1.2.4
+   Compiling socket2 v0.6.5
+   Compiling tracing-core v0.1.36
+   Compiling tokio-macros v2.7.2
+   Compiling leb128fmt v0.1.0
+   Compiling crossbeam-epoch v0.9.21
+   Compiling futures-task v0.3.34
+   Compiling arbitrary v1.5.0
+   Compiling futures-io v0.3.34
+   Compiling percent-encoding v2.3.2
+   Compiling slab v0.4.12
+   Compiling cpufeatures v0.3.1
+   Compiling futures-util v0.3.34
+   Compiling cranelift-control v0.135.9
+   Compiling form_urlencoded v1.2.3
+   Compiling tokio v1.54.1
+   Compiling digest v0.11.3
+   Compiling idna v1.1.0
+   Compiling parking_lot v0.12.5
+   Compiling regalloc2 v0.15.2
+   Compiling libsqlite3-sys v0.40.0
+   Compiling object v0.39.1
+   Compiling crossbeam-deque v0.8.8
+   Compiling parking v2.2.1
+   Compiling anstyle v1.0.14
+   Compiling crc-catalog v2.5.0
+   Compiling protobuf v3.7.2
+   Compiling crc v3.4.0
+   Compiling event-listener v5.4.2
+   Compiling sha2 v0.11.1
+   Compiling tracing v0.1.44
+   Compiling futures-intrusive v0.5.0
+   Compiling url v2.5.9
+   Compiling tokio-stream v0.1.19
+   Compiling hashlink v0.11.1
+   Compiling wasmparser v0.254.2
+   Compiling spin v0.9.9
+   Compiling crossbeam-queue v0.3.14
+   Compiling bstr v1.13.1
+   Compiling zerocopy v0.8.63
+   Compiling getrandom v0.3.4
+   Compiling termcolor v1.4.1
+   Compiling rustversion v1.0.23
+   Compiling same-file v1.0.6
+   Compiling base64 v0.22.1
+   Compiling sqlx-core v0.9.1
+   Compiling walkdir v2.5.0
+   Compiling wasmprinter v0.254.2
+   Compiling rustc_version v0.4.1
+   Compiling globset v0.4.21
+   Compiling flume v0.12.0
+   Compiling futures-executor v0.3.34
+   Compiling wasm-encoder v0.254.2
+   Compiling atoi v2.0.0
+   Compiling futures-channel v0.3.34
+   Compiling ahash v0.8.12
+   Compiling memoffset v0.9.1
+   Compiling wasmtime-internal-versioned-export-macros v48.0.9
+   Compiling ident_case v1.0.1
+   Compiling simdutf8 v0.1.5
+   Compiling wasmtime-internal-unwinder v48.0.9
+   Compiling rustix v1.1.6
+   Compiling syn v1.0.109
+   Compiling ref-cast v1.0.27
+   Compiling strsim v0.11.1
+   Compiling wasmtime-internal-component-util v48.0.9
+   Compiling utf8parse v0.2.2
+   Compiling anstyle-parse v1.0.0
+   Compiling wasmtime-environ v48.0.9
+   Compiling darling_core v0.24.1
+   Compiling logos-codegen v0.16.1
+   Compiling sqlx-sqlite v0.9.1
+   Compiling ignore v0.4.34
+   Compiling protobuf-support v3.7.2
+   Compiling curve25519-dalek v5.1.0
+   Compiling ref-cast-impl v1.0.27
+   Compiling getrandom v0.4.3
+   Compiling radium v0.7.0
+   Compiling hex v0.4.3
+   Compiling dotenvy v0.15.7
+   Compiling wasmtime-internal-cranelift v48.0.9
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling linux-raw-sys v0.12.1
+   Compiling anstyle-query v1.1.5
+   Compiling colorchoice v1.0.5
+   Compiling anstream v1.0.0
+   Compiling globwalk v0.9.1
+   Compiling sqlx-macros-core v0.9.1
+   Compiling encoding_rs v0.8.44
+   Compiling logos-derive v0.16.1
+   Compiling darling_macro v0.24.1
+   Compiling faststr v0.2.34
+   Compiling wasmtime v48.0.9
+   Compiling cranelift-frontend v0.135.9
+   Compiling cranelift-native v0.135.9
+   Compiling itertools v0.14.0
+   Compiling blake3 v1.8.7
+   Compiling sonic-simd v0.1.4
+   Compiling sonic-number v0.1.3
+   Compiling curve25519-dalek-derive v0.1.1
+   Compiling hashbrown v0.14.5
+   Compiling signature v3.0.0
+   Compiling virtue v0.0.18
+   Compiling rustc-hash v1.1.0
+   Compiling countme v3.0.1
+   Compiling text-size v1.1.1
+   Compiling lazy_static v1.5.1
+   Compiling zeroize v1.9.2
+   Compiling subtle v2.6.1
+   Compiling fallible-iterator v0.3.0
+   Compiling tap v1.0.1
+   Compiling clap_lex v1.1.1
+   Compiling gimli v0.32.3
+   Compiling clap_builder v4.6.7
+   Compiling wyz v0.5.1
+   Compiling sharded-slab v0.1.7
+   Compiling rowan v0.17.0
+   Compiling bincode_derive v2.0.1
+   Compiling ed25519 v3.0.0
+   Compiling sonic-rs v0.5.10
+   Compiling yara-x v1.22.1
+   Compiling darling v0.24.1
+   Compiling num-derive v0.3.3
+   Compiling logos v0.16.1
+   Compiling sqlx-macros v0.9.1
+   Compiling memfd v0.6.6
+   Compiling tokio-util v0.7.20
+   Compiling wasm-encoder v0.245.1
+   Compiling tracing-log v0.2.0
+   Compiling tracing-serde v0.2.0
+   Compiling dfir-protocol v0.1.0 (/home/jose/.jcode/scratch/lume-response/package-candidate-c6059f1/protocol)
+   Compiling matchers v0.2.0
+   Compiling wasmparser v0.245.1
+   Compiling itertools v0.15.0
+   Compiling wasmtime-internal-jit-icache-coherence v48.0.9
+   Compiling walrus-macro v0.26.0
+   Compiling clap_derive v4.6.7
+   Compiling jiff-core v0.1.6
+   Compiling thread_local v1.1.10
+   Compiling async-trait v0.1.92
+   Compiling bitflags v1.3.2
+   Compiling constant_time_eq v0.4.2
+   Compiling core_detect v1.0.0
+   Compiling multiversion_no_op v1.0.0
+   Compiling unty v0.0.4
+   Compiling funty v2.0.0
+   Compiling ascii_tree v0.1.1
+   Compiling dfir-app v0.1.0 (/home/jose/.jcode/scratch/lume-response/package-candidate-c6059f1)
+   Compiling ryu-js v1.0.3
+   Compiling arrayvec v0.7.8
+   Compiling unicode-width v0.2.3
+   Compiling byteorder v1.5.0
+   Compiling id-arena v2.3.0
+   Compiling nu-ansi-term v0.50.3
+   Compiling leb128 v0.2.7
+   Compiling walrus v0.27.3
+   Compiling tracing-subscriber v0.3.23
+   Compiling winstructs v0.3.2
+   Compiling annotate-snippets v0.12.17
+   Compiling serde_json_canonicalizer v0.3.2
+   Compiling yara-x-parser v1.22.1
+   Compiling bitvec v1.1.1
+   Compiling bincode v2.0.1
+   Compiling jiff v0.2.44
+   Compiling clap v4.6.7
+   Compiling sqlx v0.9.1
+   Compiling uuid v1.29.2
+   Compiling yara-x-macros v1.22.1
+   Compiling utf16-simd v0.2.0
+   Compiling ed25519-dalek v3.0.0
+   Compiling regex v1.13.1
+   Compiling strum_macros v0.28.0
+   Compiling memmap2 v0.9.12
+   Compiling num-derive v0.5.1
+   Compiling daachorse v5.1.0
+   Compiling base64 v0.23.1
+   Compiling intaglio v1.15.1
+   Compiling inventory v0.3.25
+   Compiling evtx v0.15.1
+   Compiling dfir-engine v0.1.0 (/home/jose/.jcode/scratch/lume-response/package-candidate-c6059f1/engine)
+    Finished `release` profile [optimized] target(s) in 9m 43s
+cd apps/lume-workbench && pnpm exec tauri build --bundles deb --ci -- --locked
+        Info Looking up installed tauri packages to check mismatched versions...
+     Running beforeBuildCommand `pnpm build`
+
+> lume-workbench@0.1.0 build /home/jose/.jcode/scratch/lume-response/package-candidate-c6059f1/apps/lume-workbench
+> tsc --noEmit && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/index.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/index.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useQuery.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useQueries.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useQueries.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/QueryClientProvider.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/HydrationBoundary.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/HydrationBoundary.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/QueryErrorResetBoundary.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/QueryErrorResetBoundary.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useIsFetching.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useIsFetching.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useMutationState.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useMutationState.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useInfiniteQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useInfiniteQuery.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useMutation.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useMutation.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/IsRestoringProvider.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/IsRestoringProvider.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/utils.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/utils.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/ClientOnly.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/ClientOnly.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useNavigate.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useNavigate.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/RouterProvider.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/RouterProvider.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useBlocker.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useBlocker.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useRouterState.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useRouterState.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useLocation.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useLocation.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/HeadContent.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/HeadContent.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useSuspenseQuery.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useSuspenseQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useSuspenseQuery.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useSuspenseInfiniteQuery.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useSuspenseInfiniteQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useSuspenseInfiniteQuery.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useSuspenseQueries.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useSuspenseQueries.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useSuspenseQueries.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/CatchBoundary.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/CatchBoundary.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/CatchBoundary.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useRouter.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useRouter.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useRouter.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useMatch.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useMatch.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/useMatch.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/Match.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/Match.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/Match.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/Matches.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/Matches.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/Matches.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/Asset.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/Asset.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/Asset.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/link.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/link.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/link.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/errorBoundaryUtils.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/errorBoundaryUtils.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/routerContext.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/routerContext.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/matchContext.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/matchContext.js" was ignored.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useBaseQuery.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useBaseQuery.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-query@5.108.4_@types+react@19.3.3_react@19.3.1/node_modules/@tanstack/react-query/build/modern/useBaseQuery.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/nonRouteComponentContext.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/nonRouteComponentContext.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/nonRouteComponentContext.js" was ignored.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/Transitioner.js (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/Transitioner.js (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@tanstack+react-router@1.170.46_@types+react@19.3.3_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/@tanstack/react-router/dist/esm/Transitioner.js" was ignored.
+node_modules/.pnpm/lucide-react@1.81.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/context.mjs (2:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/lucide-react@1.81.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/context.mjs" was ignored.
+node_modules/.pnpm/lucide-react@1.81.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs (2:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/lucide-react@1.81.0_@types+react@19.3.3_react@19.3.1/node_modules/lucide-react/dist/esm/Icon.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimatePresence/PopChild.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimatePresence/PopChild.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimatePresence/PresenceChild.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimatePresence/PresenceChild.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/LayoutGroup/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/LayoutGroup/index.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/LazyMotion/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/LazyMotion/index.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/MotionConfig/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/MotionConfig/index.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/motion/utils/use-visual-state.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/motion/utils/use-visual-state.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-force-update.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-force-update.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-isomorphic-effect.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-isomorphic-effect.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-unmount-effect.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-unmount-effect.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/dom/features-max.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/dom/features-max.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/dom/features-animation.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/dom/features-animation.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/dom/features-pinch.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/dom/features-pinch.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/dom/features-min.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/dom/features-min.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-motion-template.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-motion-template.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-motion-value.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-motion-value.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-follow-value.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-follow-value.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-spring.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-spring.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-time.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-time.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-transform.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-transform.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-velocity.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-velocity.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/reduced-motion/use-reduced-motion-config.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/reduced-motion/use-reduced-motion-config.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-will-change/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-will-change/index.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-motion-value-event.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-motion-value-event.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/animation/hooks/use-animate.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/animation/hooks/use-animate.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/animation/hooks/use-scope-motion.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/animation/hooks/use-scope-motion.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimatePresence/use-presence.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimatePresence/use-presence.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/animation/hooks/use-animation.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/animation/hooks/use-animation.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimatePresence/use-presence-data.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimatePresence/use-presence-data.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/animation/hooks/use-animate-style.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/animation/hooks/use-animate-style.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/events/use-dom-event.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/events/use-dom-event.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-in-view.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-in-view.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-cycle.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-cycle.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-animation-frame.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-animation-frame.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-page-in-view.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-page-in-view.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-instant-transition.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-instant-transition.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/MotionConfigContext.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/MotionConfigContext.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/LayoutGroupContext.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/LayoutGroupContext.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/MotionContext/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/MotionContext/index.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/PresenceContext.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/PresenceContext.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/SwitchLayoutGroupContext.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/SwitchLayoutGroupContext.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/animation/hooks/use-animated-state.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/animation/hooks/use-animated-state.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/DeprecatedLayoutGroupContext.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/DeprecatedLayoutGroupContext.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/Reorder/namespace.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/Reorder/namespace.mjs" was ignored.
+node_modules/.pnpm/@radix-ui+react-dialog@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.3__@types+react@_aa736333893c27f3ace7ad9d437db2b9/node_modules/@radix-ui/react-dialog/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@radix-ui+react-dialog@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.3__@types+react@_aa736333893c27f3ace7ad9d437db2b9/node_modules/@radix-ui/react-dialog/dist/index.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/reduced-motion/use-reduced-motion.mjs (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/reduced-motion/use-reduced-motion.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/reduced-motion/use-reduced-motion.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimateSharedLayout.mjs (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimateSharedLayout.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimateSharedLayout.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-scroll.mjs (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-scroll.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-scroll.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimatePresence/index.mjs (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimatePresence/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/AnimatePresence/index.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-inverted-scale.mjs (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-inverted-scale.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-inverted-scale.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/LazyContext.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/LazyContext.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-constant.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-constant.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-is-mounted.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/utils/use-is-mounted.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-combine-values.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-combine-values.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-computed.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/value/use-computed.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/Reorder/Board.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/Reorder/Board.mjs" was ignored.
+node_modules/.pnpm/@radix-ui+react-portal@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.3__@types+react@_40ac5a4fb9fa029f9e5f4c46c88bc861/node_modules/@radix-ui/react-portal/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@radix-ui+react-portal@1.2.0_@types+react-dom@19.3.0_@types+react@19.3.3__@types+react@_40ac5a4fb9fa029f9e5f4c46c88bc861/node_modules/@radix-ui/react-portal/dist/index.mjs" was ignored.
+node_modules/.pnpm/@radix-ui+react-dismissable-layer@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.3__@t_183a9727c740f41e6f36a344d9c4983e/node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@radix-ui+react-dismissable-layer@1.2.1_@types+react-dom@19.3.0_@types+react@19.3.3__@t_183a9727c740f41e6f36a344d9c4983e/node_modules/@radix-ui/react-dismissable-layer/dist/index.mjs" was ignored.
+node_modules/.pnpm/@radix-ui+react-focus-scope@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.3__@types+r_3e518d3a85332a0bc0011aaf2728b17d/node_modules/@radix-ui/react-focus-scope/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@radix-ui+react-focus-scope@1.3.1_@types+react-dom@19.3.0_@types+react@19.3.3__@types+r_3e518d3a85332a0bc0011aaf2728b17d/node_modules/@radix-ui/react-focus-scope/dist/index.mjs" was ignored.
+node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@19.3.0_@types+react@19.3.3__@types+rea_ab5f309163f89e192aa482415917e40f/node_modules/@radix-ui/react-primitive/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@radix-ui+react-primitive@2.2.0_@types+react-dom@19.3.0_@types+react@19.3.3__@types+rea_ab5f309163f89e192aa482415917e40f/node_modules/@radix-ui/react-primitive/dist/index.mjs" was ignored.
+node_modules/.pnpm/@radix-ui+react-presence@1.1.11_@types+react-dom@19.3.0_@types+react@19.3.3__@types+rea_b5356ec9835918b6ab01d714692b945b/node_modules/@radix-ui/react-presence/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@radix-ui+react-presence@1.1.11_@types+react-dom@19.3.0_@types+react@19.3.3__@types+rea_b5356ec9835918b6ab01d714692b945b/node_modules/@radix-ui/react-presence/dist/index.mjs" was ignored.
+node_modules/.pnpm/@radix-ui+react-focus-guards@1.2.0_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-focus-guards/dist/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/@radix-ui+react-focus-guards@1.2.0_@types+react@19.3.3_react@19.3.1/node_modules/@radix-ui/react-focus-guards/dist/index.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/motion/features/layout/MeasureLayout.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/motion/features/layout/MeasureLayout.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/ReorderBoardContext.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/ReorderBoardContext.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/Reorder/Item.mjs (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/Reorder/Item.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/Reorder/Item.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/Reorder/Group.mjs (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/Reorder/Group.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/components/Reorder/Group.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/motion/index.mjs (1:0): Error when using sourcemap for reporting an error: Can't resolve original location of error.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/motion/index.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/motion/index.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/ReorderContext.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/ReorderContext.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/MotionContext/create.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/context/MotionContext/create.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/svg/use-svg-visual-state.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/svg/use-svg-visual-state.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/dom/use-render.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/dom/use-render.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/html/use-html-visual-state.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/html/use-html-visual-state.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/motion/utils/use-motion-ref.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/motion/utils/use-motion-ref.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/motion/utils/use-visual-element.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/motion/utils/use-visual-element.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/svg/use-props.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/svg/use-props.mjs" was ignored.
+node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/html/use-props.mjs (1:0): Module level directives cause errors when bundled, "use client" in "node_modules/.pnpm/framer-motion@14.14.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/framer-motion/dist/es/render/html/use-props.mjs" was ignored.
+✓ 2825 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                      0.90 kB │ gzip:   0.46 kB
+dist/assets/ibm-plex-mono-vietnamese-400-normal-DDuiU_S-.woff        5.62 kB
+dist/assets/ibm-plex-mono-cyrillic-ext-400-normal-DMdlQ8Kv.woff      5.82 kB
+dist/assets/ibm-plex-mono-vietnamese-400-normal-BulugwFq.woff2       5.87 kB
+dist/assets/ibm-plex-mono-cyrillic-ext-400-normal-xuaO2J-f.woff2     6.91 kB
+dist/assets/ibm-plex-mono-cyrillic-400-normal-CEL4l2ZJ.woff          7.20 kB
+dist/assets/ibm-plex-mono-cyrillic-400-normal-BSMlKf0J.woff2         8.36 kB
+dist/assets/source-sans-3-greek-ext-wght-normal-BXZfsJY4.woff2       9.75 kB
+dist/assets/source-sans-3-vietnamese-wght-normal-BDs68eHQ.woff2     10.36 kB
+dist/assets/source-sans-3-cyrillic-ext-wght-normal-c-5QAGAI.woff2   10.73 kB
+dist/assets/ibm-plex-mono-latin-ext-400-normal-D3D2R8hC.woff        11.77 kB
+dist/assets/ibm-plex-mono-latin-400-normal-CvHOgSBP.woff            13.14 kB
+dist/assets/ibm-plex-mono-latin-ext-400-normal-BmRBH3aV.woff2       13.35 kB
+dist/assets/source-sans-3-greek-wght-normal-Cc-u-6OI.woff2          14.53 kB
+dist/assets/ibm-plex-mono-latin-400-normal-DMJ8VG8y.woff2           14.71 kB
+dist/assets/source-sans-3-cyrillic-wght-normal-BMDVbyM7.woff2       18.50 kB
+dist/assets/source-sans-3-latin-wght-normal-Bo_j9asI.woff2          28.87 kB
+dist/assets/source-sans-3-latin-ext-wght-normal-C8iNium2.woff2      60.09 kB
+dist/assets/index-BEO-YKTa.css                                      33.58 kB │ gzip:   8.14 kB
+dist/assets/tanstack-query-DnjeR3V2.js                              35.77 kB │ gzip:  10.58 kB │ map:   239.99 kB
+dist/assets/motion-BW1H0kJS.js                                      76.19 kB │ gzip:  27.99 kB │ map:   480.64 kB
+dist/assets/tanstack-router-B_1MKAzC.js                             85.05 kB │ gzip:  30.58 kB │ map:   427.91 kB
+dist/assets/index-C5kzI448.js                                      429.57 kB │ gzip: 131.16 kB │ map: 1,912.62 kB
+✓ built in 6.24s
+   Compiling proc-macro2 v1.0.107
+   Compiling serde_core v1.0.229
+   Compiling quote v1.0.47
+   Compiling syn v3.0.9
+   Compiling serde v1.0.229
+   Compiling hashbrown v0.17.1
+   Compiling indexmap v2.14.2
+   Compiling winnow v0.5.40
+   Compiling serde_derive v1.0.229
+   Compiling target-lexicon v0.12.16
+   Compiling cfg-expr v0.15.8
+   Compiling version-compare v0.2.1
+   Compiling syn v2.0.119
+   Compiling toml_datetime v0.6.3
+   Compiling serde_spanned v0.6.9
+   Compiling toml_edit v0.20.2
+   Compiling toml v0.8.2
+   Compiling system-deps v6.2.2
+   Compiling synstructure v0.14.0
+   Compiling zerovec-derive v0.11.7
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling displaydoc v0.2.7
+   Compiling glib-sys v0.18.1
+   Compiling gobject-sys v0.18.0
+   Compiling semver v1.0.28
+   Compiling siphasher v1.0.4
+   Compiling phf_shared v0.13.1
+   Compiling fastrand v2.5.0
+   Compiling phf_generator v0.13.1
+   Compiling gio-sys v0.18.1
+   Compiling stable_deref_trait v1.2.1
+   Compiling smallvec v1.16.4
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling proc-macro-error-attr v1.0.4
+   Compiling syn v1.0.109
+   Compiling proc-macro-error v1.0.4
+   Compiling rustc_version v0.4.1
+   Compiling zerovec v0.11.9
+   Compiling gdk-sys v0.18.2
+   Compiling futures-core v0.3.34
+   Compiling phf_macros v0.13.1
+   Compiling bitflags v2.13.2
+   Compiling futures-macro v0.3.34
+   Compiling typeid v1.0.3
+   Compiling thiserror-impl v1.0.69
+   Compiling futures-util v0.3.34
+   Compiling proc-macro-crate v2.0.2
+   Compiling thiserror-impl v2.0.21
+   Compiling heck v0.4.1
+   Compiling num-conv v0.2.2
+   Compiling time-core v0.1.9
+   Compiling futures-executor v0.3.34
+   Compiling glib-macros v0.18.5
+   Compiling thiserror v1.0.69
+   Compiling futures-channel v0.3.34
+   Compiling tinystr v0.8.5
+   Compiling phf_codegen v0.13.1
+   Compiling pango-sys v0.18.0
+   Compiling gdk-pixbuf-sys v0.18.0
+   Compiling cairo-sys-rs v0.18.2
+   Compiling erased-serde v0.4.11
+   Compiling darling_core v0.24.1
+   Compiling glib v0.18.5
+   Compiling icu_locale_core v2.4.0
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling atk-sys v0.18.2
+   Compiling icu_provider v2.4.0
+   Compiling icu_collections v2.4.0
+   Compiling darling_macro v0.24.1
+   Compiling new_debug_unreachable v1.0.6
+   Compiling darling v0.24.1
+   Compiling phf v0.13.1
+   Compiling string_cache_codegen v0.6.1
+   Compiling gio v0.18.4
+   Compiling serde_json v1.0.154
+   Compiling precomputed-hash v0.1.1
+   Compiling getrandom v0.4.3
+   Compiling web_atoms v0.2.6
+   Compiling serde_with_macros v3.25.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling gtk-sys v0.18.2
+   Compiling winnow v1.0.4
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling idna_adapter v1.2.2
+   Compiling string_cache v0.9.0
+   Compiling toml_datetime v1.1.2+spec-1.1.0
+   Compiling serde_spanned v1.1.2
+   Compiling dtoa v1.0.11
+   Compiling percent-encoding v2.3.2
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling toml v1.2.0+spec-1.1.0
+   Compiling form_urlencoded v1.2.3
+   Compiling dtoa-short v0.3.5
+   Compiling uuid v1.29.2
+   Compiling idna v1.1.0
+   Compiling tendril v0.5.1
+   Compiling selectors v0.38.0
+   Compiling thiserror v2.0.21
+   Compiling aho-corasick v1.1.5
+   Compiling indexmap v1.9.3
+   Compiling derive_more-impl v2.1.1
+   Compiling cssparser-macros v0.7.1
+   Compiling camino v1.2.6
+   Compiling alloc-no-stdlib v3.0.0
+   Compiling alloc-stdlib v0.3.0
+   Compiling regex-automata v0.4.18
+   Compiling cssparser v0.37.0
+   Compiling derive_more v2.1.1
+   Compiling markup5ever v0.39.0
+   Compiling url v2.5.9
+   Compiling servo_arc v0.4.3
+   Compiling serde_derive_internals v0.29.1
+   Compiling hashbrown v0.12.3
+   Compiling rustc-hash v2.1.3
+   Compiling bit-vec v0.8.0
+   Compiling web-time v1.1.0
+   Compiling schemars v0.8.22
+   Compiling deranged v0.5.9
+   Compiling powerfmt v0.2.1
+   Compiling bit-set v0.8.0
+   Compiling cfb v0.14.0
+   Compiling time v0.3.55
+   Compiling schemars_derive v0.8.22
+   Compiling html5ever v0.39.0
+   Compiling regex v1.13.1
+   Compiling brotli-decompressor v6.4.0
+   Compiling gdk-pixbuf v0.18.5
+   Compiling pango v0.18.3
+   Compiling jsonptr v0.7.1
+   Compiling cairo-rs v0.18.5
+   Compiling quick-xml v0.42.0
+   Compiling field-offset v0.3.6
+   Compiling toml_edit v0.19.15
+   Compiling cargo-platform v0.1.9
+   Compiling dyn-clone v1.0.20
+   Compiling dunce v1.0.5
+   Compiling foldhash v0.2.0
+   Compiling base64 v0.23.1
+   Compiling tauri-utils v2.10.4
+   Compiling http v1.5.0
+   Compiling proc-macro-crate v1.3.1
+   Compiling plist v1.10.5
+   Compiling dom_query v0.28.0
+   Compiling cargo_metadata v0.19.2
+   Compiling gdk v0.18.2
+   Compiling json-patch v4.2.0
+   Compiling brotli v9.1.3
+   Compiling urlpattern v0.6.0
+   Compiling serde-untagged v0.1.9
+   Compiling infer v0.22.0
+   Compiling serde_with v3.25.0
+   Compiling javascriptcore-rs-sys v1.1.1
+   Compiling soup3-sys v0.5.0
+   Compiling gtk v0.18.2
+   Compiling simd-adler32 v0.3.10
+   Compiling ctor v1.0.14
+   Compiling glob v0.3.4
+   Compiling gtk3-macros v0.18.2
+   Compiling atk v0.18.2
+   Compiling time-macros v0.2.32
+   Compiling webkit2gtk-sys v2.0.2
+   Compiling x11 v2.21.0
+   Compiling adler2 v2.0.1
+   Compiling crc32fast v1.5.3
+   Compiling gdkx11-sys v0.18.2
+   Compiling log v0.4.34
+   Compiling paste v1.0.15
+   Compiling miniz_oxide v0.9.1
+   Compiling dpi v0.1.2
+   Compiling specta v2.0.0-rc.28
+   Compiling cookie v0.18.3
+   Compiling libdbus-sys v0.2.7
+   Compiling x11-dl v2.21.0
+   Compiling fnv v1.0.7
+   Compiling Inflector v0.11.4
+   Compiling specta-macros v2.0.0-rc.28
+   Compiling flate2 v1.1.10
+   Compiling javascriptcore-rs v1.1.2
+   Compiling soup3 v0.5.0
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling same-file v1.0.6
+   Compiling option-ext v0.2.0
+   Compiling const-oid v0.10.3
+   Compiling raw-window-handle v0.6.2
+   Compiling digest v0.11.3
+   Compiling dirs-sys v0.5.0
+   Compiling walkdir v2.5.0
+   Compiling parking_lot_core v0.9.12
+   Compiling webkit2gtk v2.0.2
+   Compiling png v0.18.1
+   Compiling crossbeam-channel v0.5.17
+   Compiling dlopen2_derive v0.4.3
+   Compiling tauri-runtime v2.12.4
+   Compiling byteorder v1.5.0
+   Compiling wry v0.57.4
+   Compiling sha2 v0.11.1
+   Compiling ico v0.6.0
+   Compiling dlopen2 v0.8.2
+   Compiling dbus v0.9.12
+   Compiling parking_lot v0.12.5
+   Compiling dirs v7.0.0
+   Compiling embed-resource v3.0.12
+   Compiling gdkx11 v0.18.2
+   Compiling tauri v2.12.7
+   Compiling gdkwayland-sys v0.18.2
+   Compiling tauri-runtime-wry v2.12.5
+   Compiling muda v0.20.0
+   Compiling tao v0.37.3
+   Compiling tauri-winres v0.3.7
+   Compiling tauri-codegen v2.7.6
+   Compiling cargo_toml v1.0.1
+   Compiling keyboard-types v0.8.3
+   Compiling serialize-to-javascript-impl v0.1.2
+   Compiling static_vcruntime v3.0.0
+   Compiling tauri-build v2.7.6
+   Compiling serialize-to-javascript v0.1.2
+   Compiling tokio v1.54.1
+   Compiling tauri-macros v2.7.6
+   Compiling tracing-attributes v0.1.31
+   Compiling serde_repr v0.1.21
+   Compiling pulldown-cmark v0.13.6
+   Compiling mime v0.3.17
+   Compiling tracing v0.1.44
+   Compiling lume-workbench-shell v0.1.0 (/home/jose/.jcode/scratch/lume-response/package-candidate-c6059f1/apps/lume-workbench/src-tauri)
+   Compiling tracing-log v0.2.0
+   Compiling tracing-serde v0.2.0
+   Compiling specta-typescript v0.0.15
+   Compiling specta-serde v0.0.15
+   Compiling specta-util v0.0.15
+   Compiling matchers v0.2.0
+   Compiling heck v0.5.0
+   Compiling unicase v2.10.0
+   Compiling tracing-subscriber v0.3.23
+   Compiling tauri-specta v2.0.0-rc.29
+    Finished `release` profile [optimized] target(s) in 5m 50s
+       Built application at: /home/jose/.jcode/scratch/lume-response/package-candidate-c6059f1/target/release/lume-workbench-shell
+        Info Patching /home/jose/.jcode/scratch/lume-response/package-candidate-c6059f1/target/release/lume-workbench-shell with bundle type information: deb
+    Bundling Lume Workbench_0.1.0_amd64.deb (/home/jose/.jcode/scratch/lume-response/package-candidate-c6059f1/target/release/bundle/deb/Lume Workbench_0.1.0_amd64.deb)
+    Finished 1 bundle at:
+        /home/jose/.jcode/scratch/lume-response/package-candidate-c6059f1/target/release/bundle/deb/Lume Workbench_0.1.0_amd64.deb (17.00 MiB)
+

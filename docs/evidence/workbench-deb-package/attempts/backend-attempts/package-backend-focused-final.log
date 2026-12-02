@@ -1,0 +1,83 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
+     Running unittests src/lib.rs (target/debug/build/lume-workbench-shell/a1264aab435cbabd/out/lume_workbench_shell-a1264aab435cbabd)
+
+running 44 tests
+test backend::tests::analysis_and_timeline_arguments_preserve_bounds ... ok
+test backend::tests::candidate_arguments_stay_separate_from_flags_and_idents ... ok
+test backend::tests::bounded_reader_discards_excess_without_growing_output ... ok
+test backend::tests::candidate_decisions_fail_closed_before_spawning_the_service ... ok
+test backend::tests::custody_and_audit_arguments_preserve_identifiers_and_limits ... ok
+test backend::tests::deliverable_preview_arguments_and_dto_never_expose_raw_documents ... ok
+test backend::tests::incident_evidence_arguments_require_an_explicit_identifier ... ok
+test backend::tests::import_arguments_do_not_flatten_provenance_into_flags ... ok
+test backend::tests::incident_evidence_rejects_missing_id_before_spawning ... ok
+test backend::tests::installed_config_fails_closed_without_bundled_binaries ... ok
+test backend::tests::invalid_explicit_config_never_falls_back_to_installed_resources ... ok
+test backend::tests::response_plan_accepts_only_canonical_headless_item_envelopes ... ok
+test backend::tests::installed_config_uses_bundled_binaries_and_private_app_data ... ok
+test backend::tests::response_plan_arguments_are_bounded ... ok
+test backend::tests::response_plan_never_exposes_payloads_or_findings_to_the_webview ... ok
+test backend::tests::synthetic_config_does_not_expose_paths_in_status ... ok
+test backend::tests::response_plan_rejects_blank_incident_before_spawning ... ok
+test contracts::tests::candidate_decision_rejects_unbounded_or_nul_identifiers ... ok
+test contracts::tests::candidate_decision_requires_explicit_reason ... ok
+test contracts::tests::candidate_list_request_bounds_the_evidence_identifier ... ok
+test contracts::tests::candidate_dto_roundtrip_rejects_unknown_fields ... ok
+test contracts::tests::custody_and_audit_requests_enforce_bounds_and_reject_unknown_fields ... ok
+test contracts::tests::deliverable_preview_request_accepts_only_known_documents_and_safe_incidents ... ok
+test contracts::tests::event_roundtrip_preserves_provenance_and_analysis_names ... ok
+test contracts::tests::incident_evidence_requires_an_explicit_bounded_identifier ... ok
+test contracts::tests::page_request_enforces_bounded_limits ... ok
+test contracts::tests::page_request_rejects_unknown_fields_and_oversized_filters ... ok
+test contracts::tests::response_plan_domain_missing_fails_closed ... ok
+test contracts::tests::response_plan_dto_roundtrip_rejects_unknown_fields ... ok
+test contracts::tests::response_plan_item_copies_only_known_keys ... ok
+test contracts::tests::response_plan_request_bounds_the_incident_identifier ... ok
+test contracts::tests::response_plan_item_fails_closed_on_unknown_vocabulary ... ok
+test backend::tests::response_plan_fails_closed_on_unknown_domain_and_oversized_list ... ok
+test logging::tests::log_file_is_private_to_the_owner ... ok
+test logging::tests::installed_log_root_preserves_explicit_precedence_and_fail_closed_paths ... ok
+test logging::tests::only_an_absolute_configured_root_enables_file_logging ... ok
+test markdown_preview::tests::all_five_generated_deliverables_pass_the_parser_smoke ... ignored, requires canonical JSON emitted explicitly by the dfir-app preview fixture
+test logging::tests::service_events_contain_no_path_payload_or_child_stderr ... ok
+test markdown_preview::tests::escaped_html_and_urls_remain_plain_text ... ok
+test markdown_preview::tests::parses_the_canonical_subset_into_typed_blocks ... ok
+test logging::tests::rotation_is_bounded_and_the_latest_line_survives ... ok
+test markdown_preview::tests::raw_html_links_images_and_unknown_constructs_fail_closed ... ok
+test backend::tests::service_logs_omit_process_paths_payloads_and_stderr ... ok
+test markdown_preview::tests::byte_event_and_depth_limits_accept_the_ceiling_and_reject_one_more ... ok
+
+test result: ok. 43 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running unittests src/main.rs (target/debug/build/lume-workbench-shell/cf929fa398825890/out/lume_workbench_shell-cf929fa398825890)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bindings_drift.rs (target/debug/build/lume-workbench-shell/db60b32e5dac6fae/out/bindings_drift-db60b32e5dac6fae)
+
+running 1 test
+test generated_bindings_match_the_checked_in_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/candidate_contract.rs (target/debug/build/lume-workbench-shell/9575b1f8e28a6d64/out/candidate_contract-9575b1f8e28a6d64)
+
+running 7 tests
+test candidate_dto_mirrors_every_headless_candidate_field ... ok
+test candidate_outcomes_roundtrip_the_headless_shapes ... ok
+test decisions_require_a_motivated_reason_in_both_cases ... ok
+test every_public_rejection_is_typed_invalid_request ... ok
+test ipc_errors_stay_static_and_sanitized ... ok
+test list_request_bounds_the_evidence_identifier ... ok
+test rejection_needs_no_incident_while_confirmation_does ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests lume_workbench_shell
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

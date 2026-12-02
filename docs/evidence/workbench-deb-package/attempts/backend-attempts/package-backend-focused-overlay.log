@@ -1,0 +1,65 @@
+   Compiling gobject-sys v0.18.0
+   Compiling gdk-sys v0.18.2
+   Compiling cairo-sys-rs v0.18.2
+   Compiling gdk-pixbuf-sys v0.18.0
+   Compiling pango-sys v0.18.0
+   Compiling gio-sys v0.18.1
+   Compiling atk-sys v0.18.2
+   Compiling glib v0.18.5
+   Compiling gtk-sys v0.18.2
+   Compiling gio v0.18.4
+   Compiling cairo-rs v0.18.5
+   Compiling gtk v0.18.2
+   Compiling soup3-sys v0.5.0
+   Compiling javascriptcore-rs-sys v1.1.1
+   Compiling atk v0.18.2
+   Compiling webkit2gtk-sys v2.0.2
+   Compiling gdkx11-sys v0.18.2
+   Compiling libdbus-sys v0.2.7
+   Compiling x11-dl v2.21.0
+   Compiling gdk-pixbuf v0.18.5
+   Compiling pango v0.18.3
+   Compiling soup3 v0.5.0
+   Compiling gdk v0.18.2
+   Compiling javascriptcore-rs v1.1.2
+   Compiling webkit2gtk v2.0.2
+   Compiling wry v0.57.4
+   Compiling dbus v0.9.12
+   Compiling gdkx11 v0.18.2
+   Compiling gdkwayland-sys v0.18.2
+   Compiling tao v0.37.3
+   Compiling tauri-runtime v2.12.4
+   Compiling tauri-runtime-wry v2.12.5
+   Compiling muda v0.20.0
+   Compiling tauri v2.12.7
+   Compiling tauri-specta v2.0.0-rc.29
+   Compiling lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+error[E0373]: closure may outlive the current function, but it borrows `log_enabled`, which is owned by the current function
+   --> apps/lume-workbench/src-tauri/src/lib.rs:192:16
+    |
+192 |         .setup(|app| {
+    |                ^^^^^ may outlive borrowed value `log_enabled`
+...
+203 |                 log_file = log_enabled,
+    |                            ----------- `log_enabled` is borrowed here
+    |
+note: function requires argument type to outlive `'static`
+   --> apps/lume-workbench/src-tauri/src/lib.rs:191:5
+    |
+191 | /     tauri::Builder::default()
+192 | |         .setup(|app| {
+193 | |             let resource_dir = app.path().resource_dir().ok();
+194 | |             let data_root = app.path().app_data_dir().ok();
+...   |
+207 | |             Ok(())
+208 | |         })
+    | |__________^
+help: to force the closure to take ownership of `log_enabled` (and any other referenced variables), use the `move` keyword
+    |
+192 |         .setup(move |app| {
+    |                ++++
+
+For more information about this error, try `rustc --explain E0373`.
+error: could not compile `lume-workbench-shell` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `lume-workbench-shell` (lib test) due to 1 previous error

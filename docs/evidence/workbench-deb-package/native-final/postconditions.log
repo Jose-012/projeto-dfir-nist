@@ -1,0 +1,13 @@
+installedMode=true
+backendOverridesAbsent=true
+app_data_dir=xdg/dev.lume.workbench
+requested_root_empty=true
+owned_native_processes=0
+dfir_log_mode=600
+dfir_log_lines=69
+log_events_validated=42
+captures=6
+network_tcp=0
+network_tcp6=0
+network_udp=0
+network_udp6=0

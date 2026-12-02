@@ -1,0 +1,3 @@
+PASS: local frontend build exists and contains no remote assets
+PASS: production CSP forbids inline scripts and remote origins
+PASS: capability is main-only core:default; deb-only packaging uses local resources without updater

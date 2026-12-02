@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/home/jose/.jcode/scratch/lume-response/package-candidate-c6059f1/scripts/tauri_workflow_smoke.py", line 544, in <module>
+    main()
+    ~~~~^^
+  File "/home/jose/.jcode/scratch/lume-response/package-candidate-c6059f1/scripts/tauri_workflow_smoke.py", line 305, in main
+    import pyatspi as atspi
+ModuleNotFoundError: No module named 'pyatspi'

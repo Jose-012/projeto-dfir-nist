@@ -1,0 +1,6 @@
+Fase 0 static checks: 1 error(s), 4 warning(s)
+ERROR: Tauri packaging must preserve the ADR-0037 binary and notice layout
+WARNING: apps/lume-workbench/src-tauri/Cargo.toml: could not check requirement specta = '=2.0.0-rc.28'
+WARNING: apps/lume-workbench/src-tauri/Cargo.toml: could not check requirement specta-typescript = '=0.0.15'
+WARNING: apps/lume-workbench/src-tauri/Cargo.toml: could not check requirement pulldown-cmark = '=0.13.6'
+WARNING: apps/lume-workbench/src-tauri/Cargo.toml: could not check requirement tauri-specta = '=2.0.0-rc.29'
