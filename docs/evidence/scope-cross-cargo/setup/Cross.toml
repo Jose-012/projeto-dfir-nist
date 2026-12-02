@@ -1,0 +1,6 @@
+# Engineering/QA only. The digest pins the image used for this pilot.
+[target.aarch64-unknown-linux-gnu]
+image = "ghcr.io/cross-rs/aarch64-unknown-linux-gnu@sha256:1f02a17b7b6258c816214d49752a1b0fc6a7c7aed9232fe2191f051240804df7"
+
+[target.x86_64-pc-windows-gnu]
+image = "ghcr.io/cross-rs/x86_64-pc-windows-gnu@sha256:e1e46201d8fea467e95911924be6f18f0192c7080add369131e8a39e4e2a731e"

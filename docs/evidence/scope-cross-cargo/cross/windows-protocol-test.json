@@ -1,0 +1,26 @@
+{
+  "argv": [
+    "/home/jose/.jcode/scratch/lume-cross/tool/bin/cross",
+    "test",
+    "--config",
+    "build.rustc-wrapper=\"\"",
+    "--config",
+    "target.x86_64-unknown-linux-gnu.linker=\"cc\"",
+    "--config",
+    "target.x86_64-unknown-linux-gnu.rustflags=[\"-C\",\"target-cpu=x86-64-v3\",\"-C\",\"link-arg=-Wl,-z,noexecstack\"]",
+    "--config",
+    "target.x86_64-pc-windows-gnu.rustflags=[\"-C\",\"target-cpu=x86-64-v3\"]",
+    "--locked",
+    "--offline",
+    "--target",
+    "x86_64-pc-windows-gnu",
+    "-p",
+    "dfir-protocol"
+  ],
+  "cwd": "/home/jose/.jcode/scratch/lume-cross/aarch64-tree",
+  "exit": 84,
+  "elapsedSeconds": 69.605,
+  "userSeconds": 0.972,
+  "systemSeconds": 0.57,
+  "maxRssKiB": 133304
+}

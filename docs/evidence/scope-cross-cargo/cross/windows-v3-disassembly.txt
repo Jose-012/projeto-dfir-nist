@@ -1,0 +1,25 @@
+Wine exit 84 referenced address: 0x14000689d
+
+/home/jose/.jcode/scratch/lume-cross/aarch64-tree/target/windows/x86_64-pc-windows-gnu/debug/build/dfir-protocol/5909ea190a9f8c82/out/dfir_protocol-5909ea190a9f8c82.exe:     formato de ficheiro pei-x86-64
+
+
+Desmontagem da secção .text:
+
+0000000140006880 <_RNvNtNtCshMZDxP1FGp6_4core3str7pattern13simd_containsCshclUTdLyVSF_13dfir_protocol+0x290>:
+   140006880:	84 24 a8             	test   %ah,(%rax,%rbp,4)
+   140006883:	00 00                	add    %al,(%rax)
+   140006885:	00 eb                	add    %ch,%bl
+   140006887:	ad                   	lods   %ds:(%rsi),%eax
+   140006888:	c6 84 24 8f 00 00 00 	movb   $0x2,0x8f(%rsp)
+   14000688f:	02 
+   140006890:	e9 cc 05 00 00       	jmp    140006e61 <_RNvNtNtCshMZDxP1FGp6_4core3str7pattern13simd_containsCshclUTdLyVSF_13dfir_protocol+0x871>
+   140006895:	48 8b 8c 24 80 00 00 	mov    0x80(%rsp),%rcx
+   14000689c:	00 
+   14000689d:	c4 e2 79 78 84 24 a7 	vpbroadcastb 0xa7(%rsp),%xmm0
+   1400068a4:	00 00 00 
+   1400068a7:	c5 f9 7f 84 24 00 01 	vmovdqa %xmm0,0x100(%rsp)
+   1400068ae:	00 00 
+   1400068b0:	48 8b 84 24 a8 00 00 	mov    0xa8(%rsp),%rax
+   1400068b7:	00 
+   1400068b8:	48 89 44 24 60       	mov    %rax,0x60(%rsp)
+   1400068bd:	48 39 c8             	cmp    %rcx,%rax

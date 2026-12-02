@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "cargo",
+    "build",
+    "--locked",
+    "--offline",
+    "-p",
+    "dfir-engine"
+  ],
+  "cwd": "/home/jose/.jcode/scratch/cargo-profile-benchmark",
+  "exit": 0,
+  "elapsedSeconds": 12.765,
+  "userSeconds": 3.703,
+  "systemSeconds": 1.088,
+  "maxRssKiB": 1561476
+}

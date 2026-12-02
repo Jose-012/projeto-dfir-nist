@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "just",
+    "verify"
+  ],
+  "cwd": "/mnt/hd/projetos/lume",
+  "exit": 0,
+  "elapsedSeconds": 1216.078,
+  "userSeconds": 378.51,
+  "systemSeconds": 52.196,
+  "maxRssKiB": 1603472
+}

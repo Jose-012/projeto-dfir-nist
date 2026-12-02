@@ -1,0 +1,20 @@
+{
+  "argv": [
+    "/home/jose/.jcode/scratch/lume-cross/tool/bin/cross",
+    "check",
+    "--config",
+    "build.rustc-wrapper=\"\"",
+    "--locked",
+    "--offline",
+    "--target",
+    "aarch64-unknown-linux-gnu",
+    "-p",
+    "dfir-protocol"
+  ],
+  "cwd": "/home/jose/.jcode/scratch/lume-cross/aarch64-tree",
+  "exit": 101,
+  "elapsedSeconds": 3.601,
+  "userSeconds": 0.867,
+  "systemSeconds": 0.56,
+  "maxRssKiB": 131088
+}

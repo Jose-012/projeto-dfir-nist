@@ -1,6 +1,13 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-12-02 - escopo, pilotos `cross` e perfil Cargo (`EVD-084`)
+
+- `19b5965`, `2630d7b`, `7c10979` e `6e13a3a` consolidam as decisões de timeline agregada, interoperabilidade JSONL, custo YARA-X e revisão técnica de distribuição. Nenhum conector, spike, remoção de dependência, ADR ou release foi criado.
+- `cross 0.2.5`/Podman executou `dfir-protocol` com 52 unitários + 3 propriedades em aarch64/QEMU e Windows GNU/Wine, com imagens por digest e Cargo offline. O crash Wine `x86-64-v3`/`vpbroadcastb` foi preservado; o retry com `x86-64` passou e não é validação nativa.
+- `0035ab7` adota `debug = true`, `incremental = true` e `codegen-units = 16` sem alterar release/locks. A amostra fria foi 267,007 s e a incremental 12,765 s; caches, variáveis, RSS e disco impedem interpretar o resultado como speedup universal. `just verify` terminou 571/571 com 2 skipped, doctests e Clippy verdes após uma interrupção de servidor preservada.
+- WebKitGTK 2.54.3, GTK 3.24.49/`libgtk-3-0t64`, `scrot`, `bubblewrap`, `xdotool`, `pyatspi` e AT-SPI 2.56.2 foram confirmados no host por inspeção read-only. Não houve instalação privilegiada, push, release, suporte nativo ou aceite humano.
+
 ## Unreleased - 2026-12-01 - pacote Debian local do Workbench (`EVD-083`)
 
 - `0d381db` resolve app/engine em `resource_dir()/bin` e dados/logs em `app_data_dir()` sem overrides. `cb63371` registra a ADR-0037; `81a9947` e `04af0ae` isolam os recursos no overlay opt-in de `just workbench-package`, mantendo a configuração base sem bundle e sem recursos.

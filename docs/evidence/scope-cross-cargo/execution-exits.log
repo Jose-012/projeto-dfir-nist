@@ -1,0 +1,31 @@
+cross_install_exit=0 version=0.2.5 elapsed=91.64s scratch_root_only
+cross_help_without_container_engine=fell_back_to_cargo; corrected_with_CROSS_CONTAINER_ENGINE=podman
+cross_aarch64_pull_exit=0 elapsed=544.3s size=2317235292 digest=sha256:1f02a17b7b6258c816214d49752a1b0fc6a7c7aed9232fe2191f051240804df7
+cargo_time_missing_exit=127 /usr/bin/time absent; no build started; Python timer used afterward
+cargo_baseline_cold_exit=0 elapsed=750.113s maxrss=777692KiB
+cargo_baseline_incremental_exit=0 elapsed=3.313s maxrss=779812KiB
+cargo_baseline_target_size=1.6GiB
+cargo_candidate64_cold_exit=0 elapsed=579.945s maxrss=1738796KiB
+cargo_candidate64_incremental_exit=0 elapsed=13.643s maxrss=1739000KiB
+cargo_candidate64_target_size=2.4GiB
+cross_windows_pull_exit=0 elapsed=505.5s size=3976197627 digest=sha256:e1e46201d8fea467e95911924be6f18f0192c7080add369131e8a39e4e2a731e
+cargo_candidate16_cold_exit=0 elapsed=267.007s maxrss=1560020KiB
+cargo_candidate16_incremental_exit=0 elapsed=12.765s maxrss=1561476KiB
+cargo_candidate16_target_size=2.3GiB
+cargo_baseline_time_wrapper=FAILED /usr/bin/time missing; preserved in baseline-time-missing.log
+cross_aarch64_check_initial_exit=101 sccache missing
+cross_aarch64_check_empty_wrapper_exit=101 sccache still selected
+cross_aarch64_check_env_wrapper_exit=101 sccache still selected
+cross_aarch64_check_cli_wrapper_exit=101 clang missing; wrapper override effective
+cross_aarch64_check_exit=0 elapsed=17.049s
+cross_aarch64_test_exit=0 elapsed=56.547s tests=52+3 failed=0
+cross_windows_check_v3_exit=0 elapsed=93.807s
+cross_windows_test_v3_exit=84 elapsed=69.605s illegal_instruction=vpbroadcastb
+cross_windows_test_baseline_exit=0 elapsed=47.610s tests=52+3 failed=0
+cargo_verify_first=INTERRUPTED server_reload elapsed=486.35s partial_log_preserved
+cargo_verify_resume_exit=0 elapsed=1216.078s maxrss=1603472KiB tests=571 passed=571 skipped=2 doctests=0 clippy=PASS
+environment_qa_inspection=PASS read_only webkit=2.54.3 gtk=3.24.49 at_spi=2.56.2 scrot=1.12.1
+cargo_profile_commit=0035ab7707629cbd2ccc75f952539ac91b293019 tree=df3c36c61497c408c60bac5364d79a96fc558bef
+doc_gate_exit=0 elapsed=164.865s tests=81 warnings=4 documentation=PASS coordination=PASS repo_audit=PASS
+staged_diff_check_raw_exit=2 diagnostics=7 limited_to=aarch64-protocol-test.log,windows-protocol-test-baseline-cpu.log,windows-v3-disassembly.txt raw_bytes_preserved
+staged_diff_check_text_exit=0 exclusions=three_raw_artifacts_above

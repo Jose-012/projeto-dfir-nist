@@ -77,7 +77,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Fato:** watchdogs emitiram stall durante compilação de `nextest`, embora a tarefa continuasse ativa e depois terminasse com 536 passed/1 skipped.
 - **Risco:** cancelar trabalho saudável ou duplicar build pesado em um host com memória limitada.
 - **Prevenção:** silêncio dispara inspeção de progresso/processo, não cancelamento automático; builds pesados permanecem sequenciais.
-- **Confirmação:** pendente.
+- **Confirmação:** confirmada em 2026-12-02: dois watchdogs indicaram silêncio porque o medidor gravava em arquivo. A inspeção encontrou `rustc` ativo em `evtx`/`yara-x` e o log avançou até 571 testes no nextest; nenhum build foi cancelado ou duplicado. A inspeção de processos deve limitar a saída a PID/estado/consumo e não despejar linhas completas de `rustc`.
 
 ### 10. Pin de action sem a ferramenta no manifesto da tag
 
@@ -447,6 +447,32 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Risco:** declarar compatibilidade com base em payload irreal, rejeitar conteúdo acessível presente ou ocultar leituras reais por procurar a operação errada no log.
 - **Prevenção:** o teste Rust usa o envelope completo real e cobre aceite/descarte dos metadados canônicos e rejeição de desconhecidos. Os guards Python usam `contains=True` para os nomes dobrados sem remover a exigência de todos os 13 itens e das contagens por domínio, e os contadores consultam `plan-view` no log efetivo da CLI.
 - **Confirmação:** em 2026-12-01, os guards Python passaram 14/14 e o AT-SPI em `f8fab91` passou 13 itens, 8 domínios e 2 leituras, com o mesmo plano após reinício e sem mutation. A regressão do envelope ficou vinculada a `eeb6a88`, e a leitura dos nomes acessíveis dobrados a `85fefcb`.
+
+## 2026-12-02 - Cross, emulação e benchmarks
+
+### 55. Configuração Cargo do host atravessa o container `cross`
+
+- **Classe:** erro de ambiente repetido antes da inspeção da configuração efetiva.
+- **Fato:** o Cargo no container procurou `sccache` por causa de `/home/jose/.cargo/config.toml` e depois `clang/lld` por causa do `.cargo/config.toml` do projeto. `RUSTC_WRAPPER=` e `/usr/bin/env` não alteraram o primeiro diagnóstico; o override CLI `--config 'build.rustc-wrapper=""'` avançou e expôs a camada seguinte. O código do `cross` não continha `sccache`, e a inspeção da imagem confirmou os executáveis ausentes.
+- **Risco:** confundir herança de configuração com defeito do produto/imagem, editar configuração global ou repetir overrides sem nova informação.
+- **Prevenção:** inspecionar a configuração real e os executáveis da imagem antes do retry. `docs/evidence/scope-cross-cargo/setup/cross-commands.md` consolida arrays de flags com `--config` para wrapper/linkers e targets, evitando comandos divergentes e edições globais. Dois diagnósticos idênticos encerram a mesma técnica.
+- **Confirmação:** pendente.
+
+### 56. `target-cpu` do host pode ser incompatível com o emulador
+
+- **Classe:** limitação do runner identificada por disassembly, não defeito funcional atribuído ao produto.
+- **Fato:** o teste Windows GNU com `x86-64-v3` compilou, mas Wine saiu 84 em instrução ilegal. O endereço do crash continha `vpbroadcastb`; o mesmo conjunto passou 52+3 com `target-cpu=x86-64`.
+- **Risco:** apagar o crash, classificá-lo como regressão do Lume ou apresentar o retry como prova de Windows nativo/MSVC.
+- **Prevenção:** preservar o binário até disassembly do endereço, separar CPU do alvo emulado da CPU do host e registrar runner/limites. O valor de produção não muda para obter verde; a configuração de emulação fica explícita em `EVD-084`.
+- **Confirmação:** pendente.
+
+### 57. Target vazio e tempo menor não bastam para uma otimização causal
+
+- **Classe:** risco de benchmark com variáveis e caches confundidos.
+- **Fato:** o baseline mudava debuginfo e `opt-level` das dependências, além de units; cada configuração teve uma execução ordenada com target vazio, mas caches globais/page cache não foram controlados. O candidato 16 venceu 64 nas medidas, enquanto contra o baseline ganhou no frio e piorou no incremental/RSS.
+- **Risco:** atribuir 64,4% a `codegen-units`, esconder o custo de debug completo ou converter uma amostra em threshold permanente.
+- **Prevenção:** preservar manifests, JSONs e condições de cache, separar a comparação 64→16 da comparação com o baseline e reportar trade-offs. Decisões futuras que exijam causalidade/SLA precisam repetições, randomização e caches explicitamente controlados; `profile-comparison.md` mantém esta amostra como descritiva.
+- **Confirmação:** pendente.
 
 ## Próxima revisão
 

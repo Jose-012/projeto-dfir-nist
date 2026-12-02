@@ -3,11 +3,13 @@
 
 ## 1. Escopo e recomendação
 
-**Recomendação: DIFERIR `cross` nesta etapa.** Manter `cargo check --target` para diagnóstico de compilação delimitado e priorizar runners nativos quando Windows ou Linux aarch64 forem critérios de aceite. `cross` só deve voltar como piloto complementar se houver uma lacuna reproduzida que essas alternativas não cubram com menor custo.
+**Recomendação atual: MANTER `cross` somente como piloto complementar opt-in, sem promovê-lo a gate ou CI.** `EVD-084` executou `dfir-protocol` com `cross 0.2.5`/Podman e imagens por digest: aarch64/QEMU passou 52 unitários + 3 propriedades; Windows GNU/Wine passou o mesmo conjunto somente após trocar o target do harness de `x86-64-v3` para `x86-64`. O crash AVX da primeira tentativa e os overrides de `sccache`/`clang`/`lld` estão preservados. Isso não é Windows ou Linux aarch64 nativo, não cobre app/engine/Tauri e não altera os limites das demais seções.
 
-Base conferida em 2026-11-30: checkout `/mnt/hd/projetos/lume`, HEAD `2b433208c79af99b4f5150b2610ca8e68c2990ce`. O working tree continha mudanças de outras lanes, preservadas. Não foram encontrados `Cross.toml`, referências a `cross-rs` ou comandos `cross` no repositório.
+A recomendação histórica abaixo era **DIFERIR** antes do piloto. Ela é mantida como contexto de custo e critérios de promoção, não como descrição do estado atual. O piloto foi delimitado e não executou três repetições, app/engine, sysroot gráfico ou controles nativos; portanto não satisfaz os requisitos de adoção contínua da seção 9.
 
-Esta avaliação é documental. Não instalou `cross`, toolchain, imagem ou dependência; não executou Cargo, build, Docker, Podman, container, emulador, teste ou benchmark; não usou rede/download e não alterou manifests, locks, código ou outros documentos. Nenhuma compatibilidade, tag, digest ou execução foi validada no host. Não cria evidência `EVD-*`, estado `VERIFIED`, suporte de plataforma ou release.
+Base da avaliação original conferida em 2026-11-30: checkout `/mnt/hd/projetos/lume`, HEAD `2b433208c79af99b4f5150b2610ca8e68c2990ce`. O working tree continha mudanças de outras lanes, preservadas. Não foram encontrados `Cross.toml`, referências a `cross-rs` ou comandos `cross` no repositório naquela data.
+
+A avaliação original foi documental e não instalou ferramentas nem executou containers. A atualização de 2026-12-02, registrada em `EVD-084`, usou archive de `19b5965a11efe0b465258b7e52dc1551eb6231d3`, tree `9f2e4e314cd0a6e8697e92f6dafddbc871fea6fa`, tooling somente em scratch e alvos descartáveis. Nenhuma compatibilidade nativa, estado `VERIFIED` de plataforma ou release decorre do piloto.
 
 Marcações: **REPO-FACT** descreve o checkout; **EXTERNAL-FACT** descreve capacidade upstream a confirmar na versão escolhida; **INFERENCE** deriva uma decisão sem criar requisito.
 
@@ -117,4 +119,4 @@ Autoridade local: ADR-0007, ADR-0024, `CONVENTIONS.md`, `docs/TOOLCHAINS.md`, `d
 - Matriz de targets e imagens: <https://cross-rs.github.io/cross/supported-targets.html> e <https://cross-rs.github.io/cross/custom-images.html>.
 - Licenças upstream: <https://github.com/cross-rs/cross/blob/main/LICENSE-MIT> e <https://github.com/cross-rs/cross/blob/main/LICENSE-APACHE>.
 
-Não houve consulta de rede nesta lane; URLs e capacidades externas não foram revalidadas contra uma release. A entrega altera somente `docs/RUST_CROSS_TESTING.md`. Cargo, builds, containers, testes, benchmarks e doc-gate ficam fora desta avaliação; a recomendação permanece **DIFERIR**, sem mudança de release ou de estado de plataforma.
+A avaliação original não consultou a rede; as URLs eram contexto a confirmar. O piloto posterior instalou `cross` em scratch, baixou as imagens fixadas e obteve o `rust-std` inicial dos targets, com logs preservados; `--offline` limitou o Cargo, não toda a preparação. Os comandos consolidados, digests, exits, contagens, falhas e limites estão em `docs/evidence/2026-12-02-scope-cross-cargo.md` e `docs/evidence/scope-cross-cargo/`. A recomendação vigente é **manter somente como complemento opt-in**, sem CI, gate obrigatório, suporte de plataforma, aceite ou release.

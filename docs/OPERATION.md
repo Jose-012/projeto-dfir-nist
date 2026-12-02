@@ -37,6 +37,8 @@ sudo nala install build-essential clang lld pkg-config libgtk-3-dev libwebkit2gt
 
 Para o smoke AT-SPI opcional, as ferramentas externas são `bubblewrap`, `xdotool`, `scrot`, `python3-pyatspi`, `gir1.2-atspi-2.0` e `at-spi2-core`, além de uma sessão X11 com AT-SPI ativo. Nenhum desses comandos foi executado para `EVD-083`; sysroot e overlays de engenharia não são dependências adicionais do pacote instalado.
 
+Verificação somente leitura deste host em 2026-12-02: `pkg-config` resolveu `webkit2gtk-4.1=2.54.3`, `gtk+-3.0=3.24.49` e `atspi-2=2.56.2`; `scrot`, `bwrap`, `xdotool` e `python3-pyatspi` estão disponíveis. Os pacotes Debian instalados incluem `libwebkit2gtk-4.1-0`/`libwebkit2gtk-4.1-dev` 2.54.3, `libgtk-3-dev`/`libgtk-3-0t64` 3.24.49, `scrot` 1.12.1 e os seis pacotes de QA acima. No Debian 13, `libgtk-3-0t64` é o nome concreto do runtime GTK e declara `Provides: libgtk-3-0 (= 3.24.49-3)`; o nome virtual usado no controle do `.deb` continua resolvendo para esse fornecedor. Em outras versões do Debian/Ubuntu, use o nome de runtime oferecido pela distribuição. Essa inspeção não instalou, removeu ou alterou pacotes.
+
 ### 1.1 Logs locais da CLI e da interface
 
 A CLI grava JSON em `<DFIR_DATA_ROOT>/logs/dfir.log`. A shell Tauri grava JSON em `<LUME_WORKBENCH_DATA_ROOT>/logs/workbench.log` quando essa raiz absoluta está configurada, ou sob `app_data_dir()/logs` no modo instalado da ADR-0037, além do stderr. O arquivo do workbench usa permissão `0600` em Unix e rotaciona por tamanho, com cinco arquivos de até 5 MiB. Sem raiz absoluta ou se a abertura falhar, o workbench informa a condição e usa somente stderr; não envia telemetria.

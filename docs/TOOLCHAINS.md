@@ -11,7 +11,7 @@ A interface definitiva fica em `apps/lume-workbench/` e usa Tauri 2, React, Type
 
 Dentro da ADR-0036, TypeScript estrito adicional, Motion/Radix/shadcn local, TanStack Router/Query, Specta e Biome já estão integrados. Storybook/WebDriver foram avaliados e diferidos em `docs/WORKBENCH_QA_DRIVERS.md`, com gatilhos objetivos para um piloto futuro. `pulldown-cmark =0.13.6`, com `default-features = false`, está resolvido no lock e restrito à shell para a prévia estruturada; não há parser Markdown no frontend. As demais bibliotecas Rust continuam condicionadas a prova própria. Os manifests e lockfiles identificam o que está instalado; a ADR, sozinha, não comprova verificação. Zustand, oxlint, redb e fjall não são adotados nesta etapa.
 
-As decisões sobre utilitários React/Tailwind estão em `docs/WORKBENCH_REACT_UTILITY_EVALUATION.md`, e as de traversal/grafos em `docs/RUST_SEARCH_GRAPH_LIBRARIES.md`. Dialog/Fs são avaliados em `docs/WORKBENCH_TAURI_FILE_PLUGINS.md`, sem plugin instalado. Compressão, arquivos e mmap foram diferidos em `docs/RUST_ARCHIVE_MEMORY_LIBRARIES.md`. `cross` permanece diferido em `docs/RUST_CROSS_TESTING.md`: `cargo check --target` é diagnóstico delimitado, e qualquer piloto em container/emulação exige imagem por digest, offline, target isolado e não substitui runners Windows/aarch64 reais.
+As decisões sobre utilitários React/Tailwind estão em `docs/WORKBENCH_REACT_UTILITY_EVALUATION.md`, e as de traversal/grafos em `docs/RUST_SEARCH_GRAPH_LIBRARIES.md`. Dialog/Fs são avaliados em `docs/WORKBENCH_TAURI_FILE_PLUGINS.md`, sem plugin instalado. Compressão, arquivos e mmap foram diferidos em `docs/RUST_ARCHIVE_MEMORY_LIBRARIES.md`. `cross` permanece apenas como complemento opt-in após o piloto de `EVD-084`: `dfir-protocol` passou em QEMU/aarch64 e Wine/Windows GNU, com imagens por digest, Cargo offline e targets isolados; isso não substitui runners Windows/aarch64 reais nem promove `cross` a gate/CI.
 
 Os gates normais e o build `--no-bundle` usam `tauri.conf.json` com `bundle.active: false` e sem `resources`, sem exigir binários release. O empacotamento local da ADR-0037 é opt-in: somente `just workbench-package` passa `src-tauri/tauri.package.conf.json` por `--config`, cujo overlay ativa `bundle.active: true`, target `deb` e os recursos locais. A receita continua exigindo e compilando `dfir-app`/`dfir-engine` em release antes do Tauri CLI. Nenhum serviço Node, launcher shell, updater ou assinatura entra no runtime. Build, inspeção, extração e smoke instalado são pós-condições separadas.
 
@@ -58,6 +58,12 @@ Nenhum hook global é instalado ou exigido por essa QA.
 ## Rust: stable mais recente (1.100.0)
 
 Decisão do operador (2026-11): o projeto usa a versão **stable mais recente** do Rust, não a 1.97.1. Hoje é a **1.100.0** (anunciada em 2026-11-12), fixada em `rust-toolchain.toml` e `toolchains.toml`; `scripts/doc_gate.py` e `scripts/validate_fase0.py` exigem que as duas fixações sejam a mesma versão exata (`X.Y.Z`). `rust-version = "1.100"` nos quatro manifests do workspace (raiz, engine, protocol e Tauri) é o piso de compatibilidade, igual ao pin. Para trocar de versão, atualize os dois arquivos e os quatro manifests juntos.
+
+## Perfil Cargo de desenvolvimento
+
+`Cargo.toml` usa `[profile.dev]` com `debug = true`, `incremental = true` e `codegen-units = 16`, sem override de otimização das dependências e sem alterar `[profile.release]`. A escolha preserva debug completo para agentes e foi medida em `EVD-084` somente com `dfir-engine`: 16 units foi melhor que 64 na amostra fria, incremental, RSS e disco. Contra o baseline local com line tables e dependências em `opt-level = 1`, o frio observado caiu de 750,113 s para 267,007 s, mas o no-op incremental subiu de 3,313 s para 12,765 s, o RSS aproximadamente dobrou e o target passou de 1,6 para 2,3 GiB.
+
+Esses números são uma observação ordenada por configuração, com targets vazios mas caches globais não controlados; não atribuem todo o resultado a `codegen-units` nem estabelecem speedup geral. O baseline também reduzia debugging. A comparação completa e os limites estão em `docs/evidence/scope-cross-cargo/setup/profile-comparison.md`; a verificação do workspace é separada do benchmark.
 
 ## Feedback contínuo opcional com Bacon
 

@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/home/jose/.jcode/scratch/lume-cross/tool/bin/cross",
+    "check",
+    "--locked",
+    "--offline",
+    "--target",
+    "aarch64-unknown-linux-gnu",
+    "-p",
+    "dfir-protocol"
+  ],
+  "cwd": "/home/jose/.jcode/scratch/lume-cross/aarch64-tree",
+  "exit": 101,
+  "elapsedSeconds": 2.161,
+  "userSeconds": 0.835,
+  "systemSeconds": 0.442,
+  "maxRssKiB": 130956
+}
