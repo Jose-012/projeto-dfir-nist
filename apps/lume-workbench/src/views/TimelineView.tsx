@@ -16,6 +16,7 @@ interface TimelineProps {
   selectedEvent?: TimelineEvent | undefined;
   dataState: DataState;
   bookmarksOnly?: boolean | undefined;
+  deepLinkNotice?: string | undefined;
   realMode?: boolean | undefined;
   pagination?:
     | {
@@ -46,6 +47,7 @@ export function TimelineView(props: TimelineProps) {
   const [appliedChannel, setAppliedChannel] = useState<"ALL" | Channel>("ALL");
   const [filterError, setFilterError] = useState("");
   const [saveOpen, setSaveOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [viewName, setViewName] = useState("");
   const [savedViews, setSavedViews] = usePersistentState<SavedView[]>("lume-demo-saved-views", []);
   const [activeSavedView, setActiveSavedView] = useState("");
@@ -66,6 +68,12 @@ export function TimelineView(props: TimelineProps) {
     () => (groupBursts ? groupEventBursts(visible) : visible.map((event) => [event])),
     [visible, groupBursts],
   );
+  const previewCount = useMemo(() => {
+    const dirty = query !== appliedQuery || severity !== appliedSeverity || channel !== appliedChannel;
+    if (!dirty || validateFilter(query)) return null;
+    const source = bookmarksOnly ? events.filter((event) => bookmarks.has(event.id)) : events;
+    return filterEvents(source, query, severity, channel).length;
+  }, [appliedChannel, appliedQuery, appliedSeverity, bookmarks, bookmarksOnly, channel, events, query, severity]);
 
   function apply() {
     const validation = validateFilter(query);
@@ -98,6 +106,7 @@ export function TimelineView(props: TimelineProps) {
     if (!active) return;
     setSavedViews((current) => current.filter((item) => item.id !== active.id));
     setActiveSavedView("");
+    setDeleteOpen(false);
     props.onNotify(t.timeline.deletedView(active.name));
   }
 
@@ -119,14 +128,22 @@ export function TimelineView(props: TimelineProps) {
       <section className="workspace" aria-labelledby="timeline-title">
         <header className="view-header">
           <div>
-            <h1 id="timeline-title">{bookmarksOnly ? t.timeline.bookmarksTitle : t.timeline.title}</h1>
+            <h1 id="timeline-title">
+              {bookmarksOnly
+                ? props.realMode
+                  ? t.timeline.bookmarksRealTitle
+                  : t.timeline.bookmarksTitle
+                : t.timeline.title}
+            </h1>
             <p>
               {props.realMode
-                ? t.timeline.realSummary(
-                    visible.length,
-                    props.pagination?.total ?? null,
-                    groupBursts ? displayGroups.length : null,
-                  )
+                ? bookmarksOnly
+                  ? t.timeline.realBookmarksSummary(visible.length, bookmarks.size, props.pagination?.total ?? null)
+                  : t.timeline.realSummary(
+                      visible.length,
+                      props.pagination?.total ?? null,
+                      groupBursts ? displayGroups.length : null,
+                    )
                 : t.timeline.demoSummary(
                     visible.length,
                     bookmarksOnly ? bookmarks.size : events.length,
@@ -157,6 +174,11 @@ export function TimelineView(props: TimelineProps) {
             </button>
           </div>
         </header>
+        {props.deepLinkNotice && (
+          <p className="notice notice-warning" role="alert">
+            {props.deepLinkNotice}
+          </p>
+        )}
         <form
           className="filter-bar"
           onSubmit={(event) => {
@@ -175,6 +197,14 @@ export function TimelineView(props: TimelineProps) {
                   setFilterError("");
                 }}
                 placeholder={t.timeline.filterPlaceholder}
+                aria-invalid={filterError ? true : undefined}
+                aria-describedby={
+                  filterError
+                    ? "timeline-filter-hint timeline-filter-error"
+                    : previewCount !== null
+                      ? "timeline-filter-hint timeline-filter-preview"
+                      : "timeline-filter-hint"
+                }
               />
             </div>
           </label>
@@ -249,7 +279,7 @@ export function TimelineView(props: TimelineProps) {
                   aria-label={t.timeline.deleteSavedView(
                     savedViews.find((item) => item.id === activeSavedView)?.name ?? "",
                   )}
-                  onClick={deleteActiveSavedView}
+                  onClick={() => setDeleteOpen(true)}
                 >
                   <Trash2 size={15} aria-hidden="true" />
                 </button>
@@ -257,8 +287,16 @@ export function TimelineView(props: TimelineProps) {
             </div>
           )}
         </form>
+        <p className="view-subtitle filter-hint" id="timeline-filter-hint">
+          {t.timeline.filterSyntax}
+        </p>
+        {previewCount !== null && !filterError && (
+          <p className="view-subtitle filter-preview" id="timeline-filter-preview" role="status">
+            {t.timeline.filterPreview(previewCount)}
+          </p>
+        )}
         {filterError && (
-          <p className="notice notice-error" role="alert">
+          <p className="notice notice-error" id="timeline-filter-error" role="alert">
             {filterError} {t.timeline.filterErrorSuffix}
           </p>
         )}
@@ -267,7 +305,13 @@ export function TimelineView(props: TimelineProps) {
         ) : visible.length === 0 ? (
           <div className="state-block">
             <h2>{t.timeline.emptyHeading}</h2>
-            <p>{props.realMode ? t.timeline.emptyReal : t.timeline.emptyDemo}</p>
+            <p>
+              {props.realMode
+                ? bookmarksOnly
+                  ? t.timeline.emptyRealBookmarks(bookmarks.size)
+                  : t.timeline.emptyReal
+                : t.timeline.emptyDemo}
+            </p>
             <button
               className="button button-secondary"
               onClick={() => {
@@ -359,7 +403,7 @@ export function TimelineView(props: TimelineProps) {
                             <td>{event.channel}</td>
                             <td>{event.host}</td>
                             <td>
-                              <button className="row-select" onClick={() => selectEvent(event)}>
+                              <button type="button" className="row-select" onClick={() => selectEvent(event)}>
                                 {event.summary}
                               </button>
                               <span className="row-meta">
@@ -467,6 +511,17 @@ export function TimelineView(props: TimelineProps) {
           />
         </Modal>
       )}
+      <Modal open={deleteOpen} title={t.timeline.deleteViewDialogTitle} onClose={() => setDeleteOpen(false)}>
+        <p>{t.timeline.deleteViewConfirm(savedViews.find((item) => item.id === activeSavedView)?.name ?? "")}</p>
+        <div className="button-row">
+          <button type="button" className="button button-secondary" onClick={() => setDeleteOpen(false)}>
+            {t.common.cancel}
+          </button>
+          <button type="button" className="button button-primary" onClick={deleteActiveSavedView}>
+            {t.timeline.confirmDeleteView}
+          </button>
+        </div>
+      </Modal>
       <Modal open={saveOpen} title={t.timeline.saveViewDialogTitle} onClose={() => setSaveOpen(false)}>
         <form
           className="inline-form"

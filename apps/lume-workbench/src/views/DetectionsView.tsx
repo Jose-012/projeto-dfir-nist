@@ -43,7 +43,8 @@ export function DetectionsView({
   const queryClient = useQueryClient();
   const [chosenEvidenceId, setChosenEvidenceId] = useState("");
   const [incidentEdits, setIncidentEdits] = useState<Record<string, string>>({});
-  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [confirmationReasons, setConfirmationReasons] = useState<Record<string, string>>({});
+  const [rejectionReasons, setRejectionReasons] = useState<Record<string, string>>({});
   const selectedEvidence =
     evidence.find((item) => item.id === chosenEvidenceId) ??
     evidence.find((item) => item.id === initialEvidenceId) ??
@@ -150,7 +151,8 @@ export function DetectionsView({
             <div className="state-block">{t.detections.realEmpty}</div>
           ) : (
             candidatesQuery.data?.map((candidate) => {
-              const reason = reasons[candidate.id] ?? "";
+              const confirmationReason = confirmationReasons[candidate.id] ?? "";
+              const rejectionReason = rejectionReasons[candidate.id] ?? "";
               return (
                 <article className="panel candidate" data-candidate-id={candidate.id} key={candidate.id}>
                   <div className="candidate-head">
@@ -180,57 +182,83 @@ export function DetectionsView({
                   </div>
                   {candidate.status === "PENDING" ? (
                     <div className="inline-form">
-                      <label className="field">
-                        <span className="field-label">{t.detections.decisionReason}</span>
-                        <textarea
-                          className="field-textarea"
-                          rows={2}
-                          required
-                          minLength={3}
-                          maxLength={4000}
-                          disabled={busy}
-                          value={reason}
-                          onChange={(event) =>
-                            setReasons((current) => ({ ...current, [candidate.id]: event.target.value }))
-                          }
-                          placeholder={t.detections.decisionReasonPlaceholder}
-                        />
-                      </label>
-                      <div className="button-row">
-                        <button
-                          className="button button-primary"
-                          type="button"
-                          disabled={busy || !validReason(reason) || !incidentId.trim()}
-                          onClick={() =>
-                            decision.mutate({
-                              candidateId: candidate.id,
-                              evidenceId,
-                              incidentId: incidentId.trim(),
-                              reason,
-                              status: "CONFIRMED",
-                            })
-                          }
-                        >
-                          <Check size={15} aria-hidden="true" />
-                          {t.detections.confirmCandidate}
-                        </button>
-                        <button
-                          className="button button-secondary"
-                          type="button"
-                          disabled={busy || !validReason(reason)}
-                          onClick={() =>
-                            decision.mutate({
-                              candidateId: candidate.id,
-                              evidenceId,
-                              incidentId: "",
-                              reason,
-                              status: "REJECTED",
-                            })
-                          }
-                        >
-                          <X size={15} aria-hidden="true" />
-                          {t.detections.rejectCandidate}
-                        </button>
+                      <div className="decision-grid">
+                        <div className="decision-option">
+                          <label className="field">
+                            <span className="field-label">{t.detections.confirmationReason}</span>
+                            <textarea
+                              className="field-textarea"
+                              rows={2}
+                              required
+                              minLength={3}
+                              maxLength={4000}
+                              disabled={busy}
+                              value={confirmationReason}
+                              onChange={(event) =>
+                                setConfirmationReasons((current) => ({
+                                  ...current,
+                                  [candidate.id]: event.target.value,
+                                }))
+                              }
+                              placeholder={t.detections.confirmationReasonPlaceholder}
+                            />
+                          </label>
+                          <button
+                            className="button button-primary"
+                            type="button"
+                            disabled={busy || !validReason(confirmationReason) || !incidentId.trim()}
+                            onClick={() =>
+                              decision.mutate({
+                                candidateId: candidate.id,
+                                evidenceId,
+                                incidentId: incidentId.trim(),
+                                reason: confirmationReason,
+                                status: "CONFIRMED",
+                              })
+                            }
+                          >
+                            <Check size={15} aria-hidden="true" />
+                            {t.detections.confirmCandidate}
+                          </button>
+                        </div>
+                        <div className="decision-option">
+                          <label className="field">
+                            <span className="field-label">{t.detections.rejectionReason}</span>
+                            <textarea
+                              className="field-textarea"
+                              rows={2}
+                              required
+                              minLength={3}
+                              maxLength={4000}
+                              disabled={busy}
+                              value={rejectionReason}
+                              onChange={(event) =>
+                                setRejectionReasons((current) => ({
+                                  ...current,
+                                  [candidate.id]: event.target.value,
+                                }))
+                              }
+                              placeholder={t.detections.rejectionReasonPlaceholder}
+                            />
+                          </label>
+                          <button
+                            className="button button-secondary"
+                            type="button"
+                            disabled={busy || !validReason(rejectionReason)}
+                            onClick={() =>
+                              decision.mutate({
+                                candidateId: candidate.id,
+                                evidenceId,
+                                incidentId: "",
+                                reason: rejectionReason,
+                                status: "REJECTED",
+                              })
+                            }
+                          >
+                            <X size={15} aria-hidden="true" />
+                            {t.detections.rejectCandidate}
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ) : (

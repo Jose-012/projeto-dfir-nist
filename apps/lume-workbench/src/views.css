@@ -18,7 +18,7 @@
 
 .native-response-view .inline-form label {
   font-size: 0.8125rem;
-  color: var(--text-muted, #9aa4b2);
+  color: var(--muted);
 }
 
 .native-response-view .inline-form input {
@@ -68,7 +68,7 @@
 
 .native-response-details dt {
   flex: 0 0 10rem;
-  color: var(--text-muted, #9aa4b2);
+  color: var(--muted);
 }
 
 .native-response-details dd {

@@ -732,7 +732,7 @@ test.describe("continuidade investigativa", () => {
   test("decisão e motivo do candidato relacionado sobrevivem ao reload", async ({ page }) => {
     await page.goto("/#/detections?event=evt-423");
     await page
-      .getByRole("textbox", { name: "Motivo da decisão ou rejeição" })
+      .getByRole("textbox", { name: "Evidência para confirmar" })
       .fill("Privilégio incompatível com o chamado DEMO.");
     await page.getByRole("button", { name: "Confirmar candidato" }).click();
     await page.reload();
@@ -766,6 +766,14 @@ test.describe("click-through complementar", () => {
     const select = page.getByLabel("Vistas salvas");
     await select.selectOption({ label: "Vista temporária" });
     await page.getByRole("button", { name: "Excluir vista Vista temporária" }).click();
+    const confirmation = page.getByRole("dialog", { name: "Excluir vista salva" });
+    await expect(confirmation).toBeVisible();
+    await confirmation.getByRole("button", { name: "Cancelar", exact: true }).click();
+    await expect(select).toBeVisible();
+    await page.getByRole("button", { name: "Excluir vista Vista temporária" }).click();
+    await expect(confirmation).toBeVisible();
+    await expect(select).toBeVisible();
+    await confirmation.getByRole("button", { name: "Excluir vista", exact: true }).click();
     await expect(select).toHaveCount(0);
     expect(await eventRowCount(page)).toBe(19);
     await page.reload();
@@ -809,14 +817,16 @@ test.describe("click-through complementar", () => {
     const candidate = page.locator(".candidate").first();
     const confirm = candidate.getByRole("button", { name: "Confirmar candidato" });
     await expect(confirm).toBeDisabled();
-    await candidate.getByRole("textbox").fill("Correlação DEMO revisada pelo analista");
+    await candidate
+      .getByRole("textbox", { name: "Evidência para confirmar" })
+      .fill("Correlação DEMO revisada pelo analista");
     await expect(confirm).toBeEnabled();
     await confirm.click();
     await expect(candidate).toContainText("CONFIRMED");
     await expect(candidate).toContainText("Correlação DEMO revisada pelo analista");
 
     const rejected = page.locator(".candidate").nth(1);
-    await rejected.getByRole("textbox").fill("Falso positivo DEMO documentado");
+    await rejected.getByRole("textbox", { name: "Motivo para rejeitar" }).fill("Falso positivo DEMO documentado");
     await rejected.getByRole("button", { name: "Rejeitar com motivo" }).click();
     await expect(rejected).toContainText("REJECTED");
     await expect(rejected).toContainText("Falso positivo DEMO documentado");
@@ -903,7 +913,7 @@ test.describe("click-through complementar", () => {
     await page.keyboard.press("Control+k");
     const commands = page.getByRole("dialog", { name: COMMANDS_DIALOG });
     await expect(commands).toBeVisible();
-    await commands.getByRole("textbox").fill("Auditoria");
+    await commands.getByRole("searchbox", { name: "Buscar comando" }).fill("Auditoria");
     await commands.getByRole("button", { name: "Auditoria", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Auditoria do incidente" })).toBeVisible();
 
@@ -963,7 +973,7 @@ test.describe("click-through complementar", () => {
       await page.getByRole("button", { name: PREFERENCES }).click();
       const dialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG });
       await dialog.getByLabel("Exercitar dados").selectOption(state);
-      await dialog.getByRole("button", { name: "Aplicar e fechar" }).click();
+      await dialog.getByRole("button", { name: "Fechar e manter alterações" }).click();
       await expect(page.getByText(text, { exact: true })).toBeVisible();
       if (state !== "loading") {
         await page.getByRole("button", { name: "Tentar novamente" }).click();
@@ -1109,7 +1119,7 @@ test.describe("modo Tauri com IPC simulado", () => {
     );
     await page.getByRole("button", { name: "Preferências", exact: true }).click();
     await page.getByRole("radio", { name: "English (United States)" }).check();
-    await page.getByRole("button", { name: "Apply and close" }).click();
+    await page.getByRole("button", { name: "Close and keep changes" }).click();
     await expect(page.getByText("Records 201–201 of 20000", { exact: true })).toBeVisible();
     await expect(
       page.getByText("1 real events on this page of 20000 in the job · filters on this page.", { exact: true }),
@@ -1275,7 +1285,7 @@ test.describe("modo Tauri com IPC simulado", () => {
     );
     await page.getByRole("button", { name: "Preferências", exact: true }).click();
     await page.getByRole("radio", { name: "English (United States)" }).check();
-    await page.getByRole("button", { name: "Apply and close" }).click();
+    await page.getByRole("button", { name: "Close and keep changes" }).click();
     await expect(page.getByRole("heading", { name: "Real custody and audit", exact: true })).toBeVisible();
     const nativeCallsAfterLanguage = await page.evaluate(
       () => (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
@@ -1398,9 +1408,9 @@ test.describe("modo Tauri com IPC simulado", () => {
     const first = view.locator('[data-candidate-id="cand-real-1"]');
     const second = view.locator('[data-candidate-id="cand-real-2"]');
     await expect(first).toContainText("PENDING");
-    await first.getByLabel("Motivo da decisão ou rejeição").fill("x");
+    await first.getByLabel("Motivo para rejeitar").fill("x");
     await expect(first.getByRole("button", { name: "Rejeitar com motivo" })).toBeDisabled();
-    await first.getByLabel("Motivo da decisão ou rejeição").fill("  Rejeição sintética revisada  ");
+    await first.getByLabel("Motivo para rejeitar").fill("  Rejeição sintética revisada  ");
     await expect(first.getByRole("button", { name: "Confirmar candidato" })).toBeDisabled();
     await expect(first.getByRole("button", { name: "Rejeitar com motivo" })).toBeEnabled();
     await first.getByRole("button", { name: "Rejeitar com motivo" }).click();
@@ -1408,7 +1418,7 @@ test.describe("modo Tauri com IPC simulado", () => {
     await expect(first).toContainText("Motivo: Rejeição sintética revisada");
 
     await page.getByLabel("ID do incidente para confirmação").fill("incident-synthetic");
-    await second.getByLabel("Motivo da decisão ou rejeição").fill("  Confirmação sintética revisada  ");
+    await second.getByLabel("Evidência para confirmar").fill("  Confirmação sintética revisada  ");
     await second.getByRole("button", { name: "Confirmar candidato" }).click();
     await expect(second).toContainText("Decisão REAL registrada: CONFIRMED");
     await expect(second).toContainText("Motivo: Confirmação sintética revisada");
@@ -1453,7 +1463,7 @@ test.describe("modo Tauri com IPC simulado", () => {
       (command) => command === "list_candidates",
     ).length;
     const third = view.locator('[data-candidate-id="cand-real-3"]');
-    await third.getByLabel("Motivo da decisão ou rejeição").fill("Falha retomável sintética");
+    await third.getByLabel("Evidência para confirmar").fill("Falha retomável sintética");
     await third.getByRole("button", { name: "Confirmar candidato" }).click();
     await expect(page.getByRole("alert")).toContainText("local service rejected or could not complete the request");
     await expect(third).toContainText("PENDING");
@@ -1667,7 +1677,7 @@ test.describe("prévia real de entregáveis com IPC simulado @a11y", () => {
     expect(overflow).toBeLessThanOrEqual(0);
     await page.getByRole("button", { name: "Preferências", exact: true }).click();
     await page.getByRole("radio", { name: "English (United States)" }).check();
-    await page.getByRole("button", { name: "Apply and close", exact: true }).click();
+    await page.getByRole("button", { name: "Close and keep changes", exact: true }).click();
     await expect(page.getByLabel("Incident ID for the preview")).toBeVisible();
     await expect(page.getByRole("article", { name: "Structured preview of the real deliverable" })).toBeVisible();
     const tableScroll = page.locator(".deliverable-preview .table-scroll");
@@ -1811,7 +1821,7 @@ test.describe("incidentes e análises reais com IPC simulado @a11y", () => {
 
     await page.getByRole("button", { name: "Preferências", exact: true }).click();
     await page.getByRole("radio", { name: "English (United States)" }).check();
-    await page.getByRole("button", { name: "Apply and close", exact: true }).click();
+    await page.getByRole("button", { name: "Close and keep changes", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Real incidents and analyses" })).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     const overflow = await page.evaluate(

@@ -84,6 +84,7 @@ function Overview(props: SecondaryViewProps) {
         <section className="panel">
           <div className="panel-header">
             <h2>{t.overview.reviewFirst}</h2>
+            <span className="row-meta">{t.overview.reviewScope(Math.min(4, pending.length), pending.length)}</span>
           </div>
           {pending.slice(0, 4).map((candidate) => (
             <div className="list-row" key={candidate.id}>
@@ -309,7 +310,8 @@ function NativeImportForm({
 }
 
 function Detections(props: SecondaryViewProps) {
-  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [confirmationReasons, setConfirmationReasons] = useState<Record<string, string>>({});
+  const [rejectionReasons, setRejectionReasons] = useState<Record<string, string>>({});
   const visibleCandidates = props.relatedEvent
     ? props.candidates.filter((candidate) => props.relatedEvent!.candidateIds.includes(candidate.id))
     : props.candidates;
@@ -367,33 +369,57 @@ function Detections(props: SecondaryViewProps) {
           </div>
           {candidate.status === "PENDING" ? (
             <div className="inline-form">
-              <label className="field">
-                <span className="field-label">{t.detections.decisionReason}</span>
-                <textarea
-                  className="field-textarea"
-                  rows={2}
-                  value={reasons[candidate.id] ?? ""}
-                  onChange={(event) => setReasons((current) => ({ ...current, [candidate.id]: event.target.value }))}
-                  placeholder={t.detections.decisionReasonPlaceholder}
-                />
-              </label>
-              <div className="button-row">
-                <button
-                  className="button button-primary"
-                  disabled={!reasons[candidate.id]?.trim()}
-                  onClick={() => props.onCandidateDecision(candidate.id, "CONFIRMED", reasons[candidate.id] ?? "")}
-                >
-                  <Check size={15} aria-hidden="true" />
-                  {t.detections.confirmCandidate}
-                </button>
-                <button
-                  className="button button-secondary"
-                  disabled={!reasons[candidate.id]?.trim()}
-                  onClick={() => props.onCandidateDecision(candidate.id, "REJECTED", reasons[candidate.id] ?? "")}
-                >
-                  <X size={15} aria-hidden="true" />
-                  {t.detections.rejectCandidate}
-                </button>
+              <div className="decision-grid">
+                <div className="decision-option">
+                  <label className="field">
+                    <span className="field-label">{t.detections.confirmationReason}</span>
+                    <textarea
+                      className="field-textarea"
+                      rows={2}
+                      value={confirmationReasons[candidate.id] ?? ""}
+                      onChange={(event) =>
+                        setConfirmationReasons((current) => ({ ...current, [candidate.id]: event.target.value }))
+                      }
+                      placeholder={t.detections.confirmationReasonPlaceholder}
+                    />
+                  </label>
+                  <button
+                    className="button button-primary"
+                    type="button"
+                    disabled={!confirmationReasons[candidate.id]?.trim()}
+                    onClick={() =>
+                      props.onCandidateDecision(candidate.id, "CONFIRMED", confirmationReasons[candidate.id] ?? "")
+                    }
+                  >
+                    <Check size={15} aria-hidden="true" />
+                    {t.detections.confirmCandidate}
+                  </button>
+                </div>
+                <div className="decision-option">
+                  <label className="field">
+                    <span className="field-label">{t.detections.rejectionReason}</span>
+                    <textarea
+                      className="field-textarea"
+                      rows={2}
+                      value={rejectionReasons[candidate.id] ?? ""}
+                      onChange={(event) =>
+                        setRejectionReasons((current) => ({ ...current, [candidate.id]: event.target.value }))
+                      }
+                      placeholder={t.detections.rejectionReasonPlaceholder}
+                    />
+                  </label>
+                  <button
+                    className="button button-secondary"
+                    type="button"
+                    disabled={!rejectionReasons[candidate.id]?.trim()}
+                    onClick={() =>
+                      props.onCandidateDecision(candidate.id, "REJECTED", rejectionReasons[candidate.id] ?? "")
+                    }
+                  >
+                    <X size={15} aria-hidden="true" />
+                    {t.detections.rejectCandidate}
+                  </button>
+                </div>
               </div>
             </div>
           ) : (

@@ -155,7 +155,7 @@ test.describe("plano de resposta real com IPC simulado", () => {
     await gotoResponse(page);
     await page.getByRole("button", { name: "Preferências", exact: true }).click();
     await page.getByRole("radio", { name: "English (United States)" }).check();
-    await page.getByRole("button", { name: "Apply and close", exact: true }).click();
+    await page.getByRole("button", { name: "Close and keep changes", exact: true }).click();
     await expect(page.getByLabel("Incident ID")).toBeVisible();
     await page.getByLabel("Incident ID").fill("incident-response-real");
     await page.getByRole("button", { name: "Load plan", exact: true }).click();

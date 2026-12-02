@@ -136,6 +136,11 @@ input,
 textarea {
   cursor: text;
 }
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
 button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
@@ -448,6 +453,10 @@ a {
   border: 0;
   outline: 0;
   background: transparent;
+}
+.filter-hint,
+.filter-preview {
+  margin: 6px 16px 0;
 }
 .saved-view-control {
   display: flex;
@@ -984,6 +993,19 @@ a {
   gap: 10px;
   margin-top: 12px;
 }
+.decision-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.decision-option {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.decision-option > .button {
+  justify-self: start;
+}
 .field-input:focus,
 .field-select:focus,
 .field-textarea:focus,
@@ -996,6 +1018,13 @@ a {
 .command-list {
   display: grid;
   gap: 4px;
+}
+.command-empty {
+  margin: 8px 0;
+  padding: 12px;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  text-align: center;
 }
 .command-item {
   display: flex;
@@ -1502,7 +1531,7 @@ a {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 0 4px;
-  color: var(--text-muted);
+  color: var(--muted);
   font-size: 12px;
 }
 .native-import-form {
@@ -1525,7 +1554,8 @@ a {
   accent-color: var(--accent);
 }
 @media (max-width: 640px) {
-  .form-grid {
+  .form-grid,
+  .decision-grid {
     grid-template-columns: 1fr;
   }
   .pagination {

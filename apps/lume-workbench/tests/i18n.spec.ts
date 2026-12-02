@@ -59,7 +59,9 @@ async function selectLanguage(page: Page, language: "pt-BR" | "en") {
   const translatedDialog = page.getByRole("dialog", {
     name: english ? PREFERENCES_DIALOG_EN : PREFERENCES_DIALOG_PT,
   });
-  await translatedDialog.getByRole("button", { name: english ? "Apply and close" : "Aplicar e fechar" }).click();
+  await translatedDialog
+    .getByRole("button", { name: english ? "Close and keep changes" : "Fechar e manter alterações" })
+    .click();
   await expect(translatedDialog).toHaveCount(0);
 }
 
@@ -184,7 +186,13 @@ test.describe("troca para English", () => {
     await page.getByRole("button", { name: "Open commands" }).click();
     const commands = page.getByRole("dialog", { name: "Workbench commands" });
     await expect(commands).toBeVisible();
-    await expect(commands.getByText("Ctrl+K opens this palette. Escape closes any dialog.")).toBeVisible();
+    await expect(
+      commands.getByText("Ctrl+K opens this palette. Use arrow keys to navigate and Escape to close."),
+    ).toBeVisible();
+    await expect(commands.getByRole("button", { name: "Toggle theme" })).toBeVisible();
+    await commands.getByRole("searchbox", { name: "Search command" }).fill("no matching command");
+    await expect(commands.getByRole("status")).toContainText("No commands match the search");
+    await commands.getByRole("searchbox", { name: "Search command" }).fill("");
     await expect(commands.getByRole("button", { name: "Toggle theme" })).toBeVisible();
     await page.keyboard.press("Escape");
 
@@ -196,7 +204,7 @@ test.describe("troca para English", () => {
       preferences.getByText("Your preference is saved in this browser and applies to future visits."),
     ).toBeVisible();
     await expect(preferences.getByRole("radio", { name: "English (United States)" })).toBeChecked();
-    await expect(preferences.getByRole("button", { name: "Apply and close" })).toBeVisible();
+    await expect(preferences.getByRole("button", { name: "Close and keep changes" })).toBeVisible();
   });
 });
 
@@ -224,7 +232,7 @@ test.describe("persistência do idioma", () => {
       .getByRole("radio", { name: "English (United States)" })
       .check();
     const englishDialog = first.getByRole("dialog", { name: PREFERENCES_DIALOG_EN });
-    await englishDialog.getByRole("button", { name: "Apply and close" }).click();
+    await englishDialog.getByRole("button", { name: "Close and keep changes" }).click();
     await expect(first.locator("html")).toHaveAttribute("lang", "en");
 
     const second = await context.newPage();
@@ -243,7 +251,7 @@ test.describe("persistência do idioma", () => {
     const dialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG_EN });
     await dialog.getByRole("radio", { name: "Português (Brasil)" }).check();
     const ptDialog = page.getByRole("dialog", { name: PREFERENCES_DIALOG_PT });
-    await ptDialog.getByRole("button", { name: "Aplicar e fechar" }).click();
+    await ptDialog.getByRole("button", { name: "Fechar e manter alterações" }).click();
 
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
     await expect(page.getByRole("heading", { name: TIMELINE_HEADING_PT })).toBeVisible();

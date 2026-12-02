@@ -41,6 +41,9 @@ export const ptBR = {
     demoIncidentMeta: "Incidente sintético · 2 fontes · custódia DEMO verificada",
     realLabel: "TIMELINE REAL · MODO MISTO",
     demoLabel: "DADOS SINTÉTICOS",
+    pendingIncident: "[LOCAL] Verificando serviços",
+    pendingMeta: "Estado do backend ainda desconhecido",
+    pendingLabel: "VERIFICANDO BACKEND LOCAL",
     openCommands: "Abrir comandos",
     preferences: "Preferências",
   },
@@ -50,11 +53,13 @@ export const ptBR = {
     realScope: "escopo delimitado",
     demoDisconnected: "Engine desconectado",
     demoMockup: "neste mockup",
+    pending: "Verificando backend local",
   },
 
   statusbar: {
     realCustody: "Custódia registrada · verificação na Auditoria",
     demoCustody: "Custódia DEMO íntegra",
+    pending: "Estado do backend pendente · nenhum dado carregado",
     local: "Local, sem telemetria",
   },
 
@@ -66,7 +71,8 @@ export const ptBR = {
   common: {
     close: "Fechar diálogo",
     retry: "Tentar novamente",
-    applyAndClose: "Aplicar e fechar",
+    cancel: "Cancelar",
+    closeAndKeep: "Fechar e manter alterações",
   },
 
   commands: {
@@ -74,7 +80,9 @@ export const ptBR = {
     search: "Buscar comando",
     searchPlaceholder: "Digite para filtrar",
     toggleTheme: "Alternar tema",
-    hint: "Ctrl+K abre esta paleta. Escape fecha qualquer diálogo.",
+    results: "Comandos disponíveis",
+    empty: "Nenhum comando corresponde à pesquisa. Ajuste o termo ou feche a paleta.",
+    hint: "Ctrl+K abre esta paleta. Use as setas para navegar e Escape para fechar.",
   },
 
   preferences: {
@@ -111,6 +119,9 @@ export const ptBR = {
   timeline: {
     title: "Timeline de eventos",
     bookmarksTitle: "Favoritos de eventos",
+    bookmarksRealTitle: "Favoritos da página atual",
+    realBookmarksSummary: (visible: number, bookmarked: number, total: number | null) =>
+      `${visible} favoritos visíveis nesta página · ${bookmarked} no job${total != null ? ` · ${total} eventos no job` : ""}.`,
     realSummary: (visible: number, total: number | null, groups: number | null) =>
       `${visible} eventos reais nesta página${total != null ? ` de ${total} no job` : ""} · filtros nesta página${groups != null ? ` · ${groups} grupos` : ""}.`,
     demoSummary: (visible: number, total: number, groups: number | null) =>
@@ -121,6 +132,9 @@ export const ptBR = {
     exportJson: "Exportar JSON",
     filterEvents: "Filtrar eventos",
     filterPlaceholder: "event_id:4624 ou texto livre",
+    filterSyntax: "Use campo:valor ou texto livre. A prévia conta somente o conjunto carregado.",
+    filterPreview: (count: number) =>
+      `Prévia: ${count} eventos no conjunto carregado. Aplique para atualizar a tabela.`,
     severity: "Gravidade",
     severityAll: "Todas",
     channel: "Canal",
@@ -132,6 +146,10 @@ export const ptBR = {
     filterErrorSuffix: "Os resultados do último filtro válido foram preservados.",
     emptyHeading: "Nenhum evento encontrado",
     emptyReal: "Não há eventos nesta página ou no filtro atual. Navegue entre páginas ou importe uma fonte real.",
+    emptyRealBookmarks: (count: number) =>
+      count > 0
+        ? `Nenhum favorito nesta página. O job tem ${count}; navegue entre páginas para encontrá-los.`
+        : "Nenhum favorito real foi marcado neste job durante a sessão atual.",
     emptyDemo: "Ajuste ou limpe o filtro para rever os eventos DEMO.",
     clearFilter: "Limpar filtro",
     timeUtc: "Horário UTC",
@@ -157,12 +175,20 @@ export const ptBR = {
     inspectorEmptyHeading: "Nenhum evento selecionado",
     inspectorEmpty: "Importe uma fonte ou escolha um registro da página.",
     inspectorTitle: "Evento selecionado",
+    deepLinkNotFound: (requested: string, fallback: string | undefined) =>
+      fallback
+        ? `O evento ${requested} não está no conjunto carregado. A URL foi reconciliada com ${fallback}, exibido no inspetor.`
+        : `O evento ${requested} não está no conjunto carregado. O parâmetro foi removido e nenhum evento foi selecionado.`,
     deletedView: (name: string) => `Vista DEMO ${name} excluída.`,
     exportedReal: (visible: number) => `${visible} eventos reais desta página exportados.`,
     exportedDemo: (visible: number) => `${visible} eventos DEMO exportados.`,
     savedReal: "Vista real salva neste navegador.",
     savedDemo: "Vista DEMO salva neste navegador.",
     saveViewDialogTitle: "Salvar vista filtrada",
+    deleteViewDialogTitle: "Excluir vista salva",
+    deleteViewConfirm: (name: string) =>
+      `Excluir a vista ${name || "selecionada"}? O filtro atual e os eventos não serão alterados.`,
+    confirmDeleteView: "Excluir vista",
     viewName: "Nome da vista",
     viewNamePlaceholder: "Ex.: autenticação externa",
     scope: (query: string, severity: string, channel: string) =>
@@ -171,6 +197,8 @@ export const ptBR = {
 
   dataState: {
     loadingHeading: "Carregando eventos",
+    backendHeading: "Verificando o backend local",
+    backendPending: "A interface ainda não sabe se há um backend disponível. Nenhum dado DEMO ou REAL é exibido.",
     errorDemoHeading: "Falha ao carregar a fonte DEMO",
     errorHeading: "Falha ao carregar a fonte",
     emptyHeading: "Nenhum dado",
@@ -244,6 +272,7 @@ export const ptBR = {
     normalizedEvents: "eventos normalizados",
     preservedSources: "fontes preservadas",
     reviewFirst: "Revisar primeiro",
+    reviewScope: (shown: number, total: number) => `Exibindo ${shown} de ${total} candidatos pendentes`,
     review: "Revisar",
     investigationState: "Estado da investigação",
     rulesWarning: "Regras produzem candidatos, não conclusões. Todos os números e registros nesta tela são sintéticos.",
@@ -333,8 +362,10 @@ export const ptBR = {
     sourceEvents: (count: number) => `${count} eventos de origem`,
     rulesVersion: (version: string) => `regras ${version}`,
     limitation: "Limite",
-    decisionReason: "Motivo da decisão ou rejeição",
-    decisionReasonPlaceholder: "Registre a interpretação do analista",
+    confirmationReason: "Evidência para confirmar",
+    confirmationReasonPlaceholder: "Relacione os eventos e o critério que sustentam a confirmação",
+    rejectionReason: "Motivo para rejeitar",
+    rejectionReasonPlaceholder: "Explique por que a regra não se aplica ou o candidato é falso positivo",
     confirmCandidate: "Confirmar candidato",
     rejectCandidate: "Rejeitar com motivo",
     decidedRecorded: (status: string) => `Decisão DEMO registrada: ${status}.`,

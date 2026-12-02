@@ -37,6 +37,9 @@ export const en: Dictionary = {
     demoIncidentMeta: "Synthetic incident · 2 sources · DEMO custody verified",
     realLabel: "REAL TIMELINE · MIXED MODE",
     demoLabel: "SYNTHETIC DATA",
+    pendingIncident: "[LOCAL] Checking services",
+    pendingMeta: "Backend state is still unknown",
+    pendingLabel: "CHECKING LOCAL BACKEND",
     openCommands: "Open commands",
     preferences: "Preferences",
   },
@@ -46,11 +49,13 @@ export const en: Dictionary = {
     realScope: "scope delimited",
     demoDisconnected: "Engine disconnected",
     demoMockup: "in this mockup",
+    pending: "Checking local backend",
   },
 
   statusbar: {
     realCustody: "Custody recorded · verify in Audit",
     demoCustody: "DEMO custody intact",
+    pending: "Backend state pending · no data loaded",
     local: "Local, no telemetry",
   },
 
@@ -62,7 +67,8 @@ export const en: Dictionary = {
   common: {
     close: "Close dialog",
     retry: "Try again",
-    applyAndClose: "Apply and close",
+    cancel: "Cancel",
+    closeAndKeep: "Close and keep changes",
   },
 
   commands: {
@@ -70,7 +76,9 @@ export const en: Dictionary = {
     search: "Search command",
     searchPlaceholder: "Type to filter",
     toggleTheme: "Toggle theme",
-    hint: "Ctrl+K opens this palette. Escape closes any dialog.",
+    results: "Available commands",
+    empty: "No commands match the search. Adjust the term or close the palette.",
+    hint: "Ctrl+K opens this palette. Use arrow keys to navigate and Escape to close.",
   },
 
   preferences: {
@@ -107,6 +115,9 @@ export const en: Dictionary = {
   timeline: {
     title: "Event timeline",
     bookmarksTitle: "Event bookmarks",
+    bookmarksRealTitle: "Bookmarks on this page",
+    realBookmarksSummary: (visible: number, bookmarked: number, total: number | null) =>
+      `${visible} bookmarks visible on this page · ${bookmarked} in the job${total != null ? ` · ${total} events in the job` : ""}.`,
     realSummary: (visible: number, total: number | null, groups: number | null) =>
       `${visible} real events on this page${total != null ? ` of ${total} in the job` : ""} · filters on this page${groups != null ? ` · ${groups} groups` : ""}.`,
     demoSummary: (visible: number, total: number, groups: number | null) =>
@@ -117,6 +128,8 @@ export const en: Dictionary = {
     exportJson: "Export JSON",
     filterEvents: "Filter events",
     filterPlaceholder: "event_id:4624 or free text",
+    filterSyntax: "Use field:value or free text. The preview counts only the loaded set.",
+    filterPreview: (count: number) => `Preview: ${count} events in the loaded set. Apply to update the table.`,
     severity: "Severity",
     severityAll: "All",
     channel: "Channel",
@@ -129,6 +142,10 @@ export const en: Dictionary = {
     emptyHeading: "No events found",
     emptyReal:
       "There are no events on this page or under the current filter. Move between pages or import a real source.",
+    emptyRealBookmarks: (count: number) =>
+      count > 0
+        ? `No bookmarks on this page. The job has ${count}; move between pages to find them.`
+        : "No real bookmarks were marked in this job during the current session.",
     emptyDemo: "Adjust or clear the filter to review the DEMO events again.",
     clearFilter: "Clear filter",
     timeUtc: "UTC time",
@@ -154,12 +171,20 @@ export const en: Dictionary = {
     inspectorEmptyHeading: "No event selected",
     inspectorEmpty: "Import a source or pick a record from the page.",
     inspectorTitle: "Selected event",
+    deepLinkNotFound: (requested: string, fallback: string | undefined) =>
+      fallback
+        ? `Event ${requested} is not in the loaded set. The URL was reconciled with ${fallback}, shown in the inspector.`
+        : `Event ${requested} is not in the loaded set. The parameter was removed and no event is selected.`,
     deletedView: (name: string) => `DEMO view ${name} deleted.`,
     exportedReal: (visible: number) => `${visible} real events on this page exported.`,
     exportedDemo: (visible: number) => `${visible} DEMO events exported.`,
     savedReal: "Real view saved in this browser.",
     savedDemo: "DEMO view saved in this browser.",
     saveViewDialogTitle: "Save filtered view",
+    deleteViewDialogTitle: "Delete saved view",
+    deleteViewConfirm: (name: string) =>
+      `Delete the ${name || "selected"} view? The current filter and events will not change.`,
+    confirmDeleteView: "Delete view",
     viewName: "View name",
     viewNamePlaceholder: "E.g.: external authentication",
     scope: (query: string, severity: string, channel: string) =>
@@ -168,6 +193,8 @@ export const en: Dictionary = {
 
   dataState: {
     loadingHeading: "Loading events",
+    backendHeading: "Checking the local backend",
+    backendPending: "The interface does not know whether a backend is available yet. No DEMO or REAL data is shown.",
     errorDemoHeading: "Failed to load the DEMO source",
     errorHeading: "Failed to load the source",
     emptyHeading: "No data",
@@ -241,6 +268,7 @@ export const en: Dictionary = {
     normalizedEvents: "normalized events",
     preservedSources: "preserved sources",
     reviewFirst: "Review first",
+    reviewScope: (shown: number, total: number) => `Showing ${shown} of ${total} pending candidates`,
     review: "Review",
     investigationState: "Investigation state",
     rulesWarning: "Rules produce candidates, not conclusions. Every number and record on this screen is synthetic.",
@@ -330,8 +358,10 @@ export const en: Dictionary = {
     sourceEvents: (count: number) => `${count} source events`,
     rulesVersion: (version: string) => `rules ${version}`,
     limitation: "Limitation",
-    decisionReason: "Decision or rejection reason",
-    decisionReasonPlaceholder: "Record the analyst interpretation",
+    confirmationReason: "Evidence for confirmation",
+    confirmationReasonPlaceholder: "Connect the events and criteria that support confirmation",
+    rejectionReason: "Reason for rejection",
+    rejectionReasonPlaceholder: "Explain why the rule does not apply or the candidate is a false positive",
     confirmCandidate: "Confirm candidate",
     rejectCandidate: "Reject with reason",
     decidedRecorded: (status: string) => `DEMO decision recorded: ${status}.`,

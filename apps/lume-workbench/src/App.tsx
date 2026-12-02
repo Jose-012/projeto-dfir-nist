@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useLocation, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -88,6 +89,7 @@ export default function App() {
     enabled: nativeRuntime,
   });
   const nativeStatus = nativeStatusQuery.data ?? null;
+  const runtimePending = nativeRuntime && nativeStatusQuery.isPending;
   const realMode = nativeRuntime && nativeStatus?.backend_available === true;
   const nativeEvidenceQuery = useQuery({
     queryKey: nativeQueryKeys.evidence,
@@ -100,7 +102,13 @@ export default function App() {
   const [theme, setTheme] = usePersistentState<Theme>("lume-demo-theme", "dark");
   const [density, setDensity] = usePersistentState<Density>("lume-demo-density", "compact");
   const [dataState, setDataState] = useState<DataState>("ready");
-  const [bookmarks, setBookmarks] = usePersistentState<string[]>("lume-demo-bookmarks", ["evt-420"]);
+  const [nativeSession, setNativeSession] = usePersistentState<NativeSession | null>("lume-native-session-v1", null);
+  const [demoBookmarks, setDemoBookmarks] = usePersistentState<string[]>("lume-demo-bookmarks", ["evt-420"]);
+  const [nativeBookmarksByJob, setNativeBookmarksByJob] = useState<Record<string, string[]>>({});
+  const bookmarks = useMemo(
+    () => (realMode ? (nativeBookmarksByJob[nativeSession?.jobId ?? ""] ?? []) : demoBookmarks),
+    [demoBookmarks, nativeBookmarksByJob, nativeSession?.jobId, realMode],
+  );
   const bookmarkSet = useMemo(() => new Set(bookmarks), [bookmarks]);
   const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | undefined>(
     () =>
@@ -114,12 +122,14 @@ export default function App() {
   );
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [commandsOpen, setCommandsOpen] = useState(false);
+  const [commandQuery, setCommandQuery] = useState("");
+  const commandButtons = useRef<Array<HTMLButtonElement | null>>([]);
+  const [deepLinkIssue, setDeepLinkIssue] = useState("");
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const [nativeDataState, setNativeDataState] = useState<DataState>("ready");
   const [nativeBusy, setNativeBusy] = useState(false);
   const [nativeError, setNativeError] = useState("");
   const [nativePage, setNativePage] = useState<NativeTimelinePage | null>(null);
-  const [nativeSession, setNativeSession] = usePersistentState<NativeSession | null>("lume-native-session-v1", null);
   const initialNativeSession = useRef(nativeSession);
   const [events, setEvents] = useState<TimelineEvent[]>(timelineEvents);
   const [analysisByEvidence, setAnalysisByEvidence] = useState<
@@ -132,30 +142,49 @@ export default function App() {
     setToast({ id: nextToastId.current, message });
   }, []);
   const evidence = useMemo(() => {
+    if (runtimePending) return [];
     if (!realMode) return evidenceItems;
     return (nativeEvidenceQuery.data ?? []).map((item) => {
       const base = nativeEvidenceToItem(item, t);
       const analysis = analysisByEvidence[item.id];
       return analysis ? { ...base, status: "ANALYZED" as const, ...analysis } : base;
     });
-  }, [analysisByEvidence, nativeEvidenceQuery.data, realMode, t]);
+  }, [analysisByEvidence, nativeEvidenceQuery.data, realMode, runtimePending, t]);
   const displayEvents = useMemo(
-    () => (nativePage ? nativeTimelineToEvents(nativePage, t) : events),
-    [nativePage, t, events],
+    () => (runtimePending ? [] : nativePage ? nativeTimelineToEvents(nativePage, t) : events),
+    [nativePage, runtimePending, t, events],
   );
   const displaySelectedEvent = useMemo(() => {
+    if (runtimePending) return undefined;
     const linkedEvent = eventById(displayEvents, eventId);
     if (linkedEvent) return linkedEvent;
     if (!nativePage || !selectedEvent) return selectedEvent;
     return displayEvents.find((event) => event.id === selectedEvent.id) ?? displayEvents[0];
-  }, [nativePage, selectedEvent, displayEvents, eventId]);
+  }, [nativePage, runtimePending, selectedEvent, displayEvents, eventId]);
+
+  useEffect(() => {
+    if (view !== "timeline" && view !== "bookmarks") return;
+    if (!eventId || runtimePending || realMode) return;
+    if (eventById(displayEvents, eventId)) return;
+    const fallback = selectedEvent && eventById(displayEvents, selectedEvent.id) ? selectedEvent : displayEvents[0];
+    const timer = window.setTimeout(() => {
+      setDeepLinkIssue(eventId);
+      setSelectedEvent(fallback);
+      void navigateWithRouter({
+        to: `/${view}`,
+        search: fallback ? { event: fallback.id } : {},
+        replace: true,
+      });
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [displayEvents, eventId, nativePage, navigateWithRouter, realMode, runtimePending, selectedEvent, view]);
 
   useEffect(() => {
     dictionaryRef.current = t;
   }, [t]);
 
   const loadNativeTimeline = useCallback(
-    async (jobId: string, offset = 0) => {
+    async (jobId: string, offset = 0, reportMissingEvent = false) => {
       setNativeBusy(true);
       setNativeDataState("loading");
       setNativeError("");
@@ -169,9 +198,12 @@ export default function App() {
           [page.job.evidence_id]: { eventCount: page.job.item_count, warningCount: page.job.warning_count },
         }));
         setNativeSession({ jobId: page.job.job_id, evidenceId: page.job.evidence_id });
-        const linkedEvent = eventById(mapped, router.state.location.search.event);
+        const requestedEvent = router.state.location.search.event;
+        const linkedEvent = eventById(mapped, requestedEvent);
         setSelectedEvent((current) => linkedEvent ?? mapped.find((event) => event.id === current?.id) ?? mapped[0]);
         if (!linkedEvent) {
+          if (reportMissingEvent && requestedEvent) setDeepLinkIssue(requestedEvent);
+          if (!reportMissingEvent) setDeepLinkIssue("");
           void navigateWithRouter({
             to: `/${viewFromPathname(router.state.location.pathname)}`,
             search: mapped[0] ? { event: mapped[0].id } : {},
@@ -200,7 +232,7 @@ export default function App() {
       setSelectedEvent(undefined);
       setNativeDataState("empty");
       const session = initialNativeSession.current;
-      if (session && !cancelled) await loadNativeTimeline(session.jobId);
+      if (session && !cancelled) await loadNativeTimeline(session.jobId, 0, true);
     }
     void bootstrapNative();
     return () => {
@@ -217,6 +249,7 @@ export default function App() {
     const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        setCommandQuery("");
         setCommandsOpen(true);
       }
     };
@@ -234,11 +267,13 @@ export default function App() {
   }, [toast]);
 
   function navigate(next: ViewId) {
+    setDeepLinkIssue("");
     setDataState("ready");
     void navigateWithRouter({ to: `/${next}`, search: {} });
   }
 
   function selectEvent(event: (typeof timelineEvents)[number], returnToTimeline = false) {
+    setDeepLinkIssue("");
     setSelectedEvent(event);
     if (returnToTimeline) {
       setDataState("ready");
@@ -257,7 +292,22 @@ export default function App() {
   }
 
   function toggleBookmark(id: string) {
-    setBookmarks((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+    if (!realMode) {
+      setDemoBookmarks((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+      return;
+    }
+    const jobId = nativeSession?.jobId;
+    if (!jobId) return;
+    setNativeBookmarksByJob((current) => {
+      const saved = current[jobId] ?? [];
+      const next = saved.includes(id) ? saved.filter((item) => item !== id) : [...saved, id];
+      return { ...current, [jobId]: next };
+    });
+  }
+
+  function openCommands() {
+    setCommandQuery("");
+    setCommandsOpen(true);
   }
 
   function decideCandidate(id: string, status: CandidateStatus, reason: string) {
@@ -357,6 +407,31 @@ export default function App() {
       : {}),
   };
 
+  const normalizedCommandQuery = commandQuery.trim().toLocaleLowerCase();
+  const visibleNavCommands = nav.filter(({ label }) => label.toLocaleLowerCase().includes(normalizedCommandQuery));
+  const themeCommandVisible = t.commands.toggleTheme.toLocaleLowerCase().includes(normalizedCommandQuery);
+  const visibleCommandCount = visibleNavCommands.length + (themeCommandVisible ? 1 : 0);
+
+  function handleCommandKeys(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key) || visibleCommandCount === 0) return;
+    event.preventDefault();
+    const buttons = commandButtons.current.slice(0, visibleCommandCount).filter((button) => button !== null);
+    const current = buttons.findIndex((button) => button === document.activeElement);
+    const next =
+      event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? buttons.length - 1
+          : event.key === "ArrowUp"
+            ? current < 0
+              ? buttons.length - 1
+              : (current - 1 + buttons.length) % buttons.length
+            : current < 0
+              ? 0
+              : (current + 1) % buttons.length;
+    buttons[next]?.focus();
+  }
+
   return (
     <div className="app">
       <header className="topbar">
@@ -374,16 +449,22 @@ export default function App() {
           </span>
         </div>
         <div className="incident">
-          <strong>{realMode ? t.topbar.realIncident : t.topbar.demoIncident}</strong>
+          <strong>
+            {runtimePending ? t.topbar.pendingIncident : realMode ? t.topbar.realIncident : t.topbar.demoIncident}
+          </strong>
           <span>
-            {realMode
-              ? t.topbar.realIncidentMetaCount(nativePage?.total ?? displayEvents.length)
-              : t.topbar.demoIncidentMeta}
+            {runtimePending
+              ? t.topbar.pendingMeta
+              : realMode
+                ? t.topbar.realIncidentMetaCount(nativePage?.total ?? displayEvents.length)
+                : t.topbar.demoIncidentMeta}
           </span>
         </div>
         <div className="topbar-spacer" />
-        <span className="demo-label">{realMode ? t.topbar.realLabel : t.topbar.demoLabel}</span>
-        <button className="button button-secondary" onClick={() => setCommandsOpen(true)}>
+        <span className="demo-label">
+          {runtimePending ? t.topbar.pendingLabel : realMode ? t.topbar.realLabel : t.topbar.demoLabel}
+        </span>
+        <button className="button button-secondary" onClick={openCommands}>
           <Command size={15} aria-hidden="true" />
           {t.topbar.openCommands}
         </button>
@@ -430,7 +511,7 @@ export default function App() {
                 className="nav-link mobile-nav-more"
                 aria-label={t.nav.moreDestinations}
                 title={t.nav.moreDestinations}
-                onClick={() => setCommandsOpen(true)}
+                onClick={openCommands}
               >
                 <Menu size={18} aria-hidden="true" />
                 <span>{t.nav.moreLabel}</span>
@@ -440,7 +521,9 @@ export default function App() {
           <div className="nav-foot">
             <Activity size={15} aria-hidden="true" />
             <span>
-              {realMode ? (
+              {runtimePending ? (
+                t.navFoot.pending
+              ) : realMode ? (
                 <>
                   {t.navFoot.realConnected}
                   <br />
@@ -457,7 +540,12 @@ export default function App() {
           </div>
         </nav>
         <main className="main-content">
-          {view === "overview" && realMode ? (
+          {runtimePending ? (
+            <div className="state-block" role="status">
+              <h1>{t.dataState.backendHeading}</h1>
+              <p>{t.dataState.backendPending}</p>
+            </div>
+          ) : view === "overview" && realMode ? (
             <IncidentsView />
           ) : view === "reports" && realMode ? (
             <ReportsView />
@@ -496,6 +584,7 @@ export default function App() {
                   : undefined
               }
               bookmarksOnly={view === "bookmarks"}
+              deepLinkNotice={deepLinkIssue ? t.timeline.deepLinkNotFound(deepLinkIssue, displaySelectedEvent?.id) : ""}
               onToggleBookmark={toggleBookmark}
               onSelectEvent={(event) => selectEvent(event)}
               onRetry={() => {
@@ -516,7 +605,7 @@ export default function App() {
       <footer className="statusbar">
         <span>
           <span className="status-dot" aria-hidden="true" />
-          {realMode ? t.statusbar.realCustody : t.statusbar.demoCustody}
+          {runtimePending ? t.statusbar.pending : realMode ? t.statusbar.realCustody : t.statusbar.demoCustody}
         </span>
         <span>{t.statusbar.local}</span>
         <span className="statusbar-right">
@@ -607,56 +696,78 @@ export default function App() {
           </fieldset>
         </div>
         <button className="button button-primary" onClick={() => setPreferencesOpen(false)}>
-          {t.common.applyAndClose}
+          {t.common.closeAndKeep}
         </button>
       </Modal>
 
       <Modal open={commandsOpen} title={t.commands.title} onClose={() => setCommandsOpen(false)}>
-        <label className="field">
-          <span className="field-label">{t.commands.search}</span>
-          <input
-            className="field-input"
-            autoFocus
-            placeholder={t.commands.searchPlaceholder}
-            onChange={(event) => {
-              const value = event.target.value.toLowerCase();
-              document.querySelectorAll<HTMLButtonElement>("[data-command-label]").forEach((button) => {
-                button.hidden = !(button.dataset["commandLabel"]?.includes(value) ?? false);
-              });
-            }}
-          />
-        </label>
-        <div className="command-list">
-          {nav.map(({ id, label, Icon }) => (
-            <button
-              key={id}
-              data-command-label={label.toLowerCase()}
-              className="command-item"
-              onClick={() => {
-                navigate(id);
-                setCommandsOpen(false);
-              }}
-            >
-              <Icon size={17} aria-hidden="true" />
-              {label}
-              <ChevronRight size={15} aria-hidden="true" />
-            </button>
-          ))}
-          <button
-            data-command-label={t.commands.toggleTheme.toLowerCase()}
-            className="command-item"
-            onClick={() => {
-              setTheme(
-                theme === "dark" ? "light" : theme === "light" ? "golden" : theme === "golden" ? "contrast" : "dark",
-              );
-              setCommandsOpen(false);
-            }}
-          >
-            <Settings size={17} aria-hidden="true" />
-            {t.commands.toggleTheme}
-          </button>
+        <div onKeyDown={handleCommandKeys}>
+          <label className="field">
+            <span className="field-label">{t.commands.search}</span>
+            <input
+              className="field-input"
+              type="search"
+              autoFocus
+              value={commandQuery}
+              aria-controls="workbench-command-list"
+              aria-describedby="workbench-command-hint"
+              placeholder={t.commands.searchPlaceholder}
+              onChange={(event) => setCommandQuery(event.target.value)}
+            />
+          </label>
+          <div className="command-list" id="workbench-command-list" role="group" aria-label={t.commands.results}>
+            {visibleNavCommands.map(({ id, label, Icon }, index) => (
+              <button
+                key={id}
+                ref={(button) => {
+                  commandButtons.current[index] = button;
+                }}
+                type="button"
+                className="command-item"
+                onClick={() => {
+                  navigate(id);
+                  setCommandsOpen(false);
+                }}
+              >
+                <Icon size={17} aria-hidden="true" />
+                {label}
+                <ChevronRight size={15} aria-hidden="true" />
+              </button>
+            ))}
+            {themeCommandVisible && (
+              <button
+                ref={(button) => {
+                  commandButtons.current[visibleNavCommands.length] = button;
+                }}
+                type="button"
+                className="command-item"
+                onClick={() => {
+                  setTheme(
+                    theme === "dark"
+                      ? "light"
+                      : theme === "light"
+                        ? "golden"
+                        : theme === "golden"
+                          ? "contrast"
+                          : "dark",
+                  );
+                  setCommandsOpen(false);
+                }}
+              >
+                <Settings size={17} aria-hidden="true" />
+                {t.commands.toggleTheme}
+              </button>
+            )}
+            {visibleCommandCount === 0 && (
+              <p className="command-empty" role="status">
+                {t.commands.empty}
+              </p>
+            )}
+          </div>
+          <p className="view-subtitle" id="workbench-command-hint">
+            {t.commands.hint}
+          </p>
         </div>
-        <p className="view-subtitle">{t.commands.hint}</p>
       </Modal>
     </div>
   );
