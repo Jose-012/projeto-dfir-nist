@@ -177,4 +177,37 @@ O build fresco e os probes não são `just workbench-verify`, smoke Tauri, AT-SP
 5. **Resolver FR-12 manualmente:** revisar WCAG 2.5.8 considerando a linha clicável e testar teclado antes de alterar o alvo.
 6. **Repetir depois das correções:** build fresco, probes estabilizados, `just workbench-check`/`just workbench-verify` quando código mudar e uma passada nativa/AT-SPI separada.
 
-Nenhuma dessas propostas foi implementada nesta revisão. Não houve push, release, instalação, dependência nova, alteração de ADR/RTM ou atualização de tooling.
+Na revisão original, nenhuma dessas propostas havia sido implementada. A remediação posterior está registrada abaixo e não altera os limites da evidência original.
+
+## 11. Remediação de 2026-12-02
+
+O commit `1656481` implementa as correções de produto e as regressões. A revisão original acima permanece como o registro Before; esta seção separa o que mudou do que foi rejeitado por falta de evidência.
+
+| Achado | Resultado da remediação |
+|---|---|
+| FR-01 | `input::placeholder` e `textarea::placeholder` usam `var(--muted)` com `opacity: 1`. Medição final: Sinal **8,70:1**, Porcelana **5,54:1**, Vento Áureo **7,60:1** e Alto contraste **21,00:1**. |
+| FR-02 | Deep link DEMO ausente produz alerta, reconcilia a URL com o evento efetivamente exibido e preserva o inspetor coerente. Na IPC REAL, o aviso fica limitado à carga inicial, sem falso alerta durante paginação. |
+| FR-03 | Favoritos REAL não compartilha mais IDs com o storage DEMO. Os identificadores ficam somente em memória, agrupados por job e pela sessão atual. A listagem continua delimitada à página IPC, mas informa o total de favoritos do job e explica o recorte vazio, sem prometer uma coleção global materializada fora da IPC. |
+| FR-04 | A paleta usa estado React, apresenta vazio em PT/EN e suporta setas, Home e End com foco visível e ativação por Enter. |
+| FR-05 | `workbench_status` pendente apresenta `VERIFICANDO BACKEND LOCAL`, sem tabela e sem rótulo ou conteúdo DEMO/REAL até a resposta. |
+| FR-06 | O filtro mostra prévia no conjunto carregado, ensina `campo:valor` e associa erro ao campo por `aria-invalid`/`aria-describedby`. A ação `Aplicar filtro` continua necessária para alterar os resultados. |
+| FR-07 | Confirmar e rejeitar têm campos independentes nos fluxos DEMO e REAL, preservando motivo, limites e mutations existentes. |
+| FR-08 | Overview informa `Exibindo 4 de 9 candidatos pendentes`; nenhum candidato é removido do destino Detecções. |
+| FR-09 | Preferências usa `Fechar e manter alterações`, coerente com aplicação imediata, sem criar transação fictícia. |
+| FR-10 | Excluir vista nomeada exige confirmação. Cancelar preserva a vista e confirmar mantém eventos/filtro atual. |
+| FR-11 | `--text-muted` foi substituído por `--muted` nas três regras. `styles.test.ts` detecta referências sem definição e tem controle negativo próprio. |
+| FR-12 | Nenhum patch visual foi justificado. A linha mede 820×32 px e contém um quadrado de 24×24 px; o botão recebe foco e Enter seleciona o evento. A definição e as exceções de WCAG 2.5.8 foram conferidas na página oficial W3C. |
+
+PB-03/PB-04, PB-05, A-05 e PB-02 permanecem sem alteração de produto. Não houve nova dependência, mudança de IPC, persistência de eventos reais, push ou aceite visual humano.
+
+### Controles e gates da remediação
+
+- O Before isolado em `f1a5566` falhou nos sete testes de regressão destinados aos achados e passou FR-12 como controle positivo. O teste de tokens também falhou com `--text-muted`.
+- O After focado passou **8/8** no bundle fresco. `just workbench-check` terminou com **77/77** testes Vitest, formatação, ESLint e typecheck verdes.
+- A primeira suíte completa teve **100/101**: o seletor antigo `getByRole("textbox")` não acompanhou `type="search"`. A consulta foi corrigida para `searchbox`, o focado passou e o `workbench_verify_exit=1` foi preservado.
+- O gate final na working tree passou `just workbench-verify`: **77/77** Vitest, **6/6** doctor, **18/18** guards, **101/101** Playwright e `workbench_verify_exit=0`. Warnings conhecidos de `use client`/sourcemaps permanecem no build.
+- `EVD-086` registra a clean archive de `1656481`, com os 13 arquivos conferidos por `cmp` e as mesmas contagens verdes. A instalação offline falhou por tarball de `cross-spawn` ausente; o gate usou `node_modules` local por symlink explícito, sem downloads, e não comprova uma instalação offline nova.
+
+O jcodemunch resolveu o checkout sem índice carregável e não houve reindexação implícita. Firecrawl consultou somente a página pública W3C; a primeira chamada falhou porque ZDR não está habilitado na conta e foi repetida sem esse flag, sem dados do projeto. Essas limitações de tooling não alteram o resultado dos gates.
+
+A validação continua limitada a Chromium e IPC sintética. Não houve smoke Tauri/AT-SPI novo, backend nativo nesta remediação, Firefox/WebKit, leitor de tela, aceite estético ou revisão humana final.

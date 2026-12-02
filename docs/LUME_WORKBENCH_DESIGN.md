@@ -137,10 +137,10 @@ Badges usam 3px, controles 4px, botões 5px e overlays 7px. Não há pills gener
 
 ## Components
 
-- **Timeline:** 19 eventos DEMO, filtros, deep links, seleção, bookmarks e exportação do conjunto visível. Agrupamento de rajadas é opt-in, limitado a eventos consecutivos equivalentes a até 60s, e cada registro pode ser expandido.
+- **Timeline:** 19 eventos DEMO, filtros com prévia e diagnóstico associado, deep links reconciliados, seleção, bookmarks e exportação do conjunto visível. Favoritos REAL usa identificadores em memória por job, com recorte por página explícito e sem storage DEMO. Agrupamento de rajadas é opt-in, limitado a eventos consecutivos equivalentes a até 60s, e cada registro pode ser expandido.
 - **Inspector:** Detalhes, Campos e Proveniência mantêm fonte e decisão próximas do evento, com tabs navegáveis por setas, Home e End. O record ID tem cópia assíncrona e erro honesto; no compacto, o mesmo componente aparece em um sheet nativo.
 - **Painéis secundários:** agrupam um workflow por região, sem cards aninhados ou seções de preenchimento.
-- **Candidatos:** exigem motivo para confirmar ou rejeitar. Status e motivo sobrevivem à navegação e ao reload neste navegador DEMO. O contexto `?event=` liga o evento ao candidato e cada `record:` retorna ao registro.
+- **Candidatos:** exigem justificativas independentes para confirmar ou rejeitar. Status e motivo sobrevivem à navegação e ao reload neste navegador DEMO. O contexto `?event=` liga o evento ao candidato e cada `record:` retorna ao registro.
 - **Saved views e preferências:** persistem localmente como demonstração. Não representam custódia ou produção.
 - **Downloads:** identificam o formato real. Prévias de relatórios são texto, não DOCX/PDF disfarçados.
 - **Estados:** loading, empty, filtered-empty e error têm mensagem e recuperação explícitas.
@@ -173,6 +173,12 @@ Atualização de 28 de novembro de 2026:
 - Reduced motion: duração de entrada computada de até 0,01ms. Alvos móveis: pelo menos 44px, com opções de tema a 46px.
 - Produção Chromium, amostra de 19 eventos: navegação de 86,5ms; quatro recursos e 137.024 bytes codificados; 20 filtros com média de 78,75ms incluindo automação; heap usado de 3,67MB; um long task de 65ms; zero rAF em 1s idle; console e pageerror vazios. Não é benchmark nativo nem de grande timeline.
 - Aceitação estética humana, testes com tecnologia assistiva e validação nativa: **PENDING-HUMAN**.
+
+Atualização de 2 de dezembro de 2026 (`EVD-086`):
+
+- A remediação de FR-01 a FR-11 passou Vitest 77/77 e Playwright 101/101 na working tree e na clean archive de `1656481`. Os sete testes de regressão falharam no Before; FR-12 passou como controle positivo, sem alteração de geometria.
+- Placeholders mediram 8,70:1, 5,54:1, 7,60:1 e 21,00:1 nos quatro temas após estabilização. A suíte cobre deep links, paleta, backend pendente, favoritos REAL, filtro/ARIA e alvo da Timeline; Vitest rejeita tokens CSS sem definição.
+- A clean archive usou dependências locais por symlink após falha de tarball offline. Aceitação estética humana, AT-SPI/leitor de tela, validação nativa e nova instalação offline continuam **PENDING-HUMAN/PENDING**.
 
 ## Final review captures
 

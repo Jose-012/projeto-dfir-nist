@@ -1,0 +1,13 @@
+EVD-086 execution index (UTC)
+commit=1656481b7bd8fe93cae114c30e5b7e5718d52796
+tree=ba5931a906a78cc098315b3dfc685ccae73d7828
+before_setup_exit=0 before_unit_exit=1_expected before_build_exit=0 before_browser_exit=1_expected browser_failed=7 browser_positive_control_passed=1
+frontend_review_after_exit=0 tests=8_passed
+workbench_check_exit=0 vitest=77_passed
+workbench_verify_first_exit=1 selector_regression=1 playwright=100_passed_1_failed
+existing_palette_focused_exit=0 tests=1_passed
+workbench_verify_final_exit=0 vitest=77_passed doctor=6_passed guards=18_passed playwright=101_passed
+clean_offline_install_exit=1 error=ERR_PNPM_NO_OFFLINE_TARBALL package=cross-spawn@7.1.0 downloads=0
+clean_linked_cmp=13_files clean_linked_workbench_verify_exit=0 vitest=77_passed doctor=6_passed guards=18_passed playwright=101_passed completed_at=2026-12-02T17:32:01Z
+native_tauri_at_spi=PENDING human_acceptance=PENDING offline_install=PENDING
+doc_gate_exit=0 tests=81_passed completed_at=2026-12-02T18:00:23Z

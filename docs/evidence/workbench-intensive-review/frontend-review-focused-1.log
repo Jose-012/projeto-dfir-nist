@@ -1,0 +1,14 @@
+[WebServer]   ➜  Local:   http://127.0.0.1:4173/
+
+Running 8 tests using 1 worker
+
+  ✓  1 [chromium-workbench] › tests/frontend-review.spec.ts:114:1 › @a11y placeholders mantêm contraste AA depois da transição nos quatro temas (4.4s)
+  ✓  2 [chromium-workbench] › tests/frontend-review.spec.ts:141:1 › deep link ausente é comunicado e reconciliado com URL e inspetor (715ms)
+  ✓  3 [chromium-workbench] › tests/frontend-review.spec.ts:149:1 › paleta informa vazio e navega por setas, Home e End (1.4s)
+  ✓  4 [chromium-workbench] › tests/frontend-review.spec.ts:168:1 › filtro mostra prévia e associa o diagnóstico ao campo (865ms)
+  ✓  5 [chromium-workbench] › tests/frontend-review.spec.ts:180:1 › Overview informa o recorte da fila de candidatos (798ms)
+  ✓  6 [chromium-workbench] › tests/frontend-review.spec.ts:185:1 › seleção da Timeline tem alvo de linha e operação por teclado (892ms)
+  ✓  7 [chromium-workbench] › tests/frontend-review.spec.ts:200:1 › status pendente não apresenta DEMO antes de confirmar o backend (659ms)
+  ✓  8 [chromium-workbench] › tests/frontend-review.spec.ts:212:1 › favoritos REAL ficam fora do storage DEMO e preservam o total do job entre páginas (1.4s)
+
+  8 passed (13.7s)

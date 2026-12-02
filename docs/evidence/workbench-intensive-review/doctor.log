@@ -1,0 +1,20 @@
+scratch=/home/jose/.jcode/scratch/frontend-fix
+v26.13.1
+12.6.0
+python3 scripts/doctor.py
+Host: Linux x86_64
+OK required rustc: 1.100.0 (reference 1.100.0)
+OK required cargo: 1.100.0
+OK required cargo-nextest: 0.9.151 (reference 0.9.151)
+WARN required Python: 3.13.5 (reference 3.14.6); gates apply to the actual interpreter
+OK required Node.js: 26.13.1 (engines ^22.12.0 || ^24.0.0 || >=26.0.0)
+WARN required pnpm: 12.6.0 (packageManager 10.24.0)
+OK supply-chain cargo-audit: 0.22.2
+OK supply-chain cargo-deny: 0.20.2
+OK optional just: 1.59.0
+OK optional git: 2.47.3
+INFO optional delta: unavailable
+OK optional bacon: 3.26.0
+OK optional mold: 2.37.1
+OK optional sccache: 0.19.0
+Doctor: 0 error(s), 2 warning(s); no tools were installed or changed

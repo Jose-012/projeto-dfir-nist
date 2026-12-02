@@ -168,7 +168,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Fato:** os needles de `AGENTS.md` e `swarm-prompt.md` introduzidos no commit `233823d` foram inicialmente verificados somente com o gate positivo. Nesta rodada, uma cópia criada por `git archive` em scratch permitiu violar cada condição isoladamente: remover `get_call_hierarchy` produziu exit 1 e `missing session-improvement instruction: AGENTS.md: get_call_hierarchy`; remover `swarm_model_selection` produziu exit 1 e `missing swarm-prompt requirement: swarm_model_selection`. O checkout real não foi usado para induzir as falhas.
 - **Risco:** um needle ausente, incorreto ou desconectado poderia deixar o gate verde sem demonstrar que a regressão pretendida é detectada.
 - **Prevenção:** `.jcode/skills/dfir-verify/SKILL.md` item 7 exige controle negativo em cópia sanitizada para mudanças de gate/lint/teste de presença e restringe `edit` à fixture em scratch. O diagnóstico e o exit esperado são pós-condições obrigatórias.
-- **Confirmação:** pendente.
+- **Confirmação:** confirmada em 2026-12-02 para a revisão intensiva do frontend: `styles.test.ts` tem uma fixture mínima que isola `--text-muted`, a árvore Before falhou com esse diagnóstico e a corrigida passou; os sete achados browser também falharam no Before e FR-12 permaneceu como controle positivo.
 
 ### 21. Múltiplos processos Cargo concorrentes sem dono único
 
@@ -223,7 +223,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Fato:** em 2026-11-21, um benchmark de 11 casos usou os 3 MCP servers (jcodemunch 6 tools, lean-ctx 12 tools, context7 2 tools) juntos e separados, com tipagem estática/dinâmica e estruturas complexa-mista/simples/híbrida. Duas chamadas `order` falharam usando `order` como nome de action (o front-door recusa a própria action); uma chamada `ctx_callgraph` falhou porque `callgraph` não é ação válida (válidas: `callers`, `callees`, `trace`, `risk`). Chamadas batched reduziram round-trips de N para 1. `ctx_read mode=full` em arquivo >2000 linhas gerou budget warning (37829/20000 tok). `agentgrep paths_only=true` foi a requisição mais barata (apenas caminhos, sem conteúdo).
 - **Risco:** usar nomes incorretos de action, consumir o orçamento com arquivos grandes em modo full, confiar em saída truncada como completa, ou repetir a mesma chamada inválida sem mudança de método.
 - **Prevenção:** antes de `mcp action=call`, conferir o schema da action via `menu`/`route`; não usar `order` nem `callgraph` como nomes de ação; priorizar chamadas batched para poupar requisições; para arquivos grandes, evitar `mode=full` e usar `mode=symbol/anchored` com ranges ou `get_ranked_context` com `compress=true` e `token_budget`; para descoberta sem alvo conhecido, `ctx_search semantic` com `top_k` baixo; requerer ação explícita (`action` em `skill_manage`, `arguments.{action,args}` no dispatcher MCP) e saída completa antes de considerar o caso concluído.
-- **Confirmação:** pendente (benchmark executado em 2026-11-21; os erros de ação foram corrigidos na mesma rodada e os casos A1/A2/B1/B2/C1/C2/D1/D2/E1/E2 concluíram com saída válida).
+- **Confirmação:** pendente (benchmark executado em 2026-11-21; os erros de ação foram corrigidos na mesma rodada e os casos A1/A2/B1/B2/C1/C2/D1/D2/E1/E2 concluíram com saída válida). Confirmação adicional em 2026-12-02: `codemode` encadeou `resolve_repo` e contexto sem presumir o identificador, a ausência de índice jcodemunch foi tratada sem reindexação implícita, e `mcp search` validou o schema de Firecrawl antes da consulta pública. O erro explícito de ZDR não suportado levou à remoção somente desse flag, sem repetir o envelope inválido nem enviar dados do projeto.
 
 ### 27. Codemode (JS sandbox): tipagem, store/load, paralelo vs sequencial e try/catch
 
@@ -490,7 +490,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Fato:** a leitura imediata após `dataset.theme` reproduziu 1,14:1 e 1,56:1 em botões/links e sugeriu tokens congelados. Depois de esperar 300 ms, acima da transição CSS de 120 ms, o mesmo build mediu 10,44:1 e 4,92:1 nas oito rotas. A fonte já usava `var(--text)` e `var(--muted)`.
 - **Risco:** corrigir código correto, confundir `dist` obsoleto com transição ou apresentar uma cor intermediária como contraste estável.
 - **Prevenção:** `docs/FRONTEND_INTENSIVE_REVIEW.md` §§3/6 exige reconstruir o asset, aguardar a transição antes de ler `computed style` e compor alpha do placeholder sobre o fundo. `root/stable-probes.cjs` preserva o controle Before/After, com 300 ms por tema e servidor/browser encerrados. Um probe de foco também deve habilitar o controle antes de concluir ausência de indicador.
-- **Confirmação:** pendente para a próxima sessão de revisão visual.
+- **Confirmação:** confirmada em 2026-12-02 por `tests/frontend-review.spec.ts`: a regressão espera a cor estável de `::placeholder` nos quatro temas antes de calcular contraste, falhou no Before e passou no bundle corrigido; não houve alteração dos tokens de botões/links refutados por PB-03/PB-04.
 
 ## Próxima revisão
 

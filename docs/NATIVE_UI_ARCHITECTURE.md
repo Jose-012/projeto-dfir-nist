@@ -41,7 +41,7 @@ O browser sem Tauri usa fixtures DEMO, inclusive em Resposta. O teste Playwright
 
 No desenvolvimento e nos smokes, o modo real usa caminhos absolutos para `LUME_DFIR_APP`, `LUME_DFIR_ENGINE` e `LUME_WORKBENCH_DATA_ROOT`. Na instalação da ADR-0037, sem essas variáveis, a shell resolve os binários em `resource_dir()/bin` e os dados/logs em `app_data_dir()`. Se qualquer override estiver presente, a configuração precisa ser completa e válida, sem fallback silencioso. O adapter passa o data root como `DFIR_DATA_ROOT` e o executável como `DFIR_ENGINE_PATH`. A concorrência do engine é limitada a um job por invocação.
 
-O frontend persiste somente identificadores de sessão do job e da evidência para restauração. Eventos, conteúdo de evidências e dados de proveniência não são copiados para `localStorage`. O banco e as cópias de custódia continuam sob o data root controlado pelo serviço.
+O frontend persiste somente identificadores de sessão do job e da evidência para restauração. Eventos, conteúdo de evidências e dados de proveniência não são copiados para `localStorage`. Favoritos DEMO permanecem separados; favoritos REAL são identificadores em memória, agrupados por job e limitados à sessão atual. A coleção acompanha o job, mas a listagem continua sendo o recorte da página IPC carregada, com total e estado vazio explícitos. O banco e as cópias de custódia continuam sob o data root controlado pelo serviço. Enquanto `workbench_status` está pendente, a interface apresenta verificação do backend e não exibe dados DEMO ou REAL.
 
 ## Limites do adapter
 
@@ -94,7 +94,7 @@ A prévia dos entregáveis reais segue o contrato de [`docs/WORKBENCH_MARKDOWN_P
 
 - Biome 2.6.9 executa somente formatação mecânica; `format:check` antecede ESLint nos dois loops. Bindings Specta e `src-tauri/gen` ficam fora do formatter, e ESLint mantém as regras React/hooks.
 - Vitest cobre filtros, contratos do adapter frontend e persistência permitida.
-- Playwright cobre navegação, formulários, estados, paginação, temas, viewports, restauração de foco, revisão de candidatos e prévia E1–E5 com IPC explicitamente simulado, incluindo retry, XSS inerte, reflow e região rolável focalizável.
+- Playwright cobre navegação, formulários, estados, paginação, temas, viewports, restauração de foco, revisão de candidatos e prévia E1–E5 com IPC explicitamente simulado, incluindo retry, XSS inerte, reflow e região rolável focalizável. A revisão intensiva acrescenta contraste de placeholders após transições, deep link ausente, escopo de favoritos REAL, paleta vazia e teclado, status pendente, prévia/ARIA do filtro e alvo da Timeline. Vitest também rejeita variáveis CSS sem definição.
 - axe cobre os estados automatizados declarados na suíte, sem substituir avaliação humana com leitor de tela.
 - Testes Rust do crate Tauri cobrem validação, montagem de argumentos, limites do adapter e drift dos bindings, incluindo controle negativo com mutação temporária.
 - A resolução instalada, a precedência explícita e os logs em `app_data_dir()` têm testes próprios. O guard de configuração também exige rejeição de um layout sem `bin/dfir-app` em controle negativo de scratch.

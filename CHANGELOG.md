@@ -1,6 +1,13 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-12-02 - remediação da revisão intensiva do frontend (`EVD-086`)
+
+- `1656481` corrige FR-01 a FR-11: contraste e tokens CSS, deep links, separação de favoritos DEMO/REAL, paleta por teclado, backend pendente, prévia/ARIA do filtro, justificativas independentes, recorte da Overview, preferências e exclusão confirmada de vistas. FR-12 passou como controle positivo, sem mudança visual injustificada.
+- O Before falhou nos sete testes destinados aos achados; o After focado passou 8/8. A primeira suíte completa preservou uma regressão de seletor `textbox`/`searchbox` em 100/101. Após correção, working e clean archive passaram Vitest 77/77, doctor 6/6, guards 18/18 e Playwright 101/101.
+- A instalação offline falhou por tarball de `cross-spawn` ausente no store default. A clean archive usou `node_modules` local já resolvido por symlink explícito, sem downloads; uma instalação offline nova permanece pendente.
+- Não houve novo smoke Tauri/AT-SPI, gate Rust completo, E2E, supply chain, CI, packaging, push, release ou aceite humano.
+
 ## Unreleased - 2026-12-02 - escopo real PT/EN e validação do Bacon (`EVD-085`)
 
 - `0240652` atualiza o texto REAL de Evidências em PT-BR e English para refletir incidentes, detecções, Resposta somente leitura, previews de entregáveis, custódia e auditoria, mantendo DEMO separado. A regressão no cenário Tauri IPC cobre os dois idiomas.
