@@ -482,6 +482,16 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** remover CSI/OSC antes da busca, validar o marcador no log preservado e verificar `Finished` e ausência de Cargo antes de encerrar somente o watcher. `EVD-085` preserva o controle offline, o retry exit 0 e a ausência de processos residuais.
 - **Confirmação:** pendente.
 
+## 2026-12-02 - Revisão de frontend
+
+### 59. `computed style` lido durante uma transição de tema gerou falso defeito
+
+- **Classe:** erro de medição browser detectado antes de alterar o produto.
+- **Fato:** a leitura imediata após `dataset.theme` reproduziu 1,14:1 e 1,56:1 em botões/links e sugeriu tokens congelados. Depois de esperar 300 ms, acima da transição CSS de 120 ms, o mesmo build mediu 10,44:1 e 4,92:1 nas oito rotas. A fonte já usava `var(--text)` e `var(--muted)`.
+- **Risco:** corrigir código correto, confundir `dist` obsoleto com transição ou apresentar uma cor intermediária como contraste estável.
+- **Prevenção:** `docs/FRONTEND_INTENSIVE_REVIEW.md` §§3/6 exige reconstruir o asset, aguardar a transição antes de ler `computed style` e compor alpha do placeholder sobre o fundo. `root/stable-probes.cjs` preserva o controle Before/After, com 300 ms por tema e servidor/browser encerrados. Um probe de foco também deve habilitar o controle antes de concluir ausência de indicador.
+- **Confirmação:** pendente para a próxima sessão de revisão visual.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
