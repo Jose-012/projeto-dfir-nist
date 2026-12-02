@@ -1071,6 +1071,12 @@ test.describe("modo Tauri com IPC simulado", () => {
     await page.reload();
     await page.getByRole("link", { name: "Evidências" }).click();
     await expect(page.getByRole("form", { name: "Importação real de evidência" })).toBeVisible();
+    await expect(
+      page.getByText(
+        "Escopo REAL: importação, análise, timeline, incidentes, detecções, Resposta somente leitura, previews de entregáveis, custódia e auditoria. DEMO permanece separado.",
+        { exact: true },
+      ),
+    ).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.getByLabel("Caminho absoluto do arquivo").fill("/fixtures/native.evtx");
     await page.getByLabel("Origem declarada").fill("Playwright native fixture");
@@ -1117,6 +1123,13 @@ test.describe("modo Tauri com IPC simulado", () => {
     );
     expect(nativeCallsAfterLanguage).toBe(nativeCallsBeforeLanguage);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.getByRole("link", { name: "Evidence", exact: true }).click();
+    await expect(
+      page.getByText(
+        "REAL scope: import, analysis, timeline, incidents, detections, read-only Response, deliverable previews, custody and audit. DEMO stays separate.",
+        { exact: true },
+      ),
+    ).toBeVisible();
   });
 
   test("verifica custódia, preserva refresh e apresenta auditoria real simulada", async ({ page }) => {

@@ -297,7 +297,7 @@ export const ptBR = {
     backendMissing:
       "Backend real não configurado. A interface permanece em DEMO até que as variáveis documentadas estejam presentes.",
     realScope:
-      "Escopo REAL: importação, análise, timeline, custódia e revisão de detecções. Demais visões continuam DEMO.",
+      "Escopo REAL: importação, análise, timeline, incidentes, detecções, Resposta somente leitura, previews de entregáveis, custódia e auditoria. DEMO permanece separado.",
     importTitle: "Importar e analisar arquivo local",
     importHint:
       "Use um caminho absoluto EVTX ou JSONL. O serviço preserva o original, calcula hashes e executa a análise correspondente.",

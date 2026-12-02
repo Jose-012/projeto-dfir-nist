@@ -293,7 +293,8 @@ export const en: Dictionary = {
     notConnected: "Real import and analysis are not connected in this mockup.",
     backendMissing:
       "Real backend not configured. The interface stays in DEMO until the documented variables are present.",
-    realScope: "REAL scope: import, analysis, timeline, custody and detection review. The other views stay DEMO.",
+    realScope:
+      "REAL scope: import, analysis, timeline, incidents, detections, read-only Response, deliverable previews, custody and audit. DEMO stays separate.",
     importTitle: "Import and analyze a local file",
     importHint:
       "Use an absolute EVTX or JSONL path. The service preserves the original, computes hashes and runs the corresponding analysis.",
