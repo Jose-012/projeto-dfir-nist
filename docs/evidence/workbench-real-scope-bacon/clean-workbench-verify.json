@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "env",
+    "PATH=/home/jose/.local/share/mise/installs/node/26.13.1/bin:/home/jose/.local/share/mise/installs/pnpm/latest:/home/jose/.local/share/mise/installs/node/26.13.1/bin:/home/jose/.local/share/mise/shims:/home/jose/.local/bin:/home/jose/.local/bin:/home/jose/.local/bin:/home/jose/.deno/bin:/home/jose/.cargo/bin:/home/jose/.local/bin:/home/jose/.bun/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games:/home/jose/.local/share/pnpm/bin",
+    "just",
+    "workbench-verify"
+  ],
+  "cwd": "/home/jose/.jcode/scratch/lume-real-scope-clean.pG0bMt",
+  "exit": 0,
+  "elapsedSeconds": 172.646,
+  "userSeconds": 125.099,
+  "systemSeconds": 14.092,
+  "maxRssKiB": 567032
+}

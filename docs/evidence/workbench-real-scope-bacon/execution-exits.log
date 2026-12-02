@@ -1,0 +1,20 @@
+EVD-085 execution ledger (UTC 2026-12-02)
+
+before-real-scope: exit 1 expected in 19.199 s; new PT-BR assertion absent before the i18n correction. The full locator and timeout are preserved.
+after-real-scope (stale preview): exit 1 in 15.485 s on the same new PT-BR assertion. The direct Playwright command did not rebuild dist; this attempt is not counted as an After PASS or as a product regression.
+after-real-scope-rebuilt: pnpm test:e2e rebuilt TypeScript/Vite assets and exited 0 in 161.812 s. The extra -- forwarded by the package script made Playwright run the complete suite: 93/93 passed.
+workbench-check: exit 0 in 30.5 s; Biome 59 files, ESLint, typecheck and Vitest 75/75.
+workbench-verify (working tree, sequential after Bacon): exit 0 in 170.487 s; Vitest 75/75, doctor 6/6, native-smoke guards 18/18, config 3 PASS and Playwright 93/93. Existing Vite/Rollup dependency warnings remain in the raw log.
+
+bacon-check-fast initial: Cargo printed Finished dev profile in 1m10s. ANSI/OSC hyperlinks prevented the exact marker from matching; marker=false. After confirming Finished and no Cargo/rustc, the idle Bacon process was terminated with SIGTERM. watcherReturncode=-15 and wrapper exit 241 are preserved, not presented as a Cargo failure or clean wrapper PASS.
+ANSI offline control: applying the corrected CSI/OSC removal to the preserved initial log found Finished `dev` profile; ansi_marker_control=true.
+bacon-check-fast retry: marker=true, wrapper exit 0 in 14.020 s; Cargo Finished in 11.97 s and the watcher was intentionally terminated (watcherReturncode=-15). No Bacon/Cargo/rustc remained.
+
+clean archive: commit 024065280cc4db57518bcfcce6506e398071b4d5, tree e71bd8677bee54c825d8ee1b31a75623f70c0409. No .git, target, node_modules or dist; all three changed files matched git show HEAD:<path> by cmp.
+clean-pnpm-offline initial: exit 1, ERR_PNPM_NO_OFFLINE_TARBALL for cross-spawn 7.1.0; no tests ran in this attempt.
+clean-pnpm-offline-retry: exit 0 in 32.512 s with the effective store /mnt/hd/.pnpm-store/v10; 316 reused, zero downloads, frozen lockfile. pnpm retained its ignored-esbuild-build-script warning; the subsequent build/tests passed.
+clean-workbench-verify: exit 0 in 172.646 s; Biome 59 files, Vitest 75/75, config 3 PASS, doctor 6/6, native-smoke guards 18/18 and Playwright 93/93, including the new PT/EN scope assertions.
+
+raw cached git diff --check: exit 2 for five original whitespace conditions in before-real-scope.log, after-real-scope.log and workbench-check.log (four trailing spaces and one blank line at EOF). Their bytes were not changed. The same check excluding only docs/evidence/workbench-real-scope-bacon/*.log passed.
+
+No push, release, native AT-SPI smoke, Rust full gate, engine E2E, packaging, Windows/aarch64 native validation or real incident is claimed by this ledger.

@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "just",
+    "doc-gate"
+  ],
+  "cwd": "/mnt/hd/projetos/lume",
+  "exit": 0,
+  "elapsedSeconds": 2.32,
+  "userSeconds": 1.525,
+  "systemSeconds": 0.793,
+  "maxRssKiB": 30796
+}

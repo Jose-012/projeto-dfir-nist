@@ -1,0 +1,19 @@
+[1m[92m   Compiling[0m getrandom v0.4.3
+[1m[92m   Compiling[0m uuid v1.29.2
+[1m[92m   Compiling[0m cfb v0.14.0
+[1m[92m   Compiling[0m schemars v0.8.22
+[1m[92m   Compiling[0m infer v0.22.0
+[1m[92m   Compiling[0m tauri-utils v2.10.4
+[1m[92m    Checking[0m tauri-runtime v2.12.4
+[1m[92m    Checking[0m tauri-runtime-wry v2.12.5
+[1m[92m    Checking[0m dfir-protocol v0.1.0 (/mnt/hd/projetos/lume/protocol)
+[1m[92m    Checking[0m dfir-app v0.1.0 (/mnt/hd/projetos/lume)
+[1m[92m   Compiling[0m tauri v2.12.7
+[1m[92m   Compiling[0m tauri-codegen v2.7.6
+[1m[92m   Compiling[0m tauri-macros v2.7.6
+[1m[92m   Compiling[0m tauri-build v2.7.6
+[1m[92m   Compiling[0m lume-workbench-shell v0.1.0 (/mnt/hd/projetos/lume/apps/lume-workbench/src-tauri)
+[1m[92m    Checking[0m dfir-engine v0.1.0 (/mnt/hd/projetos/lume/engine)
+[1m[92m    Checking[0m tauri-specta v2.0.0-rc.29
+[1m[92m    Finished[0m ]8;;https://doc.rust-lang.org/cargo/reference/profiles.html#default-profiles\`dev` profile [unoptimized + debuginfo]]8;;\ target(s) in 1m 10s
+[1m[m[m lume [0m[1m[m[m check-fast [0m

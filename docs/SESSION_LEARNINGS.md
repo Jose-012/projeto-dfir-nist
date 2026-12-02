@@ -474,6 +474,14 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** preservar manifests, JSONs e condições de cache, separar a comparação 64→16 da comparação com o baseline e reportar trade-offs. Decisões futuras que exijam causalidade/SLA precisam repetições, randomização e caches explicitamente controlados; `profile-comparison.md` mantém esta amostra como descritiva.
 - **Confirmação:** pendente.
 
+### 58. Marcador exato ignorou hyperlinks ANSI/OSC no log
+
+- **Classe:** falsa falha de harness por interpretar bytes de terminal como texto simples.
+- **Fato:** o Bacon concluiu `check-fast`, mas o wrapper não reconheceu `Finished` e deixou o watcher ocioso porque hyperlinks OSC dividiam o texto visível.
+- **Risco:** encerrar um build ativo por timeout cego, apagar a falha do wrapper ou apresentá-la como falha do Cargo.
+- **Prevenção:** remover CSI/OSC antes da busca, validar o marcador no log preservado e verificar `Finished` e ausência de Cargo antes de encerrar somente o watcher. `EVD-085` preserva o controle offline, o retry exit 0 e a ausência de processos residuais.
+- **Confirmação:** pendente.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.

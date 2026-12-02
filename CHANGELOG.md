@@ -1,6 +1,13 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-12-02 - escopo real PT/EN e validação do Bacon (`EVD-085`)
+
+- `0240652` atualiza o texto REAL de Evidências em PT-BR e English para refletir incidentes, detecções, Resposta somente leitura, previews de entregáveis, custódia e auditoria, mantendo DEMO separado. A regressão no cenário Tauri IPC cobre os dois idiomas.
+- O Before falhou na nova asserção; o primeiro After com preview Vite obsoleto também falhou e foi preservado. Após rebuild, a suíte passou 93/93. A clean archive repetiu Vitest 75/75, Playwright 93/93, doctor 6/6 e guards 18/18, com instalação offline 316/316 após uma falha inicial de tarball.
+- Bacon 3.26.0 executou `check-fast` até `Finished`. O wrapper inicial não reconheceu hyperlinks ANSI/OSC e foi encerrado somente após confirmar Cargo ocioso; o retry com sanitização reconheceu o marcador em 14,020 s e não deixou watcher. Isso não substitui `just verify` nem valida plataformas nativas.
+- Não houve novo gate Rust completo, smoke AT-SPI, E2E, supply chain, packaging, push, release ou aceite humano.
+
 ## Unreleased - 2026-12-02 - escopo, pilotos `cross` e perfil Cargo (`EVD-084`)
 
 - `19b5965`, `2630d7b`, `7c10979` e `6e13a3a` consolidam as decisões de timeline agregada, interoperabilidade JSONL, custo YARA-X e revisão técnica de distribuição. Nenhum conector, spike, remoção de dependência, ADR ou release foi criado.

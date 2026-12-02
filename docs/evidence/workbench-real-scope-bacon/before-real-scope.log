@@ -1,0 +1,34 @@
+[WebServer]   ➜  Local:   http://127.0.0.1:4173/
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium-workbench] › tests/workbench.spec.ts:977:3 › modo Tauri com IPC simulado › importa, apresenta timeline real e pagina sem misturar DEMO
+  1) [chromium-workbench] › tests/workbench.spec.ts:977:3 › modo Tauri com IPC simulado › importa, apresenta timeline real e pagina sem misturar DEMO 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Escopo REAL: importação, análise, timeline, incidentes, detecções, Resposta somente leitura, previews de entregáveis, custódia e auditoria. DEMO permanece separado.', { exact: true })
+    Expected: visible
+    Timeout: 10000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Escopo REAL: importação, análise, timeline, incidentes, detecções, Resposta somente leitura, previews de entregáveis, custódia e auditoria. DEMO permanece separado.', { exact: true }) with timeout 10000ms
+      - waiting for getByText('Escopo REAL: importação, análise, timeline, incidentes, detecções, Resposta somente leitura, previews de entregáveis, custódia e auditoria. DEMO permanece separado.', { exact: true })
+
+
+      1077 |         { exact: true },
+      1078 |       ),
+    > 1079 |     ).toBeVisible();
+           |       ^
+      1080 |     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      1081 |     await page.getByLabel("Caminho absoluto do arquivo").fill("/fixtures/native.evtx");
+      1082 |     await page.getByLabel("Origem declarada").fill("Playwright native fixture");
+        at /mnt/hd/projetos/lume/apps/lume-workbench/tests/workbench.spec.ts:1079:7
+
+    Error Context: test-results/workbench-modo-Tauri-com-I-f38bc--e-pagina-sem-misturar-DEMO-chromium-workbench/error-context.md
+
+
+  1 failed
+    [chromium-workbench] › tests/workbench.spec.ts:977:3 › modo Tauri com IPC simulado › importa, apresenta timeline real e pagina sem misturar DEMO 

@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "bacon",
+    "--headless",
+    "check-fast"
+  ],
+  "cwd": "/mnt/hd/projetos/lume",
+  "marker": false,
+  "exit": -15,
+  "elapsedSeconds": 381.112,
+  "watcherReturncode": -15
+}

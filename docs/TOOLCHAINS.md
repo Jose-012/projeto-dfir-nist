@@ -86,6 +86,8 @@ Também é possível iniciar um job diretamente, por exemplo `bacon clippy`, `ba
 
 Os built-ins adicionais exibidos por `bacon --list-jobs` não são gates do projeto. `just verify` continua autoritativo e deve rodar em uma árvore limpa conforme o fluxo de release. Ele não repete `just check` antes de nextest: o Clippy final executa a verificação de todos os targets/features, enquanto `just check` permanece no loop rápido e disponível isoladamente. O modo headless do Bacon também permanece observando após o job; para uma execução única, use diretamente o comando `just` correspondente.
 
+Em 2026-12-02, `EVD-085` exerceu `bacon --headless check-fast` com um wrapper de QA que encerra o watcher após `Finished`. O Cargo concluiu em 1m10s na primeira execução e em 11,97 s no retry quente; essas amostras não são benchmark. A falha inicial do marcador causada por hyperlinks ANSI/OSC foi preservada, o controle offline validou a sanitização e o retry terminou sem processo residual. O wrapper e os logs ficam na evidência, sem criar um novo gate nem substituir `just verify`.
+
 ### Sysroot GTK fora do checkout
 
 Em um host sem os pacotes de desenvolvimento GTK no `pkg-config` global, reutilize um sysroot local já extraído fora do checkout. Não instale dependências nem copie o sysroot para o Git como parte do gate. Defina a raiz explicitamente e valide antes do build:

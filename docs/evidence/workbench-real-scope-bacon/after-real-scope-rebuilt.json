@@ -1,0 +1,19 @@
+{
+  "argv": [
+    "env",
+    "PATH=/home/jose/.local/share/mise/installs/node/26.13.1/bin:/home/jose/.local/share/mise/installs/pnpm/latest:/home/jose/.local/share/mise/installs/node/26.13.1/bin:/home/jose/.local/share/mise/shims:/home/jose/.local/bin:/home/jose/.local/bin:/home/jose/.local/bin:/home/jose/.deno/bin:/home/jose/.cargo/bin:/home/jose/.local/bin:/home/jose/.bun/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/games:/usr/games:/home/jose/.local/share/pnpm/bin",
+    "pnpm",
+    "test:e2e",
+    "--",
+    "tests/workbench.spec.ts",
+    "-g",
+    "importa, apresenta timeline real",
+    "--reporter=line"
+  ],
+  "cwd": "/mnt/hd/projetos/lume/apps/lume-workbench",
+  "exit": 0,
+  "elapsedSeconds": 161.812,
+  "userSeconds": 90.658,
+  "systemSeconds": 11.435,
+  "maxRssKiB": 538532
+}

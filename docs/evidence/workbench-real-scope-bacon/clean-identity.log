@@ -1,0 +1,8 @@
+root=/home/jose/.jcode/scratch/lume-real-scope-clean.pG0bMt
+head=024065280cc4db57518bcfcce6506e398071b4d5
+tree=e71bd8677bee54c825d8ee1b31a75623f70c0409
+no_git=true
+no_target=true
+no_node_modules=true
+no_dist=true
+changed_files_cmp=3/3
