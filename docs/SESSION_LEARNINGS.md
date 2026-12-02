@@ -111,6 +111,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** `.jcode/skills/dfir-improve/SKILL.md` exige ler o estado retornado após mutações de todo/swarm/background e aplicar o limite de duas tentativas sem informação nova antes de mudar de método.
 - **Confirmação:** confirmada em 2026-11-20: transições de timeline, NIST e RTK para `completed` e das novas lanes para `in_progress` foram lidas no estado retornado, sem repetição da chamada ineficaz histórica.
 - **Confirmação adicional em 2026-11-22:** após a perda repetida do campo `waiting_on` em chamadas diretas, `codemode` construiu o patch com ID e razão explícitos e o estado retornado confirmou a pausa correta, sem novas tentativas idênticas. Na mesma rodada, antes de um fallback de modelo, o root repetiu a suíte atual com `JCODE_SCRATCH_DIR` explícito; os dois testes, incluindo positivo e oito mutações, passaram e o fallback foi revogado antes de criar trabalho duplicado.
+- **Recorrência adicional em 2026-12-02:** o root repetiu `update` quando a intenção era criar uma lane, e o estado retornado continuou sem o item. A mudança para `codemode` com `add`, nome, lane, escopo e orçamento explícitos confirmou a criação antes do spawn. A prevenção foi promovida a instrução verificável em `dfir-improve` e ao needle `` `add` para criar `` do `doc-gate`, em vez de depender apenas de relembrar a distinção.
 
 ### 14. Escrita atrasada após parada do worker
 
@@ -136,6 +137,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Risco:** um exit 0 de escrita poderia transformar representação anotada ou truncada em documento normativo aparentemente regenerado.
 - **Prevenção:** `docs/SESSION_IMPROVEMENT.md` §2 exige fonte bruta, atenção ao limite do canal e `cmp`/hash entre origem e destino antes do gate; conteúdo parcial não pode ser gravado como completo.
 - **Confirmação:** confirmada em 2026-11-22: uma montagem `read` → `codemode` encontrou zero headings porque a leitura continha prefixos de linha. O controle positivo CP-00/CP-02 falhou antes da escrita; após remover somente a apresentação, os 29 blocos foram extraídos e o canônico foi relido e validado pelo linter. Nenhum prefixo de numeração foi gravado no documento.
+- **Confirmação adicional em 2026-12-02:** um catálogo de modelos excedeu o canal de retorno. O resultado já armazenado foi recuperado com `load` e projetado para três linhas de fotografia e o destino cross-swarm, sem repetir a requisição. Isso confirma a economia de round-trip, não a integralidade de conteúdo que a origem tiver truncado.
 
 ### 17. Envelope MCP incompleto repetido sem nova informação
 
@@ -145,6 +147,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** `AGENTS.md` §15 documenta o envelope completo, e `docs/SESSION_IMPROVEMENT.md` §2 exige validar o objeto aninhado antes da chamada e mudar de método quando o erro não trouxer informação nova. Após a recorrência, `dfir-improve` passou a exigir `action` explícita em `skill_manage`, e o `doc_gate` verifica essa salvaguarda além da referência a `tools.mcp`.
 - **Confirmação:** recorrente em 2026-11-20: chamadas `skill_manage` pretendidas como reload/list omitiram `action`, caindo no default de `load` ou no erro de `name` ausente. A mudança para `codemode` tornou `action` explícita, mas o `reload` retornou `not found` e não foi contado como sucesso. A leitura dos arquivos confirmou sua integridade. A prevenção foi generalizada para actions obrigatórias e promovida a um needle do gate. A fixture do novo needle passou no baseline com exit 0 e, após a remoção da frase, falhou com exit 1 e o diagnóstico específico ``dfir-improve safeguard missing: Em `skill_manage`, declare `action` explicitamente``.
 - **Escopo confirmado:** a investigação posterior na fonte `10114429c` e no runtime mostrou que skills do projeto formam um overlay relido do disco em `list`/`read`/`load`, enquanto `reload` e `reload_all` renovam somente globais. O `reload` da global `optimization` passou, e o da local `dfir-improve` retornou `not found` sem alterar seu conteúdo. Portanto, esse `not found` era escopo esperado, não arquivo ausente nem indisponibilidade da ferramenta. `AGENTS.md`, `CONVENTIONS.md`, `dfir-improve` e o procedimento agora orientam `read`/`load` após editar locais, e o gate preserva a regra do overlay. A fixture do novo needle passou com exit 0 e, após a remoção da frase, falhou com exit 1 e `dfir-improve safeguard missing: overlay local é relido do disco`. A instrução global foi criada em `~/.jcode/preferred-tools.md`, camada documentada para novas sessões.
+- **Recorrência adicional em 2026-12-02:** root e Kangaroo repetiram envelopes `batch` com campos obrigatórios ausentes. Os diagnósticos eram rejeições locais de schema, não indisponibilidade das ferramentas. `AGENTS.md` §15 passou a fixar os argumentos normais como campos irmãos de `tool`/`intent`, o playbook ganhou exemplo canônico e o `doc-gate` exige `campos irmãos`; a composição explícita por `codemode` executou os fluxos dependentes e independentes com pós-condições.
 
 ### 18. Guia/help divergente do comportamento da versão instalada
 
@@ -153,6 +156,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Risco:** institucionalizar nomes, exits ou substitutos de ferramenta que não funcionam no host, mesmo quando a documentação de outra versão os descreve.
 - **Prevenção:** `AGENTS.md` §15 agora registra versões, ações confirmadas no `menu`, recuperação por `rtk recall`, divergência de exit do `rewrite` e a identidade do homônimo `git-delta`. `docs/SESSION_IMPROVEMENT.md` exige versão, stdout, exit e pós-condição para esse tipo de divergência.
 - **Confirmação:** pendente.
+- **Confirmação adicional em 2026-12-02:** a saída de `list_swarms` sugeria `action=dm`, enquanto o schema efetivo de `swarm` aceitava `action=message`; o envio correto foi confirmado após redescobrir o ID pós-reload. As fontes `bd3c2a497` também foram lidas no commit curto do runtime para confirmar campos irmãos no `batch` e exclusão de `batch`/`codemode` do sandbox, sem misturar comportamento de outras branches.
 
 ### 19. Default global confundido com modelo efetivo por role
 
@@ -160,7 +164,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Fato:** em 2026-11-20, o harness 1.0.1 (`10114429c8133994861d6c915a2483d397c0f7c2`) apresentou coordenador `moonshotai/kimi-k3.1-pro`; swarm efetivo `nvidia-nim:mistralai/mistral-large-4-1t-a52b`; review efetivo `openrouter:particle-ai/particle-1:free`, embora seu default global fosse `nvidia-nim:moonshotai/kimi-k3.1-pro`; judge efetivo/global `nvidia-nim:nvidia/nemotron-3.5-super-vl-120b-a12b`; e ambient global `nvidia-nim:nvidia/nemotron-3.5-lightning-30b-a3b`, sem override de sessão. Memory não tinha pin global nem de sessão e usa auto-seleção de backend, não um identificador fixo presumido. Os defaults globais de autoreview, autojudge e ambient estavam `enabled=false`. Swarm tinha `swarm_model_selection=false` e allowlist vazia. As variáveis de ambiente correspondentes aos roles estavam ausentes.
 - **Risco:** documentar o default global como se fosse o worker efetivo, aplicar o modelo de swarm aos demais roles ou tentar passar `model` quando o schema o remove por política.
 - **Prevenção:** a fonte da versão instalada confirmou precedência sessão > global e fallback próprio por role. `AGENTS.md` §17 e `.jcode/swarm-prompt.md` exigem fotografia por `/agents`, `/subagent-model` e `swarm list_models`, com leitura restrita ao sidecar `.agent-models.meta` quando o runtime estiver indisponível. O `doc_gate` verifica as novas salvaguardas.
-- **Confirmação:** pendente.
+- **Confirmação:** confirmada em 2026-12-02: após uma alteração global não aparecer no default da sessão, uma nova fotografia leu `nvidia-nim:stepfun-ai/step-5-preview` antes do spawn. O worker foi criado sem parâmetro `model`, depois da confirmação, e uma tentativa anterior com credencial Antigravity ausente não criou worker nem recebeu fallback silencioso.
 
 ### 20. Gate alterado validado somente no caminho positivo
 
@@ -169,6 +173,7 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Risco:** um needle ausente, incorreto ou desconectado poderia deixar o gate verde sem demonstrar que a regressão pretendida é detectada.
 - **Prevenção:** `.jcode/skills/dfir-verify/SKILL.md` item 7 exige controle negativo em cópia sanitizada para mudanças de gate/lint/teste de presença e restringe `edit` à fixture em scratch. O diagnóstico e o exit esperado são pós-condições obrigatórias.
 - **Confirmação:** confirmada em 2026-12-02 para a revisão intensiva do frontend: `styles.test.ts` tem uma fixture mínima que isola `--text-muted`, a árvore Before falhou com esse diagnóstico e a corrigida passou; os sete achados browser também falharam no Before e FR-12 permaneceu como controle positivo.
+- **Confirmação adicional em 2026-12-02:** em árvore `git archive HEAD` mais o diff delimitado desta tarefa, a remoção isolada de `add` para criar, `campos irmãos` e `Promise.allSettled` produziu três execuções exit 1 com o diagnóstico específico de cada needle. Após restauração, `cmp` confirmou os arquivos e `doc_gate.py` voltou a PASS.
 
 ### 21. Múltiplos processos Cargo concorrentes sem dono único
 
@@ -491,6 +496,16 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Risco:** corrigir código correto, confundir `dist` obsoleto com transição ou apresentar uma cor intermediária como contraste estável.
 - **Prevenção:** `docs/FRONTEND_INTENSIVE_REVIEW.md` §§3/6 exige reconstruir o asset, aguardar a transição antes de ler `computed style` e compor alpha do placeholder sobre o fundo. `root/stable-probes.cjs` preserva o controle Before/After, com 300 ms por tema e servidor/browser encerrados. Um probe de foco também deve habilitar o controle antes de concluir ausência de indicador.
 - **Confirmação:** confirmada em 2026-12-02 por `tests/frontend-review.spec.ts`: a regressão espera a cor estável de `::placeholder` nos quatro temas antes de calcular contraste, falhou no Before e passou no bundle corrigido; não houve alteração dos tokens de botões/links refutados por PB-03/PB-04.
+
+## 2026-12-02 - Confiabilidade de toolcalls
+
+### 60. Promise fulfilled e envelope agregado não provam sucesso de domínio
+
+- **Classe:** erro de classificação semântica e risco de falso sucesso em chamadas compostas.
+- **Fato:** Kangaroo observou uma chamada MCP cuja Promise retornou normalmente com payload textual `Error:` por `action` ausente, enquanto um servidor inexistente produziu exceção de transporte. No root, `Promise.allSettled` preservou duas leituras/comandos válidos e uma rejeição de schema. O jcodemunch também retornou `found:true, indexed:false`, e LeanCTX adiou o ranking por orçamento. Nenhum desses envelopes, isoladamente, comprova o resultado de domínio.
+- **Risco:** transformar `Completed`, `ok:true`, Promise fulfilled, `found:true` ou exit 0 em sucesso, ocultar falha parcial e alimentar a próxima etapa com dado inválido.
+- **Prevenção:** `AGENTS.md` §15 e `docs/COORDINATION_PLAYBOOK.md` CP-06/RB-11 exigem classificação por item entre guarda, schema, transporte, payload, vazio, pré-requisito e sucesso de domínio. A especificação MCP separa erro de protocolo de `isError:true` no resultado. O `doc-gate` preserva `Promise.allSettled` como salvaguarda de composição parcial.
+- **Confirmação:** pendente.
 
 ## Próxima revisão
 

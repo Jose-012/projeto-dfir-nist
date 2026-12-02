@@ -66,6 +66,7 @@ for skill_name in ("dfir-improve", "dfir-change", "dfir-verify", "dfir-detect"):
     if skill_name == "dfir-improve":
         for needle in (
             "Após uma mutação de todo",
+            "`add` para criar",
             "nunca a `bg wait`",
             "escrita atrasada",
             "Em `skill_manage`, declare `action` explicitamente",
@@ -121,6 +122,8 @@ session_instruction_needles = {
         "diff explicitamente delimitado",
         "get_call_hierarchy",
         "tools.mcp",
+        "campos irmãos",
+        "Promise.allSettled",
         "rtk recall",
         "agent-models.meta",
     ),

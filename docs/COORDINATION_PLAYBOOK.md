@@ -260,7 +260,7 @@ Regras de contenção:
 |---|---|---|---|---|
 | `read` | 1 requisição, contexto exato | Ler um path conhecido e trecho necessário | Path absoluto/relativo conhecido | Buscar símbolo desconhecido ou ler tudo |
 | `agentgrep` | 1 requisição, saída filtrada | `grep`/`find`/`outline`/`trace` no código | Termo ou relação conhecido | Simular `grep -r`, `find` amplo ou ler arquivo inteiro |
-| `batch` | N chamadas internas, 1 round-trip root | Chamadas independentes, inclusive MCP | Schema e payload de cada tool validados | Encadear resultado A no tool B |
+| `batch` | N chamadas internas, 1 round-trip root | Chamadas nativas independentes | Schema e payload de cada tool validados | Encadear resultado A no tool B |
 | `codemode` | 1 requisição, estado JS na sessão | Encadeamento, filtro, estado intermediário, fan-out com agregação | Schema e lógica de agregação | Simples leitura, batch sem estado ou comando real |
 | `bash` | 1 requisição, execução real | Git, Python, testes, hashes, diffs e comandos do projeto | Comando e diretório explícitos | Exploração do workspace, leitura editorial ou catálogo MCP |
 | MCP de leitura | 1 requisição por tool, estado externo atual | Confirmar estado externo/local atualizado | Action/schema atual confirmado | Substituir fonte local sem necessidade |
@@ -326,7 +326,7 @@ Preciso de um resultado observável
 │  └─ read
 ├─ Procurar símbolo, arquivo, outline ou relação no código?
 │  └─ agentgrep (grep | find | outline | trace)
-├─ Várias chamadas independentes, inclusive MCP?
+├─ Várias chamadas nativas independentes?
 │  └─ batch
 ├─ Resultado A alimenta B, há filtro/estado/fan-out com agregação?
 │  └─ codemode
@@ -356,14 +356,34 @@ Preciso de um resultado observável
 - Entrada: termo/relação e path/glob; `paths_only=true` quando só os paths bastam.
 - Consumo: uma chamada filtrada.
 - Saída: regiões estruturadas e paths.
-- Antiuso: não substituir por `grep -r`, `rg` amplo ou `find` recursivo via `bash`.
+- Antiuso: não substituir por `grep -r`, `rg` amplo ou `find` recursivo via `bash`. Se a busca atingir limite de recurso/stdout, restringir `path`/`glob`, `max_files` e `max_regions`; não repetir a mesma consulta nem apresentar o corte como ausência.
 
 #### `batch`
 
-- Entrada: chamadas independentes, com `action`, `server`, `tool` e `arguments` completos.
+- Entrada: 1 a 10 chamadas independentes. Cada item contém `tool`, `intent` e os argumentos normais da ferramenta como campos irmãos.
 - Consumo: um round-trip do root para N operações independentes.
-- Saída: resultados separados por chamada.
-- Antiuso: não colocar dependência entre A e B no mesmo batch. Não omitir `arguments` ao usar o dispatcher MCP.
+- Saída: resultados separados por chamada. Ler cada bloco antes de aceitar o agregado `Completed`; ele não prova a pós-condição de domínio nem rollback das operações.
+- Antiuso: não colocar dependência entre A e B, não aninhar `batch` e não agrupar escritas sobrepostas.
+
+Exemplo canônico com duas leituras independentes:
+
+```json
+{
+  "intent": "Ler duas fixtures independentes",
+  "tool_calls": [
+    {
+      "tool": "read",
+      "file_path": "/scratch/a.txt",
+      "intent": "Ler fixture A"
+    },
+    {
+      "tool": "read",
+      "file_path": "/scratch/b.txt",
+      "intent": "Ler fixture B"
+    }
+  ]
+}
+```
 
 #### `codemode`
 
@@ -372,6 +392,33 @@ Preciso de um resultado observável
 - Saída: apenas valores agregados/filtrados que são necessários.
 - Antiuso: não usar para uma leitura, um grep, um batch sem dependência ou um comando real. Não presumir filesystem/rede/timers no sandbox.
 - Entrada anotada: `read` pode incluir numeração de linhas e aviso de truncamento. Remova apenas a apresentação, valide um heading conhecido como controle positivo e falhe fechado antes de montar documentos ou relatórios.
+- Ferramentas disponíveis: na versão verificada, `batch` e o próprio `codemode` são excluídos do sandbox. `describeTool` pode devolver `undefined` para nome inexistente ou indisponível. Confirmar com `listTools` antes do dispatch, sem tentar recursão, aninhamento ou chamada inválida como sonda.
+- Paralelismo: usar `Promise.all` quando todas as operações forem independentes e o resultado parcial não for necessário. Usar `Promise.allSettled` ou captura dentro de cada unidade quando for preciso preservar falhas e sucessos por item. Rejeição agregada não prova cancelamento das demais operações.
+- Estado e apresentação: guardar com `store` o resultado que será reutilizado e projetar no retorno somente os campos necessários. `load` evita nova chamada para recuperar outra projeção, mas não restaura dados já truncados pela ferramenta de origem.
+
+Modelo de captura por item. Os campos estruturados têm prioridade; o prefixo textual é somente uma heurística para interfaces que já achataram o erro:
+
+```javascript
+async function capture(label, invoke) {
+  try {
+    const value = await invoke();
+    const structuredError = value && typeof value === "object" &&
+      (value.isError === true || Object.prototype.hasOwnProperty.call(value, "error"));
+    const flattenedError = typeof value === "string" && value.startsWith("Error:");
+    return {label, transport: "returned", payloadError: Boolean(structuredError || flattenedError), value};
+  } catch (error) {
+    return {label, transport: "threw", error: String(error).slice(0, 500)};
+  }
+}
+
+const results = await Promise.all([
+  capture("a", () => tools.read({file_path: "/scratch/a.txt", intent: "Ler A"})),
+  capture("b", () => tools.read({file_path: "/scratch/b.txt", intent: "Ler B"}))
+]);
+return results;
+```
+
+O retorno preserva `value` e `error` para a asserção de domínio e o diagnóstico por item. Uma projeção posterior só pode descartar campos depois dessa validação, mantendo índice, valores exigidos e diagnósticos. Outra opção é guardar o resultado bruto com `store` e retornar a chave. Para usar `Promise.allSettled`, preservar `status`, `value`/`reason` e o índice da chamada.
 
 #### `bash`
 
@@ -384,8 +431,9 @@ Preciso de um resultado observável
 
 - Entrada: objetivo sem dados sensíveis, `action`/`schema` atual e `arguments` explícitos.
 - Consumo: uma chamada por tool, latência externa/local específica.
-- Saída: estado atual com pós-condição verificável.
+- Saída: estado atual com pós-condição verificável. Distinguir erro de protocolo/validação de erro de execução dentro do resultado (`isError:true` na especificação MCP), e validar `structuredContent` quando houver `outputSchema`.
 - Antiuso: não indexar ou reindexar como efeito colateral; não enviar dados de caso, paths sensíveis ou conteúdo de eventos; não tratar a saída de MCP como gate local.
+- Fan-out: para descoberta seguida de dispatch ou fan-out MCP que exija classificação/agregação por item, preferir `codemode`. Fan-out MCP simples pode usar `batch` quando o envelope válido estiver demonstrado na versão atual. Não afirmar incompatibilidade a partir de envelopes inválidos.
 
 #### `swarm`
 
@@ -397,7 +445,7 @@ Preciso de um resultado observável
 #### `bg`
 
 - Entrada: ID completo do trabalho já iniciado e comando que pode continuar em segundo plano.
-- Saída: exit, log absoluto e saída inspecionada.
+- Saída: exit, log absoluto e saída inspecionada. A adoção automática de uma ferramenta ainda ativa como tarefa background não a cancela nem reinicia: usar o ID recebido para `bg wait` e ler a pós-condição.
 - Antiuso: não iniciar um segundo comando Rust antes de `bg wait` no mesmo ID; não usar ID de `await_members`; não cancelar o trabalho silencioso sem inspecionar progresso/consumo.
 
 #### `schedule`
@@ -419,6 +467,10 @@ Preciso de um resultado observável
 8. **Não** enviar dados de caso, nomes de evidências, conteúdo de eventos, secrets ou paths sensíveis para MCP, workers ou logs.
 9. **Não** chamar uma ação de MCP sem validar o envelope atual. Envelope rejeitado não prova indisponibilidade.
 10. **Não** concluir ausência a partir de busca vazia sem controle positivo ou método alternativo.
+11. **Não** tratar Promise fulfilled, `Completed` ou `ok:true` local como sucesso quando o payload contém erro estruturado ou textual.
+12. **Não** inferir cancelamento das chamadas irmãs a partir da rejeição de `Promise.all`.
+13. **Não** devolver um catálogo inteiro quando `describeTool`, filtro por nome/servidor ou projeção de campos resolve a dúvida.
+14. **Não** repetir uma chamada para recuperar outra projeção de um resultado já disponível em `store`; também não usar `store` como prova de integralidade.
 
 ### Saída
 
@@ -1565,6 +1617,25 @@ Parar quando uma regra negativa não for detectada, o log não puder ser localiz
 4. Após escrever, reler o arquivo e executar o linter real.
 **Pós-condição**: Todos os 29 CPs são encontrados uma vez e a escrita é confirmada no arquivo, não no retorno da automação.
 
+### RB-11 - Promise ou envelope conclui com payload de erro
+**Sintoma**: `Promise.all` rejeita o agregado, ou a Promise retorna normalmente mas o valor contém `isError:true`, `error` ou texto `Error:`.
+**Recuperação**:
+1. Classificar o item como guarda, schema/envelope, exceção de transporte, payload de erro, vazio ou falha de pré-requisito de domínio.
+2. Corrigir o envelope completo contra o schema atual quando essa for a causa. Não repetir a mesma forma após duas rejeições sem fato novo.
+3. Em fan-out independente, usar `Promise.allSettled` ou captura por item para preservar os demais resultados. Não declarar que as chamadas irmãs foram canceladas sem evidência própria.
+4. Em MCP, separar erro de protocolo de erro de execução no resultado. `ok:true` local registra no máximo ausência de exceção JS, nunca sucesso de domínio.
+5. Confirmar uma pós-condição independente antes de alimentar a próxima etapa.
+**Pós-condição**: Cada item tem índice, ferramenta, classe, diagnóstico e pós-condição; nenhum agregado esconde uma falha.
+
+### RB-12 - Catálogo ou retorno composto excede o canal
+**Sintoma**: O relatório termina em truncamento, ou `listTools`/catálogo de modelos oculta os campos necessários.
+**Recuperação**:
+1. Guardar o resultado bruto reutilizável antes da projeção quando o canal permitir.
+2. Recuperar com `load` e retornar somente IDs, campos e diagnósticos necessários, sem repetir a chamada de origem.
+3. Se o truncamento já ocorreu na ferramenta de origem, obter blocos completos ou usar fonte bruta e `cmp`/hash. Não gravar o prefixo como documento completo.
+4. Em consultas seguintes, restringir por ferramenta/servidor e usar `describeTool` ou `menu` em vez de catálogo amplo.
+**Pós-condição**: A projeção necessária foi lida, a origem permanece identificável e nenhuma integralidade não demonstrada é presumida.
+
 ---
 
 ## CP-23 — Integração, revisão semântica, commits, processos e fechamento
@@ -1678,6 +1749,10 @@ Revisão periódica do playbook ou fechamento de uma rodada com dados de toolcal
 | Reescrita integral | `1` se uma edição substituiu o arquivo inteiro para corrigir uma mudança local, `0` caso contrário | Comparação de tamanho e diff ou evento explícito da revisão |
 | Relatório divergente | `1` se o relatório afirma algo que o artefato final contradiz, `0` caso contrário | Leitura do artefato final e do relatório |
 | Tentativas sem informação nova | Pares de tentativas do mesmo método sem novo estado observável | Journal e diagnóstico do método |
+| Chamadas root de composição | Total de chamadas `batch`/`codemode` emitidas pelo coordenador, separadas das operações que elas executam | Journal da sessão root |
+| Subchamadas internas | Total de operações dentro de `batch`/`codemode`, por ferramenta e por tarefa | Retorno/contador de subchamadas e journal |
+| Falhas por classe | Contagem de guarda, schema/envelope, transporte, payload de erro, vazio e pré-requisito de domínio, sem misturá-las | Diagnóstico e classificação por item |
+| Retries | Repetições por ferramenta, com hipótese/insumo novo ou marcação de retry idêntica proibida | Journal e motivo registrado antes da chamada |
 | Lições registradas | Entradas novas em `docs/SESSION_LEARNINGS.md` ligadas à rodada | Diff e contagem por identificador lógico |
 | Lições confirmadas | Lições cuja prevenção foi observada em ação posterior | Confirmação registrada com sessão e comando |
 
@@ -1691,7 +1766,7 @@ Este playbook não fixa contagens de uma sessão. Cada rodada registra seu próp
 
 1. Fixar o timestamp do snapshot e arquivar o comando de contagem no diretório da rodada.
 2. Contar `tool_use` por session ID e associar cada session a uma task card.
-3. Separar `batch`, MCP e polling; não chamar polling de trabalho de produto.
+3. Separar chamadas root de composição das subchamadas internas executadas. Registrar MCP e polling em categorias próprias, além de retries e classes de falha. Redução de round-trips root não é redução equivalente de trabalho interno ou latência sem medição.
 4. Contar writes e edits por path-alvo, excluindo cópias de baseline.
 5. Comparar Before/After e versões para primeira passagem e retrabalho.
 6. Ler o artefato final e classificar relatório divergente por claim, não por impressão.
@@ -1702,7 +1777,9 @@ Este playbook não fixa contagens de uma sessão. Cada rodada registra seu próp
 
 - [ ] Fixar timestamp do snapshot e arquivar o comando de contagem.
 - [ ] Contar `tool_use` por session ID e associar cada session a uma task card.
-- [ ] Separar `batch`, MCP e polling.
+- [ ] Separar composição `batch`/`codemode`, MCP e polling.
+- [ ] Para cada item composto, registrar índice, ferramenta, classe de resultado, diagnóstico e pós-condição, sem aceitar apenas `Completed`, Promise fulfilled ou `ok:true` local.
+- [ ] Separar chamadas root, subchamadas, retries e falhas de schema/transporte/payload/domínio.
 - [ ] Contar writes e edits por path-alvo, excluindo cópias de baseline.
 - [ ] Comparar Before/After e versões para primeira passagem e retrabalho.
 - [ ] Ler o artefato final e classificar relatório divergente por claim.
@@ -2204,6 +2281,9 @@ Casos sanitizados observados nas sessões. As fontes duráveis são `docs/SESSIO
 | E26 | Auditoria ad hoc mistura playbook, lições e `justfile` | Separar contextos e cobrir repositório real com falsos positivos e negativos | `scripts/coordination_playbook_repo_audit.py` e `test_repo_audit.py` | `scripts/coordination_playbook_repo_audit.py` e CP-21 |
 | E27 | `assertIs` entre módulos recarregados por suítes distintas | Assertar registro e contrato `validate()`, não identidade de objeto entre imports | Suíte combinada no mesmo processo | `docs/SESSION_LEARNINGS.md` lição 31 e `tests/fixtures/coordination_playbook/test_adversarial.py` |
 | E28 | Leitura estática marcada como `reproduced`, versão histórica tratada como vigente ou arquivo scratch tratado como rastreado | Exigir controle executado para `reproduced`; testar shell com exits distintos e conferir tabela vigente, inventário rastreado e API da toolchain | Códigos 23/17/17 refutam a alegação de falha mascarada; tabela vigente e controle positivo de lookup impedem patch indevido | `docs/SESSION_LEARNINGS.md` lição 34 e `.jcode/skills/dfir-verify/SKILL.md` |
+| E29 | Envelopes `batch`/`todo` incompletos ou ação errada repetida sem fato novo | Validar o objeto inteiro, usar campos irmãos no `batch`, distinguir `add`/`update` e mudar para composição explícita após no máximo duas falhas | Needles do `doc-gate` e leitura do estado retornado por item | `AGENTS.md` §15 e `docs/SESSION_LEARNINGS.md` lições 13/17 |
+| E30 | Promise fulfilled ou `Completed` tratado como sucesso apesar de payload de erro | Classificar transporte, payload e pré-requisito de domínio antes de agregar | Captura por item com `Promise.allSettled`, inspeção de `isError`/`error` e pós-condição independente | CP-06/RB-11 e `AGENTS.md` §15 |
+| E31 | Catálogo amplo trunca e origem é chamada novamente sem necessidade | Guardar resultado reutilizável e projetar apenas campos necessários, sem presumir integralidade | `store`/`load`, filtro por ferramenta/servidor e fonte bruta com `cmp`/hash quando aplicável | CP-06/RB-12 |
 
 ## Como usar a matriz
 
