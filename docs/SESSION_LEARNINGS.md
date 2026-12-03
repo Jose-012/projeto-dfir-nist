@@ -565,6 +565,14 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** atualizar a fixture para o `Request` vigente e exigir a sequência semântica `accepted`/`parsing_evtx`/`INPUT_UNAVAILABLE`. `docs/TOOLCHAINS.md` passa a exigir esse smoke após mudança de protocolo e documenta `cargo build --locked --release -p dfir-app -p dfir-engine` antes de `just runtime-test`; o gate principal permanece inalterado.
 - **Confirmação:** o protocol smoke passou com quatro mensagens JSONL, o engine-smoke recebeu quatro mensagens e o runtime-test terminou exit 0 após o build release de 8m26s. Os binários release ficaram executáveis e nenhum processo de engine/runtime restou ativo.
 
+### 68. `MISSED` em mutants pode ser equivalente, não lacuna de teste
+
+- **Classe:** classificação semântica de mutation testing após falha inicial de setup do diretório de saída.
+- **Fato:** a primeira invocação não executou baseline porque `target/mutants` não existia. Depois de criar o pai ignorado, 58 mutantes de `epoch_micros` terminaram com 57 caught, zero unviable e um `MISSED`: trocar o filtro do fuso de `index > 2` para `>= 2`.
+- **Risco:** contar o erro de setup como campanha, tratar exit 2 como defeito de produto, adicionar teste redundante ou mudar o parser apenas para obter 100% sem demonstrar uma entrada com comportamento diferente.
+- **Prevenção:** criar o diretório pai antes de `--output`, ler o diff e o log de cada missed e procurar uma entrada discriminante. Neste caso, índice 2 deixa somente dois caracteres antes do fuso, impossíveis de formar `HH:MM`; original e mutante retornam `None`. Só adicionar teste quando essa diferença observável existir.
+- **Confirmação:** o baseline passou e a campanha real terminou 57/58 caught em 355,6 s. O log do mutante `>=` mostra toda a suíte verde, mas a análise prova equivalência estrutural, portanto nenhum arquivo de produto/teste foi alterado; hashes e classificação ficaram no resumo da validação.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
