@@ -171,9 +171,13 @@ test-coordination-playbook-all:
 benchmark-coordination-playbook:
     {{python}} scripts/coordination_playbook_benchmark.py
 
+test-fase0-version-requirements:
+    {{python}} -m unittest tests/fixtures/fase0/test_version_requirements.py -v
+
 doc-gate:
     {{python}} scripts/validate_fase0.py
     {{python}} scripts/doc_gate.py
     {{python}} scripts/coordination_playbook_gate.py
     {{python}} scripts/coordination_playbook_repo_audit.py
     just test-coordination-playbook
+    just test-fase0-version-requirements

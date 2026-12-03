@@ -283,8 +283,18 @@ def _parse_version(text: str):
 
 
 def _caret_satisfied(requirement: str, version: str) -> bool | None:
-    """Semântica caret do Cargo. Devolve None quando a forma não é suportada."""
+    """Semântica caret e igualdade exata completa. None se a forma não é suportada."""
     requirement = requirement.strip()
+    if requirement.startswith("="):
+        exact = requirement[1:]
+        locked = version.strip()
+        if not exact or any(char.isspace() for char in exact):
+            return None
+        req = _parse_version(exact)
+        ver = _parse_version(locked)
+        if req is None or ver is None or len(req) != 3 or len(ver) != 3:
+            return None
+        return exact == locked
     if requirement.startswith("^"):
         requirement = requirement[1:]
     if not requirement or requirement[0] in "<>=~*," or "," in requirement or " " in requirement:

@@ -523,6 +523,16 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** `AGENTS.md` §15 e o playbook CP-06 documentam `parameters` para o envelope MCP interno; `dfir-improve` exige revisar o JSON final serializado item a item. O `doc-gate` preserva as frases `envelope completo dessa chamada em parameters` e `channel closed`. Antes do fechamento, o integrador relê o artefato de um worker parado e trata escrita atrasada como entrega concorrente a revisar. Métricas derivadas são recalculadas da tabela bruta: a revisão corrigiu overhead direto para 106 a 109 ms por chamada e 323 ms por repetição antes da integração.
 - **Confirmação:** MCP em `batch` confirmado pelo artefato atrasado do Rat e paralelismo confirmado pela amostra do Step. Na árvore `git archive HEAD` mais o diff delimitado, remover `envelope completo dessa chamada em parameters` e `channel closed` produziu duas execuções exit 1, cada uma com o diagnóstico `missing session-improvement instruction` correspondente. A restauração foi confirmada por `cmp`; o baseline executou 81 testes com exit 0.
 
+## 2026-12-03 - Verificação overnight
+
+### 63. Requirements Cargo exatos eram classificados como não verificáveis
+
+- **Classe:** lacuna do validador estático de manifesto/lock, reproduzida antes da correção.
+- **Fato:** `_caret_satisfied` rejeitava todo requisito iniciado por `=`, mesmo com a versão exata presente no `Cargo.lock`. O Before emitiu quatro warnings para `specta`, `specta-typescript`, `pulldown-cmark` e `tauri-specta`, e os novos testes falharam cinco asserções/subcasos positivos antes da correção.
+- **Risco:** normalizar warnings falsos, deixar de investigar dessincronia real ou aceitar `None` como se fosse um mismatch booleano.
+- **Prevenção:** o helper agora compara igualdade literal somente para versões completas `=x.y.z`, incluindo prerelease/build, e mantém `None` para formas parciais ou vazias. `tests/fixtures/fase0/test_version_requirements.py` cobre matches, mismatches com `assertIs(..., False)`, prereleases, formas não suportadas e compatibilidade caret; `just test-fase0-version-requirements` integra o `doc-gate`.
+- **Confirmação:** After focado com 5/5 testes e `0 error(s), 0 warning(s)`; o `doc-gate` na árvore archive executou 81+5 testes com exit 0. Na cópia sanitizada, substituir a comparação por `return True` produziu exit 1 e `True is not False` nos dois métodos de mismatch, sem alterar o checkout.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
