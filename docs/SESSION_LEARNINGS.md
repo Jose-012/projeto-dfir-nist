@@ -549,6 +549,14 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** usar a forma posicional de `docs/TOOLCHAINS.md`, conferir a primeira linha do comando no log e o `DONE` final antes de declarar a duração. Cancelar somente o ID/PIDs da lane quando o limite contratado for violado, confirmar o término e só então repetir com o argumento corrigido.
 - **Confirmação:** a execução corrigida `787321st46` terminou exit 0 em 61,45 s, com 1.068.864 execuções, `DONE`, cov 1770/ft 6500, nenhum artefato de crash e `git status` limpo. A primeira execução cancelada e seu log foram preservados, sem edição do `justfile`.
 
+### 66. Reproduzir fuzz exige o comando real e o artefato final do `tmin`
+
+- **Classe:** achado real de fuzz combinado com duas suposições operacionais incorretas, ambas corrigidas antes de qualquer claim.
+- **Fato:** não existe receita `just fuzz-repro`; seu exit 1 apenas informou `justfile does not contain recipe`. O comando `cargo fuzz run` impresso pelo libFuzzer reproduziu o overflow em `epoch_micros`. Além disso, `cargo fuzz tmin` não sobrescreveu a cópia de entrada de 76 bytes: gravou uma cadeia `minimized-from-*` e terminou em um artefato final de 32 bytes.
+- **Risco:** contar uma receita ausente como reprodução, inspecionar a cópia errada após `tmin`, perder o crash original ou corrigir somente a primeira linha e deixar o overflow adjacente do calendário.
+- **Prevenção:** usar o comando de reprodução exibido pelo libFuzzer, preservar hash/cópia do original e ler a seção `Minimized artifact` ao final do log. Converter o mecanismo em testes que falham antes da correção e auditar toda a cadeia aritmética; repetir original, minimizado e campanha limitada depois.
+- **Confirmação:** os testes de fuso e calendário falharam separadamente com exit 101 em `normalize.rs:333` e `:361`. Após aritmética verificada, passaram 5 testes de epoch, 54 unitários de protocolo, ambos repros e `normalize_event` com 1.031.254 execuções/`DONE`; `just verify` passou 573/573 com 2 skipped.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
