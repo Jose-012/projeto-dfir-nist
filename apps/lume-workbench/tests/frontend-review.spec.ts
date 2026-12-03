@@ -48,7 +48,7 @@ async function installNativeIpc(page: Page, options: { deferredStatus?: boolean;
       finished_at: null,
       cancellation_requested_at: null,
     };
-    let releaseStatus = () => {};
+    let releaseStatus: () => void = () => undefined;
     Object.assign(window, {
       __releaseNativeStatus: () => releaseStatus(),
     });

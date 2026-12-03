@@ -92,7 +92,7 @@ A prévia dos entregáveis reais segue o contrato de [`docs/WORKBENCH_MARKDOWN_P
 
 ## Testes e acessibilidade
 
-- Biome 2.6.9 executa somente formatação mecânica; `format:check` antecede ESLint nos dois loops. Bindings Specta e `src-tauri/gen` ficam fora do formatter, e ESLint mantém as regras React/hooks.
+- Biome 2.6.9 executa formatação mecânica e lint; `format:check` antecede `biome lint .` nos dois loops. Bindings Specta e `src-tauri/gen` ficam fora do formatter e do linter, e `biome.json` explicita as regras migradas de React/hooks e TypeScript com `preset: none`.
 - Vitest cobre filtros, contratos do adapter frontend e persistência permitida.
 - Playwright cobre navegação, formulários, estados, paginação, temas, viewports, restauração de foco, revisão de candidatos e prévia E1–E5 com IPC explicitamente simulado, incluindo retry, XSS inerte, reflow e região rolável focalizável. A revisão intensiva acrescenta contraste de placeholders após transições, deep link ausente, escopo de favoritos REAL, paleta vazia e teclado, status pendente, prévia/ARIA do filtro e alvo da Timeline. Vitest também rejeita variáveis CSS sem definição.
 - axe cobre os estados automatizados declarados na suíte, sem substituir avaliação humana com leitor de tela.

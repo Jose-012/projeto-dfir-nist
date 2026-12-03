@@ -185,7 +185,7 @@ export default function App() {
       });
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [displayEvents, eventId, nativePage, navigateWithRouter, realMode, runtimePending, selectedEvent, view]);
+  }, [displayEvents, eventId, navigateWithRouter, realMode, runtimePending, selectedEvent, view]);
 
   useEffect(() => {
     dictionaryRef.current = t;

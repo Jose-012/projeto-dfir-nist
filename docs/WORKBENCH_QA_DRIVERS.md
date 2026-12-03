@@ -29,7 +29,7 @@ A cobertura descrita abaixo é **REPO-FACT sobre o código presente**, não uma 
 | Smoke AT-SPI/X11 | Aplicação Tauri real, importação EVTX e JSONL, 12 e 20.000 registros, filtros, paginação, custódia, auditoria, restart, logs e contenção de rede | Vertical delimitada em um ambiente nativo; não cobre todas as views, erros, interações de teclado, plataformas ou aceite humano de acessibilidade |
 | Testes Rust da shell e E2E headless | Validação e limites do adapter, contratos e drift Specta; serviços e engine sem WebView no E2E headless | Não provam, isoladamente, a integração visual nem substituem o smoke nativo |
 
-`just workbench-check` reúne formatação, ESLint, typecheck e Vitest. `just workbench-verify` acrescenta build, validação da configuração Tauri, guardas do smoke e Playwright. O smoke AT-SPI completo tem harness e pré-requisitos próprios. Esses comandos não devem ser tratados como sinônimos nem como prova de que Storybook ou WebDriver já existe: ambos estão ausentes dos manifestos avaliados.
+`just workbench-check` reúne formatação, Biome lint, typecheck e Vitest. `just workbench-verify` acrescenta build, validação da configuração Tauri, guardas do smoke e Playwright. O smoke AT-SPI completo tem harness e pré-requisitos próprios. Esses comandos não devem ser tratados como sinônimos nem como prova de que Storybook ou WebDriver já existe: ambos estão ausentes dos manifestos avaliados.
 
 ## Storybook 8
 
