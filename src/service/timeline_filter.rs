@@ -6,7 +6,7 @@
 //! | termo                | casa com                                           |
 //! |----------------------|----------------------------------------------------|
 //! | `ref:record:5,record:9` | `raw_reference` exato (vários valores = OU)    |
-//! | `event:4624,4625`    | `event_id` exato (vários valores = OU)             |
+//! | `event:` / `event_id:` | `event_id` exato (vários valores = OU)           |
 //! | `user:fsir`          | conta contém o texto                               |
 //! | `host:DC01`          | máquina contém o texto                             |
 //! | `ip:10.0.0.5`        | IP de origem **ou** de destino, exato              |
@@ -155,6 +155,7 @@ pub fn parse(input: &str) -> Result<TimelineFilter, String> {
                 | "event"
                 | "id"
                 | "eventid"
+                | "event_id"
                 | "user"
                 | "host"
                 | "computer"
@@ -178,7 +179,9 @@ pub fn parse(input: &str) -> Result<TimelineFilter, String> {
         }
         match key_lower.as_str() {
             "ref" => filter.references.extend(values(value)),
-            "event" | "id" | "eventid" => filter.event_ids.extend(values(value)),
+            "event" | "id" | "eventid" | "event_id" => {
+                filter.event_ids.extend(values(value));
+            }
             "user" => filter.users.extend(values(value)),
             "host" | "computer" => filter.hosts.extend(values(value)),
             "ip" => filter.ips.extend(values(value)),
@@ -253,6 +256,15 @@ mod tests {
             vec!["failure"],
             "resultado é normalizado em minúsculas"
         );
+    }
+
+    #[test]
+    fn event_id_alias_matches_the_ui_placeholder() {
+        for key in ["event", "id", "eventid", "event_id"] {
+            let filter = parse(&format!("{key}:4624")).unwrap();
+            assert_eq!(filter.event_ids, vec!["4624"], "alias: {key}");
+            assert_eq!(filter.text, None, "alias estrutural: {key}");
+        }
     }
 
     #[test]

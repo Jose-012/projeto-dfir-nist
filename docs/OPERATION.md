@@ -144,7 +144,7 @@ O campo de filtro aceita texto livre (título, descrição, provedor, canal) e t
 | Termo | Casa com |
 |---|---|
 | `ref:record:5,record:9` | referência bruta exata do evento de origem |
-| `event:4624,4625` | Event ID exato |
+| `event:4624,4625` ou `event_id:4624` | Event ID exato |
 | `user:fsir` | conta contém o texto |
 | `host:DC01` | máquina contém o texto |
 | `ip:10.0.0.5` | IP de origem **ou** destino, exato (`src:`/`dst:` para um lado só) |
