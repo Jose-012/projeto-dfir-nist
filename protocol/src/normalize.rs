@@ -330,8 +330,12 @@ pub fn epoch_micros(timestamp: &str) -> Option<i64> {
         let sign = if zone.starts_with('-') { -1 } else { 1 };
         let zone = &zone[1..];
         let (hours, minutes) = zone.split_once(':').unwrap_or((zone, "0"));
-        let seconds = hours.parse::<i64>().ok()? * 3600 + minutes.parse::<i64>().ok()? * 60;
-        (clock, sign * seconds)
+        let seconds = hours
+            .parse::<i64>()
+            .ok()?
+            .checked_mul(3600)?
+            .checked_add(minutes.parse::<i64>().ok()?.checked_mul(60)?)?;
+        (clock, seconds.checked_mul(sign)?)
     } else {
         (rest, 0)
     };
@@ -358,8 +362,16 @@ pub fn epoch_micros(timestamp: &str) -> Option<i64> {
     let mp = (month + 9) % 12;
     let doy = (153 * mp + 2) / 5 + day - 1;
     let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    let days = era * 146_097 + doe - 719_468;
-    let seconds = days * 86_400 + hour * 3600 + minute * 60 + second - offset_seconds;
+    let days = era
+        .checked_mul(146_097)?
+        .checked_add(doe)?
+        .checked_sub(719_468)?;
+    let seconds = days
+        .checked_mul(86_400)?
+        .checked_add(hour.checked_mul(3600)?)?
+        .checked_add(minute.checked_mul(60)?)?
+        .checked_add(second)?
+        .checked_sub(offset_seconds)?;
     seconds.checked_mul(1_000_000)?.checked_add(micros)
 }
 
@@ -697,6 +709,27 @@ mod tests {
             epoch_micros("2026-01-01T03:00:00+02"),
             epoch_micros("2026-01-01T01:00:00Z")
         );
+    }
+
+    #[test]
+    fn epoch_micros_rejects_offset_arithmetic_overflow() {
+        for invalid in [
+            "2026-01-01T00:00:00+9223372036854775807",
+            "2026-01-01T00:00:00-9223372036854775807",
+            "2026-01-01T00:00:00+9223372036854775807:9223372036854775807",
+        ] {
+            assert_eq!(epoch_micros(invalid), None, "{invalid}");
+        }
+    }
+
+    #[test]
+    fn epoch_micros_rejects_calendar_arithmetic_overflow() {
+        for invalid in [
+            "9223372036854775807-12-31T23:59:59Z",
+            "9223372036854775807-12-31T23:59:59-01:00",
+        ] {
+            assert_eq!(epoch_micros(invalid), None, "{invalid}");
+        }
     }
 
     #[test]

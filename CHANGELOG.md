@@ -1,6 +1,12 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-12-03 - parsing de timestamp sem overflow
+
+- `epoch_micros` passa a usar aritmética verificada no fuso e na conversão do calendário para segundos. Timestamps extremos não confiáveis retornam `None` em vez de entrar em pânico; os offsets e instantes válidos existentes permanecem cobertos.
+- O fuzz `normalize_event` encontrou overflow em `protocol/src/normalize.rs:333`, reproduzido pelo comando `cargo fuzz` e minimizado de 76 para 32 bytes. Dois testes independentes falharam antes da correção, no fuso e no calendário. Depois passaram 5 testes de epoch, 54 unitários de protocolo, os repros original/minimizado e 1.031.254 execuções de fuzz em 60 segundos.
+- `just verify` terminou exit 0 com 573/573 testes, 2 skipped, doctests e Clippy. A campanha limitada não prova ausência de outros bugs; não houve push, release ou aceite humano.
+
 ## Unreleased - 2026-12-02 - remediação da revisão intensiva do frontend (`EVD-086`)
 
 - `1656481` corrige FR-01 a FR-11: contraste e tokens CSS, deep links, separação de favoritos DEMO/REAL, paleta por teclado, backend pendente, prévia/ARIA do filtro, justificativas independentes, recorte da Overview, preferências e exclusão confirmada de vistas. FR-12 passou como controle positivo, sem mudança visual injustificada.
