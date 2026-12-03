@@ -226,7 +226,7 @@ describe("IncidentsView real incidents and analyses", () => {
     renderView();
     expect(await screen.findByRole("heading", { name: "Real incidents and analyses" })).toBeInTheDocument();
     expect(screen.getByText("Explicitly select an incident to query its evidence.")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Select incident: incident-1" }));
+    await user.click(await screen.findByRole("button", { name: "Select incident: incident-1" }));
     await user.click(await screen.findByRole("button", { name: "Select evidence: ev-1" }));
     await user.click(screen.getByRole("button", { name: "Run analysis" }));
     expect(await screen.findByText("job-1")).toBeInTheDocument();
