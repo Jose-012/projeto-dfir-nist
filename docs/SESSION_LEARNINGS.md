@@ -557,6 +557,14 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** usar o comando de reprodução exibido pelo libFuzzer, preservar hash/cópia do original e ler a seção `Minimized artifact` ao final do log. Converter o mecanismo em testes que falham antes da correção e auditar toda a cadeia aritmética; repetir original, minimizado e campanha limitada depois.
 - **Confirmação:** os testes de fuso e calendário falharam separadamente com exit 101 em `normalize.rs:333` e `:361`. Após aritmética verificada, passaram 5 testes de epoch, 54 unitários de protocolo, ambos repros e `normalize_event` com 1.031.254 execuções/`DONE`; `just verify` passou 573/573 com 2 skipped.
 
+### 67. Smoke fora do gate principal expôs fixture Request histórica
+
+- **Classe:** drift de fixture QA após evolução do contrato versionado, seguido de pré-requisito de runtime não atendido.
+- **Fato:** `just verify`, E2E e fuzz passaram, mas `just engine-protocol-smoke` falhou: o request do baseline ainda usava schema 2 e omitia `analysis_kind`, rejeitado corretamente antes do caminho de arquivo. Depois da correção, `runtime-test` falhou com exit 3 porque exigia `target/release/dfir-app`, ausente nos smokes debug.
+- **Risco:** confundir rejeição correta do engine com bug de produto, relaxar a validação para aceitar a fixture antiga, omitir os smokes que não estão no gate principal ou editar o runtime para contornar a ausência dos binários.
+- **Prevenção:** atualizar a fixture para o `Request` vigente e exigir a sequência semântica `accepted`/`parsing_evtx`/`INPUT_UNAVAILABLE`. `docs/TOOLCHAINS.md` passa a exigir esse smoke após mudança de protocolo e documenta `cargo build --locked --release -p dfir-app -p dfir-engine` antes de `just runtime-test`; o gate principal permanece inalterado.
+- **Confirmação:** o protocol smoke passou com quatro mensagens JSONL, o engine-smoke recebeu quatro mensagens e o runtime-test terminou exit 0 após o build release de 8m26s. Os binários release ficaram executáveis e nenhum processo de engine/runtime restou ativo.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
