@@ -1,6 +1,12 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-12-03 - classes CSS e severidade UNKNOWN no Workbench
+
+- JAG-01: os botões Carregar plano e Tentar novamente da ResponseView usam `button button-secondary` em vez da classe inexistente `field-button`. JAG-03: `.severity-UNKNOWN` usa `var(--muted)` com borda tracejada, distinguindo proveniência degradada de LOW/INFO sem criar outra cor semântica.
+- JAG-05: uma guarda Vitest baseada no AST TypeScript rejeita classes estáticas de `className` sem regra CSS, com allowlist documentada de ganchos e controles para arrays/prefixos dinâmicos. Playwright cobre o computed style real dos dois botões, incluindo blockificação `inline-flex` → `flex` em grid e fundo transparente do botão secundário.
+- O Before independente em archive do HEAD falhou com exit 1 em `field-button` e `severity-UNKNOWN`, com quatro controles verdes; o Before visual apresentou `display: block` no botão nativo. O After root passou `just workbench-verify` com 81/81 Vitest e 102/102 Playwright em porta 4174, exit 0 em 201 segundos. Aceite estético humano e AT continuam pendentes; não houve push.
+
 ## Unreleased - 2026-12-03 - parsing de timestamp sem overflow
 
 - `epoch_micros` passa a usar aritmética verificada no fuso e na conversão do calendário para segundos. Timestamps extremos não confiáveis retornam `None` em vez de entrar em pânico; os offsets e instantes válidos existentes permanecem cobertos.

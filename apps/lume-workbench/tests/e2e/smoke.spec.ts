@@ -165,6 +165,31 @@ test.describe("plano de resposta real com IPC simulado", () => {
     await expect(items.getByText("P1")).toBeVisible();
   });
 
+  test("ações da vista real usam o botão do workbench, não o nativo (JAG-01)", async ({ page }) => {
+    await installResponsePlanIpc(page, { mode: "fail" });
+    await page.reload();
+    await gotoResponse(page);
+
+    // O contrato visual é o botão secundário do workbench: display flexível
+    // (inline-flex blockifica para flex dentro do form), raio de 5px, fundo
+    // transparente do `.button-secondary` e tipografia Source Sans 3. Um botão
+    // nativo sem regra (antes do JAG-01) falha em todas as asserções.
+    const load = page.getByRole("button", { name: LOAD_PLAN, exact: true });
+    await expect(load).toBeVisible();
+    await expect(load).toHaveCSS("display", /flex$/);
+    await expect(load).toHaveCSS("border-radius", "5px");
+    await expect(load).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(load).toHaveCSS("font-family", /Source Sans/);
+
+    await loadIncident(page, "incident-response-real");
+    const retry = page.getByRole("button", { name: "Tentar novamente", exact: true });
+    await expect(retry).toBeVisible();
+    await expect(retry).toHaveCSS("display", /flex$/);
+    await expect(retry).toHaveCSS("border-radius", "5px");
+    await expect(retry).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(retry).toHaveCSS("font-family", /Source Sans/);
+  });
+
   test("viewport estreita não gera overflow horizontal na vista real", async ({ page }) => {
     await installResponsePlanIpc(page, { mode: "ready" });
     await page.reload();

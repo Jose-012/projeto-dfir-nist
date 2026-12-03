@@ -716,6 +716,12 @@ a {
 .severity-INFO {
   color: var(--muted);
 }
+/* JAG-03: proveniência degradada fica visível — a borda tracejada distingue
+   UNKNOWN de LOW/INFO sem inventar uma quinta cor semântica. */
+.severity-UNKNOWN {
+  color: var(--muted);
+  border-style: dashed;
+}
 .inspector {
   min-width: 0;
   overflow: auto;

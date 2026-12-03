@@ -87,7 +87,7 @@ export function ResponseView() {
           spellCheck={false}
           onChange={(event) => setIncidentInput(event.target.value)}
         />
-        <button type="submit" className="field-button" disabled={!incidentInput.trim()}>
+        <button type="submit" className="button button-secondary" disabled={!incidentInput.trim()}>
           {t.response.loadPlan}
         </button>
       </form>
@@ -108,7 +108,7 @@ export function ResponseView() {
         <div className="state-block state-block-inline" role="alert">
           <p>{t.response.loadFailed}</p>
           <p className="row-meta">{error}</p>
-          <button type="button" className="field-button" onClick={retry}>
+          <button type="button" className="button button-secondary" onClick={retry}>
             {t.response.retry}
           </button>
         </div>

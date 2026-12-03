@@ -180,6 +180,12 @@ Atualização de 2 de dezembro de 2026 (`EVD-086`):
 - Placeholders mediram 8,70:1, 5,54:1, 7,60:1 e 21,00:1 nos quatro temas após estabilização. A suíte cobre deep links, paleta, backend pendente, favoritos REAL, filtro/ARIA e alvo da Timeline; Vitest rejeita tokens CSS sem definição.
 - A clean archive usou dependências locais por symlink após falha de tarball offline. Aceitação estética humana, AT-SPI/leitor de tela, validação nativa e nova instalação offline continuam **PENDING-HUMAN/PENDING**.
 
+Atualização de 3 de dezembro de 2026 (overnight JAG-01/JAG-03/JAG-05):
+
+- Os botões da ResponseView usam o padrão `button button-secondary`; a classe inexistente `field-button` foi removida. `UNKNOWN` mantém texto e recebe borda tracejada com `var(--muted)`, sem uma nova cor semântica.
+- Uma guarda AST TypeScript rejeita classes estáticas sem regra CSS, com allowlist explícita e controles de arrays/prefixos dinâmicos. O Before independente em archive falhou em `field-button` e `severity-UNKNOWN` (exit 1, dois testes); o Before visual mostrou o botão nativo com `display: block`.
+- O After root passou 81/81 Vitest e 102/102 Playwright em 4174, incluindo computed style dos botões Carregar/Retry: blockificação para `flex` dentro do grid, raio 5px, fundo transparente e Source Sans. Aceite estético humano, AT-SPI/leitor de tela e validação nativa continuam **PENDING-HUMAN/PENDING**.
+
 ## Final review captures
 
 | Captura refinada | Arquivo | SHA-256 |
