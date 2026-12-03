@@ -5,8 +5,8 @@ import { AxeBuilder } from "@axe-core/playwright";
  * Suite de navegação, filtro, bookmark, preferências, diálogos e acessibilidade
  * do workbench Lume.
  *
- * Esta suite pressupõe que o mockup existe e está servido em
- * http://127.0.0.1:4173 (ver `playwright.config.ts`). Nenhuma linha aqui
+ * Esta suite pressupõe que o mockup existe e está servido na origem de
+ * `baseURL` (ver `playwright.config.ts`; 4173 é o default). Nenhuma linha aqui
  * conhece estrutura de DOM: só papéis acessíveis e nomes do contrato de labels
  * abaixo. Se a aplicação expuser outro nome, o teste falha e o root decide se a
  * UI muda ou se o contrato muda. Os pontos incertos estão documentados em
@@ -1548,7 +1548,7 @@ test.describe("modo Tauri com IPC simulado", () => {
 });
 
 test.describe("prévia real de entregáveis com IPC simulado @a11y", () => {
-  test("cinco documentos, estados, i18n, teclado, reflow e XSS inerte", async ({ page }) => {
+  test("cinco documentos, estados, i18n, teclado, reflow e XSS inerte", async ({ page, baseURL }) => {
     const externalRequests: string[] = [];
     await page.addInitScript(() => {
       const ids = ["E1", "E2", "E3", "E4", "E5"];
@@ -1647,7 +1647,7 @@ test.describe("prévia real de entregáveis com IPC simulado @a11y", () => {
     });
     await page.reload();
     page.on("request", (request) => {
-      if (!request.url().startsWith("http://127.0.0.1:4173")) externalRequests.push(request.url());
+      if (new URL(request.url()).origin !== new URL(baseURL!).origin) externalRequests.push(request.url());
     });
     await page.getByRole("link", { name: "Relatórios", exact: true }).click();
     const incident = page.getByLabel("ID do incidente para a prévia");
@@ -1704,7 +1704,7 @@ test.describe("prévia real de entregáveis com IPC simulado @a11y", () => {
 });
 
 test.describe("incidentes e análises reais com IPC simulado @a11y", () => {
-  test("seleção explícita, estados, retry, i18n, reflow e DEMO preservado", async ({ page }) => {
+  test("seleção explícita, estados, retry, i18n, reflow e DEMO preservado", async ({ page, baseURL }) => {
     const externalRequests: string[] = [];
     await page.addInitScript(() => {
       const hostile = "<img src=x onerror=alert(1)> <script>alert(1)</script>";
@@ -1785,7 +1785,7 @@ test.describe("incidentes e análises reais com IPC simulado @a11y", () => {
     });
     await page.reload();
     page.on("request", (request) => {
-      if (!request.url().startsWith("http://127.0.0.1:4173")) externalRequests.push(request.url());
+      if (new URL(request.url()).origin !== new URL(baseURL!).origin) externalRequests.push(request.url());
     });
     await page.getByRole("link", { name: "Visão geral", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("Carregando incidentes reais");
@@ -1845,7 +1845,7 @@ test.describe("incidentes e análises reais com IPC simulado @a11y", () => {
 
     const demoPage = await page.context().newPage();
     demoPage.on("request", (request) => {
-      if (!request.url().startsWith("http://127.0.0.1:4173")) externalRequests.push(request.url());
+      if (new URL(request.url()).origin !== new URL(baseURL!).origin) externalRequests.push(request.url());
     });
     await demoPage.goto("/");
     await demoPage.getByRole("link", { name: "Overview", exact: true }).click();

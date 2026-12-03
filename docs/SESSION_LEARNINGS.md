@@ -533,6 +533,14 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** o helper agora compara igualdade literal somente para versões completas `=x.y.z`, incluindo prerelease/build, e mantém `None` para formas parciais ou vazias. `tests/fixtures/fase0/test_version_requirements.py` cobre matches, mismatches com `assertIs(..., False)`, prereleases, formas não suportadas e compatibilidade caret; `just test-fase0-version-requirements` integra o `doc-gate`.
 - **Confirmação:** After focado com 5/5 testes e `0 error(s), 0 warning(s)`; o `doc-gate` na árvore archive executou 81+5 testes com exit 0. Na cópia sanitizada, substituir a comparação por `return True` produziu exit 1 e `True is not False` nos dois métodos de mismatch, sem alterar o checkout.
 
+### 64. Gate Playwright precisava isolar porta e origem sem reutilizar preview alheio
+
+- **Classe:** falha de harness reproduzida e corrigida sem alterar a aplicação.
+- **Fato:** o preview 4173 estava legitimamente em uso pela Jaguar. Antes da mudança, `PLAYWRIGHT_PORT=4174` era ignorado e o teste falhava em 4173. Depois da seleção de porta, 98 testes passaram e três falharam porque os filtros de `externalRequests` ainda tratavam assets locais de 4174 como externos. Formatação Biome e TS4111 também foram detectados pelo gate e corrigidos antes do After completo.
+- **Risco:** encerrar processo alheio, ativar `reuseExistingServer` com build desconhecido, classificar URL local como tráfego externo ou aceitar um prefixo textual como prova de mesma origem.
+- **Prevenção:** `playwright.config.ts` valida `PLAYWRIGHT_PORT` como inteiro de 1024 a 65535, mantém 4173 como default e compartilha uma única `baseURL` com `strictPort` e `reuseExistingServer:false`. Os testes comparam `new URL(request.url()).origin` com a origem da fixture `baseURL`; `docs/OPERATION.md` mostra a invocação isolada.
+- **Confirmação:** `abc`, `80` e `65536` foram rejeitados com diagnóstico explícito; asset local foi aceito, enquanto um spoof válido por userinfo que começava com o prefixo antigo e `https://example.com` foram classificados como externos. Os três testes inicialmente falhos passaram em seguida e o `workbench-verify` final terminou exit 0 com 77 Vitest e 101/101 Playwright, sem encerrar o preview da Jaguar.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.

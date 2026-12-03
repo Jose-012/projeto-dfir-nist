@@ -59,6 +59,12 @@ env PATH="$(mise where node@26.13.1)/bin:$PATH" just doctor
 
 `mise where` apenas localiza a instalação existente. Registre as versões efetivas no gate; não reutilize o resultado obtido com outro Node.
 
+Quando a porta padrão 4173 já estiver em uso por outro preview, selecione uma porta Playwright isolada em vez de encerrar o processo alheio ou reutilizar um servidor de build desconhecido. `PLAYWRIGHT_PORT` aceita somente inteiros de 1024 a 65535; o default continua 4173, `strictPort` e `reuseExistingServer:false` permanecem ativos, e testes/preview usam a mesma origem.
+
+```bash
+env PATH="$(mise where node@26.13.1)/bin:$PATH" PLAYWRIGHT_PORT=4174 just workbench-verify
+```
+
 ## 2. Proteção do volume (RF-030)
 
 O aplicativo **não criptografa a pasta de dados por conta própria**: evidências, banco e exportações ficam em arquivos comuns. A proteção em repouso vem do volume.

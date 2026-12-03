@@ -34,12 +34,12 @@ async function loadIncident(page: Page, incidentId: string) {
 }
 
 test.describe("plano de resposta real com IPC simulado", () => {
-  test("lê o plano de um incidente explícito e exibe itens com detalhe", async ({ page }) => {
+  test("lê o plano de um incidente explícito e exibe itens com detalhe", async ({ page, baseURL }) => {
     const externalRequests: string[] = [];
     await installResponsePlanIpc(page, { mode: "ready" });
     await page.reload();
     page.on("request", (request) => {
-      if (!request.url().startsWith("http://127.0.0.1:4173")) externalRequests.push(request.url());
+      if (new URL(request.url()).origin !== new URL(baseURL!).origin) externalRequests.push(request.url());
     });
     await gotoResponse(page);
 
