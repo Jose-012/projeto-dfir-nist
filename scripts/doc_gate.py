@@ -123,6 +123,8 @@ session_instruction_needles = {
         "get_call_hierarchy",
         "tools.mcp",
         "campos irmãos",
+        "envelope completo dessa chamada em `parameters`",
+        "channel closed",
         "Promise.allSettled",
         "rtk recall",
         "agent-models.meta",

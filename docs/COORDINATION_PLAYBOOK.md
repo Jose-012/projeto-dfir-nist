@@ -360,7 +360,7 @@ Preciso de um resultado observável
 
 #### `batch`
 
-- Entrada: 1 a 10 chamadas independentes. Cada item contém `tool`, `intent` e os argumentos normais da ferramenta como campos irmãos.
+- Entrada: 1 a 10 chamadas independentes. Cada item contém `tool`, `intent` e os argumentos normais da ferramenta como campos irmãos. Se a ferramenta interna também tiver argumento `tool`, como `mcp`, use `parameters` com o envelope interno completo. Revise o JSON final antes do envio; um item somente com `tool`/`intent` não satisfaz argumentos obrigatórios.
 - Consumo: um round-trip do root para N operações independentes.
 - Saída: resultados separados por chamada. Ler cada bloco antes de aceitar o agregado `Completed`; ele não prova a pós-condição de domínio nem rollback das operações.
 - Antiuso: não colocar dependência entre A e B, não aninhar `batch` e não agrupar escritas sobrepostas.
@@ -380,6 +380,27 @@ Exemplo canônico com duas leituras independentes:
       "tool": "read",
       "file_path": "/scratch/b.txt",
       "intent": "Ler fixture B"
+    }
+  ]
+}
+```
+
+Exemplo com dispatcher MCP, no qual `parameters` evita colisão entre o `tool` externo e o argumento `tool` interno:
+
+```json
+{
+  "intent": "Descobrir uma action MCP",
+  "tool_calls": [
+    {
+      "tool": "mcp",
+      "intent": "Consultar menu sem alterar estado",
+      "parameters": {
+        "action": "call",
+        "server": "jcodemunch",
+        "tool": "menu",
+        "arguments": {"query": "resolve_repo", "limit": 1},
+        "intent": "Ler menu atual"
+      }
     }
   ]
 }
@@ -431,8 +452,8 @@ O retorno preserva `value` e `error` para a asserção de domínio e o diagnóst
 
 - Entrada: objetivo sem dados sensíveis, `action`/`schema` atual e `arguments` explícitos.
 - Consumo: uma chamada por tool, latência externa/local específica.
-- Saída: estado atual com pós-condição verificável. Distinguir erro de protocolo/validação de erro de execução dentro do resultado (`isError:true` na especificação MCP), e validar `structuredContent` quando houver `outputSchema`.
-- Antiuso: não indexar ou reindexar como efeito colateral; não enviar dados de caso, paths sensíveis ou conteúdo de eventos; não tratar a saída de MCP como gate local.
+- Saída: estado atual com pós-condição verificável. Distinguir erro de protocolo/validação de erro de execução dentro do resultado (`isError:true` na especificação MCP), e validar `structuredContent` quando houver `outputSchema`. Na composição JavaScript, `isError:true` pode ser um retorno fulfilled com texto `Error:`; erros JSON-RPC `-32602`/`-32001` rejeitam a Promise; queda do processo pode produzir `channel closed`.
+- Antiuso: não indexar ou reindexar como efeito colateral; não enviar dados de caso, paths sensíveis ou conteúdo de eventos; não tratar a saída de MCP como gate local. Ranking aproximado pode devolver candidatos para uma consulta-sentinel sem sentido, portanto esse não é um controle vazio garantido. Se LeanCTX adiar ranking por orçamento, use configuração isolada e sanitizada com orçamento explícito e desconexão posterior, em vez de repetir a mesma chamada.
 - Fan-out: para descoberta seguida de dispatch ou fan-out MCP que exija classificação/agregação por item, preferir `codemode`. Fan-out MCP simples pode usar `batch` quando o envelope válido estiver demonstrado na versão atual. Não afirmar incompatibilidade a partir de envelopes inválidos.
 
 #### `swarm`
