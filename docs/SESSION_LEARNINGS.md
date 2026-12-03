@@ -573,6 +573,30 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** criar o diretório pai antes de `--output`, ler o diff e o log de cada missed e procurar uma entrada discriminante. Neste caso, índice 2 deixa somente dois caracteres antes do fuso, impossíveis de formar `HH:MM`; original e mutante retornam `None`. Só adicionar teste quando essa diferença observável existir.
 - **Confirmação:** o baseline passou e a campanha real terminou 57/58 caught em 355,6 s. O log do mutante `>=` mostra toda a suíte verde, mas a análise prova equivalência estrutural, portanto nenhum arquivo de produto/teste foi alterado; hashes e classificação ficaram no resumo da validação.
 
+### 69. Helper Vitest/jsdom não pode presumir `file:` em `import.meta.url`
+
+- **Classe:** falha de harness de filesystem detectada na suíte completa, não no alvo isolado.
+- **Fato:** a primeira guarda JAG-05 derivou a raiz com `fileURLToPath(new URL(".", import.meta.url))`; sob jsdom, o scheme mudou e o Before terminou `TypeError: The URL must be of scheme file`, sem medir a classe ausente.
+- **Risco:** confundir erro de resolução com repro do achado, ou validar o helper apenas isoladamente e quebrar ao integrar outros ambientes.
+- **Prevenção:** para fontes locais do package, usar `process.cwd()` conforme o runner e testar a suíte completa antes de aceitar o helper. Preservar separadamente falha de setup e falha funcional; não editar produção para contornar o scheme.
+- **Confirmação:** após `process.cwd()`, o Before root em archive do HEAD com apenas os testes finais falhou exit 1 em `field-button` e `severity-UNKNOWN`, com quatro controles verdes. O After passou 81/81 Vitest na suíte completa.
+
+### 70. Computed-style precisa seguir cascata e blockificação reais
+
+- **Classe:** calibração de asserção visual, sem defeito de produção na iteração After.
+- **Fato:** a primeira asserção JAG-01 exigiu `inline-flex` e fundo `--panel-2`. Depois do fix correto, o botão secundário computou `flex` e fundo transparente: grid items blockificam `inline-flex` para `flex`, e `.button-secondary` sobrescreve o fundo base. Antes do fix, o botão nativo tinha `display: block`.
+- **Risco:** alterar geometria/cor do produto para satisfazer uma expectativa inventada ou descartar um Before válido porque o teste After precisou de calibração.
+- **Prevenção:** ler a regra componente e suas sobrescritas/contexto, aceitar a forma computada coerente (`/flex$/` quando inline e blockificada são válidas) e manter raio/fundo/fonte como controles. Nunca mudar produção apenas para corresponder à primeira suposição do teste.
+- **Confirmação:** a asserção isolada JAG-01 passou e o `workbench-verify` root terminou 102/102 Playwright, sem alterar `.button` ou `.button-secondary` para agradar o teste.
+
+### 71. `workbench-verify` já inclui Playwright
+
+- **Classe:** duplicação de gate por composição de comandos, sem benefício adicional de cobertura.
+- **Fato:** Jaguar executou `just workbench-verify` e depois `pnpm playwright test` novamente para garantir o After; a suíte já estava incluída no recipe, portanto os mesmos 102 testes foram repetidos.
+- **Risco:** duplicar vários minutos de browser em host com 3,7 GiB, confundir resultados de previews distintos ou iniciar uma segunda suíte enquanto a primeira ainda usa a porta.
+- **Prevenção:** ler o recipe/log antes de complementar um gate. Usar uma única invocação `PLAYWRIGHT_PORT=4174 just workbench-verify`; rodar um alvo isolado apenas para diagnóstico delimitado, com hipótese e log próprios.
+- **Confirmação:** a integração root usou uma única verificação completa, que terminou 81/81 Vitest e 102/102 Playwright em 201 segundos, exit 0, sem processo residual.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
