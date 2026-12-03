@@ -73,11 +73,9 @@ describe("dicionários i18n", () => {
 
   it("interpola valores dinâmicos sem vazar chaves nem separadores", () => {
     expect(ptBR.timeline.realSummary(3, 40, 2)).toBe(
-      "3 eventos reais nesta página de 40 no job · filtros nesta página · 2 grupos.",
+      "3 eventos reais nesta página · 40 correspondências no índice completo · 2 grupos.",
     );
-    expect(en.timeline.realSummary(3, 40, null)).toBe(
-      "3 real events on this page of 40 in the job · filters on this page.",
-    );
+    expect(en.timeline.realSummary(3, 40, null)).toBe("3 real events on this page · 40 matches in the full index.");
     expect(ptBR.timeline.pageRange(1, 200, 640)).toBe("Registros 1–200 de 640");
     expect(en.timeline.pageRange(1, 200, null)).toBe("Records 1–200");
     expect(ptBR.timeline.deleteSavedView("")).toBe("Excluir vista selecionada");

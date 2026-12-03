@@ -151,10 +151,15 @@ O campo de filtro aceita texto livre (título, descrição, provedor, canal) e t
 | `proc:powershell` | processo contém o texto |
 | `action:logon` | ação normalizada (`logon`, `logon_failed`, `service_installed`...) |
 | `outcome:failure` | `success` ou `failure` |
+| `severity:HIGH,MEDIUM,LOW,INFO` | gravidade normalizada; vírgula separa valores em **OU** |
 | `provider:` / `channel:` | provedor / canal contém o texto |
 | `from:2026-03-01` `to:2026-03-02` | intervalo em UTC; `to:` com data inclui o dia inteiro |
 
 Exemplo: `event:4625 user:admin from:2026-03-01`. Uma data inválida é **erro**, não busca de texto. Na linha de comando: `dfir-app results <JOB_ID> --filter "event:4625 user:admin"`.
+
+`severity:` aceita somente `HIGH`, `MEDIUM`, `LOW` e `INFO`, sem distinguir maiúsculas; valor vazio ou desconhecido é erro, não texto livre. Os rótulos cobrem os níveis persistidos equivalentes: HIGH = `1`, `2`, `HIGH`; MEDIUM = `3`, `MEDIUM`; LOW = `5`, `LOW`; INFO = `0`, `4`, `INFO` e a ausência de `Level`, cujo default é INFO. O seletor REAL usa essa mesma consulta no SQLite. `channel:` significa **contém**, inclusive no seletor REAL, e não promete a igualdade exata do filtro DEMO local.
+
+Na interface REAL, texto e seletores são enviados ao serviço e aplicados ao índice completo, não somente aos 200 eventos da página carregada. O total filtrado e a paginação usam o mesmo predicado; mudar o filtro reinicia o offset. **Tentar novamente** repete job, offset e filtro da tentativa que falhou. Respostas fora de ordem não substituem a página mais recente nem apresentam erro tardio, e o erro IPC sanitizado aparece sem stdout, stderr ou caminho sensível.
 
 Em um candidato de detecção com referências preservadas, **Ver eventos na timeline** abre e expande a timeline da mesma evidência com `ref:` e os identificadores exatos. A consulta resolve o último job EVTX concluído, não o job da detecção. Referências truncadas são sinalizadas como seleção parcial; candidato sem referências não oferece a ação. Navegar não confirma nem rejeita o candidato.
 

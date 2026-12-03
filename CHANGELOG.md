@@ -1,6 +1,14 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-12-03 - filtros e recuperação da Timeline REAL
+
+- KAN-01: a interface envia texto, canal e gravidade ao serviço, aplica o filtro ao índice completo e usa o mesmo predicado no total e na página. Mudar o filtro reinicia o offset; respostas fora de ordem não substituem a consulta mais recente. O resumo diferencia eventos visíveis de correspondências no índice completo, sem apresentar o total filtrado como total original do job.
+- O novo termo `severity:` aceita HIGH, MEDIUM, LOW e INFO, inclusive aliases persistidos e default INFO, e rejeita valores vazios ou desconhecidos. KAN-02 apresenta o erro IPC sanitizado na Timeline, sem stdout, stderr ou caminho sensível.
+- REV-01/REV-02, encontrados pela revisão independente de Kangaroo: retry preserva job, offset e filtro da tentativa falha; resultados `ready/error/stale` impedem erro tardio e limpeza indevida do busy de uma consulta mais nova durante importação.
+- Before backend: duas falhas funcionais com exit 101 e um controle verde. Before REV calibrado: 11 controles verdes e três falhas funcionais com exit 1. After focado: 3/3 testes Rust e 14/14 testes de Timeline. Falhas de seletor, tipo `ByRoleOptions`, timeout dos testes com 200 eventos e o texto antigo de filtro local foram preservadas e corrigidas sem remover asserções.
+- Gates finais: 95/95 Vitest, 102/102 Playwright, `just verify` com 575/575 testes e dois skipped, doctests/Clippy verdes e doc-gate 81+5 sem warnings. Aceite visual humano, AT-SPI e smoke nativo instalado continuam fora desta verificação.
+
 ## Unreleased - 2026-12-03 - classes CSS e severidade UNKNOWN no Workbench
 
 - JAG-01: os botões Carregar plano e Tentar novamente da ResponseView usam `button button-secondary` em vez da classe inexistente `field-button`. JAG-03: `.severity-UNKNOWN` usa `var(--muted)` com borda tracejada, distinguindo proveniência degradada de LOW/INFO sem criar outra cor semântica.

@@ -130,6 +130,14 @@ export default function App() {
   const [nativeBusy, setNativeBusy] = useState(false);
   const [nativeError, setNativeError] = useState("");
   const [nativePage, setNativePage] = useState<NativeTimelinePage | null>(null);
+  const [nativeFilter, setNativeFilter] = useState("");
+  const nativeTimelineRequest = useRef(0);
+  const nativeTimelineAttempt = useRef<{
+    jobId: string;
+    offset: number;
+    reportMissingEvent: boolean;
+    filter: string;
+  } | null>(null);
   const initialNativeSession = useRef(nativeSession);
   const [events, setEvents] = useState<TimelineEvent[]>(timelineEvents);
   const [analysisByEvidence, setAnalysisByEvidence] = useState<
@@ -184,15 +192,21 @@ export default function App() {
   }, [t]);
 
   const loadNativeTimeline = useCallback(
-    async (jobId: string, offset = 0, reportMissingEvent = false) => {
+    async (jobId: string, offset = 0, reportMissingEvent = false, filter = "") => {
+      const request = ++nativeTimelineRequest.current;
+      nativeTimelineAttempt.current = { jobId, offset, reportMissingEvent, filter };
       setNativeBusy(true);
       setNativeDataState("loading");
       setNativeError("");
       try {
-        const page = await getNativeTimeline(jobId, offset, 200);
+        const page = filter
+          ? await getNativeTimeline(jobId, offset, 200, filter)
+          : await getNativeTimeline(jobId, offset, 200);
+        if (request !== nativeTimelineRequest.current) return { status: "stale" as const };
         const mapped = nativeTimelineToEvents(page, dictionaryRef.current);
         setNativePage(page);
         setEvents(mapped);
+        setNativeFilter(filter);
         setAnalysisByEvidence((current) => ({
           ...current,
           [page.job.evidence_id]: { eventCount: page.job.item_count, warningCount: page.job.warning_count },
@@ -211,13 +225,14 @@ export default function App() {
           });
         }
         setNativeDataState("ready");
-        return page;
+        return { status: "ready" as const, page };
       } catch (error) {
+        if (request !== nativeTimelineRequest.current) return { status: "stale" as const };
         setNativeError(nativeErrorMessage(error, dictionaryRef.current));
         setNativeDataState("error");
-        return undefined;
+        return { status: "error" as const };
       } finally {
-        setNativeBusy(false);
+        if (request === nativeTimelineRequest.current) setNativeBusy(false);
       }
     },
     [navigateWithRouter, router, setNativeSession],
@@ -237,6 +252,7 @@ export default function App() {
     void bootstrapNative();
     return () => {
       cancelled = true;
+      nativeTimelineRequest.current += 1;
     };
   }, [realMode, loadNativeTimeline]);
 
@@ -329,6 +345,12 @@ export default function App() {
     notify(t.toast.fileGenerated(filename));
   }
 
+  function applyNativeFilter(filter: string) {
+    const jobId = nativeSession?.jobId ?? nativePage?.job.job_id;
+    if (!jobId) return;
+    void loadNativeTimeline(jobId, 0, false, filter);
+  }
+
   async function runNativeImport(input: NativeImportInput): Promise<boolean> {
     if (!realMode || nativeBusy) return false;
     setNativeBusy(true);
@@ -345,6 +367,7 @@ export default function App() {
       setNativeBusy(false);
       return false;
     }
+    let timelineOwnsBusy = false;
     try {
       const kind = imported.format.toLowerCase() === "jsonl" ? "JSONL_TIMELINE" : "EVTX_TIMELINE";
       const analysis = await analyzeNativeEvidence(imported.id, kind);
@@ -352,9 +375,11 @@ export default function App() {
         ...current,
         [analysis.evidence_id]: { eventCount: analysis.item_count, warningCount: analysis.warnings.length },
       }));
-      const page = await loadNativeTimeline(analysis.job_id);
-      if (!page) {
-        setNativeError(t.evidence.analysisDoneNoTimeline);
+      timelineOwnsBusy = true;
+      const result = await loadNativeTimeline(analysis.job_id);
+      if (result.status === "stale") return false;
+      if (result.status === "error") {
+        setNativeError((current) => current || t.evidence.analysisDoneNoTimeline);
         return false;
       }
       notify(t.evidence.importAndAnalysisDone(analysis.item_count));
@@ -364,7 +389,7 @@ export default function App() {
       setNativeError(`${t.evidence.analysisFailed}${nativeErrorMessage(error, t)}`);
       return false;
     } finally {
-      setNativeBusy(false);
+      if (!timelineOwnsBusy) setNativeBusy(false);
     }
   }
 
@@ -567,6 +592,8 @@ export default function App() {
               selectedEvent={displaySelectedEvent}
               dataState={realMode ? timelineDataState : dataState}
               realMode={realMode}
+              errorMessage={realMode ? visibleNativeError : ""}
+              onApplyRealFilter={realMode ? applyNativeFilter : undefined}
               pagination={
                 realMode && nativePage
                   ? {
@@ -575,10 +602,15 @@ export default function App() {
                       total: nativePage.total,
                       busy: nativeBusy,
                       onPrevious: () => {
-                        void loadNativeTimeline(nativePage.job.job_id, Math.max(0, nativePage.offset - 200));
+                        void loadNativeTimeline(
+                          nativePage.job.job_id,
+                          Math.max(0, nativePage.offset - 200),
+                          false,
+                          nativeFilter,
+                        );
                       },
                       onNext: () => {
-                        void loadNativeTimeline(nativePage.job.job_id, nativePage.offset + 200);
+                        void loadNativeTimeline(nativePage.job.job_id, nativePage.offset + 200, false, nativeFilter);
                       },
                     }
                   : undefined
@@ -588,9 +620,18 @@ export default function App() {
               onToggleBookmark={toggleBookmark}
               onSelectEvent={(event) => selectEvent(event)}
               onRetry={() => {
-                if (realMode && nativePage) void loadNativeTimeline(nativePage.job.job_id, nativePage.offset);
-                else if (realMode) navigate("evidence");
-                else setDataState("ready");
+                const attempt = nativeTimelineAttempt.current;
+                if (realMode && attempt) {
+                  void loadNativeTimeline(attempt.jobId, attempt.offset, attempt.reportMissingEvent, attempt.filter);
+                } else if (realMode && nativePage) {
+                  void loadNativeTimeline(nativePage.job.job_id, nativePage.offset, false, nativeFilter);
+                } else if (realMode && nativeSession?.jobId) {
+                  void loadNativeTimeline(nativeSession.jobId, 0, false, nativeFilter);
+                } else if (realMode) {
+                  navigate("evidence");
+                } else {
+                  setDataState("ready");
+                }
               }}
               onNavigate={(next) =>
                 next === "detections" && displaySelectedEvent ? reviewCandidates(displaySelectedEvent) : navigate(next)

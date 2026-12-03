@@ -1070,7 +1070,8 @@ test.describe("modo Tauri com IPC simulado", () => {
             if (command === "import_evidence") return evidence;
             if (command === "analyze_evidence") return analysis;
             if (command === "timeline_page") {
-              const request = (args as { request: { offset: number } }).request;
+              const request = (args as { request: { offset: number; filter: string | null } }).request;
+              if (request.filter === "event_id:9999") return { ...timeline(request.offset), total: 0, events: [] };
               return timeline(request.offset);
             }
             throw new Error(`unexpected command: ${command}`);
@@ -1093,19 +1094,19 @@ test.describe("modo Tauri com IPC simulado", () => {
     await page.getByRole("button", { name: "Importar e analisar" }).click();
     await expect(page.getByRole("heading", { name: "Event ID 4624 · página 0" })).toBeVisible();
     await expect(
-      page.getByText("1 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true }),
+      page.getByText("1 eventos reais nesta página · 20000 correspondências no índice completo.", { exact: true }),
     ).toBeVisible();
     await expect(page.getByText("TIMELINE REAL · MODO MISTO", { exact: true })).toBeVisible();
     await expect(page.getByText("Custódia registrada · verificação na Auditoria", { exact: true })).toBeVisible();
     await page.getByLabel("Filtrar eventos").fill("event_id:9999");
     await page.getByRole("button", { name: "Aplicar filtro" }).click();
     await expect(
-      page.getByText("0 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true }),
+      page.getByText("0 eventos reais nesta página · 0 correspondências no índice completo.", { exact: true }),
     ).toBeVisible();
     await page.getByLabel("Filtrar eventos").fill("");
     await page.getByRole("button", { name: "Aplicar filtro" }).click();
     await expect(
-      page.getByText("1 eventos reais nesta página de 20000 no job · filtros nesta página.", { exact: true }),
+      page.getByText("1 eventos reais nesta página · 20000 correspondências no índice completo.", { exact: true }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Próxima página" }).click();
     await expect(page.getByText("Registros 201–201 de 20000", { exact: true })).toBeVisible();
@@ -1114,6 +1115,12 @@ test.describe("modo Tauri com IPC simulado", () => {
       return calls.filter(([command]) => command === "timeline_page").map(([, args]) => args.request.offset);
     });
     expect(offsets.at(-1)).toBe(200);
+    const filters = await page.evaluate(() => {
+      const calls = (window as unknown as { __nativeCalls: [string, { request: { filter: string | null } }][] })
+        .__nativeCalls;
+      return calls.filter(([command]) => command === "timeline_page").map(([, args]) => args.request.filter);
+    });
+    expect(filters).toContain("event_id:9999");
     const nativeCallsBeforeLanguage = await page.evaluate(
       () => (window as unknown as { __nativeCalls: unknown[] }).__nativeCalls.length,
     );
@@ -1122,7 +1129,7 @@ test.describe("modo Tauri com IPC simulado", () => {
     await page.getByRole("button", { name: "Close and keep changes" }).click();
     await expect(page.getByText("Records 201–201 of 20000", { exact: true })).toBeVisible();
     await expect(
-      page.getByText("1 real events on this page of 20000 in the job · filters on this page.", { exact: true }),
+      page.getByText("1 real events on this page · 20000 matches in the full index.", { exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("heading", { name: "Event ID 4624 · página 200" })).toBeVisible();
     await page.getByRole("tab", { name: "Fields", exact: true }).click();

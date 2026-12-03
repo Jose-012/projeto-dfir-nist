@@ -119,7 +119,7 @@ export const en: Dictionary = {
     realBookmarksSummary: (visible: number, bookmarked: number, total: number | null) =>
       `${visible} bookmarks visible on this page · ${bookmarked} in the job${total != null ? ` · ${total} events in the job` : ""}.`,
     realSummary: (visible: number, total: number | null, groups: number | null) =>
-      `${visible} real events on this page${total != null ? ` of ${total} in the job` : ""} · filters on this page${groups != null ? ` · ${groups} groups` : ""}.`,
+      `${visible} real events on this page${total != null ? ` · ${total} matches in the full index` : ""}${groups != null ? ` · ${groups} groups` : ""}.`,
     demoSummary: (visible: number, total: number, groups: number | null) =>
       `${visible} of ${total} synthetic events, ordered in UTC${groups != null ? ` · ${groups} groups` : ""}.`,
     groupBursts: "Group bursts",
@@ -129,6 +129,7 @@ export const en: Dictionary = {
     filterEvents: "Filter events",
     filterPlaceholder: "event_id:4624 or free text",
     filterSyntax: "Use field:value or free text. The preview counts only the loaded set.",
+    filterSyntaxReal: "Use field:value or free text. REAL queries and totals cover the full index.",
     filterPreview: (count: number) => `Preview: ${count} events in the loaded set. Apply to update the table.`,
     severity: "Severity",
     severityAll: "All",

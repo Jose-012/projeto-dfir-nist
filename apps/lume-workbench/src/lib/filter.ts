@@ -27,6 +27,12 @@ export function validateFilter(query: string): string | null {
   return null;
 }
 
+export function buildNativeTimelineFilter(query: string, severity: "ALL" | Severity, channel: "ALL" | Channel): string {
+  return [query.trim(), channel === "ALL" ? "" : `channel:${channel}`, severity === "ALL" ? "" : `severity:${severity}`]
+    .filter(Boolean)
+    .join(" ");
+}
+
 export function filterEvents(
   events: TimelineEvent[],
   query: string,

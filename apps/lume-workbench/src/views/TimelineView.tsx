@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from "react";
 import { Bookmark, ChevronDown, ChevronRight, Download, Layers3, Save, Search, Trash2 } from "lucide-react";
-import { filterEvents, eventTime, groupEventBursts, validateFilter } from "../lib/filter";
+import { buildNativeTimelineFilter, filterEvents, eventTime, groupEventBursts, validateFilter } from "../lib/filter";
 import { usePersistentState } from "../hooks/usePersistentState";
 import { useDictionary } from "../i18n";
 import { Modal } from "../components/Modal";
@@ -18,6 +18,8 @@ interface TimelineProps {
   bookmarksOnly?: boolean | undefined;
   deepLinkNotice?: string | undefined;
   realMode?: boolean | undefined;
+  errorMessage?: string | undefined;
+  onApplyRealFilter?: ((filter: string) => void) | undefined;
   pagination?:
     | {
         offset: number;
@@ -54,32 +56,42 @@ export function TimelineView(props: TimelineProps) {
   const [groupBursts, setGroupBursts] = useState(false);
   const [expandedBursts, setExpandedBursts] = useState<Set<string>>(new Set());
   const [inspectorOpen, setInspectorOpen] = useState(false);
-  const visible = useMemo(
-    () =>
-      filterEvents(
-        bookmarksOnly ? events.filter((event) => bookmarks.has(event.id)) : events,
-        appliedQuery,
-        appliedSeverity,
-        appliedChannel,
-      ),
-    [events, bookmarks, bookmarksOnly, appliedQuery, appliedSeverity, appliedChannel],
-  );
+  const visible = useMemo(() => {
+    const source = bookmarksOnly ? events.filter((event) => bookmarks.has(event.id)) : events;
+    return props.realMode ? source : filterEvents(source, appliedQuery, appliedSeverity, appliedChannel);
+  }, [events, bookmarks, bookmarksOnly, appliedQuery, appliedSeverity, appliedChannel, props.realMode]);
   const displayGroups = useMemo(
     () => (groupBursts ? groupEventBursts(visible) : visible.map((event) => [event])),
     [visible, groupBursts],
   );
   const previewCount = useMemo(() => {
+    if (props.realMode) return null;
     const dirty = query !== appliedQuery || severity !== appliedSeverity || channel !== appliedChannel;
     if (!dirty || validateFilter(query)) return null;
     const source = bookmarksOnly ? events.filter((event) => bookmarks.has(event.id)) : events;
     return filterEvents(source, query, severity, channel).length;
-  }, [appliedChannel, appliedQuery, appliedSeverity, bookmarks, bookmarksOnly, channel, events, query, severity]);
+  }, [
+    appliedChannel,
+    appliedQuery,
+    appliedSeverity,
+    bookmarks,
+    bookmarksOnly,
+    channel,
+    events,
+    query,
+    severity,
+    props.realMode,
+  ]);
 
   function apply() {
-    const validation = validateFilter(query);
-    if (validation) {
-      setFilterError(validation);
-      return;
+    if (props.realMode) {
+      props.onApplyRealFilter?.(buildNativeTimelineFilter(query, severity, channel));
+    } else {
+      const validation = validateFilter(query);
+      if (validation) {
+        setFilterError(validation);
+        return;
+      }
     }
     setAppliedQuery(query);
     setAppliedSeverity(severity);
@@ -261,6 +273,11 @@ export function TimelineView(props: TimelineProps) {
                       setChannel(saved.channel);
                       setAppliedChannel(saved.channel);
                       setFilterError("");
+                      if (props.realMode) {
+                        props.onApplyRealFilter?.(
+                          buildNativeTimelineFilter(saved.query, saved.severity, saved.channel),
+                        );
+                      }
                     }
                   }}
                 >
@@ -288,7 +305,7 @@ export function TimelineView(props: TimelineProps) {
           )}
         </form>
         <p className="view-subtitle filter-hint" id="timeline-filter-hint">
-          {t.timeline.filterSyntax}
+          {props.realMode ? t.timeline.filterSyntaxReal : t.timeline.filterSyntax}
         </p>
         {previewCount !== null && !filterError && (
           <p className="view-subtitle filter-preview" id="timeline-filter-preview" role="status">
@@ -301,7 +318,12 @@ export function TimelineView(props: TimelineProps) {
           </p>
         )}
         {props.dataState !== "ready" ? (
-          <DataPanel state={props.dataState} onRetry={props.onRetry} realMode={props.realMode} />
+          <DataPanel
+            state={props.dataState}
+            onRetry={props.onRetry}
+            realMode={props.realMode}
+            errorMessage={props.errorMessage}
+          />
         ) : visible.length === 0 ? (
           <div className="state-block">
             <h2>{t.timeline.emptyHeading}</h2>
@@ -322,6 +344,7 @@ export function TimelineView(props: TimelineProps) {
                 setChannel("ALL");
                 setAppliedChannel("ALL");
                 setFilterError("");
+                if (props.realMode) props.onApplyRealFilter?.("");
               }}
             >
               {t.timeline.clearFilter}
@@ -565,10 +588,12 @@ function DataPanel({
   state,
   onRetry,
   realMode = false,
+  errorMessage = "",
 }: {
   state: DataState;
   onRetry: () => void;
   realMode?: boolean | undefined;
+  errorMessage?: string | undefined;
 }) {
   const t = useDictionary();
   const heading =
@@ -580,15 +605,17 @@ function DataPanel({
           ? t.dataState.errorHeading
           : t.dataState.emptyHeading;
   const description =
-    state === "loading" && !realMode
-      ? t.dataState.loadingDemo
-      : state === "loading"
-        ? t.dataState.loadingReal
-        : state === "error" && !realMode
-          ? t.dataState.errorDemo
-          : state === "error"
-            ? t.dataState.errorReal
-            : t.dataState.empty;
+    state === "error" && errorMessage
+      ? errorMessage
+      : state === "loading" && !realMode
+        ? t.dataState.loadingDemo
+        : state === "loading"
+          ? t.dataState.loadingReal
+          : state === "error" && !realMode
+            ? t.dataState.errorDemo
+            : state === "error"
+              ? t.dataState.errorReal
+              : t.dataState.empty;
   return (
     <div className="state-block">
       <h2>{heading}</h2>

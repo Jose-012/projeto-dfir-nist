@@ -156,6 +156,8 @@ Todo item novo exige pré-condição, pós-condição e verificação manual nã
 |---|---|---|---|
 | `parse` | `input: &str` | `Result<TimelineFilter, String>` | Interpreta o texto do filtro. |
 
+Além de texto livre, datas e campos estruturais, `severity:` aceita HIGH, MEDIUM, LOW e INFO, sem distinguir maiúsculas e com vírgula para OU. O parser mapeia os rótulos para os valores persistidos equivalentes e rejeita valor vazio ou desconhecido. `timeline_page_core` aplica o mesmo predicado `UPPER(severity) IN (...)` ao COUNT e à página, com valores ligados.
+
 ### `src/service/critical_path_svg.rs` — Grafo SVG do caminho crítico
 
 | Função | Parâmetros relevantes | Retorno | Descrição |

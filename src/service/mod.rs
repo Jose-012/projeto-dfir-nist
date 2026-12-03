@@ -2304,6 +2304,18 @@ fn push_any_equal(
     query.push(")");
 }
 
+fn push_severity_filter(query: &mut sqlx::QueryBuilder<sqlx::Sqlite>, severities: &[String]) {
+    if severities.is_empty() {
+        return;
+    }
+    query.push(" AND UPPER(severity) IN (");
+    let mut separated = query.separated(", ");
+    for value in severities {
+        separated.push_bind(value.clone());
+    }
+    separated.push_unseparated(")");
+}
+
 fn push_timeline_filter(
     query: &mut sqlx::QueryBuilder<sqlx::Sqlite>,
     filter: &timeline_filter::TimelineFilter,
@@ -2330,6 +2342,7 @@ fn push_timeline_filter(
     push_any_like(query, "process", &filter.processes);
     push_any_like(query, "action", &filter.actions);
     push_any_equal(query, &["outcome"], &filter.outcomes);
+    push_severity_filter(query, &filter.severities);
     push_any_like(query, "provider", &filter.providers);
     push_any_like(query, "channel", &filter.channels);
     if let Some(from) = filter.from_micros {
@@ -3530,6 +3543,82 @@ mod tests {
         assert_eq!(count("to:2026-01-01").await.unwrap(), Some(1));
         let error = count("from:ontem").await.expect_err("data inválida é erro");
         assert!(matches!(error, AppError::Config(message) if message.contains("invalid date")));
+    }
+
+    #[tokio::test]
+    async fn severity_filter_maps_labels_to_levels_and_combines_with_channel() {
+        let fx = fixture().await;
+        let item = |record: u64, level: Option<serde_json::Value>, channel: &str| {
+            let mut data = security_record(4624, serde_json::json!({}));
+            if let Some(level) = level {
+                data["Event"]["System"]["Level"] = level;
+            }
+            data["Event"]["System"]["Channel"] = serde_json::json!(channel);
+            dfir_protocol::NormalizedEvent::new(record, "2026-01-01T00:00:01Z", data, "ev_levels")
+                .into_item()
+                .expect("item")
+        };
+        let items = vec![
+            item(1, Some(serde_json::json!(1)), "Security"),
+            item(2, Some(serde_json::json!("2")), "Security"),
+            item(
+                3,
+                Some(serde_json::json!("HIGH")),
+                "Microsoft-Windows-Sysmon",
+            ),
+            item(4, Some(serde_json::json!(3)), "Security"),
+            item(5, Some(serde_json::json!("MEDIUM")), "Security"),
+            item(6, Some(serde_json::json!(5)), "Security"),
+            item(7, Some(serde_json::json!("LOW")), "Security"),
+            item(8, Some(serde_json::json!(0)), "Security"),
+            item(9, Some(serde_json::json!(4)), "Security"),
+            item(10, Some(serde_json::json!("INFO")), "Security"),
+            item(11, None, "Security"),
+        ];
+        let job_id = seed_items_job(&fx, "ev_levels", items).await;
+        let count = |filter: &'static str| {
+            let (pool, paths, job) = (fx.pool.clone(), fx.paths.clone(), job_id.clone());
+            async move {
+                timeline_page_core(&pool, &paths, &job, 0, 50, Some(filter), true)
+                    .await
+                    .map(|page| page.total)
+            }
+        };
+
+        assert_eq!(count("severity:HIGH").await.unwrap(), Some(3));
+        assert_eq!(count("severity:MEDIUM").await.unwrap(), Some(2));
+        assert_eq!(count("severity:LOW").await.unwrap(), Some(2));
+        assert_eq!(
+            count("severity:INFO").await.unwrap(),
+            Some(4),
+            "inclui o default INFO quando Level está ausente"
+        );
+        assert_eq!(count("severity:high,medium").await.unwrap(), Some(5));
+        assert_eq!(count("channel:Sysmon").await.unwrap(), Some(1));
+        assert_eq!(
+            count("severity:HIGH channel:Security").await.unwrap(),
+            Some(2)
+        );
+
+        let page = timeline_page_core(
+            &fx.pool,
+            &fx.paths,
+            &job_id,
+            0,
+            50,
+            Some("severity:HIGH channel:Sysmon"),
+            true,
+        )
+        .await
+        .expect("COUNT and page share the severity/channel predicate");
+        assert_eq!(page.total, Some(1));
+        assert_eq!(page.events.len(), 1);
+        assert_eq!(page.events[0].raw_reference.as_deref(), Some("record:3"));
+        assert!(matches!(
+            count("severity:VERBOSE").await,
+            Err(AppError::Config(_))
+        ));
+        assert!(matches!(count("severity:").await, Err(AppError::Config(_))));
     }
 
     #[tokio::test]

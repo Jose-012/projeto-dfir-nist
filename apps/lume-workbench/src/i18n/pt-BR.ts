@@ -123,7 +123,7 @@ export const ptBR = {
     realBookmarksSummary: (visible: number, bookmarked: number, total: number | null) =>
       `${visible} favoritos visíveis nesta página · ${bookmarked} no job${total != null ? ` · ${total} eventos no job` : ""}.`,
     realSummary: (visible: number, total: number | null, groups: number | null) =>
-      `${visible} eventos reais nesta página${total != null ? ` de ${total} no job` : ""} · filtros nesta página${groups != null ? ` · ${groups} grupos` : ""}.`,
+      `${visible} eventos reais nesta página${total != null ? ` · ${total} correspondências no índice completo` : ""}${groups != null ? ` · ${groups} grupos` : ""}.`,
     demoSummary: (visible: number, total: number, groups: number | null) =>
       `${visible} de ${total} eventos sintéticos, ordenados em UTC${groups != null ? ` · ${groups} grupos` : ""}.`,
     groupBursts: "Agrupar rajadas",
@@ -133,6 +133,8 @@ export const ptBR = {
     filterEvents: "Filtrar eventos",
     filterPlaceholder: "event_id:4624 ou texto livre",
     filterSyntax: "Use campo:valor ou texto livre. A prévia conta somente o conjunto carregado.",
+    filterSyntaxReal:
+      "Use campo:valor ou texto livre. No modo REAL, a consulta e o total consideram o índice completo.",
     filterPreview: (count: number) =>
       `Prévia: ${count} eventos no conjunto carregado. Aplique para atualizar a tabela.`,
     severity: "Gravidade",

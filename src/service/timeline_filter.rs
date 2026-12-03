@@ -14,6 +14,7 @@
 //! | `proc:powershell`    | processo contém o texto                            |
 //! | `action:logon`       | ação normalizada contém o texto                    |
 //! | `outcome:failure`    | resultado exato (`success` ou `failure`)           |
+//! | `severity:HIGH,INFO` | gravidade normalizada (vários valores = OU)        |
 //! | `provider:` `channel:` | provedor / canal contém o texto                  |
 //! | `from:` `to:`        | intervalo em UTC (`2016-07-08` ou RFC 3339)        |
 //!
@@ -21,7 +22,8 @@
 //! mesmo termo, por **OU**. O que não for `campo:valor` conhecido é texto
 //! livre (título, descrição, provedor, canal), como sempre foi. Aspas agrupam
 //! (`user:"maria silva"`). Um `from:`/`to:` inválido é **erro**, não texto: o
-//! analista não pode achar que filtrou por data quando não filtrou.
+//! analista não pode achar que filtrou por data quando não filtrou. Um
+//! `severity:` vazio ou desconhecido também é erro.
 
 use chrono::{DateTime, NaiveDate, Utc};
 
@@ -40,6 +42,8 @@ pub struct TimelineFilter {
     pub processes: Vec<String>,
     pub actions: Vec<String>,
     pub outcomes: Vec<String>,
+    /// Valores persistidos equivalentes aos rótulos HIGH/MEDIUM/LOW/INFO.
+    pub severities: Vec<String>,
     pub providers: Vec<String>,
     pub channels: Vec<String>,
     pub from_micros: Option<i64>,
@@ -92,6 +96,26 @@ fn values(raw: &str) -> Vec<String> {
         .collect()
 }
 
+fn severity_values(raw: &str) -> Result<Vec<String>, String> {
+    let mut parsed = Vec::new();
+    for value in raw.split(',') {
+        let label = value.trim().to_ascii_uppercase();
+        let aliases: &[&str] = match label.as_str() {
+            "HIGH" => &["1", "2", "HIGH"],
+            "MEDIUM" => &["3", "MEDIUM"],
+            "LOW" => &["5", "LOW"],
+            "INFO" => &["0", "4", "INFO"],
+            _ => {
+                return Err(
+                    "invalid severity: use HIGH, MEDIUM, LOW or INFO (comma separated)".into(),
+                );
+            }
+        };
+        parsed.extend(aliases.iter().map(|value| (*value).to_string()));
+    }
+    Ok(parsed)
+}
+
 fn parse_instant(raw: &str, end_of_range: bool) -> Result<i64, String> {
     let text = raw.trim();
     if let Ok(date) = NaiveDate::parse_from_str(text, "%Y-%m-%d") {
@@ -121,6 +145,10 @@ pub fn parse(input: &str) -> Result<TimelineFilter, String> {
             continue;
         };
         let key_lower = key.to_ascii_lowercase();
+        if key_lower == "severity" {
+            filter.severities.extend(severity_values(value)?);
+            continue;
+        }
         let known = matches!(
             key_lower.as_str(),
             "ref"
@@ -176,6 +204,8 @@ pub fn parse(input: &str) -> Result<TimelineFilter, String> {
     if !free.is_empty() {
         filter.text = Some(free.join(" "));
     }
+    filter.severities.sort();
+    filter.severities.dedup();
     Ok(filter)
 }
 
@@ -230,6 +260,23 @@ mod tests {
         let filter = parse(r#"user:"maria silva" "falha de logon""#).unwrap();
         assert_eq!(filter.users, vec!["maria silva"]);
         assert_eq!(filter.text.as_deref(), Some("falha de logon"));
+    }
+
+    #[test]
+    fn severity_is_structured_and_invalid_values_are_errors() {
+        let filter = parse("severity:HIGH,medium channel:Sysmon").unwrap();
+        assert_eq!(
+            filter.text, None,
+            "severity conhecido não pode virar texto livre"
+        );
+        assert_eq!(filter.channels, vec!["Sysmon"]);
+        assert!(filter.severities.contains(&"HIGH".into()));
+        assert!(filter.severities.contains(&"1".into()));
+        assert!(filter.severities.contains(&"MEDIUM".into()));
+        assert!(parse("severity:VERBOSE").is_err());
+        assert!(parse("severity:").is_err());
+        assert!(parse("severity:HIGH,VERBOSE").is_err());
+        assert!(parse("severity:HIGH,").is_err());
     }
 
     #[test]
