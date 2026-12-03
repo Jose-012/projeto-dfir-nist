@@ -91,6 +91,55 @@ class NativeSmokeGuardTests(_SqliteConnectionCleanup, unittest.TestCase):
         command = smoke.bwrap_command({}, "/opt/lume/workbench")
         self.assertNotIn("--ro-overlay", command)
 
+    def test_timeline_expectations_use_the_full_index_contract(self):
+        root = Path(__file__).resolve().parent.parent
+        source = (root / "scripts/tauri_native_smoke.py").read_text(encoding="utf-8")
+        dictionary = (root / "apps/lume-workbench/src/i18n/pt-BR.ts").read_text(encoding="utf-8")
+        self.assertIn("correspondências no índice completo", dictionary)
+        for visible, total in ((12, 12), (200, 20000), (200, 5000)):
+            expected = (
+                f"{visible} eventos reais nesta página · "
+                f"{total} correspondências no índice completo."
+            )
+            with self.subTest(visible=visible, total=total):
+                self.assertTrue(
+                    f'"{expected}"' in source,
+                    f"missing full-index timeline expectation: {expected}",
+                )
+        self.assertNotIn("eventos reais nesta página de", source)
+
+    def test_timeline_reference_guard_requires_200_unique_events(self):
+        nodes = [SimpleNamespace(name=f"Marcar evento record:{index}") for index in range(200)]
+        with (
+            mock.patch.object(smoke, "application", return_value=SimpleNamespace()),
+            mock.patch.object(smoke, "walk", return_value=nodes),
+        ):
+            self.assertEqual(len(smoke.timeline_event_references()), 200)
+            nodes[-1].name = nodes[0].name
+            with self.assertRaisesRegex(RuntimeError, "found 199"):
+                smoke.timeline_event_references()
+
+    def test_timeline_reference_wait_skips_loading_and_the_previous_page(self):
+        first = {f"Marcar evento record:{index}" for index in range(200)}
+        second = {f"Marcar evento record:{index + 200}" for index in range(200)}
+        with (
+            mock.patch.object(
+                smoke,
+                "timeline_event_references",
+                side_effect=[RuntimeError("loading"), first, second],
+            ),
+            mock.patch.object(smoke.time, "sleep"),
+        ):
+            self.assertEqual(
+                smoke.wait_for_timeline_references(different_from=first, timeout=1),
+                second,
+            )
+        with (
+            mock.patch.object(smoke, "timeline_event_references", side_effect=[second, first]),
+            mock.patch.object(smoke.time, "sleep"),
+        ):
+            self.assertEqual(smoke.wait_for_timeline_references(expected=first, timeout=1), first)
+
     def test_storage_path_accepts_only_a_contained_regular_file(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

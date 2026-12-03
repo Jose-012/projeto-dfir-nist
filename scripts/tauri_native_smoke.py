@@ -145,6 +145,34 @@ def wait_for(name, timeout=90, contains=False):
     raise RuntimeError(f"accessible node not found: {name}")
 
 
+def timeline_event_references():
+    references = {
+        node.name
+        for node in walk(application())
+        if (node.name or "").startswith("Marcar evento record:")
+    }
+    if len(references) != 200:
+        raise RuntimeError(f"expected 200 unique timeline references, found {len(references)}")
+    return references
+
+
+def wait_for_timeline_references(*, expected=None, different_from=None, timeout=60):
+    if (expected is None) == (different_from is None):
+        raise ValueError("choose exactly one timeline reference condition")
+    started = time.monotonic()
+    while time.monotonic() - started < timeout:
+        try:
+            references = timeline_event_references()
+        except RuntimeError:
+            references = set()
+        if expected is not None and references == expected:
+            return references
+        if different_from is not None and references and references.isdisjoint(different_from):
+            return references
+        time.sleep(0.25)
+    raise RuntimeError("accessible timeline references did not reach the requested page")
+
+
 def click(name):
     node = wait_for(name)
     action = node.queryAction()
@@ -376,7 +404,11 @@ def main(argv=None):
         set_text("Referência de autorização", "Authorized local prototype validation")
         small_started = time.monotonic()
         click("Importar e analisar")
-        wait_for("12 eventos reais nesta página", timeout=120, contains=True)
+        wait_for(
+            "12 eventos reais nesta página · 12 correspondências no índice completo.",
+            timeout=120,
+            contains=True,
+        )
         small_seconds = time.monotonic() - small_started
         captures.append(capture(output_dir, "native-real-evtx"))
 
@@ -388,32 +420,45 @@ def main(argv=None):
         set_text("Referência de autorização", "Authorized local benchmark")
         large_started = time.monotonic()
         click("Importar e analisar")
-        wait_for("200 eventos reais nesta página de 20000 no job", timeout=300, contains=True)
+        wait_for(
+            "200 eventos reais nesta página · 20000 correspondências no índice completo.",
+            timeout=300,
+            contains=True,
+        )
         large_seconds = time.monotonic() - large_started
         captures.append(capture(output_dir, "native-real-large-page-0"))
 
         filter_started = time.monotonic()
         set_text("Filtrar eventos", "event_id:4624")
         click("Aplicar filtro")
-        wait_for("100 eventos reais nesta página de 20000 no job", timeout=30, contains=True)
+        wait_for(
+            "200 eventos reais nesta página · 5000 correspondências no índice completo.",
+            timeout=30,
+            contains=True,
+        )
         filter_seconds = time.monotonic() - filter_started
         if find("Event ID 4625", contains=True) is not None:
             raise RuntimeError("filtered page still contains event 4625")
         set_text("Filtrar eventos", "")
         click("Aplicar filtro")
-        wait_for("200 eventos reais nesta página de 20000 no job", timeout=30, contains=True)
+        wait_for(
+            "200 eventos reais nesta página · 20000 correspondências no índice completo.",
+            timeout=30,
+            contains=True,
+        )
+        first_page_events = timeline_event_references()
 
         next_started = time.monotonic()
         click("Próxima página")
-        wait_for("Marcar evento record:201", timeout=60)
+        second_page_events = wait_for_timeline_references(different_from=first_page_events)
         next_seconds = time.monotonic() - next_started
         captures.append(capture(output_dir, "native-real-large-page-1"))
         previous_started = time.monotonic()
         click("Página anterior")
-        wait_for("Marcar evento record:1", timeout=60)
+        wait_for_timeline_references(expected=first_page_events)
         previous_seconds = time.monotonic() - previous_started
         click("Próxima página")
-        wait_for("Marcar evento record:201", timeout=60)
+        wait_for_timeline_references(expected=second_page_events)
         click("Auditoria")
         wait_for("Custódia e auditoria reais")
         wait_for("Cadeia íntegra:", contains=True)
@@ -422,7 +467,7 @@ def main(argv=None):
         wait_for("Verificação concluída: cadeia de custódia íntegra.", contains=True)
         captures.append(capture(output_dir, "native-custody-audit"))
         click("Timeline")
-        wait_for("Marcar evento record:201", timeout=60)
+        wait_for_timeline_references(expected=second_page_events)
         app_pid = child_executable_pid(process.pid, app)
         network_sockets = socket_counts(app_pid)
         if any(network_sockets.values()):
@@ -433,8 +478,12 @@ def main(argv=None):
         stop(process)
         process = None
         process, restart_ns = launch("native-shell-restart-stderr.log")
-        wait_for("200 eventos reais nesta página de 20000 no job", timeout=90, contains=True)
-        wait_for("Marcar evento record:1", timeout=30)
+        wait_for(
+            "200 eventos reais nesta página · 20000 correspondências no índice completo.",
+            timeout=90,
+            contains=True,
+        )
+        wait_for_timeline_references(expected=first_page_events, timeout=30)
         restore_seconds = (time.time_ns() - restart_ns) / 1_000_000_000
         captures.append(capture(output_dir, "native-restored-after-process-restart"))
         forbidden = validate_custody(data_root, sources)
@@ -450,7 +499,9 @@ def main(argv=None):
             "previousPageSeconds": previous_seconds,
             "filterToMatchingEventsSeconds": filter_seconds,
             "custodyAuditVerified": True,
+            "timelinePagesHaveDistinctReferences": True,
             "processRestartToRestoredJobSeconds": restore_seconds,
+            "processRestartReferencesVerified": True,
             "captures": captures,
             "networkNamespace": "disabled",
             "networkNamespaceSockets": network_sockets,
