@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 request = {
     "protocol_version": "1",
-    "schema_version": "2",
+    "schema_version": "5",
     "message_type": "REQUEST",
     "request_id": "req-smoke",
     "job_id": "job-smoke",
@@ -19,6 +19,7 @@ request = {
     "output_reference": None,
     "max_output_bytes": 65536,
     "max_items": 100,
+    "analysis_kind": "EVTX_TIMELINE",
 }
 
 # The engine defaults DFIR_ENGINE_INPUT_ROOT to the fixed path "/input" (see
