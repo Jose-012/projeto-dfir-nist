@@ -541,6 +541,14 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** `playwright.config.ts` valida `PLAYWRIGHT_PORT` como inteiro de 1024 a 65535, mantém 4173 como default e compartilha uma única `baseURL` com `strictPort` e `reuseExistingServer:false`. Os testes comparam `new URL(request.url()).origin` com a origem da fixture `baseURL`; `docs/OPERATION.md` mostra a invocação isolada.
 - **Confirmação:** `abc`, `80` e `65536` foram rejeitados com diagnóstico explícito; asset local foi aceito, enquanto um spoof válido por userinfo que começava com o prefixo antigo e `https://example.com` foram classificados como externos. Os três testes inicialmente falhos passaram em seguida e o `workbench-verify` final terminou exit 0 com 77 Vitest e 101/101 Playwright, sem encerrar o preview da Jaguar.
 
+### 65. Parâmetro nomeado de `just` virou tempo literal e removeu o limite do fuzz
+
+- **Classe:** erro de invocação detectado pelo comando efetivo e pelo watchdog, não defeito da receita.
+- **Fato:** `just fuzz-jsonl seconds=60` produziu `-max_total_time=seconds=60` e continuou executando além do minuto pretendido. O processo próprio foi cancelado após 427,7 s e os dois PIDs confirmados como terminados. A forma posicional documentada `just fuzz-jsonl 60` produziu `-max_total_time=60` e terminou normalmente.
+- **Risco:** transformar uma campanha limitada em trabalho sem limite, consumir memória/CPU e culpar a receita sem ler a linha de comando efetiva.
+- **Prevenção:** usar a forma posicional de `docs/TOOLCHAINS.md`, conferir a primeira linha do comando no log e o `DONE` final antes de declarar a duração. Cancelar somente o ID/PIDs da lane quando o limite contratado for violado, confirmar o término e só então repetir com o argumento corrigido.
+- **Confirmação:** a execução corrigida `787321st46` terminou exit 0 em 61,45 s, com 1.068.864 execuções, `DONE`, cov 1770/ft 6500, nenhum artefato de crash e `git status` limpo. A primeira execução cancelada e seu log foram preservados, sem edição do `justfile`.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
