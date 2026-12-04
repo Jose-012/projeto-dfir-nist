@@ -7,6 +7,12 @@
 - O badge de estado do candidato deixa de esticar no cabeçalho: Before `align-self:auto`, `white-space:normal`, altura 76,5 px; After `flow-start`, `nowrap`, altura 20 px. O teste aceita `flex-start`/`flow-start` como keywords CSS equivalentes e mantém altura e nowrap rigorosos.
 - Dois lotes baseline de três capturas e um lote After de duas foram analisados com dados DEMO. O Workbench Verify terminou com 97/97 Vitest e 104/104 Playwright, além de formatação, lint, build, configuração Tauri, doctor e guardas. Aceite humano visual/de acessibilidade permanece separado.
 
+## Unreleased - 2026-12-04 - composição Signal Line do shell e da Overview
+
+- O shell ganha separação tonal mais contida, cabeçalhos de view transparentes e uma linha de sinal `inset` na navegação ativa, sem alterar destinos, `aria-current` ou contratos IPC. A Overview usa métricas de 26 px com números tabulares, gap de 12 px e filas de candidatos com badges e ações alinhados.
+- O Before mediu `box-shadow:none`, `gap:normal` e números de 22 px; o After focado confirmou a linha `inset`, gap de 12 px e números de 26 px, mantendo os valores DEMO reais 9/19/2. Um lote de três capturas cobriu Overview, Timeline e Detecções, sem promover a revisão a aceite humano.
+- `just workbench-check` terminou com 97/97 Vitest e `just workbench-verify` com 106/106 Playwright, além de formatação, lint, typecheck, build, configuração Tauri, doctor, 22 guardas Python e doc-gate. Aceite humano visual/de acessibilidade e regressão AT-SPI das mudanças recentes permanecem pendentes.
+
 ## Unreleased - 2026-12-04 - indicadores PT-BR do Workbench
 
 - A interface PT-BR passa a traduzir gravidade, estados de jobs/incidentes, custódia, normalização, decisões, fase, custo, origem e confiança. `statusLabel` mantém enums IPC, filtros, classes CSS e persistência inalterados, preserva English e deixa estados futuros desconhecidos visíveis.

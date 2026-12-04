@@ -142,6 +142,32 @@ test("status do candidato permanece um badge compacto no cabeçalho", async ({ p
   expect(metrics.height).toBeLessThanOrEqual(32);
 });
 
+test("navegação ativa usa linha de sinal sem alterar o destino", async ({ page }) => {
+  const active = page.locator(".nav-link.is-active");
+  await expect(active).toHaveAttribute("aria-current", "page");
+  const style = await active.evaluate((element) => ({
+    boxShadow: getComputedStyle(element).boxShadow,
+    backgroundColor: getComputedStyle(element).backgroundColor,
+  }));
+  console.log(`active-navigation=${JSON.stringify(style)}`);
+  expect(style.boxShadow).toContain("inset");
+  expect(style.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+test("métricas da Overview têm hierarquia numérica e separação", async ({ page }) => {
+  await page.getByRole("link", { name: "Visão geral", exact: true }).click();
+  const strip = page.locator(".metric-strip");
+  const number = strip.locator(".metric strong").first();
+  const metrics = await strip.evaluate((element) => ({
+    gap: getComputedStyle(element).columnGap,
+    numberSize: Number.parseFloat(getComputedStyle(element.querySelector(".metric strong")!).fontSize),
+  }));
+  console.log(`overview-metrics=${JSON.stringify(metrics)}`);
+  await expect(number).toHaveText("9");
+  expect(metrics.gap).toBe("12px");
+  expect(metrics.numberSize).toBeGreaterThanOrEqual(26);
+});
+
 test("@a11y placeholders mantêm contraste AA depois da transição nos quatro temas", async ({ page }) => {
   const themes = [
     { name: "Sinal", value: "dark", color: "rgb(170, 185, 191)" },

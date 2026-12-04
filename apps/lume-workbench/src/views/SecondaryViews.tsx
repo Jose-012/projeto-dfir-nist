@@ -64,7 +64,7 @@ function Overview(props: SecondaryViewProps) {
   const t = useDictionary();
   const pending = props.candidates.filter((item) => item.status === "PENDING");
   return (
-    <section className="view">
+    <section className="view overview-view">
       <Header title={t.overview.title} subtitle={t.overview.subtitle} />
       <div className="metric-strip">
         <div className="metric">

@@ -12,18 +12,18 @@
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   font-kerning: normal;
-  --bg: #131a1f;
-  --rail: #18242c;
-  --panel: #18232b;
-  --panel-2: #1e2c35;
+  --bg: #11191f;
+  --rail: #16232b;
+  --panel: #1a2730;
+  --panel-2: #20313b;
   --line: #40515c;
-  --line-soft: #2b3a43;
+  --line-soft: #2c3e49;
   --text: #edf2f3;
   --muted: #aab9bf;
   --accent: #93bdeb;
   --accent-strong: #c4ddf6;
   --accent-ink: #0d1a26;
-  --selected: #253f52;
+  --selected: #23465b;
   --danger: #f2a29c;
   --warning: #e8c47e;
   --success: #96cfaf;
@@ -119,6 +119,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-size: 14px;
+  letter-spacing: 0.004em;
 }
 button,
 input,
@@ -188,7 +189,7 @@ a {
   gap: 14px;
   padding: 0 14px;
   background: var(--rail);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-soft);
 }
 .brand {
   display: flex;
@@ -247,7 +248,7 @@ a {
   display: flex;
   flex-direction: column;
   background: var(--rail);
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--line-soft);
 }
 .nav-more-item {
   display: none;
@@ -280,7 +281,8 @@ a {
 .nav-link.is-active {
   color: var(--text);
   background: var(--selected);
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line-soft));
+  box-shadow: inset 2px 0 0 var(--accent);
   font-weight: 600;
 }
 .button:active,
@@ -334,7 +336,7 @@ a {
 .view {
   height: 100%;
   overflow: auto;
-  padding: 20px;
+  padding: 22px 24px;
   animation: workspace-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .view-header {
@@ -343,16 +345,20 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
+  padding: 14px 16px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+}
+.view > .view-header {
+  padding-right: 0;
+  padding-left: 0;
 }
 .view-header h1,
 .view h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 650;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.018em;
   text-wrap: balance;
 }
 .view-header p,
@@ -376,6 +382,7 @@ a {
   border-radius: 5px;
   border: 1px solid var(--line);
   background: var(--panel-2);
+  font-weight: 550;
   transition:
     border-color 120ms ease-out,
     color 120ms ease-out;
@@ -1072,7 +1079,8 @@ a {
   gap: 8px;
   margin: 10px 0;
   padding: 9px 11px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-soft);
+  border-radius: 5px;
   color: var(--muted);
   background: var(--panel-2);
 }
@@ -1089,15 +1097,18 @@ a {
 .metric-strip {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin: 16px 0;
-  border: 1px solid var(--line);
+  gap: 12px;
+  margin: 18px 0;
 }
 .metric {
-  padding: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line-soft);
+  border-top: 2px solid var(--line);
+  border-radius: 6px;
   background: var(--panel);
 }
-.metric + .metric {
-  border-left: 1px solid var(--line);
+.metric:first-child {
+  border-top-color: var(--accent);
 }
 .metric strong,
 .metric span {
@@ -1105,22 +1116,26 @@ a {
 }
 .metric strong {
   font:
-    22px "IBM Plex Mono",
+    650 26px "IBM Plex Mono",
     monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
 }
 .metric span {
-  margin-top: 4px;
+  margin-top: 6px;
   color: var(--muted);
+  font-size: 12.5px;
 }
 .split-panel {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 .panel {
   margin-bottom: 14px;
   padding: 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
   background: var(--panel);
 }
 .panel-header h2 {
@@ -1141,6 +1156,24 @@ a {
   margin: 3px 0;
   color: var(--muted);
   font-size: 12px;
+}
+.overview-view .list-row {
+  padding: 14px 2px;
+}
+.overview-view .list-row > .status-badge {
+  flex: 0 0 58px;
+  align-self: flex-start;
+  margin-top: 2px;
+  text-align: center;
+}
+.overview-view .list-row > .button {
+  flex: 0 0 auto;
+}
+.overview-view .list-row strong {
+  font-weight: 600;
+}
+.overview-view .list-row p {
+  line-height: 1.4;
 }
 .candidate-head {
   display: flex;
