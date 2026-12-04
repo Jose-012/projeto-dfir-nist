@@ -7,6 +7,13 @@
 - O badge de estado do candidato deixa de esticar no cabeçalho: Before `align-self:auto`, `white-space:normal`, altura 76,5 px; After `flow-start`, `nowrap`, altura 20 px. O teste aceita `flex-start`/`flow-start` como keywords CSS equivalentes e mantém altura e nowrap rigorosos.
 - Dois lotes baseline de três capturas e um lote After de duas foram analisados com dados DEMO. O Workbench Verify terminou com 97/97 Vitest e 104/104 Playwright, além de formatação, lint, build, configuração Tauri, doctor e guardas. Aceite humano visual/de acessibilidade permanece separado.
 
+## Unreleased - 2026-12-04 - Timeline e inspector Signal Line
+
+- A Timeline remove a grade atrás dos dados sem alterar densidade ou colunas, ganha linha `inset` na seleção e mantém badges sem quebra. O inspector usa proveniência mais contida, resumo de 18 px com line-height 1,3 e melhor ritmo de metadados/ações.
+- O Before falhou nas três regressões: duas grades sobre fundo transparente, seleção sem `box-shadow` e resumo de 16 px. O After confirmou superfície sólida, linha de seleção e resumo de 18 px/23,4 px; 3/3 testes focados passaram. O line-height Before já era 24 px, corrigindo a hipótese inicial de `normal`.
+- Um lote de três capturas cobriu desktop escuro, Porcelana e inspector mobile em 390×844. A primeira tentativa do harness falhou por seletor exato de `Claro`; foi corrigida sem mudar o produto. O primeiro Workbench Check também foi preservado: falhou somente na formatação de uma linha do teste e passou após a quebra exigida pelo Biome.
+- Gates finais: 97/97 Vitest, 109/109 Playwright, 22 guardas Python, formatação, lint, typecheck, build, configuração Tauri, doctor e doc-gate. O writer atômico foi exercitado separadamente com uma captura DEMO de 223.460 bytes, 7/7 testes, SHA-256 e `cmp` verificados. Aceite humano e AT-SPI das mudanças recentes continuam pendentes.
+
 ## Unreleased - 2026-12-04 - composição Signal Line do shell e da Overview
 
 - O shell ganha separação tonal mais contida, cabeçalhos de view transparentes e uma linha de sinal `inset` na navegação ativa, sem alterar destinos, `aria-current` ou contratos IPC. A Overview usa métricas de 26 px com números tabulares, gap de 12 px e filas de candidatos com badges e ações alinhados.

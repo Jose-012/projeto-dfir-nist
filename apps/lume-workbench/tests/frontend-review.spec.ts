@@ -168,6 +168,42 @@ test("métricas da Overview têm hierarquia numérica e separação", async ({ p
   expect(metrics.numberSize).toBeGreaterThanOrEqual(26);
 });
 
+test("Timeline mantém leitura tabular sem grade sob os dados", async ({ page }) => {
+  const scroll = page.locator(".table-scroll");
+  const style = await scroll.evaluate((element) => ({
+    backgroundImage: getComputedStyle(element).backgroundImage,
+    backgroundColor: getComputedStyle(element).backgroundColor,
+  }));
+  console.log(`timeline-surface=${JSON.stringify(style)}`);
+  await expect(page.locator(".event-table tbody tr")).toHaveCount(19);
+  expect(style.backgroundImage).toBe("none");
+  expect(style.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+});
+
+test("evento selecionado conecta tabela e inspector com linha de sinal", async ({ page }) => {
+  const selected = page.locator(".event-table tr.is-selected");
+  await expect(selected).toHaveCount(1);
+  const boxShadow = await selected
+    .locator("td")
+    .first()
+    .evaluate((element) => getComputedStyle(element).boxShadow);
+  console.log(`selected-event=${JSON.stringify({ boxShadow })}`);
+  await expect(page.locator(".inspector-head .record-id")).toHaveText("evt-420");
+  expect(boxShadow).toContain("inset");
+});
+
+test("inspector dá hierarquia explícita ao resumo do evento", async ({ page }) => {
+  const summary = page.locator(".inspector-content h3");
+  await expect(summary).toHaveText("Logon bem-sucedido após rajada de falhas");
+  const style = await summary.evaluate((element) => ({
+    fontSize: Number.parseFloat(getComputedStyle(element).fontSize),
+    lineHeight: getComputedStyle(element).lineHeight,
+  }));
+  console.log(`inspector-summary=${JSON.stringify(style)}`);
+  expect(style.fontSize).toBeGreaterThanOrEqual(17);
+  expect(style.lineHeight).not.toBe("normal");
+});
+
 test("@a11y placeholders mantêm contraste AA depois da transição nos quatro temas", async ({ page }) => {
   const themes = [
     { name: "Sinal", value: "dark", color: "rgb(170, 185, 191)" },
