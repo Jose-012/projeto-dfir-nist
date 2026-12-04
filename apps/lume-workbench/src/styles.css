@@ -1183,6 +1183,69 @@ a {
 .overview-view .list-row p {
   line-height: 1.4;
 }
+.workflow-list {
+  padding: 4px 16px;
+}
+.workflow-list .list-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) minmax(148px, auto);
+  align-items: start;
+  gap: 14px;
+  padding: 16px 2px;
+}
+.workflow-list .list-row:last-child {
+  border-bottom: 0;
+}
+.workflow-list .list-row > .tag {
+  min-width: 54px;
+  margin-top: 2px;
+  text-align: center;
+}
+.workflow-list .list-row > div {
+  min-width: 0;
+}
+.workflow-list .list-row strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.workflow-list .list-row p {
+  line-height: 1.45;
+}
+.workflow-list .list-row > label {
+  min-width: 160px;
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.workflow-list .list-row > .button {
+  align-self: center;
+  justify-self: end;
+}
+.reports-view .workflow-list .list-row {
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+}
+.evidence-view .table-scroll {
+  margin-top: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.evidence-view .data-table th {
+  white-space: nowrap;
+}
+.evidence-view .data-table td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.evidence-view .data-table .row-meta {
+  margin-top: 4px;
+}
+.evidence-view .data-table .button {
+  white-space: nowrap;
+}
 .candidate-head {
   display: flex;
   align-items: flex-start;
@@ -1448,6 +1511,16 @@ a {
   }
   .list-row .button {
     min-height: 44px;
+  }
+  .workflow-list .list-row,
+  .reports-view .workflow-list .list-row {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .workflow-list .list-row > label,
+  .workflow-list .list-row > .button {
+    width: 100%;
+    grid-column: 2;
+    justify-self: stretch;
   }
   .statusbar {
     gap: 8px;

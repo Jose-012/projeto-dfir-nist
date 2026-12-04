@@ -204,6 +204,46 @@ test("inspector dá hierarquia explícita ao resumo do evento", async ({ page })
   expect(style.lineHeight).not.toBe("normal");
 });
 
+test("Resposta organiza prioridade, ação e estado em uma grade de workflow", async ({ page }) => {
+  await page.getByRole("link", { name: "Resposta", exact: true }).click();
+  const row = page.locator(".list-row").first();
+  const style = await row.evaluate((element) => ({
+    display: getComputedStyle(element).display,
+    labelDisplay: getComputedStyle(element.querySelector("label")!).display,
+  }));
+  console.log(`response-workflow=${JSON.stringify(style)}`);
+  await expect(row.locator("select")).toHaveValue("IN_PROGRESS");
+  expect(style.display).toBe("grid");
+  expect(style.labelDisplay).toBe("grid");
+});
+
+test("Relatórios destacam o documento e removem a borda residual da lista", async ({ page }) => {
+  await page.getByRole("link", { name: "Relatórios", exact: true }).click();
+  const rows = page.locator(".list-row");
+  const first = rows.first();
+  const style = await first.evaluate((element) => ({
+    titleSize: Number.parseFloat(getComputedStyle(element.querySelector("strong")!).fontSize),
+    lastBorder: getComputedStyle(element.parentElement!.lastElementChild!).borderBottomWidth,
+  }));
+  console.log(`reports-workflow=${JSON.stringify(style)}`);
+  await expect(first).toContainText("Entregável 1: Análise de impacto");
+  expect(style.titleSize).toBeGreaterThanOrEqual(15);
+  expect(style.lastBorder).toBe("0px");
+});
+
+test("Evidências usam ritmo de custódia em vez da densidade da Timeline", async ({ page }) => {
+  await page.getByRole("link", { name: "Evidências", exact: true }).click();
+  const table = page.locator(".data-table");
+  const style = await table.evaluate((element) => ({
+    rowPadding: Number.parseFloat(getComputedStyle(element.querySelector("tbody td")!).paddingTop),
+    surfaceBorder: getComputedStyle(element.parentElement!).borderTopWidth,
+  }));
+  console.log(`evidence-workflow=${JSON.stringify(style)}`);
+  await expect(table.locator("tbody tr")).toHaveCount(2);
+  expect(style.rowPadding).toBeGreaterThanOrEqual(10);
+  expect(style.surfaceBorder).toBe("1px");
+});
+
 test("@a11y placeholders mantêm contraste AA depois da transição nos quatro temas", async ({ page }) => {
   const themes = [
     { name: "Sinal", value: "dark", color: "rgb(170, 185, 191)" },

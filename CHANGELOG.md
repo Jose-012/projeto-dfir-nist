@@ -7,6 +7,13 @@
 - O badge de estado do candidato deixa de esticar no cabeçalho: Before `align-self:auto`, `white-space:normal`, altura 76,5 px; After `flow-start`, `nowrap`, altura 20 px. O teste aceita `flex-start`/`flow-start` como keywords CSS equivalentes e mantém altura e nowrap rigorosos.
 - Dois lotes baseline de três capturas e um lote After de duas foram analisados com dados DEMO. O Workbench Verify terminou com 97/97 Vitest e 104/104 Playwright, além de formatação, lint, build, configuração Tauri, doctor e guardas. Aceite humano visual/de acessibilidade permanece separado.
 
+## Unreleased - 2026-12-04 - workflows de custódia, resposta e entregáveis
+
+- Evidências usa superfície delimitada e padding vertical de 10 px para as duas fontes DEMO; Resposta organiza prioridade, ação e estado em grade; Relatórios destaca títulos em 15 px e remove a borda residual do último item. O breakpoint até 760 px recoloca estado/download na coluna de conteúdo.
+- O Before inicial preservou duas premissas erradas dos controles (`NOT_VERIFIED` versus `IN_PROGRESS`, e `E1` versus `Entregável 1`). Após calibrar somente esses valores, as três regressões falharam nas metas visuais: `flex/block`, 14 px/borda de 1 px e 4 px/sem contorno. O After passou 3/3 com `grid/grid`, 15 px/borda zero e 10 px/borda de 1 px.
+- O primeiro Workbench Check encontrou `response-view` sem regra CSS; a classe redundante foi removida porque `workflow-list` já delimita o escopo. Nenhuma allowlist foi ampliada. O retry terminou com 97/97 Vitest e o Verify com 112/112 Playwright, 22 guardas Python e demais gates verdes.
+- O lote After de três capturas cobriu Evidências, Resposta e Relatórios, sem alterar valores, handlers ou contratos. Aceite humano visual/de acessibilidade e a regressão AT-SPI das mudanças recentes permanecem separados.
+
 ## Unreleased - 2026-12-04 - Timeline e inspector Signal Line
 
 - A Timeline remove a grade atrás dos dados sem alterar densidade ou colunas, ganha linha `inset` na seleção e mantém badges sem quebra. O inspector usa proveniência mais contida, resumo de 18 px com line-height 1,3 e melhor ritmo de metadados/ações.

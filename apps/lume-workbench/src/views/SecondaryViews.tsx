@@ -134,7 +134,7 @@ function Evidence(props: SecondaryViewProps) {
   const t = useDictionary();
   const real = props.native?.available === true;
   return (
-    <section className="view">
+    <section className="view evidence-view">
       <Header title={t.evidence.title} subtitle={real ? t.evidence.realSubtitle : t.evidence.demoSubtitle} />
       {real ? (
         <>
@@ -451,7 +451,7 @@ function Response(props: SecondaryViewProps) {
   return (
     <section className="view">
       <Header title={t.response.title} subtitle={t.response.subtitle} />
-      <div className="panel">
+      <div className="panel workflow-list">
         {props.responseItems.map((item) => (
           <div className="list-row" key={item.id}>
             <span className="tag">{item.priority}</span>
@@ -489,10 +489,10 @@ function Response(props: SecondaryViewProps) {
 function Reports(props: SecondaryViewProps) {
   const t = useDictionary();
   return (
-    <section className="view">
+    <section className="view reports-view">
       <Header title={t.reports.title} subtitle={t.reports.subtitle} />
       <div className="notice notice-warning">{t.reports.warning}</div>
-      <div className="panel">
+      <div className="panel workflow-list">
         {props.deliverables.map((item) => (
           <div className="list-row" key={item.id}>
             <span className="tag">{item.format}</span>
