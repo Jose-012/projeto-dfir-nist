@@ -7,6 +7,12 @@
 - O badge de estado do candidato deixa de esticar no cabeçalho: Before `align-self:auto`, `white-space:normal`, altura 76,5 px; After `flow-start`, `nowrap`, altura 20 px. O teste aceita `flex-start`/`flow-start` como keywords CSS equivalentes e mantém altura e nowrap rigorosos.
 - Dois lotes baseline de três capturas e um lote After de duas foram analisados com dados DEMO. O Workbench Verify terminou com 97/97 Vitest e 104/104 Playwright, além de formatação, lint, build, configuração Tauri, doctor e guardas. Aceite humano visual/de acessibilidade permanece separado.
 
+## Unreleased - 2026-12-04 - política de capturas e validação de fechamento
+
+- `AGENTS.md` §17, `docs/WORKBENCH_QA_DRIVERS.md` e a skill `dfir-improve` permitem ao coordenador revisar capturas exclusivamente sintéticas em lotes autorizados de duas ou três imagens, com análise profunda entre lotes. Workers e MCPs continuam fora do contexto visual automático; revisão delegada mantém uma imagem por vez e somente relatório textual. Nenhuma captura contém dados de caso ou substitui aceite humano.
+- O Workbench Verify final da interface terminou com 97/97 Vitest, 112/112 Playwright e 22 guardas Python. `just verify` terminou com 576/576 testes, dois skipped, doctests e Clippy verdes.
+- A build oficial AT-SPI terminou exit 0 em 199,9 s. A execução real foi **cancelada pelo usuário** aos 337,3 s, depois das capturas de formulário, EVTX e duas páginas grandes, mas antes de custódia/restart e sem `result.json`. Ela permanece `PENDING`, não PASS. O grupo `bwrap` próprio deixado órfão foi encerrado e shell/WebKit não restaram ativos. Aceite humano visual/de acessibilidade também permanece pendente.
+
 ## Unreleased - 2026-12-04 - workflows de custódia, resposta e entregáveis
 
 - Evidências usa superfície delimitada e padding vertical de 10 px para as duas fontes DEMO; Resposta organiza prioridade, ação e estado em grade; Relatórios destaca títulos em 15 px e remove a borda residual do último item. O breakpoint até 760 px recoloca estado/download na coluna de conteúdo.

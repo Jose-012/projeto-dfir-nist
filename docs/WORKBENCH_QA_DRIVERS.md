@@ -46,6 +46,7 @@ Esse ganho não é automático. Testing Library já está instalada, Vitest exec
 - Uma adoção futura deve funcionar após fetch controlado e instalação offline reproduzível, sem telemetria, publish, assets remotos ou chamadas de rede durante build/teste.
 - Stories só podem usar fixtures sintéticas. Não podem receber dados de caso, nomes de evidências, eventos reais ou exports.
 - O build de produção deve permanecer sem Storybook e sem código de stories; aceite visual e acessibilidade humana continuam evidências separadas.
+- Revisões visuais coordenadas podem usar capturas exclusivamente sintéticas em lotes autorizados de duas ou três imagens, com análise profunda entre lotes e registro local. Workers e MCPs seguem as restrições de `AGENTS.md` §17; nenhuma captura contém dados de caso ou substitui aceite humano.
 
 ### Decisão e gatilhos objetivos
 
