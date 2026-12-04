@@ -277,6 +277,22 @@ class WorkflowSmokeGuardTests(_SqliteConnectionCleanup, unittest.TestCase):
         self.assertFalse(workflow.parse_args(self.workflow_arguments()).installed)
         self.assertTrue(workflow.parse_args(self.workflow_arguments(installed=True)).installed)
 
+    def test_decision_reason_fields_match_the_native_contract(self):
+        root = Path(__file__).resolve().parent.parent
+        source = (root / "scripts/tauri_workflow_smoke.py").read_text(encoding="utf-8")
+        dictionary = (root / "apps/lume-workbench/src/i18n/pt-BR.ts").read_text(encoding="utf-8")
+        for key, label in (
+            ("confirmationReason", "Evidência para confirmar"),
+            ("rejectionReason", "Motivo para rejeitar"),
+        ):
+            with self.subTest(key=key, label=label):
+                self.assertTrue(f'{key}: "{label}"' in dictionary, f"missing dictionary label: {label}")
+                self.assertTrue(f'native.set_text("{label}"' in source, f"missing workflow input: {label}")
+        self.assertFalse(
+            'native.set_text("Motivo da decisão ou rejeição"' in source,
+            "workflow still uses the legacy shared decision reason",
+        )
+
     def test_installed_scope_does_not_disclaim_the_package_exercise(self):
         self.assertIn("installed synthetic package workflow", workflow.workflow_scope(True))
         self.assertNotIn("not packaging", workflow.workflow_scope(True))
