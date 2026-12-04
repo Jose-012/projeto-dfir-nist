@@ -42,6 +42,7 @@ Nessas sessões com mudanças ou gates, use `.jcode/skills/dfir-improve/SKILL.md
 - Não antecipe `PASS`, `VERIFIED` ou aceite em documentação viva. Primeiro execute e registre a evidência; depois atualize a referência vigente e repita o gate documental.
 - Preserve narrativa histórica e detalhes fora da tarefa. Em RTM, ADRs e evidências, prefira acréscimos cirúrgicos e revise o diff para detectar perdas acidentais.
 - Não trate a saída da ferramenta `read` como bytes do arquivo: ela pode conter numeração/anotações. Ao transferir conteúdo entre ferramentas, use uma fonte bruta, considere o limite de saída de cada canal e compare origem e destino com `cmp` ou hash antes do gate. Uma transferência truncada exige blocos completos ou outro método, nunca gravação do prefixo recebido.
+- Para artefatos grandes, grave partes completas em scratch e monte o destino com `python3 scripts/atomic_write.py --sha256 <digest> <destino-relativo> <parte-1> [parte-2 ...]`. O script lê blocos de 64 KiB, confina o destino à raiz, rejeita traversal e fuga por symlink, preserva o arquivo anterior em falha e só faz rename após verificar o hash. `just test-atomic-write` é o controle executável; montagem concluída ainda exige comparação e revisão semântica do conteúdo.
 
 ## 3. Fechamento da sessão
 

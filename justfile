@@ -174,6 +174,9 @@ benchmark-coordination-playbook:
 test-fase0-version-requirements:
     {{python}} -m unittest tests/fixtures/fase0/test_version_requirements.py -v
 
+test-atomic-write:
+    {{python}} -m unittest scripts.test_atomic_write -v
+
 doc-gate:
     {{python}} scripts/validate_fase0.py
     {{python}} scripts/doc_gate.py
@@ -181,3 +184,4 @@ doc-gate:
     {{python}} scripts/coordination_playbook_repo_audit.py
     just test-coordination-playbook
     just test-fase0-version-requirements
+    just test-atomic-write

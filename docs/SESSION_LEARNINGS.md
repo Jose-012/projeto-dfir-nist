@@ -607,6 +607,16 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** comparar o contrato corrente e executar um controle headless antes de editar o harness. Cobrir o alias exibido pela UI com Before/After. Para páginas cronológicas, exigir conjuntos completos de referências únicas, disjunção na próxima página e restauração exata nas demais transições. Instrumentar papéis/nomes/textos acessíveis após duas esperas sem fato novo e manter guardas com controles negativos para labels antigos.
 - **Confirmação:** `f54c161` corrigiu o alias com regressão Before exit 101 e After exit 0. As 22 guardas e as mutações negativas passaram o critério esperado. O run AT-SPI final e o workflow do pacote extraído terminaram exit 0, com páginas disjuntas e referências restauradas, registrados em `EVD-087`.
 
+## 2026-12-04 - escrita grande e montagem atômica
+
+### 73. Artefato grande não deve depender de um payload monolítico
+
+- **Classe:** limitação de tooling relacionada à lição 16, com controle executável novo.
+- **Fato:** o template-web recebeu um writer em chunks após writes longos atingirem timeout. O Lume não tinha helper equivalente; sua autoridade exige CPython para tooling geral. A primeira fixture de fuga por symlink foi rejeitada pela revisão do teste porque o destino externo nominal ainda estava dentro da raiz; corrigida para um diretório realmente externo, a suíte passou.
+- **Risco:** payloads grandes consomem latência/memória e uma saída anotada ou truncada pode substituir um documento válido por conteúdo parcial. Um teste com caminho externo apenas no nome também não prova confinamento.
+- **Prevenção:** `scripts/atomic_write.py` lê partes em blocos de 64 KiB, calcula SHA-256, confina o destino, rejeita traversal/symlink e usa rename somente após sucesso. Sete testes cobrem conteúdo UTF-8, preservação em falha, CLI e escapes reais. `just doc-gate` chama `just test-atomic-write`; `docs/SESSION_IMPROVEMENT.md` e `dfir-improve` documentam o fluxo.
+- **Confirmação:** controle inicial executado nesta sessão, com uma falha de fixture preservada e os sete testes finais aprovados. Uso da prevenção em uma sessão futura permanece pendente.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.
