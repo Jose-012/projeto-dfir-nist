@@ -1,6 +1,14 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-12-04 - AT-SPI e pacote extraído (`EVD-087`)
+
+- `f54c161` corrige o filtro `event_id:` anunciado pela UI, que antes caía em texto livre e retornava zero. `aef0168` atualiza o AT-SPI para o índice completo e páginas cronológicas com 200 referências únicas e disjuntas. `7fe7047` usa as justificativas independentes de confirmação e rejeição.
+- O AT-SPI final terminou exit 0 em 360,05 segundos com EVTX 12 e JSONL 20.000, filtro 5.000/200, ida/volta, custódia, auditoria, restart e restauração exata das referências. Foram 36 logs `0600`, zero sockets e fontes preservadas.
+- O `.deb` de `aef0168` tem 17.833.628 bytes e SHA-256 `bdcc80b9602672e72f87362ceaa639d16502c76bd8cbf9d18a7f730a13fc9e88`. A extração validou 20 entradas/seis componentes, proveniência e linkage. O workflow instalado terminou exit 0 com overrides ausentes, quatro jobs, 1 CONFIRMED/1 REJECTED/3 PENDING, 13 itens em oito domínios, cinco previews, 42 logs e zero sockets.
+- Gates: `just verify` 576/576 com dois skipped, doctests/Clippy, doc-gate 81+5, 22 guardas de smoke e oito do inspetor. As falhas de invocação, sysroot, redação acessível, alias, referência cronológica e justificativa foram preservadas e corrigidas sem relaxar asserts.
+- Aceite visual humano e aceite humano de acessibilidade continuam pendentes. Não houve instalação privilegiada, novo Workbench Verify/E2E/supply chain/CI, push, lintian, assinatura, updater ou release.
+
 ## Unreleased - 2026-12-03 - filtros e recuperação da Timeline REAL
 
 - KAN-01: a interface envia texto, canal e gravidade ao serviço, aplica o filtro ao índice completo e usa o mesmo predicado no total e na página. Mudar o filtro reinicia o offset; respostas fora de ordem não substituem a consulta mais recente. O resumo diferencia eventos visíveis de correspondências no índice completo, sem apresentar o total filtrado como total original do job.

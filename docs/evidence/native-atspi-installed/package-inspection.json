@@ -1,0 +1,57 @@
+{
+  "schema": "lume.deb-package-inspection.v1",
+  "inspectionOnly": true,
+  "installed": false,
+  "releaseVerified": false,
+  "package": {
+    "size": 17833628,
+    "sha256": "bdcc80b9602672e72f87362ceaa639d16502c76bd8cbf9d18a7f730a13fc9e88"
+  },
+  "resourcePrefix": "usr/lib/Lume Workbench",
+  "shellPath": "usr/bin/lume-workbench-shell",
+  "packageEntries": 20,
+  "components": [
+    {
+      "path": "usr/bin/lume-workbench-shell",
+      "kind": "executable",
+      "mode": "0755",
+      "size": 18403736,
+      "sha256": "2063aaa3115d405676f8e23f036bc966d9107c6572a0ebc878a61e331cdaafd1"
+    },
+    {
+      "path": "usr/lib/Lume Workbench/bin/dfir-app",
+      "kind": "executable",
+      "mode": "0755",
+      "size": 13156864,
+      "sha256": "52cba450e1c1e09b38b4e0c38379035a1c7bca0abf91c9600d99cdc2b71c0f23"
+    },
+    {
+      "path": "usr/lib/Lume Workbench/bin/dfir-engine",
+      "kind": "executable",
+      "mode": "0755",
+      "size": 25985744,
+      "sha256": "86f4c52495dfd600e03a2e4e2a2d7ca3c9724639450db4818009212d7b318750"
+    },
+    {
+      "path": "usr/lib/Lume Workbench/licenses/LICENSE",
+      "kind": "readable",
+      "mode": "0644",
+      "size": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "usr/lib/Lume Workbench/licenses/LICENSES_THIRD_PARTY.md",
+      "kind": "readable",
+      "mode": "0644",
+      "size": 41337,
+      "sha256": "9ba65acb790a4373040b6f4e2fc4f20dfce5c51021a9e5e0d9681d0f32578a45"
+    },
+    {
+      "path": "usr/lib/Lume Workbench/licenses/DISTRIBUTION_NOTICES.md",
+      "kind": "readable",
+      "mode": "0644",
+      "size": 229137,
+      "sha256": "29fab6319cd4b03597dd3c44e0684d074361fdd96595dd5a15e647616de31be7"
+    }
+  ]
+}

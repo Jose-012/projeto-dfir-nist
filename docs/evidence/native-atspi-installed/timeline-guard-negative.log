@@ -1,0 +1,20 @@
+F
+======================================================================
+FAIL: test_timeline_expectations_use_the_full_index_contract (__main__.NativeSmokeGuardTests.test_timeline_expectations_use_the_full_index_contract) (visible=200, total=5000)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jose/.jcode/scratch/task-018-kangaroo/native-timeline-guard-negative-run1/scripts/test_tauri_native_smoke.py", line 105, in test_timeline_expectations_use_the_full_index_contract
+    self.assertTrue(
+    ~~~~~~~~~~~~~~~^
+        f'"{expected}"' in source,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"missing full-index timeline expectation: {expected}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: False is not true : missing full-index timeline expectation: 200 eventos reais nesta página · 5000 correspondências no índice completo.
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)

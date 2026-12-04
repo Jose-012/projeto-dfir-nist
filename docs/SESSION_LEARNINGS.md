@@ -597,6 +597,16 @@ Todas as confirmações começam como **pendentes** para a próxima sessão apli
 - **Prevenção:** ler o recipe/log antes de complementar um gate. Usar uma única invocação `PLAYWRIGHT_PORT=4174 just workbench-verify`; rodar um alvo isolado apenas para diagnóstico delimitado, com hipótese e log próprios.
 - **Confirmação:** a integração root usou uma única verificação completa, que terminou 81/81 Vitest e 102/102 Playwright em 201 segundos, exit 0, sem processo residual.
 
+## 2026-12-04 - AT-SPI e contrato REAL
+
+### 72. Falha AT-SPI exige controle do produto e asserções cronológicas
+
+- **Classe:** harness acessível obsoleto misturado com um defeito real do filtro, diferenciado por controles headless e sondas curtas.
+- **Fato:** a sintaxe `event_id:` exibida pela UI retornava zero, enquanto `event:` retornava 5.000 no mesmo job. Separadamente, o harness procurava `record:201` numa página ordenada por UTC e um span de faixa que AT-SPI não expunha. As justificativas de confirmação e rejeição também já eram campos independentes.
+- **Risco:** trocar a sintaxe da UI ou enfraquecer a consulta para obter verde, escondendo o defeito do parser. Fixar IDs de registros ou esperar texto não exposto também repete minutos de análise sem testar a paginação real.
+- **Prevenção:** comparar o contrato corrente e executar um controle headless antes de editar o harness. Cobrir o alias exibido pela UI com Before/After. Para páginas cronológicas, exigir conjuntos completos de referências únicas, disjunção na próxima página e restauração exata nas demais transições. Instrumentar papéis/nomes/textos acessíveis após duas esperas sem fato novo e manter guardas com controles negativos para labels antigos.
+- **Confirmação:** `f54c161` corrigiu o alias com regressão Before exit 101 e After exit 0. As 22 guardas e as mutações negativas passaram o critério esperado. O run AT-SPI final e o workflow do pacote extraído terminaram exit 0, com páginas disjuntas e referências restauradas, registrados em `EVD-087`.
+
 ## Próxima revisão
 
 Na próxima sessão que execute uma das atividades acima, registre ao lado de `Confirmação` o comando/ação que aplicou a prevenção. Se a falha se repetir, marque `recorrente` e proponha o controle executável mínimo; não acrescente outra lição idêntica.

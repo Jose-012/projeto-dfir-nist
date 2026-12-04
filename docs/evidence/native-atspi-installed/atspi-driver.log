@@ -1,0 +1,51 @@
+{
+  "schema": "lume.native-smoke.v1",
+  "startupToAccessibleDocumentSeconds": 30.842354755,
+  "smallImportToTimelineSeconds": 0.5414164540015918,
+  "smallRecords": 12,
+  "largeRecords": 20000,
+  "largeImportToTimelineSeconds": 256.54343020799934,
+  "nextPageSeconds": 4.8994886449982005,
+  "previousPageSeconds": 4.981590969997342,
+  "filterToMatchingEventsSeconds": 2.181308273000468,
+  "custodyAuditVerified": true,
+  "timelinePagesHaveDistinctReferences": true,
+  "processRestartToRestoredJobSeconds": 35.010949072,
+  "processRestartReferencesVerified": true,
+  "captures": [
+    "captures/native-evidence-form.png",
+    "captures/native-real-evtx.png",
+    "captures/native-real-large-page-0.png",
+    "captures/native-real-large-page-1.png",
+    "captures/native-custody-audit.png",
+    "captures/native-restored-after-process-restart.png"
+  ],
+  "networkNamespace": "disabled",
+  "networkNamespaceSockets": {
+    "tcp": 0,
+    "tcp6": 0,
+    "udp": 0,
+    "udp6": 0
+  },
+  "driver": "AT-SPI focus/actions with verified xdotool text entry",
+  "sources": [
+    {
+      "label": "small",
+      "size": 69632,
+      "sha256": "256a655a7e259908e1dfd23b914abf27b7ecb8fd98c0b3f73033336f6ed448be",
+      "preserved": true
+    },
+    {
+      "label": "large",
+      "size": 5765982,
+      "sha256": "6ae16b59587d967daddcf1daadce10339b27a178d589f2ce8f1f34c003f5fb16",
+      "preserved": true
+    }
+  ],
+  "log": {
+    "events": 36,
+    "mode0600": true,
+    "sanitized": true
+  },
+  "scope": "bounded native vertical slice; not release, packaging or full accessibility acceptance"
+}

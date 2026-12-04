@@ -1,0 +1,29 @@
+FF
+======================================================================
+FAIL: test_decision_reason_fields_match_the_native_contract (__main__.WorkflowSmokeGuardTests.test_decision_reason_fields_match_the_native_contract) (key='confirmationReason', label='Evidência para confirmar')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jose/.jcode/scratch/task-018-kangaroo/native-workflow-label-negative-run1/scripts/test_tauri_native_smoke.py", line 290, in test_decision_reason_fields_match_the_native_contract
+    self.assertTrue(f'native.set_text("{label}"' in source, f"missing workflow input: {label}")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : missing workflow input: Evidência para confirmar
+
+======================================================================
+FAIL: test_decision_reason_fields_match_the_native_contract (__main__.WorkflowSmokeGuardTests.test_decision_reason_fields_match_the_native_contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/jose/.jcode/scratch/task-018-kangaroo/native-workflow-label-negative-run1/scripts/test_tauri_native_smoke.py", line 291, in test_decision_reason_fields_match_the_native_contract
+    self.assertFalse(
+    ~~~~~~~~~~~~~~~~^
+        'native.set_text("Motivo da decisão ou rejeição"' in source,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "workflow still uses the legacy shared decision reason",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: True is not false : workflow still uses the legacy shared decision reason
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=2)
