@@ -52,7 +52,7 @@ test.describe("plano de resposta real com IPC simulado", () => {
     await expect(items.getByText("Isolar estação afetada")).toBeVisible();
     await expect(items.getByText("Confirmar que a estação não responde no segmento")).toBeVisible();
     await expect(items.getByText("Apoiado em achado real")).toBeVisible();
-    await expect(items.getByText("OBSERVED · MEDIUM")).toBeVisible();
+    await expect(items.getByText("Observado · Média")).toBeVisible();
     await expect(items.getByText("DE.CM-01")).toBeVisible();
     await expect(page.getByRole("region", { name: COVERAGE_REGION })).toBeVisible();
     expect(await planCalls(page)).toEqual([{ incident_id: "incident-response-real" }]);

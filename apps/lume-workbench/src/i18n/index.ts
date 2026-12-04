@@ -8,4 +8,5 @@
 export { DICTIONARIES } from "./provider";
 export { I18nProvider, useI18n, useDictionary } from "./provider";
 export { LANGUAGE_STORAGE_KEY, DEFAULT_LANGUAGE } from "./config";
+export { statusLabel } from "./status";
 export type { Language } from "./config";

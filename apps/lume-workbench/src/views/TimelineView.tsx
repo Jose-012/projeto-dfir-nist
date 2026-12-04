@@ -2,7 +2,7 @@ import { Fragment, useMemo, useState } from "react";
 import { Bookmark, ChevronDown, ChevronRight, Download, Layers3, Save, Search, Trash2 } from "lucide-react";
 import { buildNativeTimelineFilter, filterEvents, eventTime, groupEventBursts, validateFilter } from "../lib/filter";
 import { usePersistentState } from "../hooks/usePersistentState";
-import { useDictionary } from "../i18n";
+import { statusLabel, useDictionary } from "../i18n";
 import { Modal } from "../components/Modal";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { EventInspector } from "./EventInspector";
@@ -230,10 +230,10 @@ export function TimelineView(props: TimelineProps) {
               }}
             >
               <option value="ALL">{t.timeline.severityAll}</option>
-              <option>HIGH</option>
-              <option>MEDIUM</option>
-              <option>LOW</option>
-              <option>INFO</option>
+              <option value="HIGH">{statusLabel(t, "HIGH")}</option>
+              <option value="MEDIUM">{statusLabel(t, "MEDIUM")}</option>
+              <option value="LOW">{statusLabel(t, "LOW")}</option>
+              <option value="INFO">{statusLabel(t, "INFO")}</option>
             </select>
           </label>
           <label>
@@ -435,7 +435,9 @@ export function TimelineView(props: TimelineProps) {
                               </span>
                             </td>
                             <td>
-                              <span className={`status-badge severity-${event.severity}`}>{event.severity}</span>
+                              <span className={`status-badge severity-${event.severity}`}>
+                                {statusLabel(t, event.severity)}
+                              </span>
                             </td>
                             <td>
                               <button

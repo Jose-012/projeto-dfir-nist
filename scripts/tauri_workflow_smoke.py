@@ -404,7 +404,7 @@ def main(argv=None):
             data_root, {"incident-list": 1, "incident-evidence": 1, "analyze": 0}
         )
         native.click("Executar análise")
-        native.wait_for("COMPLETED", contains=True)
+        native.wait_for("Concluído", contains=True)
         native.wait_for("EVTX_TIMELINE", contains=True)
         require_operation_counts(
             data_root, {"incident-list": 1, "incident-evidence": 1, "analyze": 1}
@@ -413,14 +413,14 @@ def main(argv=None):
 
         native.click("Detecções")
         native.wait_for("Revisão REAL", contains=True)
-        native.wait_for("PENDING", contains=True)
+        native.wait_for("Pendente", contains=True)
         native.set_text("Motivo para rejeitar", REJECT_REASON)
         native.click("Rejeitar com motivo")
-        native.wait_for("Decisão REAL registrada: REJECTED", contains=True)
+        native.wait_for("Decisão REAL registrada: Rejeitado", contains=True)
         native.set_text("ID do incidente para confirmação", incident_id)
         native.set_text("Evidência para confirmar", CONFIRM_REASON)
         native.click("Confirmar candidato")
-        native.wait_for("Decisão REAL registrada: CONFIRMED", contains=True)
+        native.wait_for("Decisão REAL registrada: Confirmado", contains=True)
         captures.append(native.capture(output_dir, "workflow-candidate-decisions"))
 
         native.click("Resposta")
@@ -444,8 +444,8 @@ def main(argv=None):
             data_root, {"incident-list": 2, "incident-evidence": 1, "analyze": 1}
         )
         native.click("Detecções")
-        native.wait_for("Decisão REAL registrada: REJECTED", contains=True)
-        native.wait_for("Decisão REAL registrada: CONFIRMED", contains=True)
+        native.wait_for("Decisão REAL registrada: Rejeitado", contains=True)
+        native.wait_for("Decisão REAL registrada: Confirmado", contains=True)
 
         native.click("Resposta")
         native.wait_for("ID do incidente")

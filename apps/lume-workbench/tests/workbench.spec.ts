@@ -207,7 +207,10 @@ test.describe("filtro da timeline", () => {
     await page.getByLabel("Gravidade").selectOption("HIGH");
     await page.getByRole("button", { name: APPLY_FILTER }).click();
     expect(await rows.count()).toBeGreaterThan(0);
-    for (const row of await rows.all()) await expect(row).toContainText("HIGH");
+    for (const row of await rows.all()) {
+      await expect(row.locator(".status-badge")).toHaveClass(/severity-HIGH/);
+      await expect(row).toContainText("Alta");
+    }
 
     await page.getByRole("textbox", { name: FILTER_FIELD }).fill("");
     await page.getByLabel("Gravidade").selectOption("ALL");
@@ -736,7 +739,7 @@ test.describe("continuidade investigativa", () => {
       .fill("Privilégio incompatível com o chamado DEMO.");
     await page.getByRole("button", { name: "Confirmar candidato" }).click();
     await page.reload();
-    await expect(page.locator("[data-candidate-id='cand-priv-002']")).toContainText("CONFIRMED");
+    await expect(page.locator("[data-candidate-id='cand-priv-002']")).toContainText("Confirmado");
     await expect(page.locator("[data-candidate-id='cand-priv-002']")).toContainText(
       "Privilégio incompatível com o chamado DEMO.",
     );
@@ -822,13 +825,13 @@ test.describe("click-through complementar", () => {
       .fill("Correlação DEMO revisada pelo analista");
     await expect(confirm).toBeEnabled();
     await confirm.click();
-    await expect(candidate).toContainText("CONFIRMED");
+    await expect(candidate).toContainText("Confirmado");
     await expect(candidate).toContainText("Correlação DEMO revisada pelo analista");
 
     const rejected = page.locator(".candidate").nth(1);
     await rejected.getByRole("textbox", { name: "Motivo para rejeitar" }).fill("Falso positivo DEMO documentado");
     await rejected.getByRole("button", { name: "Rejeitar com motivo" }).click();
-    await expect(rejected).toContainText("REJECTED");
+    await expect(rejected).toContainText("Rejeitado");
     await expect(rejected).toContainText("Falso positivo DEMO documentado");
 
     await page.getByRole("link", { name: "Timeline", exact: true }).click();
@@ -1414,20 +1417,20 @@ test.describe("modo Tauri com IPC simulado", () => {
     await expect(view.locator(".nav-count")).toHaveCount(0);
     const first = view.locator('[data-candidate-id="cand-real-1"]');
     const second = view.locator('[data-candidate-id="cand-real-2"]');
-    await expect(first).toContainText("PENDING");
+    await expect(first).toContainText("Pendente");
     await first.getByLabel("Motivo para rejeitar").fill("x");
     await expect(first.getByRole("button", { name: "Rejeitar com motivo" })).toBeDisabled();
     await first.getByLabel("Motivo para rejeitar").fill("  Rejeição sintética revisada  ");
     await expect(first.getByRole("button", { name: "Confirmar candidato" })).toBeDisabled();
     await expect(first.getByRole("button", { name: "Rejeitar com motivo" })).toBeEnabled();
     await first.getByRole("button", { name: "Rejeitar com motivo" }).click();
-    await expect(first).toContainText("Decisão REAL registrada: REJECTED");
+    await expect(first).toContainText("Decisão REAL registrada: Rejeitado");
     await expect(first).toContainText("Motivo: Rejeição sintética revisada");
 
     await page.getByLabel("ID do incidente para confirmação").fill("incident-synthetic");
     await second.getByLabel("Evidência para confirmar").fill("  Confirmação sintética revisada  ");
     await second.getByRole("button", { name: "Confirmar candidato" }).click();
-    await expect(second).toContainText("Decisão REAL registrada: CONFIRMED");
+    await expect(second).toContainText("Decisão REAL registrada: Confirmado");
     await expect(second).toContainText("Motivo: Confirmação sintética revisada");
 
     const decisionCalls = await page.evaluate(() => {
@@ -1473,7 +1476,7 @@ test.describe("modo Tauri com IPC simulado", () => {
     await third.getByLabel("Evidência para confirmar").fill("Falha retomável sintética");
     await third.getByRole("button", { name: "Confirmar candidato" }).click();
     await expect(page.getByRole("alert")).toContainText("local service rejected or could not complete the request");
-    await expect(third).toContainText("PENDING");
+    await expect(third).toContainText("Pendente");
     const commandsAfterFailure = await page.evaluate(() => {
       const calls = (window as unknown as { __nativeCalls: [string, unknown][] }).__nativeCalls;
       return calls.map(([command]) => command);
@@ -1484,8 +1487,8 @@ test.describe("modo Tauri com IPC simulado", () => {
 
     await page.getByRole("link", { name: "Timeline", exact: true }).click();
     await page.getByRole("link", { name: "Detecções", exact: true }).click();
-    await expect(view.locator('[data-candidate-id="cand-real-1"]')).toContainText("REJECTED");
-    await expect(view.locator('[data-candidate-id="cand-real-2"]')).toContainText("CONFIRMED");
+    await expect(view.locator('[data-candidate-id="cand-real-1"]')).toContainText("Rejeitado");
+    await expect(view.locator('[data-candidate-id="cand-real-2"]')).toContainText("Confirmado");
   });
 
   test("detecções reais expõem loading, erro sanitizado, retry e empty", async ({ page }) => {
@@ -1816,7 +1819,7 @@ test.describe("incidentes e análises reais com IPC simulado @a11y", () => {
     await expect(analysisPanel.getByRole("alert")).toContainText("sanitized analysis failure");
     await analysisPanel.getByRole("button", { name: "Tentar novamente", exact: true }).click();
     await expect(analysisPanel.getByText("job-1", { exact: true })).toBeVisible();
-    await expect(analysisPanel.getByText("COMPLETED", { exact: true })).toBeVisible();
+    await expect(analysisPanel.getByText("Concluído", { exact: true })).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __analysisCalls: unknown[] }).__analysisCalls)).toEqual([
       { evidence_id: "ev-1", kind: "EVTX_TIMELINE", max_output_bytes: 268435456, max_items: 100000 },
       { evidence_id: "ev-1", kind: "EVTX_TIMELINE", max_output_bytes: 268435456, max_items: 100000 },

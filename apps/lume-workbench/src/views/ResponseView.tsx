@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { useDictionary } from "../i18n";
+import { statusLabel, useDictionary } from "../i18n";
 import { getNativeResponsePlan, nativeErrorMessage, type NativeResponsePlan } from "../lib/native";
 // Estilos desta vista. Ficam fora de `src/styles.css`, que segue sendo o shell do
 // workbench e o DEMO do browser; `main.tsx` não precisa conhecer este arquivo.
@@ -140,7 +140,8 @@ export function ResponseView() {
                   <div>
                     <strong>{item.title}</strong>
                     <p className="row-meta">
-                      {item.domain_label} · {item.phase} · {item.effort} · {item.cost_class}
+                      {item.domain_label} · {statusLabel(t, item.phase)} · {item.effort} ·{" "}
+                      {statusLabel(t, item.cost_class)}
                     </p>
                     <p>{item.rationale}</p>
                     <p className="row-meta">{t.response.support(item.support_kind)}</p>
@@ -170,7 +171,8 @@ export function ResponseView() {
                         <div>
                           <dt>{t.response.provenance}</dt>
                           <dd>
-                            {item.source ?? t.notInformed} · {item.confidence ?? t.notInformed}
+                            {item.source ? statusLabel(t, item.source) : t.notInformed} ·{" "}
+                            {item.confidence ? statusLabel(t, item.confidence) : t.notInformed}
                           </dd>
                         </div>
                       )}

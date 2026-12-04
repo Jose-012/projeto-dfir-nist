@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Bookmark, Copy } from "lucide-react";
 import type { TimelineEvent, ViewId } from "../types";
-import { useDictionary } from "../i18n";
+import { statusLabel, useDictionary } from "../i18n";
 
 const TABS = [
   ["details", "details"],
@@ -105,7 +105,7 @@ export function EventInspector({ event, bookmarked, showHeader = true, ...props 
         <span>{t.inspector.evidence}</span>
         <strong>{event.evidenceId}</strong>
         <span>{t.inspector.normalization}</span>
-        <strong>{event.normalizationStatus}</strong>
+        <strong>{statusLabel(t, event.normalizationStatus)}</strong>
       </div>
       <div className="tabs" role="tablist" aria-label={t.inspector.tabsLabel}>
         {TABS.map(([tabId], index) => (

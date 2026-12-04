@@ -3,7 +3,7 @@ import { Check, Download, ShieldAlert, X } from "lucide-react";
 import { formatBytes } from "../lib/filter";
 import type { NativeImportInput } from "../lib/native";
 import type { SecondaryViewProps } from "./props";
-import { useDictionary } from "../i18n";
+import { statusLabel, useDictionary } from "../i18n";
 import { NativeAuditView } from "./NativeAuditView";
 
 export function SecondaryView(
@@ -88,10 +88,18 @@ function Overview(props: SecondaryViewProps) {
           </div>
           {pending.slice(0, 4).map((candidate) => (
             <div className="list-row" key={candidate.id}>
-              <span className={`status-badge severity-${candidate.severity}`}>{candidate.severity}</span>
+              <span className={`status-badge severity-${candidate.severity}`}>
+                {statusLabel(t, candidate.severity)}
+              </span>
               <div>
                 <strong>{candidate.title}</strong>
-                <p>{t.overview.candidateMeta(candidate.ruleId, candidate.techniqueId, candidate.confidence)}</p>
+                <p>
+                  {t.overview.candidateMeta(
+                    candidate.ruleId,
+                    candidate.techniqueId,
+                    statusLabel(t, candidate.confidence),
+                  )}
+                </p>
               </div>
               <button className="button button-secondary" onClick={() => props.onNavigate("detections")}>
                 {t.overview.review}
@@ -169,8 +177,8 @@ function Evidence(props: SecondaryViewProps) {
                 <td>{formatBytes(item.sizeBytes)}</td>
                 <td>
                   <span className="status-badge severity-INFO">
-                    {item.custody}
-                    {real ? "" : " / DEMO"}
+                    {statusLabel(t, item.custody)}
+                    {real ? "" : ` / ${statusLabel(t, "DEMO")}`}
                   </span>
                 </td>
                 <td className="mono hash">{item.sha256.slice(0, 12)}…</td>
@@ -331,13 +339,15 @@ function Detections(props: SecondaryViewProps) {
         <article className="panel candidate" data-candidate-id={candidate.id} key={candidate.id}>
           <div className="candidate-head">
             <div>
-              <span className={`status-badge severity-${candidate.severity}`}>{candidate.severity}</span>
+              <span className={`status-badge severity-${candidate.severity}`}>
+                {statusLabel(t, candidate.severity)}
+              </span>
               <h2>{candidate.title}</h2>
               <p className="mono">
                 {candidate.ruleId} v{candidate.ruleVersion} · {candidate.techniqueId} · {candidate.tactic}
               </p>
             </div>
-            <span className="tag">{candidate.status}</span>
+            <span className="tag">{statusLabel(t, candidate.status)}</span>
           </div>
           <p>{candidate.description}</p>
           <p className="notice notice-warning">
@@ -424,7 +434,7 @@ function Detections(props: SecondaryViewProps) {
             </div>
           ) : (
             <p className="notice">
-              {t.detections.decidedRecorded(candidate.status)}{" "}
+              {t.detections.decidedRecorded(statusLabel(t, candidate.status))}{" "}
               {props.decisionReasons[candidate.id]
                 ? t.detections.decisionReasonStored(props.decisionReasons[candidate.id] ?? "")
                 : t.detections.decisionMissing}
@@ -464,9 +474,9 @@ function Response(props: SecondaryViewProps) {
                   props.onNotify(t.response.stateChanged(item.id));
                 }}
               >
-                <option>NOT_VERIFIED</option>
-                <option>IN_PROGRESS</option>
-                <option>VERIFIED</option>
+                <option value="NOT_VERIFIED">{statusLabel(t, "NOT_VERIFIED")}</option>
+                <option value="IN_PROGRESS">{statusLabel(t, "IN_PROGRESS")}</option>
+                <option value="VERIFIED">{statusLabel(t, "VERIFIED")}</option>
               </select>
             </label>
           </div>
@@ -489,7 +499,8 @@ function Reports(props: SecondaryViewProps) {
             <div>
               <strong>{item.title}</strong>
               <p>
-                {formatBytes(item.sizeBytes)} · {item.status} · hash DEMO {item.sha256.slice(0, 10)}…
+                {formatBytes(item.sizeBytes)} · {statusLabel(t, item.status)} · hash {statusLabel(t, "DEMO")}{" "}
+                {item.sha256.slice(0, 10)}…
               </p>
             </div>
             <button

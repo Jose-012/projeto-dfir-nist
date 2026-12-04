@@ -61,14 +61,17 @@ describe("dicionários i18n", () => {
     }
   });
 
-  it("traduz rótulos visíveis de navegação e mantém tokens técnicos estáveis", () => {
+  it("traduz indicadores visíveis sem alterar os tokens internos usados pelos dados", () => {
     expect(ptBR.nav.bookmarks).toBe("Favoritos");
     expect(en.nav.bookmarks).toBe("Bookmarks");
     expect(ptBR.nav.overview).not.toBe(en.nav.overview);
-    // enums internos permanecem iguais nos dois idiomas
-    expect(ptBR.status).toEqual(en.status);
-    expect(ptBR.status.HIGH).toBe("HIGH");
-    expect(ptBR.status.PENDING).toBe("PENDING");
+    expect(ptBR.status).not.toEqual(en.status);
+    expect(ptBR.status.HIGH).toBe("Alta");
+    expect(ptBR.status.PENDING).toBe("Pendente");
+    expect(ptBR.status.ANALYZED).toBe("Analisado");
+    expect(ptBR.status.COMPLETED).toBe("Concluído");
+    expect(en.status.HIGH).toBe("HIGH");
+    expect(en.status.PENDING).toBe("PENDING");
   });
 
   it("interpola valores dinâmicos sem vazar chaves nem separadores", () => {

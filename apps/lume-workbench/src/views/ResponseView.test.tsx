@@ -109,7 +109,7 @@ describe("ResponseView real plan", () => {
     expect(within(article).getByText("Apoiado em achado real")).toBeInTheDocument();
     expect(within(article).getByText("Confirmar que a estação não responde no segmento")).toBeInTheDocument();
     expect(within(article).getByText("PR.IR-01 · Decreto 10.478/2020")).toBeInTheDocument();
-    expect(within(article).getByText("OBSERVED · MEDIUM")).toBeInTheDocument();
+    expect(within(article).getByText("Observado · Média")).toBeInTheDocument();
     expect(within(article).getByText("DE.CM-01")).toBeInTheDocument();
 
     // A vista é inerte: nenhum controle de execução, estado ou escrita.

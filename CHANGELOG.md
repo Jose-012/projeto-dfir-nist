@@ -1,6 +1,12 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-12-04 - indicadores PT-BR do Workbench
+
+- A interface PT-BR passa a traduzir gravidade, estados de jobs/incidentes, custódia, normalização, decisões, fase, custo, origem e confiança. `statusLabel` mantém enums IPC, filtros, classes CSS e persistência inalterados, preserva English e deixa estados futuros desconhecidos visíveis.
+- O Before falhou nas duas asserções destinadas à localização; o primeiro Workbench Verify encontrou seis expectativas browser antigas, com 96/102. Depois das correções, passaram 97/97 Vitest, 102/102 Playwright, 22 guardas Python, formatação, lint, typecheck, build, configuração Tauri e doctor.
+- Os waits AT-SPI visíveis foram alinhados a `Concluído`, `Pendente`, `Confirmado` e `Rejeitado`, sem mudar asserts SQLite/JSON. Um novo AT-SPI real ainda não foi executado para esta mudança.
+
 ## Unreleased - 2026-12-04 - AT-SPI e pacote extraído (`EVD-087`)
 
 - `f54c161` corrige o filtro `event_id:` anunciado pela UI, que antes caía em texto livre e retornava zero. `aef0168` atualiza o AT-SPI para o índice completo e páginas cronológicas com 200 referências únicas e disjuntas. `7fe7047` usa as justificativas independentes de confirmação e rejeição.

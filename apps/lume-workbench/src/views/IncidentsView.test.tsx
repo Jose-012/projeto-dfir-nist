@@ -117,7 +117,7 @@ describe("IncidentsView real incidents and analyses", () => {
     await user.click(screen.getByRole("button", { name: "Executar análise" }));
 
     expect(await screen.findByText("job-1")).toBeInTheDocument();
-    expect(screen.getByText("COMPLETED")).toBeInTheDocument();
+    expect(screen.getByText("Concluído")).toBeInTheDocument();
     expect(analysisMock).toHaveBeenCalledWith("ev-1", "EVTX_TIMELINE");
     expect(evidenceMock).toHaveBeenCalledWith("incident-1");
   });

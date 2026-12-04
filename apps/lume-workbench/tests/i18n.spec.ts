@@ -274,14 +274,17 @@ test.describe("persistência do idioma", () => {
 });
 
 test.describe("conteúdo técnico invariante", () => {
-  test("tokens de severidade, hashes e ids permanecem iguais nos dois idiomas", async ({ page }) => {
+  test("labels de severidade acompanham o idioma e tokens, hashes e ids permanecem estáveis", async ({ page }) => {
     await gotoWorkbench(page);
-    const severityBefore = await page.locator(".status-badge").first().textContent();
+    const severity = page.locator(".status-badge").first();
+    const severityClass = await severity.getAttribute("class");
     const eventIdBefore = await page.locator("td.mono").first().textContent();
+    await expect(severity).toHaveText("Informativa");
 
     await selectLanguage(page, "en");
 
-    await expect(page.locator(".status-badge").first()).toHaveText(severityBefore ?? "");
+    await expect(severity).toHaveText("INFO");
+    await expect(severity).toHaveAttribute("class", severityClass ?? "");
     await expect(page.locator("td.mono").first()).toHaveText(eventIdBefore ?? "");
     await expect(page.getByRole("link", { name: "Timeline", exact: true })).toBeVisible();
     await expect(page.getByRole("textbox", { name: "Filter events" })).toBeVisible();

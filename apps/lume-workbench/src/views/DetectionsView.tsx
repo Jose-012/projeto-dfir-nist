@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, X } from "lucide-react";
-import { useDictionary } from "../i18n";
+import { statusLabel, useDictionary } from "../i18n";
 import { nativeQueryKeys } from "../lib/queryClient";
 import {
   confirmNativeCandidate,
@@ -157,13 +157,15 @@ export function DetectionsView({
                 <article className="panel candidate" data-candidate-id={candidate.id} key={candidate.id}>
                   <div className="candidate-head">
                     <div>
-                      <span className={`status-badge severity-${candidate.severity}`}>{candidate.severity}</span>
+                      <span className={`status-badge severity-${candidate.severity}`}>
+                        {statusLabel(t, candidate.severity)}
+                      </span>
                       <h2>{candidate.title}</h2>
                       <p className="mono">
                         {candidate.rule_id} v{candidate.rule_version} · {candidate.technique_id} · {candidate.tactic}
                       </p>
                     </div>
-                    <span className="tag">{candidate.status}</span>
+                    <span className="tag">{statusLabel(t, candidate.status)}</span>
                   </div>
                   <p>{candidate.description}</p>
                   <p className="notice notice-warning">
@@ -171,7 +173,7 @@ export function DetectionsView({
                   </p>
                   <div className="row-meta">
                     {t.detections.sourceEvents(candidate.event_count)} · {candidate.first_seen.slice(0, 10)} ·{" "}
-                    {t.detections.rulesVersion(candidate.rule_set_version)} · {candidate.confidence}
+                    {t.detections.rulesVersion(candidate.rule_set_version)} · {statusLabel(t, candidate.confidence)}
                   </div>
                   <div className="related-event-links" aria-label={t.detections.relatedRecords}>
                     {candidate.event_refs.map((reference) => (
@@ -263,7 +265,7 @@ export function DetectionsView({
                     </div>
                   ) : (
                     <p className="notice">
-                      {t.detections.realDecidedRecorded(candidate.status)}{" "}
+                      {t.detections.realDecidedRecorded(statusLabel(t, candidate.status))}{" "}
                       {candidate.decision_note
                         ? t.detections.decisionReasonStored(candidate.decision_note)
                         : t.detections.realDecisionMissing}

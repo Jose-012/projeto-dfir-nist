@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 import { Bookmark, ChevronDown, ChevronRight } from "lucide-react";
 import { eventTime } from "../lib/filter";
-import { useDictionary } from "../i18n";
+import { statusLabel, useDictionary } from "../i18n";
 import type { TimelineEvent } from "../types";
 
 interface EventListProps {
@@ -35,13 +35,18 @@ export function EventList({ groups, bookmarks, selectedId, onSelect, onToggleBoo
           type="button"
           className="event-list-main"
           onClick={() => onSelect(event)}
-          aria-label={t.eventList.ariaEvent(event.summary, eventTime(event.timestamp), event.channel, event.severity)}
+          aria-label={t.eventList.ariaEvent(
+            event.summary,
+            eventTime(event.timestamp),
+            event.channel,
+            statusLabel(t, event.severity),
+          )}
         >
           <span className="event-list-kicker">
             <time className="mono" dateTime={event.timestamp}>
               {eventTime(event.timestamp)}
             </time>
-            <span className={`status-badge severity-${event.severity}`}>{event.severity}</span>
+            <span className={`status-badge severity-${event.severity}`}>{statusLabel(t, event.severity)}</span>
           </span>
           <strong>{event.summary}</strong>
           <span className="event-list-meta">
@@ -97,7 +102,7 @@ export function EventList({ groups, bookmarks, selectedId, onSelect, onToggleBoo
                   <span className="mono">
                     {eventTime(first.timestamp)}–{eventTime(last.timestamp)}
                   </span>
-                  <span className={`status-badge severity-${severity}`}>{severity}</span>
+                  <span className={`status-badge severity-${severity}`}>{statusLabel(t, severity)}</span>
                 </span>
                 <strong>{t.eventList.similarEvents(group.length)}</strong>
                 <span className="event-list-meta">

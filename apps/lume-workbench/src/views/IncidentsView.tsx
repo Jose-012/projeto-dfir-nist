@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { useDictionary } from "../i18n";
+import { statusLabel, useDictionary } from "../i18n";
 import {
   analyzeNativeEvidence,
   listNativeIncidentEvidence,
@@ -171,7 +171,7 @@ export function IncidentsView() {
                 <div>
                   <strong>{incident.name}</strong>
                   <p className="row-meta">
-                    <span className="mono">{incident.id}</span> · {incident.state} ·{" "}
+                    <span className="mono">{incident.id}</span> · {statusLabel(t, incident.state)} ·{" "}
                     <time dateTime={incident.created_at}>{incident.created_at}</time>
                   </p>
                 </div>
@@ -247,7 +247,7 @@ export function IncidentsView() {
                 </p>
                 <div className="metric-strip">
                   <div className="metric">
-                    <strong>{analysis.status}</strong>
+                    <strong>{statusLabel(t, analysis.status)}</strong>
                     <span>{t.overview.status}</span>
                   </div>
                   <div className="metric">
