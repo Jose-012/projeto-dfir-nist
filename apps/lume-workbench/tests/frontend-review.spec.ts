@@ -111,6 +111,37 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
 });
 
+test("tipografia local aplica antialiasing e kerning", async ({ page }) => {
+  const typography = await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement);
+    return {
+      smoothing: style.getPropertyValue("-webkit-font-smoothing"),
+      rendering: style.textRendering,
+      kerning: style.fontKerning,
+    };
+  });
+  console.log(`typography=${JSON.stringify(typography)}`);
+  expect(typography.smoothing).toBe("antialiased");
+  expect(typography.rendering.toLowerCase()).toBe("optimizelegibility");
+  expect(typography.kerning).toBe("normal");
+});
+
+test("status do candidato permanece um badge compacto no cabeçalho", async ({ page }) => {
+  await page.getByRole("link", { name: "Detecções", exact: true }).click();
+  const tag = page.locator(".candidate").first().locator(".candidate-head > .tag");
+  await expect(tag).toHaveText("Pendente");
+  const metrics = await tag.evaluate((element) => ({
+    alignSelf: getComputedStyle(element).alignSelf,
+    whiteSpace: getComputedStyle(element).whiteSpace,
+    height: element.getBoundingClientRect().height,
+  }));
+  console.log(`candidate-badge=${JSON.stringify(metrics)}`);
+  // Chromium pode serializar o mesmo alinhamento como a keyword lógica flow-start.
+  expect(["flex-start", "flow-start"]).toContain(metrics.alignSelf);
+  expect(metrics.whiteSpace).toBe("nowrap");
+  expect(metrics.height).toBeLessThanOrEqual(32);
+});
+
 test("@a11y placeholders mantêm contraste AA depois da transição nos quatro temas", async ({ page }) => {
   const themes = [
     { name: "Sinal", value: "dark", color: "rgb(170, 185, 191)" },

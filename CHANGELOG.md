@@ -1,6 +1,12 @@
 <!-- doc-type: log | status: current -->
 # Changelog
 
+## Unreleased - 2026-12-04 - fundação visual Signal Line
+
+- Source Sans 3 e IBM Plex Mono continuam locais, agora com antialiasing, `text-rendering: optimizeLegibility` e kerning normal explícitos. Nenhuma fonte, dependência ou mudança de escala foi adicionada.
+- O badge de estado do candidato deixa de esticar no cabeçalho: Before `align-self:auto`, `white-space:normal`, altura 76,5 px; After `flow-start`, `nowrap`, altura 20 px. O teste aceita `flex-start`/`flow-start` como keywords CSS equivalentes e mantém altura e nowrap rigorosos.
+- Dois lotes baseline de três capturas e um lote After de duas foram analisados com dados DEMO. O Workbench Verify terminou com 97/97 Vitest e 104/104 Playwright, além de formatação, lint, build, configuração Tauri, doctor e guardas. Aceite humano visual/de acessibilidade permanece separado.
+
 ## Unreleased - 2026-12-04 - indicadores PT-BR do Workbench
 
 - A interface PT-BR passa a traduzir gravidade, estados de jobs/incidentes, custódia, normalização, decisões, fase, custo, origem e confiança. `statusLabel` mantém enums IPC, filtros, classes CSS e persistência inalterados, preserva English e deixa estados futuros desconhecidos visíveis.

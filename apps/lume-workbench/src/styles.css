@@ -8,6 +8,10 @@
   color: #edf2f3;
   background: #131a1f;
   font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
   --bg: #131a1f;
   --rail: #18242c;
   --panel: #18232b;
@@ -1140,8 +1144,14 @@ a {
 }
 .candidate-head {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+}
+.candidate-head > .tag {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  white-space: nowrap;
 }
 .candidate-head h2 {
   margin: 7px 0 2px;
